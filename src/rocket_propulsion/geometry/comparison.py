@@ -18,7 +18,7 @@ from math import cos, radians
 
 from rocket_propulsion.core.errors import ConvergenceError
 
-from .contour_flow import solve_contour_flow
+from .contour_flow import ContourFlow, ExitFlowSample, solve_contour_flow
 from .nozzle_contour import NozzleContour
 
 
@@ -47,8 +47,15 @@ class ContourComparison:
         ``(1 + cos(exit_flow_angle))/2`` [1]_, a screening metric.
     convergence_delta_exit_mach : float or None
         Exit-Mach discrepancy reported by the contour generator, if any.
+    estimated_divergence_efficiency_error : float or None
+        Numerical error of the computed efficiency; None without a flow solution.
+    mean_exit_mach, mean_exit_mach_error : float or None
+        Mass-averaged exit Mach number of the computed flow and its numerical error.
+    exit_samples : tuple of ExitFlowSample
+        Local values at 10, 50 and 90 % of the exit radius with their numerical errors.
     exit_mach_axis, exit_mach_wall : float or None
-        Exit Mach numbers of the computed flow.
+        Innermost and outermost cells of the grid. The value on the axis is not
+        converged and is kept for one release only; use ``exit_samples``.
     minimum_total_pressure_ratio : float or None
         Smallest share of the chamber total pressure left at the exit; an
         internal shock lowers it by tens of per cent.
@@ -71,6 +78,10 @@ class ContourComparison:
     exit_flow_angle_deg: float
     exit_uniformity_estimate: float
     convergence_delta_exit_mach: float | None
+    estimated_divergence_efficiency_error: float | None = None
+    mean_exit_mach: float | None = None
+    mean_exit_mach_error: float | None = None
+    exit_samples: tuple[ExitFlowSample, ...] = ()
     exit_mach_axis: float | None = None
     exit_mach_wall: float | None = None
     minimum_total_pressure_ratio: float | None = None
@@ -129,7 +140,8 @@ def compare_nozzle_contours(
     for contour in contours:
         angle = _exit_angle(contour)
         efficiency = contour.estimated_divergence_efficiency
-        axis = wall = pressure = note = None
+        flow: ContourFlow | None = None
+        note: str | None = None
         if gamma is not None and contour.area_ratio >= 1.05:
             try:
                 flow = solve_contour_flow(contour, gamma)
@@ -137,8 +149,6 @@ def compare_nozzle_contours(
                 efficiency, note = None, str(error)
             else:
                 efficiency, angle = flow.divergence_efficiency, flow.mean_exit_angle_deg
-                axis, wall = flow.exit_mach_axis, flow.exit_mach_wall
-                pressure = flow.minimum_total_pressure_ratio
         records.append(ContourComparison(
             contour=contour.contour,
             model_fidelity=contour.model_fidelity,
@@ -150,6 +160,13 @@ def compare_nozzle_contours(
             exit_flow_angle_deg=angle,
             exit_uniformity_estimate=0.5 * (1.0 + cos(radians(angle))),
             convergence_delta_exit_mach=contour.convergence_delta_exit_mach,
-            exit_mach_axis=axis, exit_mach_wall=wall, minimum_total_pressure_ratio=pressure, flow_note=note,
+            estimated_divergence_efficiency_error=None if flow is None else flow.divergence_efficiency_error,
+            mean_exit_mach=None if flow is None else flow.mean_exit_mach,
+            mean_exit_mach_error=None if flow is None else flow.mean_exit_mach_error,
+            exit_samples=() if flow is None else flow.exit_samples,
+            exit_mach_axis=None if flow is None else flow.exit_mach_axis,
+            exit_mach_wall=None if flow is None else flow.exit_mach_wall,
+            minimum_total_pressure_ratio=None if flow is None else flow.minimum_total_pressure_ratio,
+            flow_note=note,
         ))
     return tuple(records)

@@ -14,8 +14,17 @@ heteroscedastic Mandel-Paule procedure [3]_ [4]_.
 
 The result is a statistical calibration of supplied data. It does not validate
 the propulsion model against hardware outside the calibrated operating
-condition, and it excludes the sampling uncertainty of the variance components
-and model-form discrepancy [5]_ [6]_.
+condition, and it excludes model-form discrepancy [5]_ [6]_.
+
+A new engine
+------------
+The variance components come from a few engines and are uncertain themselves, the
+more so the larger the measurement errors are. An interval for an engine that was
+not tested therefore averages over all variances that the data allow
+(:mod:`rocket_propulsion.propulsion.burns.prediction`) [7]_ [8]_. In synthetic campaigns with a
+known truth it never holds fewer new engines than it should
+(``scripts/calibration_coverage.py``). Two engines give no such interval: they
+show one difference, which says nothing about the spread of such differences.
 
 References
 ----------
@@ -34,6 +43,13 @@ References
        Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
 .. [6] NASA-STD-7009B, "Standard for Models and Simulations".
        https://standards.nasa.gov/standard/NASA/NASA-STD-7009
+.. [7] VIECHTBAUER-2007. W. Viechtbauer, "Confidence intervals for the amount of
+       heterogeneity in meta-analysis", Statistics in Medicine 26(1), 37-52, 2007,
+       https://doi.org/10.1002/sim.2514
+.. [8] NAGASHIMA-2019. K. Nagashima, H. Noma and T. A. Furukawa, "Prediction
+       intervals for random-effects meta-analysis: a confidence distribution
+       approach", Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+       https://doi.org/10.1177/0962280218773520
 """
 
 from __future__ import annotations
@@ -41,11 +57,13 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from enum import Enum
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from statistics import fmean
 
 from rocket_propulsion.core.errors import DomainError
 
+from .marginal_numerics import MAXIMUM_DEGREES, student_quantile
+from .prediction import Part, Value, as_student, further_group, further_value
 from .serialization import canonical_json_bytes
 from .uncertainty import (
     DistributionKind,
@@ -91,6 +109,84 @@ class CalibrationScope(str, Enum):
 
     POPULATION = "population"
     SAME_ENGINE = "same-engine"
+
+
+@dataclass(frozen=True, slots=True)
+class ScalePrediction:
+    """Interval for the scale of a burn that was not part of a calibration [1]_.
+
+    Attributes
+    ----------
+    scope : CalibrationScope
+        A new engine, or another burn of one of the calibrated engines.
+    coverage : float
+        Probability with which the interval is meant to hold the new value.
+    centre, lower, upper : float
+        Predicted scale and its interval. The lower end is not cut at zero.
+    standard_error : float
+        Scale of the Student's distribution that has this interval.
+    degrees_of_freedom : int
+        Its degrees of freedom, from the ratio of the interval to the one for 68 %. They are few when
+        the engines are few or the measurements uncertain.
+    not_included : tuple of str
+        What the interval leaves out.
+
+    References
+    ----------
+    .. [1] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+           https://doi.org/10.1177/0962280218773520
+    """
+
+    scope: CalibrationScope
+    coverage: float
+    centre: float
+    lower: float
+    upper: float
+    standard_error: float
+    degrees_of_freedom: int
+    not_included: tuple[str, ...]
+
+
+_NOT_INCLUDED = ("errors common to all measurements", "operating conditions other than the calibrated one",
+                 "discrepancy of the model that the scale corrects")
+#: Probability beyond each bound of a distribution that is handed to an ensemble.
+_CUT_PROBABILITY = 1.0e-3
+
+
+def enough_groups(groups: int, member: str) -> None:
+    """Refuse a prediction for a new engine or case after two of them, with the reason [1]_.
+
+    References
+    ----------
+    .. [1] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009, Sect. 5.4,
+           https://doi.org/10.1111/j.1467-985X.2008.00552.x
+    """
+    if groups < 3:
+        raise DomainError(f"Two {member}s show one difference. That does not tell how much a third {member} may "
+                          f"differ, so there is no interval for it. Calibrate with at least three {member}s.",
+                          code="too_few_groups", details={"groups": groups, "needed": 3})
+
+
+def predictive_factor(*, name: str, relative_scale: float, degrees_of_freedom: int, coverage_factor: float | None,
+                      uncertainty_class: UncertaintyClass, source: str, rationale: str) -> UncertainParameter:
+    """Factor around one with Student's distribution, for the ensemble layer [1]_.
+
+    It is cut where a probability of 0.001 lies beyond on each side, or ``coverage_factor`` scales from one if that is
+    given, and at zero. More than 1000 degrees of freedom count as 1000, which is wider.
+
+    References
+    ----------
+    .. [1] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009,
+           https://doi.org/10.1111/j.1467-985X.2008.00552.x
+    """
+    if coverage_factor is not None and (not isfinite(coverage_factor) or coverage_factor <= 0.0):
+        raise DomainError("Calibration coverage factor must be positive and finite.", field="coverage_factor")
+    degrees = min(degrees_of_freedom, MAXIMUM_DEGREES)
+    reach = student_quantile(1.0 - _CUT_PROBABILITY, degrees) if coverage_factor is None else coverage_factor
+    return UncertainParameter(
+        name=name, nominal=1.0, lower=max(1e-12, 1.0 - reach * relative_scale), upper=1.0 + reach * relative_scale,
+        distribution=DistributionKind.TRUNCATED_STUDENT_T, uncertainty_class=uncertainty_class, source=source,
+        rationale=rationale, standard_deviation=relative_scale, degrees_of_freedom=degrees)
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,39 +443,126 @@ class HotFireScaleCalibration:
 
         return hashlib.sha256(canonical_json_bytes(self)).hexdigest()
 
+    def predict(self, *, scope: CalibrationScope = CalibrationScope.POPULATION, coverage: float = 0.95,
+                engine_id: str | None = None, measurement_standard_uncertainty: float = 0.0) -> ScalePrediction:
+        """Interval for the scale of a further burn [1]_.
+
+        It is centred at the consensus, or at the mean of the engine for another burn of a calibrated one, and
+        has the stated probability under the distribution of
+        :func:`~rocket_propulsion.propulsion.burns.prediction.further_group` or
+        :func:`~rocket_propulsion.propulsion.burns.prediction.further_value`. These average over all variances
+        between engines and between burns that the data allow. Without measurement errors and with equal
+        engines the interval is that of Student's distribution.
+
+        Parameters
+        ----------
+        scope : CalibrationScope, optional
+            A new engine or another burn of a calibrated one.
+        coverage : float, optional
+            Probability of the interval, from 0.5 to 0.999.
+        engine_id : str, optional
+            The calibrated engine; needed for the scope ``same-engine`` only.
+        measurement_standard_uncertainty : float, optional
+            Of the new value, if the interval is to be compared with a measurement.
+
+        Returns
+        -------
+        ScalePrediction
+
+        Raises
+        ------
+        DomainError
+            ``too_few_groups`` for a new engine after two; otherwise for an invalid argument.
+
+        References
+        ----------
+        .. [1] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+               https://doi.org/10.1177/0962280218773520
+        """
+        if not isinstance(scope, CalibrationScope):
+            raise DomainError("Calibration scope must be a CalibrationScope value.")
+        if not isfinite(coverage) or not 0.5 <= coverage <= 0.999:
+            raise DomainError("Coverage must be from 0.5 to 0.999.", field="coverage")
+        if not isfinite(measurement_standard_uncertainty) or measurement_standard_uncertainty < 0.0:
+            raise DomainError("A standard uncertainty must be finite and nonnegative.",
+                              field="measurement_standard_uncertainty")
+        if scope is CalibrationScope.POPULATION:
+            if engine_id is not None:
+                raise DomainError("A new engine has no identifier of the calibration.", field="engine_id")
+            enough_groups(self.engine_count, "engine")
+            centre, parts = self.consensus_scale, further_group(self._values())
+        else:
+            number = next((k for k, item in enumerate(self.engine_summaries) if item.engine_id == engine_id), None)
+            if number is None:
+                raise DomainError("Name one of the calibrated engines.", field="engine_id",
+                                  details={"engines": [item.engine_id for item in self.engine_summaries]})
+            centre, parts = self.engine_summaries[number].mean_scale, further_value(self._values(), number)
+        error, degrees = as_student(parts, centre, coverage, measurement_standard_uncertainty**2)
+        reach = student_quantile(0.5 * (1.0 + coverage), degrees) * error
+        return ScalePrediction(scope, coverage, centre, centre - reach, centre + reach, error, degrees, _NOT_INCLUDED)
+
+    def residual_student(self, scope: CalibrationScope, *, known_consensus: bool = False) -> tuple[float, int]:
+        """Scale and degrees of freedom of the residual factor, before the division by the consensus [1]_.
+
+        ``known_consensus`` leaves out the uncertainty of the consensus, which a calibration over a field of conditions
+        hands over as a factor of its own.
+
+        References
+        ----------
+        .. [1] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+               https://doi.org/10.1177/0962280218773520
+        """
+        if not isinstance(scope, CalibrationScope):
+            raise DomainError("Calibration scope must be a CalibrationScope value.")
+        parts: tuple[Part, ...]
+        if scope is CalibrationScope.POPULATION:
+            enough_groups(self.engine_count, "engine")
+            centre, parts = self.consensus_scale, further_group(self._values(), known_consensus)
+        else:
+            number = min(range(self.engine_count), key=lambda k: self.engine_summaries[k].observation_count)
+            centre, parts = self.engine_summaries[number].mean_scale, further_value(self._values(), number)
+        return as_student(parts, centre, 0.95, least=2)
+
+    def _values(self) -> tuple[tuple[Value, ...], ...]:
+        """Measured scales of each engine with the variances of their measurement."""
+        return tuple(tuple((item.value, item.standard_uncertainty**2) for item in items)
+                     for _, items in _group_measurements(self.measurements))
+
     def residual_uncertain_parameter(
         self,
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> UncertainParameter:
         """Return a bounded residual scale for the conditional ensemble layer.
 
         Apply ``consensus_scale`` to the deterministic base artifact first. The
-        returned truncated-normal parameter is centered at one with relative
-        standard deviation ``r = sigma / mu``, where ``sigma**2`` is the residual
-        variance of ``scope`` [1]_, and bounds ``[max(1e-12, 1 - k r), 1 + k r]``
-        for coverage factor ``k`` [2]_. It represents remaining physical
-        variability and excludes the sampling uncertainty of the estimated mean
-        and variance components and model-form discrepancy.
+        returned factor is centered at one and has the Student's distribution of
+        :meth:`predict` for a coverage of 95 % [3]_: for the population that of a new
+        engine, for the same engine that of another burn of the engine with the
+        fewest burns [1]_. Until version 0.10 it was a
+        normal distribution cut at three standard deviations, which held 72 to
+        95 % of new engines where it should have held 95 %. Model-form
+        discrepancy is excluded.
 
         Parameters
         ----------
         scope : CalibrationScope, optional
             Population or same-engine residual variance.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            Half-width at which the distribution is cut, in units of ``r`` [2]_. By
+            default it is cut where 0.1 % of the probability lies beyond on each side.
 
         Returns
         -------
         UncertainParameter
-            Aleatory truncated-normal scale named ``parameter_name``.
+            Aleatory scale named ``parameter_name``.
 
         Raises
         ------
         DomainError
-            If ``coverage_factor`` or ``scope`` is invalid, or the selected
-            residual variance is zero.
+            ``too_few_groups`` for the population after two engines; if
+            ``coverage_factor`` or ``scope`` is invalid, or all values agree.
 
         References
         ----------
@@ -389,33 +572,18 @@ class HotFireScaleCalibration:
         .. [2] NIST TN 1297, "Guidelines for Evaluating and Expressing the Uncertainty
                of NIST Measurement Results", 1994.
                https://www.nist.gov/pml/nist-technical-note-1297
+        .. [3] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+               https://doi.org/10.1177/0962280218773520
         """
 
-        if not isfinite(coverage_factor) or coverage_factor <= 0.0:
-            raise DomainError("Calibration coverage factor must be positive and finite.")
-        if not isinstance(scope, CalibrationScope):
-            raise DomainError("Calibration scope must be a CalibrationScope value.")
-        variance = (
-            self.population_process_variance
-            if scope is CalibrationScope.POPULATION
-            else self.within_engine_process_variance
-        )
-        relative_standard_deviation = sqrt(variance) / self.consensus_scale
-        if relative_standard_deviation <= 0.0:
-            raise DomainError(
-                "Calibrated residual variance is zero; no stochastic parameter is needed."
-            )
-        lower = max(
-            1e-12,
-            1.0 - coverage_factor * relative_standard_deviation,
-        )
-        upper = 1.0 + coverage_factor * relative_standard_deviation
-        return UncertainParameter(
+        error, degrees = self.residual_student(scope)
+        if error <= 1.0e-10 * self.consensus_scale:
+            raise DomainError("All values agree, so the residual variance is zero; no stochastic parameter is needed.")
+        return predictive_factor(
             name=self.parameter_name,
-            nominal=1.0,
-            lower=lower,
-            upper=upper,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=error / self.consensus_scale,
+            degrees_of_freedom=degrees,
+            coverage_factor=coverage_factor,
             uncertainty_class=UncertaintyClass.ALEATORY,
             source=(
                 f"{self.source}; hot-fire calibration sha256={self.calibration_hash}"
@@ -425,7 +593,6 @@ class HotFireScaleCalibration:
                 f"correction scale {self.consensus_scale:.17g}; "
                 f"{self.rationale}"
             ),
-            standard_deviation=relative_standard_deviation,
         )
 
 
@@ -503,10 +670,10 @@ def _mandel_paule(
         weights = tuple(
             1.0 / (between_variance + value) for value in effective_variances
         )
-        consensus = sum(
+        consensus = fsum(
             weight * value for weight, value in zip(weights, means, strict=True)
-        ) / sum(weights)
-        equation = sum(
+        ) / fsum(weights)
+        equation = fsum(
             weight * (value - consensus) ** 2
             for weight, value in zip(weights, means, strict=True)
         )
@@ -528,7 +695,7 @@ def _mandel_paule(
 
     mean_of_means = fmean(means)
     high = max(
-        sum((value - mean_of_means) ** 2 for value in means) / target,
+        fsum((value - mean_of_means) ** 2 for value in means) / target,
         max(effective_variances),
     )
     _consensus, high_equation = evaluate(high)
@@ -689,13 +856,13 @@ def calibrate_hot_fire_scale(
     for engine_id, items in groups:
         count = len(items)
         mean = fmean(item.value for item in items)
-        sum_squares = sum((item.value - mean) ** 2 for item in items)
+        sum_squares = fsum((item.value - mean) ** 2 for item in items)
         sample_variance = sum_squares / (count - 1) if count > 1 else 0.0
         measurement_variance_of_mean = (
-            sum(item.standard_uncertainty**2 for item in items) / count**2
+            fsum(item.standard_uncertainty**2 for item in items) / count**2
         )
         within_sum_squares += sum_squares
-        measurement_within_sum_squares += (1.0 - 1.0 / count) * sum(
+        measurement_within_sum_squares += (1.0 - 1.0 / count) * fsum(
             item.standard_uncertainty**2 for item in items
         )
         raw_summaries.append(
@@ -741,7 +908,7 @@ def calibrate_hot_fire_scale(
     weights = tuple(
         1.0 / (between_variance + value) for value in effective_variances
     )
-    consensus_standard_uncertainty = sqrt(1.0 / sum(weights))
+    consensus_standard_uncertainty = sqrt(1.0 / fsum(weights))
     summaries = tuple(
         EngineCalibrationSummary(
             engine_id=item[0],

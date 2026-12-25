@@ -1,0 +1,1577 @@
+{
+ "schema_version": 1,
+ "source": {
+  "title": "Coefficients for Calculating Thermodynamic and Transport Properties of Individual Species, NASA TM-4513, October 1993",
+  "authors": "B. J. McBride, S. Gordon and M. A. Reno",
+  "url": "https://ntrs.nasa.gov/citations/19940013151",
+  "copy": "nasa_gas.yaml of Cantera 3.2.0",
+  "copy_sha256": "4de6199d65d2d3db782e30573720c723130953707336add59713b02d8667e4db",
+  "changes": "seven-term coefficients written as a3 to b2 of the nine-term form; heat of formation evaluated from the polynomial at 298.15 K; molar masses of the first data set"
+ },
+ "model": {
+  "name": "NASA five-term cp polynomial with two integration constants, written in nine-term form",
+  "coefficient_order": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "a7",
+   "b1",
+   "b2"
+  ],
+  "reference_pressure_pa": 100000
+ },
+ "species": [
+  {
+   "key": "H2",
+   "name": "H2",
+   "note": "",
+   "formula": {
+    "H": 2.0
+   },
+   "molecular_mass_g_mol": 2.01588,
+   "heat_of_formation_j_mol_298": 0.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.34433112,
+      0.00798052075,
+      -1.9478151e-05,
+      2.01572094e-08,
+      -7.37611761e-12,
+      -917.935173,
+      0.683010238
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.93286579,
+      0.000826607967,
+      -1.46402335e-07,
+      1.54100359e-11,
+      -6.88804432e-16,
+      -813.065597,
+      -1.02432887
+     ]
+    }
+   ]
+  },
+  {
+   "key": "O2",
+   "name": "O2",
+   "note": "",
+   "formula": {
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 31.9988,
+   "heat_of_formation_j_mol_298": 0.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.78245636,
+      -0.00299673415,
+      9.847302e-06,
+      -9.68129508e-09,
+      3.24372836e-12,
+      -1063.94356,
+      3.65767573
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.66096083,
+      0.000656365523,
+      -1.41149485e-07,
+      2.05797658e-11,
+      -1.29913248e-15,
+      -1215.97725,
+      3.41536184
+     ]
+    }
+   ]
+  },
+  {
+   "key": "H2O",
+   "name": "H2O",
+   "note": "",
+   "formula": {
+    "H": 2.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 18.01528,
+   "heat_of_formation_j_mol_298": -241826.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.19864056,
+      -0.0020364341,
+      6.52040211e-06,
+      -5.48797062e-09,
+      1.77197817e-12,
+      -30293.7267,
+      -0.849032208
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.67703787,
+      0.00297318329,
+      -7.7376969e-07,
+      9.44336689e-11,
+      -4.26900959e-15,
+      -29885.8938,
+      6.88255571
+     ]
+    }
+   ]
+  },
+  {
+   "key": "OH",
+   "name": "OH",
+   "note": "",
+   "formula": {
+    "O": 1.0,
+    "H": 1.0
+   },
+   "molecular_mass_g_mol": 17.00734,
+   "heat_of_formation_j_mol_298": 39347.1,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.99201543,
+      -0.00240131752,
+      4.61793841e-06,
+      -3.88113333e-09,
+      1.3641147e-12,
+      3615.08056,
+      -0.103925458
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.83864607,
+      0.00110725586,
+      -2.93914978e-07,
+      4.20524247e-11,
+      -2.42169092e-15,
+      3943.95852,
+      5.84452662
+     ]
+    }
+   ]
+  },
+  {
+   "key": "H",
+   "name": "H",
+   "note": "",
+   "formula": {
+    "H": 1.0
+   },
+   "molecular_mass_g_mol": 1.00794,
+   "heat_of_formation_j_mol_298": 217998.4,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      25473.6599,
+      -0.446682853
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.50000286,
+      -5.65334214e-09,
+      3.63251723e-12,
+      -9.1994972e-16,
+      7.95260746e-20,
+      25473.6589,
+      -0.446698494
+     ]
+    }
+   ]
+  },
+  {
+   "key": "O",
+   "name": "O",
+   "note": "",
+   "formula": {
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 15.9994,
+   "heat_of_formation_j_mol_298": 249175.1,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.1682671,
+      -0.00327931884,
+      6.64306396e-06,
+      -6.12806624e-09,
+      2.11265971e-12,
+      29122.2592,
+      2.05193346
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.54363697,
+      -2.73162486e-05,
+      -4.1902952e-09,
+      4.95481845e-12,
+      -4.79553694e-16,
+      29226.012,
+      4.92229457
+     ]
+    }
+   ]
+  },
+  {
+   "key": "N2",
+   "name": "N2",
+   "note": "",
+   "formula": {
+    "N": 2.0
+   },
+   "molecular_mass_g_mol": 28.0134,
+   "heat_of_formation_j_mol_298": 0.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.53100528,
+      -0.000123660987,
+      -5.02999437e-07,
+      2.43530612e-09,
+      -1.40881235e-12,
+      -1046.97628,
+      2.96747468
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.95257626,
+      0.00139690057,
+      -4.92631691e-07,
+      7.86010367e-11,
+      -4.60755321e-15,
+      -923.948645,
+      5.87189252
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CO",
+   "name": "CO",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 28.0101,
+   "heat_of_formation_j_mol_298": -110530.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.57953347,
+      -0.00061035368,
+      1.01681433e-06,
+      9.07005884e-10,
+      -9.04424499e-13,
+      -14344.086,
+      3.50840928
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.04848583,
+      0.00135172818,
+      -4.85794075e-07,
+      7.88536486e-11,
+      -4.69807489e-15,
+      -14266.1171,
+      6.0170979
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CO2",
+   "name": "CO2",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 44.0095,
+   "heat_of_formation_j_mol_298": -393510.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.35677352,
+      0.00898459677,
+      -7.12356269e-06,
+      2.45919022e-09,
+      -1.43699548e-13,
+      -48371.9697,
+      9.90105222
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.63659493,
+      0.00274131991,
+      -9.95828531e-07,
+      1.60373011e-10,
+      -9.16103468e-15,
+      -49024.9341,
+      -1.93534855
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CH4",
+   "name": "CH4",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "H": 4.0
+   },
+   "molecular_mass_g_mol": 16.04246,
+   "heat_of_formation_j_mol_298": -74600.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      5.14987613,
+      -0.0136709788,
+      4.91800599e-05,
+      -4.84743026e-08,
+      1.66693956e-11,
+      -10246.6476,
+      -4.64130376
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      1.63552643,
+      0.0100842795,
+      -3.36916254e-06,
+      5.34958667e-10,
+      -3.15518833e-14,
+      -10005.6455,
+      9.99313326
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HO2",
+   "name": "HO2",
+   "note": "",
+   "formula": {
+    "H": 1.0,
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 33.00674,
+   "heat_of_formation_j_mol_298": 12552.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.30179801,
+      -0.00474912051,
+      2.11582891e-05,
+      -2.42763894e-08,
+      9.29225124e-12,
+      294.80804,
+      3.71666245
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.17228728,
+      0.00188117647,
+      -3.46277408e-07,
+      1.94657853e-11,
+      1.76254294e-16,
+      61.8102964,
+      2.95767746
+     ]
+    }
+   ]
+  },
+  {
+   "key": "H2O2",
+   "name": "H2O2",
+   "note": "",
+   "formula": {
+    "H": 2.0,
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 34.01468,
+   "heat_of_formation_j_mol_298": -136310.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.27611269,
+      -0.000542822417,
+      1.67335701e-05,
+      -2.15770813e-08,
+      8.62454363e-12,
+      -17754.2989,
+      3.43505074
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.57333537,
+      0.0040498407,
+      -1.29479479e-06,
+      1.9728171e-10,
+      -1.13402846e-14,
+      -18054.8121,
+      0.704278488
+     ]
+    }
+   ]
+  },
+  {
+   "key": "O3",
+   "name": "O3",
+   "note": "",
+   "formula": {
+    "O": 3.0
+   },
+   "molecular_mass_g_mol": 47.9982,
+   "heat_of_formation_j_mol_298": 141800.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.40738221,
+      0.00205379063,
+      1.38486052e-05,
+      -2.23311542e-08,
+      9.76073226e-12,
+      15864.4979,
+      8.2824758
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      12.3302914,
+      -0.0119324783,
+      7.98741278e-06,
+      -1.77194552e-09,
+      1.26075824e-13,
+      12675.5831,
+      -40.8823374
+     ]
+    }
+   ]
+  },
+  {
+   "key": "N",
+   "name": "N",
+   "note": "",
+   "formula": {
+    "N": 1.0
+   },
+   "molecular_mass_g_mol": 14.0067,
+   "heat_of_formation_j_mol_298": 472680.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      56104.6378,
+      4.19390932
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.41594293,
+      0.0001748906,
+      -1.19023667e-07,
+      3.02262387e-11,
+      -2.0360979e-15,
+      56133.7748,
+      4.64960986
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NO",
+   "name": "NO",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 30.0061,
+   "heat_of_formation_j_mol_298": 91269.1,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.21859896,
+      -0.00463988124,
+      1.10443049e-05,
+      -9.34055507e-09,
+      2.80554874e-12,
+      9845.09964,
+      2.28061001
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.26071234,
+      0.00119101135,
+      -4.29122646e-07,
+      6.94481463e-11,
+      -4.03295681e-15,
+      9921.43132,
+      6.36900518
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NO2",
+   "name": "NO2",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 46.0055,
+   "heat_of_formation_j_mol_298": 34193.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.94403907,
+      -0.00158547444,
+      1.66578984e-05,
+      -2.04754478e-08,
+      7.83503265e-12,
+      2896.59865,
+      6.31196225
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.88474429,
+      0.00217241639,
+      -8.2807902e-07,
+      1.57477293e-10,
+      -1.05110549e-14,
+      2316.48462,
+      -0.117357075
+     ]
+    }
+   ]
+  },
+  {
+   "key": "N2O",
+   "name": "N2O",
+   "note": "",
+   "formula": {
+    "N": 2.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 44.0128,
+   "heat_of_formation_j_mol_298": 81600.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.2571686,
+      0.0113046338,
+      -1.3671035e-05,
+      9.68162098e-09,
+      -2.93055583e-12,
+      8741.77146,
+      10.7579154
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.82318873,
+      0.00262685279,
+      -9.58426058e-07,
+      1.59991296e-10,
+      -9.77416939e-15,
+      8073.35662,
+      -2.202366
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NH",
+   "name": "NH",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "H": 1.0
+   },
+   "molecular_mass_g_mol": 15.01464,
+   "heat_of_formation_j_mol_298": 357032.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.49295037,
+      0.000311795722,
+      -1.48906628e-06,
+      2.48167403e-09,
+      -1.03570916e-12,
+      41894.294,
+      1.84834974
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.78372645,
+      0.00132985886,
+      -4.24785565e-07,
+      7.83494425e-11,
+      -5.50451298e-15,
+      42134.5163,
+      5.74084857
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NH2",
+   "name": "NH2",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "H": 2.0
+   },
+   "molecular_mass_g_mol": 16.02258,
+   "heat_of_formation_j_mol_298": 189134.7,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.20556857,
+      -0.00213561363,
+      7.26851301e-06,
+      -5.93069876e-09,
+      1.80690978e-12,
+      21535.2231,
+      -0.14666277
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.84768992,
+      0.00314280035,
+      -8.98641458e-07,
+      1.30318284e-10,
+      -7.48812926e-15,
+      21823.9049,
+      6.47165433
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NH3",
+   "name": "NH3",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "H": 3.0
+   },
+   "molecular_mass_g_mol": 17.03052,
+   "heat_of_formation_j_mol_298": -45940.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.30177808,
+      -0.0047712733,
+      2.19341619e-05,
+      -2.29856489e-08,
+      8.28992268e-12,
+      -6748.06394,
+      -0.690644393
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.71709692,
+      0.00556856338,
+      -1.76886396e-06,
+      2.6741726e-10,
+      -1.52731419e-14,
+      -6584.51989,
+      6.09289837
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HNO",
+   "name": "HNO",
+   "note": "",
+   "formula": {
+    "H": 1.0,
+    "N": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 31.01404,
+   "heat_of_formation_j_mol_298": 102032.7,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.53525882,
+      -0.0056854691,
+      1.85199976e-05,
+      -1.71883674e-08,
+      5.5583309e-12,
+      11039.8805,
+      1.74314734
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.16554762,
+      0.00300005132,
+      -3.94350282e-07,
+      -3.85787491e-11,
+      7.08091931e-15,
+      11194.4169,
+      7.64764695
+     ]
+    }
+   ]
+  },
+  {
+   "key": "N2H2",
+   "name": "N2H2",
+   "note": "",
+   "formula": {
+    "N": 2.0,
+    "H": 2.0
+   },
+   "molecular_mass_g_mol": 30.02928,
+   "heat_of_formation_j_mol_298": 211860.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.91066016,
+      -0.0107791866,
+      3.86516441e-05,
+      -3.86501628e-08,
+      1.348521e-11,
+      24224.2727,
+      0.0910279703
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      1.31115086,
+      0.00900187272,
+      -3.14911866e-06,
+      4.8144969e-10,
+      -2.71897983e-14,
+      24786.4167,
+      16.4091085
+     ]
+    }
+   ]
+  },
+  {
+   "key": "C",
+   "name": "C",
+   "note": "",
+   "formula": {
+    "C": 1.0
+   },
+   "molecular_mass_g_mol": 12.0107,
+   "heat_of_formation_j_mol_298": 716680.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.55423955,
+      -0.000321537724,
+      7.33792245e-07,
+      -7.32234889e-10,
+      2.66521446e-13,
+      85443.8832,
+      4.53130848
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.60558298,
+      -0.000195934335,
+      1.06737219e-07,
+      -1.6423939e-11,
+      8.18705752e-16,
+      85412.9443,
+      4.19238681
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CH",
+   "name": "CH",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "H": 1.0
+   },
+   "molecular_mass_g_mol": 13.01864,
+   "heat_of_formation_j_mol_298": 597338.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.48981665,
+      0.000323835541,
+      -1.68899065e-06,
+      3.16217327e-09,
+      -1.40609067e-12,
+      70797.2934,
+      2.08401108
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.52090627,
+      0.00176537235,
+      -4.61475705e-07,
+      5.92885472e-11,
+      -3.34731962e-15,
+      71131.4363,
+      7.40532163
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CH2",
+   "name": "CH2",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "H": 2.0
+   },
+   "molecular_mass_g_mol": 14.02658,
+   "heat_of_formation_j_mol_298": 388800.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.74484879,
+      0.00117960823,
+      1.94502264e-06,
+      -2.52932506e-09,
+      1.12447631e-12,
+      45579.9523,
+      1.62850125
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.77723166,
+      0.00383663476,
+      -1.3485322e-06,
+      2.11641255e-10,
+      -1.23445662e-14,
+      45859.0304,
+      6.67286429
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CH3",
+   "name": "CH3",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "H": 3.0
+   },
+   "molecular_mass_g_mol": 15.03452,
+   "heat_of_formation_j_mol_298": 146900.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.6735904,
+      0.00201095175,
+      5.73021856e-06,
+      -6.87117425e-09,
+      2.54385734e-12,
+      16444.9988,
+      1.60456433
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.96866033,
+      0.00580717546,
+      -1.97778534e-06,
+      3.07278752e-10,
+      -1.78853897e-14,
+      16538.8869,
+      4.77944503
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HCO",
+   "name": "HCO",
+   "note": "",
+   "formula": {
+    "H": 1.0,
+    "C": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 29.01804,
+   "heat_of_formation_j_mol_298": 42000.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.22118584,
+      -0.00324392532,
+      1.37799446e-05,
+      -1.33144093e-08,
+      4.33768865e-12,
+      3839.56496,
+      3.39437243
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.64896209,
+      0.00308090819,
+      -1.12429876e-06,
+      1.86308085e-10,
+      -1.13951828e-14,
+      3712.09048,
+      5.06147406
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HCHO,formaldehy",
+   "name": "HCHO,formaldehy",
+   "note": "",
+   "formula": {
+    "H": 2.0,
+    "C": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 30.02598,
+   "heat_of_formation_j_mol_298": -108580.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.79372315,
+      -0.00990833369,
+      3.73220008e-05,
+      -3.79285261e-08,
+      1.31772652e-11,
+      -14308.9567,
+      0.6028129
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.16952654,
+      0.00619320583,
+      -2.25056377e-06,
+      3.6597568e-10,
+      -2.2014947e-14,
+      -14478.4444,
+      6.04209449
+     ]
+    }
+   ]
+  },
+  {
+   "key": "COOH",
+   "name": "COOH",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "O": 2.0,
+    "H": 1.0
+   },
+   "molecular_mass_g_mol": 45.01744,
+   "heat_of_formation_j_mol_298": -213000.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.92207915,
+      0.0076245382,
+      3.29884683e-06,
+      -1.07135249e-08,
+      5.11587309e-12,
+      -26838.3588,
+      11.2925989
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      5.39206247,
+      0.00411221305,
+      -1.48194817e-06,
+      2.39875278e-10,
+      -1.43902965e-14,
+      -27670.8786,
+      -2.23528631
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HCOOH",
+   "name": "HCOOH",
+   "note": "",
+   "formula": {
+    "H": 2.0,
+    "C": 1.0,
+    "O": 2.0
+   },
+   "molecular_mass_g_mol": 46.02538,
+   "heat_of_formation_j_mol_298": -378570.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.23262453,
+      0.00281129582,
+      2.44034975e-05,
+      -3.17501066e-08,
+      1.2063166e-11,
+      -46778.5606,
+      9.86205647
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      5.69579404,
+      0.00772237361,
+      -3.18037808e-06,
+      5.57949466e-10,
+      -3.52618226e-14,
+      -48159.9723,
+      -6.0168008
+     ]
+    }
+   ]
+  },
+  {
+   "key": "C2H2,acetylene",
+   "name": "C2H2,acetylene",
+   "note": "",
+   "formula": {
+    "C": 2.0,
+    "H": 2.0
+   },
+   "molecular_mass_g_mol": 26.03728,
+   "heat_of_formation_j_mol_298": 228200.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      0.808681094,
+      0.0233615629,
+      -3.55171815e-05,
+      2.80152437e-08,
+      -8.50072974e-12,
+      26428.9807,
+      13.9397051
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      4.65878504,
+      0.00488396547,
+      -1.60828775e-06,
+      2.46974226e-10,
+      -1.3860568e-14,
+      25759.4044,
+      -3.99834772
+     ]
+    }
+   ]
+  },
+  {
+   "key": "C2H4",
+   "name": "C2H4",
+   "note": "",
+   "formula": {
+    "C": 2.0,
+    "H": 4.0
+   },
+   "molecular_mass_g_mol": 28.05316,
+   "heat_of_formation_j_mol_298": 52500.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.95920148,
+      -0.00757052247,
+      5.70990292e-05,
+      -6.91588753e-08,
+      2.69884373e-11,
+      5089.77593,
+      4.09733096
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.99182761,
+      0.010483391,
+      -3.71721385e-06,
+      5.94628514e-10,
+      -3.53630526e-14,
+      4268.65819,
+      -0.269052151
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HCN",
+   "name": "HCN",
+   "note": "",
+   "formula": {
+    "H": 1.0,
+    "C": 1.0,
+    "N": 1.0
+   },
+   "molecular_mass_g_mol": 27.02534,
+   "heat_of_formation_j_mol_298": 135000.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.25901123,
+      0.0100510591,
+      -1.33514911e-05,
+      1.00920882e-08,
+      -3.00882048e-12,
+      15215.8495,
+      8.9163459
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.80231733,
+      0.00314630009,
+      -1.06315698e-06,
+      1.66185395e-10,
+      -9.79891789e-15,
+      14910.4829,
+      1.57503584
+     ]
+    }
+   ]
+  },
+  {
+   "key": "CN",
+   "name": "CN",
+   "note": "",
+   "formula": {
+    "C": 1.0,
+    "N": 1.0
+   },
+   "molecular_mass_g_mol": 26.0174,
+   "heat_of_formation_j_mol_298": 440283.4,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.61293502,
+      -0.000955513275,
+      2.14429765e-06,
+      -3.1516327e-10,
+      -4.64303546e-13,
+      51900.7958,
+      3.98049947
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      3.74818333,
+      3.91753271e-05,
+      2.99702996e-07,
+      -6.92704532e-11,
+      4.46137691e-15,
+      51727.8419,
+      2.77469044
+     ]
+    }
+   ]
+  },
+  {
+   "key": "HNCO",
+   "name": "HNCO",
+   "note": "",
+   "formula": {
+    "H": 1.0,
+    "N": 1.0,
+    "C": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 43.02474,
+   "heat_of_formation_j_mol_298": -101700.0,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.24322454,
+      0.014498638,
+      -1.52609054e-05,
+      8.36364453e-09,
+      -1.72191967e-12,
+      -13425.7512,
+      12.1565469
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      5.29404664,
+      0.0040303965,
+      -1.41290348e-06,
+      2.24428234e-10,
+      -1.3285938e-14,
+      -14165.3759,
+      -3.0876313
+     ]
+    }
+   ]
+  },
+  {
+   "key": "NCO",
+   "name": "NCO",
+   "note": "",
+   "formula": {
+    "N": 1.0,
+    "C": 1.0,
+    "O": 1.0
+   },
+   "molecular_mass_g_mol": 42.0168,
+   "heat_of_formation_j_mol_298": 177466.3,
+   "intervals": [
+    {
+     "minimum_temperature_k": 200.0,
+     "maximum_temperature_k": 1000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      2.75452392,
+      0.00923008037,
+      -9.28006629e-06,
+      5.62521381e-09,
+      -1.61200144e-12,
+      20184.2954,
+      9.85368773
+     ]
+    },
+    {
+     "minimum_temperature_k": 1000.0,
+     "maximum_temperature_k": 6000.0,
+     "coefficients": [
+      0.0,
+      0.0,
+      5.15255717,
+      0.00230945594,
+      -8.83699519e-07,
+      1.48525346e-10,
+      -9.08857905e-15,
+      19496.375,
+      -2.5640635
+     ]
+    }
+   ]
+  }
+ ]
+}

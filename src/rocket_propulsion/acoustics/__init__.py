@@ -12,8 +12,11 @@
   the propellant is still burning.
 * :mod:`.chamber_modes`: frequencies, growth rates, energy budgets and neutral
   curves of the complete chamber.
+* :mod:`.sensitivity`: derivatives of modes and of the smallest interaction index.
 * :mod:`.contour_roots`: counting and locating the zeros of an analytic
   function, so that a list of modes is complete.
+* :mod:`.certify`, :mod:`.certify_index`: proof of a list of modes and of the smallest
+  interaction index; not imported here, because they need ``python-flint``.
 * :mod:`.limit_cycle`: amplitude of an unstable longitudinal mode.
 
 The derivations, checks and limits are in ``docs/ACOUSTIC_STABILITY.md``.
@@ -27,6 +30,7 @@ from . import (
     gas_profile,
     limit_cycle,
     nozzle_admittance,
+    sensitivity,
     transfer_function,
     vaporization_response,
 )
@@ -39,6 +43,7 @@ __all__ = [
     "gas_profile",
     "limit_cycle",
     "nozzle_admittance",
+    "sensitivity",
     "transfer_function",
     "vaporization_response",
 ]

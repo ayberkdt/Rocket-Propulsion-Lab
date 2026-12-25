@@ -8,6 +8,7 @@ from functools import lru_cache
 from itertools import combinations
 from math import exp, fsum, isfinite, lcm, log
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 
 from .mixtures import REFERENCE_PRESSURE_PA
@@ -21,32 +22,10 @@ _LOG_REFERENCE_PRESSURE = log(REFERENCE_PRESSURE_PA)
 
 def solve_dense(matrix: tuple[tuple[float, ...], ...], rhs: tuple[float, ...]) -> tuple[float, ...]:
     """Small dense system with scaled partial pivoting."""
-
-    rows = [list(row) + [value] for row, value in zip(matrix, rhs, strict=True)]
-    scales = [max(map(abs, row)) for row in matrix]
-    if not all(scales):
-        raise ConvergenceError(
-            "Equilibrium Jacobian has a zero row.", code="equilibrium_singular_jacobian"
-        )
-    size = len(rhs)
-    for index in range(size):
-        pivot = max(range(index, size), key=lambda j: abs(rows[j][index]) / scales[j])
-        if abs(rows[pivot][index]) <= 3.0e-15 * scales[pivot]:
-            raise ConvergenceError(
-                "Equilibrium Jacobian lost rank.", code="equilibrium_singular_jacobian"
-            )
-        rows[index], rows[pivot] = rows[pivot], rows[index]
-        scales[index], scales[pivot] = scales[pivot], scales[index]
-        for j in range(index + 1, size):
-            factor = rows[j][index] / rows[index][index]
-            for k in range(index + 1, size + 1):
-                rows[j][k] -= factor * rows[index][k]
-    solution = [0.0] * size
-    for i in reversed(range(size)):
-        solution[i] = (
-            rows[i][-1] - fsum(rows[i][j] * solution[j] for j in range(i + 1, size))
-        ) / rows[i][i]
-    return tuple(solution)
+    factors = linalg.factor(matrix, singular=3.0e-15, scaled=True)
+    if factors is None:
+        raise ConvergenceError("Equilibrium Jacobian lost rank.", code="equilibrium_singular_jacobian")
+    return tuple(factors.solve(rhs))
 
 
 def _rref(rows: list[list[Fraction]], columns: int) -> tuple[int, ...]:

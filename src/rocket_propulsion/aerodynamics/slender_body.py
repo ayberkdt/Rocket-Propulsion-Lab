@@ -42,7 +42,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import atan, cos, isfinite, pi, radians, sin, sqrt
+from math import atan, cos, fsum, isfinite, pi, radians, sin, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -395,7 +395,7 @@ class AxisymmetricBody:
         .. [1] BARROWMAN-1967. J. S. Barrowman, thesis, 1967, NTRS 20010047838.
         """
 
-        return sum(segment.length_m for segment in self.segments)
+        return fsum(segment.length_m for segment in self.segments)
 
     def _locate(self, x_m: float) -> tuple[BodySegment, float]:
         """Return the segment containing ``x_m`` and the local coordinate.
@@ -515,15 +515,15 @@ def body_geometry(body: AxisymmetricBody) -> BodyGeometry:
     for segment in body.segments:
         pieces.append(_segment_geometry(segment, start))
         start += segment.length_m
-    planform = sum(piece.planform_area_m2 for piece in pieces)
+    planform = fsum(piece.planform_area_m2 for piece in pieces)
     max_radius = max(max(seg.fore_radius_m, seg.aft_radius_m) for seg in body.segments)
     return BodyGeometry(
         length_m=start,
         base_area_m2=pieces[-1].aft_area_m2,
-        volume_m3=sum(piece.volume_m3 for piece in pieces),
+        volume_m3=fsum(piece.volume_m3 for piece in pieces),
         planform_area_m2=planform,
-        planform_centroid_m=sum(piece.planform_moment_m3 for piece in pieces) / planform,
-        wetted_area_m2=sum(piece.wetted_area_m2 for piece in pieces),
+        planform_centroid_m=fsum(piece.planform_moment_m3 for piece in pieces) / planform,
+        wetted_area_m2=fsum(piece.wetted_area_m2 for piece in pieces),
         fineness_ratio=start / (2.0 * max_radius),
         segments=tuple(pieces),
     )

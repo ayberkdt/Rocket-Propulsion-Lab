@@ -245,7 +245,7 @@ def _sum_of_lags(weights: Sequence[float], angle: complex) -> complex:
 def _standard_error(rows: Sequence[Sequence[float]], step: float, s: complex) -> float:
     lags = [cmath.exp(-s * step * k) for k in range(len(rows))]
     real, imaginary = [value.real for value in lags], [value.imag for value in lags]
-    return sqrt(fsum(sum(map(mul, row, real)) ** 2 + sum(map(mul, row, imaginary)) ** 2 for row in rows))
+    return sqrt(fsum(fsum(map(mul, row, real)) ** 2 + fsum(map(mul, row, imaginary)) ** 2 for row in rows))
 
 
 def _cross_validated(frequencies: Sequence[float], values: Sequence[complex], step: float, count: int,
@@ -288,18 +288,18 @@ def _penalized(diagonals: Sequence[float], right: Sequence[float], square: float
     for i in range(size):
         row: list[float] = []
         for j in range(i):
-            row.append((diagonals[i - j] - sum(map(mul, row, factor[j]))) / factor[j][j])
-        pivot = diagonals[0] + terms[i] - sum(map(mul, row, row))
+            row.append((diagonals[i - j] - fsum(map(mul, row, factor[j]))) / factor[j][j])
+        pivot = diagonals[0] + terms[i] - fsum(map(mul, row, row))
         if pivot <= 0.0:
             return None
         pivot = sqrt(pivot)
         for j, column in enumerate(columns):
-            column.append(-sum(map(mul, row[j:], column)) / pivot)
+            column.append(-fsum(map(mul, row[j:], column)) / pivot)
         columns.append([1.0 / pivot])
         factor.append([*row, pivot])
-    reduced = [sum(columns[j][i - j] * right[j] for j in range(i + 1)) for i in range(size)]
-    weights = [sum(map(mul, columns[j], reduced[j:])) for j in range(size)]
-    parameters = size - fsum(term * sum(map(mul, column, column)) for term, column in zip(terms, columns))
+    reduced = [fsum(columns[j][i - j] * right[j] for j in range(i + 1)) for i in range(size)]
+    weights = [fsum(map(mul, columns[j], reduced[j:])) for j in range(size)]
+    parameters = size - fsum(term * fsum(map(mul, column, column)) for term, column in zip(terms, columns))
     free = 1.0 - _PARAMETER_WEIGHT * parameters / equations
     if free < 0.05:
         return None

@@ -26,6 +26,9 @@ condition: nothing travels upstream through the throat. The system is
 integrated from the throat to the entrance with three-stage Gauss
 collocation (order six), whose nodes never fall on the singular point.
 
+The number of steps grows with ``|s| L_nozzle/c`` above 10, so that a short
+wave gets as many of them as a long one.
+
 Accuracy (``tests/test_nozzle_admittance.py``): the compact limit
 ``M (gamma - 1)/2`` to 1e-10; the exact hypergeometric solution of the nozzle
 with linear steady velocity [4]_ [5]_ to 1e-7; an independent
@@ -61,10 +64,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import pairwise
-from math import atan, cos, isfinite, log1p, pi, radians, sin, sqrt, tan
+from math import atan, ceil, cos, isfinite, log1p, pi, radians, sin, sqrt, tan
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard, real_tuple
 
 from ._checks import counting, laplace, nonnegative, positive
@@ -77,21 +80,7 @@ __all__ = [
     "conical_convergent",
 ]
 
-NOZZLE_ADMITTANCE_METADATA = ModelMetadata(
-    model="irrotational admittance of a choked converging nozzle", version="1.0",
-    assumptions=(
-        "Linear homentropic irrotational perturbations of a one-dimensional steady perfect-gas flow",
-        "Regular solution at the sonic throat; nothing travels upstream through it",
-        "Transverse mode shape carried on the local wall radius",
-        "No entropy or vorticity waves arrive from the chamber",
-    ),
-    units={"specific_admittance": "1", "frequency": "Hz", "length": "m", "growth_rate": "1/s"},
-    validity=(ValidityRange("contraction_ratio", 1.0, None, "1", inclusive_minimum=False),
-              ValidityRange("half_angle_deg", 0.0, 90.0, "deg", inclusive_minimum=False,
-                            inclusive_maximum=False)),
-    references=("NASA-CR-121129-BELL-ZINN-1973", "NASA-TECH-BRIEF-B73-10233",
-                "CROCCO-SIRIGNANO-1967"),
-)
+NOZZLE_ADMITTANCE_METADATA = model_metadata("acoustics-nozzle-admittance")
 
 _ROOT15 = sqrt(15.0)
 #: Nodes of three-stage Gauss-Legendre collocation (Hairer, Norsett and Wanner, Table II.7.4).
@@ -103,6 +92,8 @@ _C = ((5.0, -4.0 + 4.0 * _ROOT15 / 3.0, 5.0 - 4.0 * _ROOT15 / 3.0),
       (-2.5 - 5.0 * _ROOT15 / 6.0, 2.0, -2.5 + 5.0 * _ROOT15 / 6.0),
       (5.0 + 4.0 * _ROOT15 / 3.0, -4.0 - 4.0 * _ROOT15 / 3.0, 5.0))
 _G = (6.0, -3.0, 6.0)
+#: Values of ``|s| L_nozzle/c``: up to the first the chosen number of steps is used, more in proportion up to the second.
+USUAL_REACH, LARGEST_REACH = 10.0, 400.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -334,8 +325,9 @@ class SupercriticalNozzle:
         Least number of collocation steps on each analytic piece of the wall (4
         to 400); more are placed where a long cone follows a short throat arc.
         Ten gave a relative error of ``1 + |y|`` below 1e-4, median 7e-8, over
-        400 random nozzles with ``|s| L_nozzle/c`` up to 10;
-        :meth:`refinement_error` measures it for one case.
+        400 random nozzles with ``|s| L_nozzle/c`` up to 10. Above 10 the number
+        grows in proportion, up to 400 at ``|s| L_nozzle/c = 400``.
+        :meth:`refinement_error` measures the error for one case.
     mach_number : float
         Mach number at the entrance.
     throat_velocity_gradient_s : float
@@ -355,6 +347,7 @@ class SupercriticalNozzle:
     throat_velocity_gradient_s: float = field(init=False)
     _throat_sound_speed: float = field(init=False, repr=False)
     _stations: tuple[tuple[float, ...], ...] = field(init=False, repr=False, compare=False)
+    _finer: dict[int, tuple[tuple[float, ...], ...]] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.contour, ConvergentContour):
@@ -375,6 +368,13 @@ class SupercriticalNozzle:
         object.__setattr__(self, "_throat_sound_speed", throat)
         object.__setattr__(self, "throat_velocity_gradient_s", throat * sqrt(
             2.0 / ((gamma + 1.0) * wall.throat_radius_m * wall.throat_curvature_radius_m)))
+        object.__setattr__(self, "_stations", self._placed(steps))
+        object.__setattr__(self, "_finer", {})
+
+    def _placed(self, steps: int) -> tuple[tuple[float, ...], ...]:
+        """Coefficients at the nodes of all steps, with at least ``steps`` of them on each piece of the wall."""
+        gamma, wall, half = self.gamma, self.contour, 0.5 * (self.gamma - 1.0)
+        stagnation = self.chamber_sound_speed_m_s * sqrt(1.0 + half * self.mach_number * self.mach_number)
         stations = []
         for start, end in pairwise(wall.breakpoints_m):
             for origin, step in _graded_steps(start, end, steps):
@@ -390,7 +390,20 @@ class SupercriticalNozzle:
                     nodes += [step * velocity / (speed * speed * beta), step * velocity / beta,
                               step / (speed * speed * beta * velocity), step / (velocity * radius * radius)]
                 stations.append(tuple(nodes))
-        object.__setattr__(self, "_stations", tuple(stations))
+        return tuple(stations)
+
+    def _steps_for(self, s: complex) -> tuple[tuple[float, ...], ...]:
+        """As many steps as the waves need: the usual ones up to ``|s| L_nozzle/c = 10``, more in proportion above."""
+        reach = abs(s) * self.contour.length_m / self.chamber_sound_speed_m_s
+        if reach <= USUAL_REACH:
+            return self._stations
+        steps = ceil(reach / USUAL_REACH) * self.steps_per_piece
+        if reach > LARGEST_REACH:
+            raise DomainError("The frequency is too high for the integration through the nozzle.", field="s",
+                              code="nozzle_frequency_limit", details={"s_length_over_sound_speed": reach, "largest": LARGEST_REACH})
+        if steps not in self._finer:
+            self._finer[steps] = self._placed(steps)
+        return self._finer[steps]
 
     @property
     def minimum_growth_rate_s(self) -> float:
@@ -441,7 +454,7 @@ class SupercriticalNozzle:
         square, transverse = s * s, eigenvalue * eigenvalue
         phi = 1.0 + 0.0j
         flow = -s / (self._throat_sound_speed * self._throat_sound_speed)
-        for p1, b1, u1, v1, p2, b2, u2, v2, p3, b3, u3, v3 in self._stations:
+        for p1, b1, u1, v1, p2, b2, u2, v2, p3, b3, u3, v3 in self._steps_for(s):
             a1, a2, a3 = c11 + p1 * s, c22 + p2 * s, c33 + p3 * s
             d1, d2, d3 = u1 * square + v1 * transverse, u2 * square + v2 * transverse, u3 * square + v3 * transverse
             # First block [[a1, b1], [d1, a1]] and its inverse [[f, g], [h, f]].

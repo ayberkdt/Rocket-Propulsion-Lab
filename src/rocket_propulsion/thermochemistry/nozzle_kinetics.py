@@ -47,13 +47,15 @@ References
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import exp, isfinite, log, pi, radians, sqrt, tan
-from typing import Literal
+from math import exp, fsum, isfinite, log, pi, radians, sqrt, tan
+from typing import Any, Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import numeric_range_guard
 
@@ -64,9 +66,9 @@ from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _R
 from .species import get_reactant
 
-_SQRT_EPS = 1.4901161193847656e-08
 _MINIMUM_TEMPERATURE_K = 300.0
 _SONIC_CLAMP_RELATIVE = 1.0e-4
+_PROFILE_STATIONS = 41
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,7 +202,13 @@ class NozzleKineticsResult:
     vacuum_specific_impulse_s : float
         ``(V_e + p_e A_e/mdot)/g0``.
     stations : tuple of NozzleStation
-        Accepted integration points from the start to the exit.
+        Accepted integration points from the start to the exit. The step
+        control places them, so they move a little with the tolerance and with
+        the rounding of the machine.
+    profile : tuple of NozzleStation
+        The same solution at fixed area ratios, 41 in even steps of their
+        logarithm from ``start_area_ratio`` to the exit; use it to compare
+        two runs.
     mass_flow_iterations : int
         Subsonic marches used to find the choking mass flow (``0`` in the
         ``"equilibrium_throat"`` mode).
@@ -224,6 +232,7 @@ class NozzleKineticsResult:
     exit: NozzleStation
     vacuum_specific_impulse_s: float
     stations: tuple[NozzleStation, ...]
+    profile: tuple[NozzleStation, ...]
     mass_flow_iterations: int
     accepted_steps: int
     maximum_element_residual: float
@@ -345,18 +354,18 @@ class _Expansion:
 
     # -- fixed-composition thermodynamics -----------------------------------
     def _mixture(self, sigma):
-        total = sum(sigma)
+        total = fsum(sigma)
         if not total > 0.0:
             raise DomainError("Mixture has no moles.", code="nozzle_invalid_state")
         log_x = tuple(log(value / total) if value > 0.0 else -690.0 for value in sigma)
-        mixing = sum(value * lx for value, lx in zip(sigma, log_x, strict=True) if value > 0.0)
+        mixing = fsum(value * lx for value, lx in zip(sigma, log_x, strict=True) if value > 0.0)
         return total, log_x, mixing
 
     def _evaluate(self, temperature, sigma, total, mixing, entropy):
         cp_r, h_rt, s_r = self.compiled.thermo(temperature)
-        enthalpy = _R * temperature * sum(s * h for s, h in zip(sigma, h_rt, strict=True))
-        cp = _R * sum(s * c for s, c in zip(sigma, cp_r, strict=True))
-        standard = _R * (sum(s * e for s, e in zip(sigma, s_r, strict=True)) - mixing)
+        enthalpy = _R * temperature * fsum(s * h for s, h in zip(sigma, h_rt, strict=True))
+        cp = _R * fsum(s * c for s, c in zip(sigma, cp_r, strict=True))
+        standard = _R * (fsum(s * e for s, e in zip(sigma, s_r, strict=True)) - mixing)
         log_p = (standard - entropy) / (_R * total)
         v2 = 2.0 * (self.h0 - enthalpy)
         gas_constant = _R * total
@@ -498,7 +507,7 @@ class _Expansion:
         log_pressure = log(state.pressure_pa / REFERENCE_PRESSURE_PA)
         potential = [h - s + lx + log_pressure for h, s, lx in
                      zip(state.h_rt, state.s_r, state.log_mole_fractions, strict=True)]
-        dentropy = -_R * sum(m * d for m, d in zip(potential, dsigma, strict=True))
+        dentropy = -_R * fsum(m * d for m, d in zip(potential, dsigma, strict=True))
         return dsigma + [dentropy], state
 
     def jacobian(self, sigma, entropy, flux, branch, clamp=False):
@@ -515,10 +524,10 @@ class _Expansion:
             return [[0.0] * n for _ in range(n)]
         state = self.closure(sigma, entropy, flux, branch, clamp=clamp)
         temperature, density = state.temperature_k, state.density_kg_m3
-        total = sum(sigma)
+        total = fsum(sigma)
         gas_constant = _R * total
         cp_r, h_rt, s_r = self.compiled.thermo(temperature)
-        cp = _R * sum(sg * c for sg, c in zip(sigma, cp_r, strict=True))
+        cp = _R * fsum(sg * c for sg, c in zip(sigma, cp_r, strict=True))
         v2 = state.velocity_m_s ** 2
         log_p = log(state.pressure_pa / REFERENCE_PRESSURE_PA)
         log_x = state.log_mole_fractions
@@ -552,7 +561,7 @@ class _Expansion:
         dc_dq = [[concentrations[k] * dlnrho_dq[q] for q in range(n)] for k in range(size)]
         for k in range(size):
             dc_dq[k][k] += density
-        domega_dq = [[sum(jac_c[i][k] * dc_dq[k][q] for k in range(size))
+        domega_dq = [[fsum(jac_c[i][k] * dc_dq[k][q] for k in range(size))
                       + domega_dt[i] * dt_dq[q] for q in range(n)] for i in range(size)]
         matrix = [[value / flux for value in row] for row in domega_dq]
         potential = [h_rt[k] - s_r[k] + log_x[k] + log_p for k in range(size)]
@@ -574,7 +583,7 @@ class _Expansion:
     def station(self, x_m, area_ratio, y, flux, branch, clamp=False):
         sigma = y[:self.size]
         state = self.closure(sigma, y[self.size], flux, branch, clamp=clamp)
-        total = sum(sigma)
+        total = fsum(sigma)
         return NozzleStation(
             x_m=x_m, area_ratio=area_ratio, temperature_k=state.temperature_k,
             pressure_pa=state.pressure_pa, density_kg_m3=state.density_kg_m3,
@@ -587,31 +596,27 @@ class _Expansion:
     def element_residual(self, sigma):
         worst = 0.0
         for row in self.element_matrix:
-            reference = sum(a * s for a, s in zip(row, self.sigma0, strict=True))
-            current = sum(a * s for a, s in zip(row, sigma, strict=True))
+            reference = fsum(a * s for a, s in zip(row, self.sigma0, strict=True))
+            current = fsum(a * s for a, s in zip(row, sigma, strict=True))
             if reference > 0.0:
                 worst = max(worst, abs(current - reference) / reference)
         return worst
 
 
-def _finite_difference_jacobian(function, x, y):
-    """Forward-difference Jacobian with increments ``sqrt(eps) max(|y|, floor)``."""
-    size = len(y)
-    base = function(x, y)
-    matrix = [[0.0] * size for _ in range(size)]
-    state = list(y)
-    for k in range(size):
-        saved = state[k]
-        floor = 1.0e-8 if k < size - 1 else 1.0
-        delta = _SQRT_EPS * max(abs(saved), floor)
-        state[k] = saved + delta
-        try:
-            shifted = function(x, state)
-        finally:
-            state[k] = saved
-        for i in range(size):
-            matrix[i][k] = (shifted[i] - base[i]) / delta
-    return matrix
+def _hermite(points, x, function):
+    """Cubic interpolation of the marched state between two accepted points, with their slopes."""
+    after = min(max(bisect_left(points, x, key=lambda point: point[0]), 1), len(points) - 1)
+    (x_a, y_a), (x_b, y_b) = points[after - 1], points[after]
+    if x <= x_a:
+        return y_a
+    if x >= x_b:
+        return y_b
+    h = x_b - x_a
+    s = (x - x_a) / h
+    slope_a, slope_b = function(x_a, list(y_a)), function(x_b, list(y_b))
+    left, right = (1.0 + 2.0 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)
+    return tuple(left * a + right * b + h * s * (1.0 - s) * ((1.0 - s) * da - s * db)
+                 for a, b, da, db in zip(y_a, y_b, slope_a, slope_b, strict=True))
 
 
 def solve_nozzle_kinetics(
@@ -798,6 +803,17 @@ def solve_nozzle_kinetics(
                                           clamp=x <= clamp_limit))
     exit_station = stations[-1]
     y_exit = supersonic_points[-1][1]
+    path_points = [(x_switch, tuple(y_switch)), *supersonic_points]
+    profile = []
+    for k in range(_PROFILE_STATIONS - 1):
+        ratio = start_area_ratio * (nozzle.exit_area_ratio / start_area_ratio) ** (k / (_PROFILE_STATIONS - 1))
+        x = nozzle.position(ratio, divergent=True)
+        if x < x_switch * (1.0 - 1.0e-12):
+            continue  # upstream of the supersonic march of the "chamber" mode
+        state = _hermite(path_points, x, rhs_supersonic)
+        profile.append(expansion.station(x, ratio, list(state), flux / nozzle.area_ratio(x), "sup",
+                                         clamp=x <= clamp_limit))
+    profile.append(exit_station)
     vacuum = (exit_station.velocity_m_s
               + exit_station.pressure_pa * nozzle.exit_area_ratio / flux) / STANDARD_GRAVITY_M_S2
     warnings = [
@@ -830,11 +846,62 @@ def solve_nozzle_kinetics(
         exit=exit_station,
         vacuum_specific_impulse_s=vacuum,
         stations=tuple(stations),
+        profile=tuple(profile),
         mass_flow_iterations=iterations,
         accepted_steps=accepted,
         maximum_element_residual=expansion.element_residual(y_exit[:size]),
         warnings=tuple(warnings),
     )
+
+
+#: The error of the integrator falls about in proportion to its tolerance, and the one of the mass flow with its own. The
+#: stated error is this multiple of the change from ten times both tolerances, and at least the second number, relative
+#: for impulse and temperature. ``verification/grid_error.json`` holds how many of 200 random nozzles it covers.
+TOLERANCE_FACTOR, _TOLERANCE_FLOOR = 0.5, 1.0e-8
+
+
+@dataclass(frozen=True, slots=True)
+class KineticsError:
+    """Half-width of the numerical error of a finite-rate nozzle, from the tolerance of the integrator.
+
+    Attributes
+    ----------
+    vacuum_specific_impulse_s, exit_temperature_k : float
+        Errors of these exit values.
+    mole_fraction : float
+        Largest error of any mole fraction at any of the fixed stations.
+    """
+
+    vacuum_specific_impulse_s: float
+    exit_temperature_k: float
+    mole_fraction: float
+
+
+def kinetics_error(result: NozzleKineticsResult, **arguments: Any) -> KineticsError:
+    """Numerical error of :func:`solve_nozzle_kinetics`, from a second run with ten times the tolerances.
+
+    Parameters
+    ----------
+    result : NozzleKineticsResult
+        Result whose error is wanted.
+    **arguments
+        The arguments it was solved with.
+
+    Returns
+    -------
+    KineticsError
+        Costs a little less than the calculation itself.
+    """
+    loose = solve_nozzle_kinetics(**{**arguments, "rtol": 10.0 * arguments.get("rtol", 1.0e-6),
+                                     "mass_flow_tolerance": 10.0 * arguments.get("mass_flow_tolerance", 1.0e-6)})
+    fractions = max(abs(value - dict(other.mole_fractions).get(name, 0.0))
+                    for station, other in zip(result.profile, loose.profile, strict=True)
+                    for name, value in station.mole_fractions)
+    return KineticsError(
+        two_grids(loose.vacuum_specific_impulse_s, result.vacuum_specific_impulse_s, factor=TOLERANCE_FACTOR,
+                  floor=_TOLERANCE_FLOOR),
+        two_grids(loose.exit.temperature_k, result.exit.temperature_k, factor=TOLERANCE_FACTOR, floor=_TOLERANCE_FLOOR),
+        max(TOLERANCE_FACTOR * fractions, _TOLERANCE_FLOOR))
 
 
 def _transonic_from_chamber(expansion, nozzle, chamber_pressure_pa, rtol, atol,
@@ -1034,7 +1101,7 @@ class _EquilibriumPath:
         if v2 <= 0.0:
             raise DomainError("Equilibrium expansion produced no enthalpy drop.",
                               code="nozzle_invalid_state")
-        density = pressure / (_R * sum(sigma) * temperature)
+        density = pressure / (_R * fsum(sigma) * temperature)
         value = (temperature, density, sqrt(v2), sigma)
         self.cache[pressure] = value
         self.last_temperature = temperature
@@ -1168,7 +1235,7 @@ def bray_sudden_freezing(
                 dissociation += change * forward[j]
             elif change < 0:
                 dissociation += -change * reverse[j]
-        rows.append((x, area, velocity, sum(sigma), dissociation / density, temperature,
+        rows.append((x, area, velocity, fsum(sigma), dissociation / density, temperature,
                      exp(level)))
     criterion = []
     freezing_index = None

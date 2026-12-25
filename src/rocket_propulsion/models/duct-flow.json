@@ -1,0 +1,195 @@
+{
+ "id": "duct-flow",
+ "revision": 1,
+ "title": "perfect-gas Fanno or Rayleigh line",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/duct-flow"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.duct_flow.mach_from_fanno_friction",
+  "rocket_propulsion.compressible.duct_flow.calculate_rayleigh",
+  "rocket_propulsion.compressible.duct_flow.mach_from_rayleigh_deficit",
+  "rocket_propulsion.compressible.duct_flow.calculate_fanno"
+ ],
+ "equations": [
+  {
+   "statement": "4 f L*/D = (1 - M^2)/(gamma M^2) + (gamma+1)/(2 gamma) ln((gamma+1) M^2 / (2 X)) for adiabatic flow with friction",
+   "source": "NACA-TN-1336",
+   "locator": null
+  },
+  {
+   "statement": "T0/T0* = 2 (gamma+1) M^2 X / (1 + gamma M^2)^2 for frictionless flow with heat transfer",
+   "source": "NASA-GFSSP-COMPRESSIBLE-2007",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "constant cross-section; Fanno flow is adiabatic, Rayleigh flow has no wall friction"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma and a constant friction factor"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "constant-specific-heat-ratio": "constant specific-heat ratio",
+  "one-dimensional-steady-flow": "one-dimensional steady flow",
+  "constant-area-duct": "constant-area duct"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "mach",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a duct longer than the choking length",
+   "behaviour": "refused with the length that chokes"
+  }
+ ],
+ "units": {
+  "mach": "1",
+  "*_ratio": "1",
+  "friction_parameter_to_sonic": "1",
+  "stagnation_temperature_deficit_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio, γ"
+  },
+  {
+   "name": "input_kind",
+   "unit": "1",
+   "meaning": "Name of the supplied property: mach, mach_angle_deg, prandtl_meyer_deg, pressure_total_ratio, density_total_ratio, temperature_total_ratio, "
+  },
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach number, M"
+  },
+  {
+   "name": "model",
+   "unit": "1",
+   "meaning": "Flow model"
+  },
+  {
+   "name": "value",
+   "unit": "1",
+   "meaning": "Value of the quantity that input_type names"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "temperature_critical_ratio",
+   "unit": "1",
+   "meaning": "T / T*"
+  },
+  {
+   "name": "pressure_critical_ratio",
+   "unit": "1",
+   "meaning": "p / p*"
+  },
+  {
+   "name": "density_critical_ratio",
+   "unit": "1",
+   "meaning": "ρ / ρ*"
+  },
+  {
+   "name": "velocity_critical_ratio",
+   "unit": "1",
+   "meaning": "V / V*"
+  },
+  {
+   "name": "stagnation_pressure_critical_ratio",
+   "unit": "1",
+   "meaning": "p₀ / p₀*"
+  },
+  {
+   "name": "friction_parameter_to_sonic",
+   "unit": "1",
+   "meaning": "4fL* / D"
+  },
+  {
+   "name": "entropy_difference_over_r",
+   "unit": "1",
+   "meaning": "(s* − s) / R"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "integration of the differential equations along the duct",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_compressible.py"
+  },
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "sonic limits and inverse relations",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_duct_flow.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TN-1336",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GFSSP-COMPRESSIBLE-2007",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form; rounding, inverse functions to the last digits",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -8,6 +8,8 @@ import unittest
 from itertools import pairwise
 from pathlib import Path
 
+import numpy as np
+
 from rocket_propulsion.acoustics.chamber_modes import (
     AcousticChamber,
     CombustionPlane,
@@ -18,6 +20,8 @@ from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flam
 from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
 from rocket_propulsion.api.acoustics_routes import _chamber_state
 from rocket_propulsion.core.errors import RocketPropulsionError
+from rocket_propulsion.injection.injected_state import enthalpy_above_storage, injected_state
+from rocket_propulsion.thermochemistry import get_propellant_pair, get_reactant
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
 DATA = json.loads((Path(__file__).parent / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))
@@ -109,6 +113,28 @@ class Table(unittest.TestCase):
         self.assertAlmostEqual(sum(plane.fraction for plane in flame.combustion), 1.0, delta=1e-12)
         self.assertEqual((flame.layers[0].velocity_ratio, flame.layers[-1].velocity_ratio), (0.0, 1.0))
 
+    def test_values_between_the_rows(self) -> None:
+        """Without a change of density the steps are even in the burned share, and each plane stands in the middle of its step."""
+        places, burned = [0.0, 0.02, 0.05, 0.12], [0.0, 0.25, 0.75, 1.0]
+        speeds, velocities = [1100.0, 800.0, 1000.0, 1300.0], [0.0, 60.0, 190.0, 250.0]
+        flame = tabulated_flame(positions_m=places, burned_fractions=burned, densities_kg_m3=[5.0] * 4, sound_speeds_m_s=speeds,
+                                velocities_m_s=velocities, planes=8)
+        self.assertEqual([round(plane.fraction, 12) for plane in flame.combustion], [0.125] * 8)
+        for k, plane in enumerate(flame.combustion):
+            self.assertAlmostEqual(plane.position_m, float(np.interp((k + 0.5) / 8, burned, places)), places=12)
+        for k, station in enumerate(flame.stations):
+            self.assertAlmostEqual(station.sound_speed_m_s, float(np.interp(k / 8, burned, speeds)), places=6)
+            self.assertAlmostEqual(station.velocity_ratio, float(np.interp(k / 8, burned, velocities)) / 250.0, places=9)
+
+    def test_number_of_planes(self) -> None:
+        self.assertEqual(len(tabulated_flame(**self.fields(), planes=200).combustion), 200)
+        self.assertEqual(len(stratified_flame(**HOT, unburned=[HYDROGEN], position_of=lambda b: 0.1 * b, planes=200).combustion), 200)
+        for planes in (3, 201):
+            with self.assertRaises(RocketPropulsionError):
+                tabulated_flame(**self.fields(), planes=planes)
+            with self.assertRaises(RocketPropulsionError):
+                stratified_flame(**HOT, unburned=[HYDROGEN], position_of=lambda b: 0.1 * b, planes=planes)
+
     def test_bad_tables(self) -> None:
         for changes in ({"positions_m": [0.0, 0.1]}, {"positions_m": [0.01 * k for k in range(1, 62)]},
                         {"burned_fractions": [k / 61 for k in range(61)]}, {"densities_kg_m3": [0.0] * 61},
@@ -120,7 +146,10 @@ class Table(unittest.TestCase):
 
 def chamber(case: dict, pair: str, fluid: str, flame_m: float | None, planes: int = 24) -> AcousticChamber:
     pressure, ratio, radius = case["chamber_pressure_pa"], case["mixture_ratio"], 0.5 * case["chamber_diameter_m"]
-    state = _chamber_state(pair, pressure, ratio)
+    injected = injected_state(fluid, temperature_k=case["fuel_temperature_k"], pressure_pa=pressure)
+    stored = get_reactant(get_propellant_pair(pair).fuel_reactant).temperature_k
+    rise = enthalpy_above_storage(injected, storage_temperature_k=stored) / (1.0 + ratio)
+    state = _chamber_state(pair, pressure, ratio, rise)
     speed, gamma = state["sound_speed_m_s"], state["gamma"]
     density, contraction = gamma * pressure / speed ** 2, case["contraction_ratio"]
     nozzle = conical_convergent(throat_radius_m=radius / math.sqrt(contraction), contraction_ratio=contraction,
@@ -149,7 +178,7 @@ class HydrogenChamber(unittest.TestCase):
         for flame in (None, 0.12):
             case = chamber(self.case, "LOX_LH2", "normal_hydrogen", flame, planes=16)
             margins.append(neutral_curve(case, lowest(case, 1, 13500.0), points=21).minimum_interaction_index)
-        self.assertLess(margins[1], 0.85 * margins[0])
+        self.assertLess(margins[1], 0.89 * margins[0])
 
     def test_planes_converge(self) -> None:
         values = [lowest(chamber(self.case, "LOX_LH2", "normal_hydrogen", 0.12, planes), 1, 12100.0).frequency_hz

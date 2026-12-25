@@ -1,0 +1,7 @@
+{
+ "about": "Runs of the reference catalogue (python -m scripts.vv --require-external) that are kept in the repository, the latest first.",
+ "catalogue": [
+  {"date": "2026-12-24", "system": "Linux, Python 3.12, CEA 3.3.4", "rows": 542, "comparisons": 1553, "accepted": 342, "observed": 200, "failed": 0, "file": "[evidence.json](../verification/evidence.json)"},
+  {"date": "2026-11-28", "system": "Windows, Python 3.12, CEA 3.3.4", "rows": 538, "comparisons": 1533, "accepted": 342, "observed": 196, "failed": 0, "file": "[evidence-2026-11-28.json](../verification/history/evidence-2026-11-28.json)"}
+ ]
+}

@@ -1,0 +1,363 @@
+{
+ "id": "launch-vehicle-aero",
+ "revision": 1,
+ "title": "slender-body, viscous crossflow and Barrowman drag build-up",
+ "level": "correlation",
+ "capability": "C-63",
+ "guide": "LAUNCH_VEHICLE_AERODYNAMICS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/launch-vehicle-aero"
+ ],
+ "implementation": [
+  "rocket_propulsion.aerodynamics.slender_body.AxisymmetricBody",
+  "rocket_propulsion.aerodynamics.slender_body.body_geometry",
+  "rocket_propulsion.aerodynamics.slender_body.combine_normal_force_components",
+  "rocket_propulsion.aerodynamics.slender_body.viscous_crossflow_coefficients",
+  "rocket_propulsion.compressible.off_design_nozzle.standard_atmosphere_pressure_pa",
+  "rocket_propulsion.aerodynamics.entry.ussa1976_density",
+  "rocket_propulsion.aerodynamics.entry.ussa1976_geopotential_altitude",
+  "rocket_propulsion.aerodynamics.launch_vehicle.barrowman_skin_friction",
+  "rocket_propulsion.aerodynamics.launch_vehicle.body_friction_drag_coefficient",
+  "rocket_propulsion.aerodynamics.launch_vehicle.barrowman_base_drag",
+  "rocket_propulsion.aerodynamics.launch_vehicle.dynamic_pressure_at_altitude",
+  "rocket_propulsion.aerodynamics.slender_body.slender_body_normal_force",
+  "rocket_propulsion.aerodynamics.launch_vehicle.subsonic_forebody_pressure_drag_coefficient",
+  "rocket_propulsion.aerodynamics.slender_body.cylinder_section",
+  "rocket_propulsion.aerodynamics.boundary_layer.SutherlandViscosity"
+ ],
+ "equations": [
+  {
+   "statement": "slender-body normal force from the change of the cross-section",
+   "source": "BARROWMAN-1967",
+   "locator": null
+  },
+  {
+   "statement": "viscous cross-flow force on an inclined body",
+   "source": "NACA-TR-1048",
+   "locator": null
+  },
+  {
+   "statement": "drag from skin friction, forebody and base",
+   "source": "BARROWMAN-1967",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "steady flow at a small angle of attack"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "standard atmosphere"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "axisymmetric-nose-cylinder-body-without-fins": "Axisymmetric nose-cylinder body without fins",
+  "small-sideslip-no-plume-protuberances": "Small sideslip; no plume or protuberances"
+ },
+ "range": [
+  {
+   "quantity": "altitude_m",
+   "lower": 0.0,
+   "upper": 86000.0,
+   "unit": "m",
+   "basis": "USSA-1976",
+   "enforced": true
+  },
+  {
+   "quantity": "angle_of_attack_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "nose_fineness_ratio",
+   "lower": 1.0,
+   "upper": 10.0,
+   "unit": "1",
+   "basis": "BARROWMAN-1967",
+   "enforced": true
+  },
+  {
+   "quantity": "mach",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "transonic drag rise",
+   "behaviour": "estimated by the source's interpolation"
+  }
+ ],
+ "units": {
+  "force": "N",
+  "pressure": "Pa",
+  "coefficients": "1"
+ },
+ "inputs": [
+  {
+   "name": "altitude_m",
+   "unit": "m",
+   "meaning": "Altitude in m (negative values allowed for the analytic model)"
+  },
+  {
+   "name": "angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Lambda and alpha in degrees"
+  },
+  {
+   "name": "body_length_m",
+   "unit": "m",
+   "meaning": "Body length"
+  },
+  {
+   "name": "crossflow_drag_coefficient",
+   "unit": "1",
+   "meaning": "C_d(alpha=90): the planform-averaged drag coefficient of the body in cross flow, already including any finite-length correction"
+  },
+  {
+   "name": "diameter_m",
+   "unit": "m",
+   "meaning": "Diameter"
+  },
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach"
+  },
+  {
+   "name": "nose_length_m",
+   "unit": "m",
+   "meaning": "Nose length"
+  },
+  {
+   "name": "nose_shape",
+   "unit": "1",
+   "meaning": "Nose"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "geometry/length_m",
+   "unit": "m",
+   "meaning": "Length"
+  },
+  {
+   "name": "geometry/base_area_m2",
+   "unit": "m^2",
+   "meaning": "Base cross-section area S_b = A(L), m^2"
+  },
+  {
+   "name": "geometry/volume_m3",
+   "unit": "m^3",
+   "meaning": "Enclosed volume, m^3"
+  },
+  {
+   "name": "geometry/planform_area_m2",
+   "unit": "m^2",
+   "meaning": "Projected planform area integral 2 r dx, m^2"
+  },
+  {
+   "name": "geometry/planform_centroid_m",
+   "unit": "m",
+   "meaning": "Distance from the nose tip to the planform-area centroid, m"
+  },
+  {
+   "name": "geometry/wetted_area_m2",
+   "unit": "m^2",
+   "meaning": "Body wetted area A_wB, m^2"
+  },
+  {
+   "name": "geometry/fineness_ratio",
+   "unit": "1",
+   "meaning": "L divided by the maximum diameter"
+  },
+  {
+   "name": "reference_area_m2",
+   "unit": "m^2",
+   "meaning": "Reference quantities the coefficients are normalised with"
+  },
+  {
+   "name": "normal_force/normal_force_slope_per_rad",
+   "unit": "rad",
+   "meaning": "C_N_alpha referred to the vehicle reference area, 1/rad"
+  },
+  {
+   "name": "normal_force/center_of_pressure_m",
+   "unit": "m",
+   "meaning": "Center of pressure"
+  },
+  {
+   "name": "crossflow/angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Lambda and alpha in degrees"
+  },
+  {
+   "name": "crossflow/normal_force_coefficient",
+   "unit": "1",
+   "meaning": "Force normal to the body axis divided by q A (integral of the cross force f of printed page 8 )"
+  },
+  {
+   "name": "crossflow/lift_coefficient",
+   "unit": "1",
+   "meaning": "C_L = pi AR A_1 (5.53)"
+  },
+  {
+   "name": "crossflow/foredrag_increment_coefficient",
+   "unit": "1",
+   "meaning": "C_Dp - C_Dp(alpha=0) cos^3(alpha) of equation 14 (or the small-angle Delta C_Dp of equation 15)"
+  },
+  {
+   "name": "crossflow/pitching_moment_coefficient",
+   "unit": "1",
+   "meaning": "C_M about x_m (positive nose-up), equation 14 (or 15)"
+  },
+  {
+   "name": "crossflow/potential_normal_force_coefficient",
+   "unit": "1",
+   "meaning": "The potential (Munk) part of normal_force_coefficient"
+  },
+  {
+   "name": "crossflow/viscous_normal_force_coefficient",
+   "unit": "1",
+   "meaning": "The viscous cross-flow part of normal_force_coefficient"
+  },
+  {
+   "name": "drag/friction_drag_coefficient",
+   "unit": "1",
+   "meaning": "Friction CD"
+  },
+  {
+   "name": "drag/base_drag_coefficient",
+   "unit": "1",
+   "meaning": "Base CD"
+  },
+  {
+   "name": "drag/forebody_pressure_drag_coefficient",
+   "unit": "1",
+   "meaning": "forebody pressure drag coefficient"
+  },
+  {
+   "name": "atmosphere/geometric_altitude_m",
+   "unit": "m",
+   "meaning": "Geometric altitude Z in m, non-negative"
+  },
+  {
+   "name": "atmosphere/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "atmosphere/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "atmosphere/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "atmosphere/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "dynamic_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Dynamic pressure q"
+  },
+  {
+   "name": "normal_force_n",
+   "unit": "N",
+   "meaning": "Normal force"
+  },
+  {
+   "name": "axial_load_direction/cos_alpha",
+   "unit": "1",
+   "meaning": "cos alpha"
+  },
+  {
+   "name": "axial_load_direction/sin_alpha",
+   "unit": "1",
+   "meaning": "sin alpha"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "normal_force_slope",
+   "kind": "published_table",
+   "statement": "closed forms of Barrowman and data of NACA TR 1307",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_launch_vehicle_aero.py"
+  },
+  {
+   "output": "normal_force_coefficient",
+   "kind": "experiment",
+   "statement": "22 to 24 % above the measured point of NACA TR 1048",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_launch_vehicle_aero.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "BARROWMAN-1967",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TR-1048",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP-8035",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "normal_force_coefficient": {
+   "model": {
+    "status": "quantified",
+    "basis": "one body of NACA TR 1048",
+    "form": "interval",
+    "lower": 0.22,
+    "upper": 0.24,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

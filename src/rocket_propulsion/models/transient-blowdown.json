@@ -1,0 +1,425 @@
+{
+ "id": "transient-blowdown",
+ "revision": 1,
+ "title": "pressure-fed blowdown with mesh-converged tabulation",
+ "level": "lumped",
+ "capability": "C-49",
+ "guide": "BLOWDOWN_MODEL.md",
+ "reviews": [
+  "BLOWDOWN_SUMMARY_AND_MUTATION_RUNTIME_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/transient/blowdown"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.blowdown.BlowdownTankModel",
+  "rocket_propulsion.propulsion.burns.blowdown.PressurePerformanceLaw",
+  "rocket_propulsion.propulsion.burns.operating_point.ConstantPerformanceProvider",
+  "rocket_propulsion.propulsion.burns.blowdown.simulate_pressure_fed_blowdown"
+ ],
+ "equations": [
+  {
+   "statement": "p V^n = constant in the ullage of a rigid tank",
+   "source": "NASA-SP-8112",
+   "locator": null
+  },
+  {
+   "statement": "thrust and impulse as powers of the supply pressure",
+   "source": "NASA-CR-131400",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "fixed tank volume; no pressurant added"
+ ],
+ "initial_conditions": [
+  "stated initial pressure and ullage"
+ ],
+ "constitutive_relations": [
+  "ideal pressurant gas; exponents fitted to one engine"
+ ],
+ "numerical_limits": [
+  "mesh doubled until the tabulated history converges"
+ ],
+ "assumptions": {
+  "rigid-tank-user-declared-polytropic-ullage": "rigid tank with user-declared polytropic ullage",
+  "pressure-power-law-thrust-isp-chamber": "pressure-power-law thrust, Isp and chamber pressure; no extrapolation",
+  "no-regulator-vapor-pressure-dissolved-gas": "no regulator, vapor pressure, dissolved gas or line thermal state",
+  "synthetic-example-inputs-not-qualification-dataset": "synthetic example inputs; not a qualification dataset"
+ },
+ "range": [
+  {
+   "quantity": "polytropic_exponent",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "initial_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "initial_ullage_volume_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^3",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3",
+  "ullage_volume_m3": "m3"
+ },
+ "inputs": [
+  {
+   "name": "cant_efficiency",
+   "unit": "1",
+   "meaning": "Axial fraction of delivered thrust, in (0, 1]"
+  },
+  {
+   "name": "chamber_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative chamber-pressure exponent c"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Nominal thrust"
+  },
+  {
+   "name": "initial_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Initial tank pressure"
+  },
+  {
+   "name": "initial_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Propellant mass"
+  },
+  {
+   "name": "initial_ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Initial ullage volume"
+  },
+  {
+   "name": "max_points",
+   "unit": "1",
+   "meaning": "max points"
+  },
+  {
+   "name": "maximum_mass_step_kg",
+   "unit": "kg",
+   "meaning": "Initial upper bound on the expelled-mass step, kg"
+  },
+  {
+   "name": "maximum_refinements",
+   "unit": "1",
+   "meaning": "Maximum number of sampling refinements per cluster profile"
+  },
+  {
+   "name": "maximum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper end of the range of the pressure law; empty: the reference pressure"
+  },
+  {
+   "name": "minimum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Cutoff pressure"
+  },
+  {
+   "name": "polytropic_exponent",
+   "unit": "1",
+   "meaning": "Declared ullage polytropic exponent n"
+  },
+  {
+   "name": "propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "reference_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply pressure p_ref of the rated operating point, Pa"
+  },
+  {
+   "name": "relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "reserve_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant mass left unburned, kg"
+  },
+  {
+   "name": "specific_impulse_pressure_exponent",
+   "unit": "1",
+   "meaning": "Finite specific-impulse exponent b"
+  },
+  {
+   "name": "system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "thrust_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative thrust exponent a"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "inputs/system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "inputs/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "inputs/initial_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Initial ullage pressure p0, Pa"
+  },
+  {
+   "name": "inputs/initial_ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Initial ullage volume V0, m^3"
+  },
+  {
+   "name": "inputs/initial_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Initial liquid propellant mass, kg"
+  },
+  {
+   "name": "inputs/propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "inputs/polytropic_exponent",
+   "unit": "1",
+   "meaning": "Declared ullage polytropic exponent n"
+  },
+  {
+   "name": "inputs/reference_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply pressure p_ref of the rated operating point, Pa"
+  },
+  {
+   "name": "inputs/minimum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inclusive lower validity limit of the model, Pa"
+  },
+  {
+   "name": "inputs/thrust_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative thrust exponent a"
+  },
+  {
+   "name": "inputs/specific_impulse_pressure_exponent",
+   "unit": "1",
+   "meaning": "Finite specific-impulse exponent b"
+  },
+  {
+   "name": "inputs/chamber_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative chamber-pressure exponent c"
+  },
+  {
+   "name": "inputs/reserve_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant mass left unburned, kg"
+  },
+  {
+   "name": "inputs/cant_efficiency",
+   "unit": "1",
+   "meaning": "Axial fraction of delivered thrust, in (0, 1]"
+  },
+  {
+   "name": "inputs/maximum_mass_step_kg",
+   "unit": "kg",
+   "meaning": "Initial upper bound on the expelled-mass step, kg"
+  },
+  {
+   "name": "inputs/relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "inputs/maximum_refinements",
+   "unit": "1",
+   "meaning": "Maximum number of sampling refinements per cluster profile"
+  },
+  {
+   "name": "summary/duration_s",
+   "unit": "s",
+   "meaning": "Sample P05 (m/s)— Sample P95 (m/s)— P05/P95 are sample percentiles, not a confidence interval. Pearson linear correlation screening Δv dispersionSample order .rplab.json workspace file Save results with the inputs used for each completed calculation. Download a workspace to reopen or a printable HTML report. Download study HTML report Open study Duplicate first case No workspace created yet. Transient · feed Feed and blowdown Blowdown thrust decay, regulated pressurization and feed-line damping. Initial tank pressure (Pa)Cutoff pressure (Pa) Propellant mass (kg)Initial ullage volume (m³) Nominal thrust (N) Solve blowdown Polytropic ullage, pressure-dependent thrust and Isp; grid convergence reported. Example: examples/pressure_fed_blowdown.py. Cutoff reason— Burn summary Duration"
+  },
+  {
+   "name": "summary/delivered_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "Total impulse"
+  },
+  {
+   "name": "summary/axial_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "axial impulse"
+  },
+  {
+   "name": "summary/consumed_propellant_kg",
+   "unit": "kg",
+   "meaning": "Propellant used"
+  },
+  {
+   "name": "summary/thrust_centroid_time_s",
+   "unit": "s",
+   "meaning": "Thrust centroid time"
+  },
+  {
+   "name": "summary/system_equivalent_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System Isp"
+  },
+  {
+   "name": "summary/segment_count",
+   "unit": "1",
+   "meaning": "segment count"
+  },
+  {
+   "name": "summary/initial_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "initial supply pressure"
+  },
+  {
+   "name": "summary/final_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Final tank pressure"
+  },
+  {
+   "name": "summary/initial_delivered_thrust_n",
+   "unit": "N",
+   "meaning": "initial delivered thrust"
+  },
+  {
+   "name": "summary/final_delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Final thrust"
+  },
+  {
+   "name": "summary/final_remaining_propellant_kg",
+   "unit": "kg",
+   "meaning": "final remaining propellant"
+  },
+  {
+   "name": "evidence/mass_step_kg",
+   "unit": "kg",
+   "meaning": "Expelled-mass step of the accepted mesh, kg"
+  },
+  {
+   "name": "evidence/refinement_count",
+   "unit": "1",
+   "meaning": "Number of step halvings performed"
+  },
+  {
+   "name": "evidence/mass_closure_error_kg",
+   "unit": "kg",
+   "meaning": "Mass closure error"
+  },
+  {
+   "name": "evidence/impulse_closure_error_n_s",
+   "unit": "N*s",
+   "meaning": "Absolute difference between tabulated and Simpson impulse, N s"
+  },
+  {
+   "name": "evidence/duration_change_s",
+   "unit": "s",
+   "meaning": "Burn-duration change from the previous refinement, s"
+  },
+  {
+   "name": "evidence/centroid_change_s",
+   "unit": "s",
+   "meaning": "Thrust-centroid-time change from the previous refinement, s"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "pressure_history",
+   "kind": "exact_solution",
+   "statement": "polytropic end points and inverse cutoff",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_references_blowdown.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-8112",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-131400",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-122347",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "convergence of the tabulated history",
+    "form": "difference",
+    "value": 1e-06,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "the exponents are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

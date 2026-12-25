@@ -205,6 +205,15 @@ class ThrustAllocationTests(unittest.TestCase):
                 self.assertAlmostEqual(actual, wanted, places=8)
             self.assertTrue(all(value >= 0.0 for _, value in result.thrusts_n))
 
+    def test_a_demand_of_giant_engines_is_as_exact_as_a_small_one(self) -> None:
+        layout, scale = rcs_cluster(), 1.0e9
+        small, large = (layout.allocate(force_n=(3.0 * size, -2.0 * size, size), torque_n_m=(0.5 * size, 0.0, -size), center_of_mass_m=(0.0, 0.0, 0.0))
+                        for size in (1.0, scale))
+        self.assertTrue(small.exact and large.exact)
+        for (name, one), (same, other) in zip(small.thrusts_n, large.thrusts_n, strict=True):
+            self.assertEqual(name, same)
+            self.assertAlmostEqual(other / scale, one, places=8)
+
     def test_matches_brute_force_optimum_on_underactuated_layouts(self) -> None:
         generator = random.Random(21)
         for _ in range(15):

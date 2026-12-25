@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "library": "0.11.0",
+ "python": "3.12.3",
+ "states": 1000000,
+ "species": 36,
+ "seed": 20261224,
+ "equal_records": 1000000,
+ "handed_over_to_the_exact_evaluation": 0,
+ "microseconds_per_record": {
+  "exact": 346.1,
+  "bounded": 152.6
+ }
+}

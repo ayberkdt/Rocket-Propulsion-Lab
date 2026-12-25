@@ -1,0 +1,70 @@
+{
+ "first": "nasa-glenn",
+ "second": "nasa-tm-4513",
+ "performance": {
+  "cases": 200,
+  "refused": 0,
+  "changes": {
+   "chamber_temperature_k": {
+    "median": 0.00134,
+    "lowest": 0.000554,
+    "highest": 0.00179,
+    "size_95_percent": 0.00175
+   },
+   "characteristic_velocity_m_s": {
+    "median": 0.000393,
+    "lowest": 0.000113,
+    "highest": 0.000609,
+    "size_95_percent": 0.000553
+   },
+   "vacuum_specific_impulse_s": {
+    "median": 0.00023,
+    "lowest": -3.35e-05,
+    "highest": 0.000453,
+    "size_95_percent": 0.000368
+   },
+   "chamber_temperature_change_k": {
+    "median": 4.82,
+    "lowest": 1.64,
+    "highest": 6.36,
+    "size_95_percent": 6.32
+   }
+  }
+ },
+ "modes": {
+  "cases": 200,
+  "refused": 10,
+  "changes": {
+   "mode_frequency_hz": {
+    "median": 0.000312,
+    "lowest": 0.000271,
+    "highest": 0.000461,
+    "size_95_percent": 0.000418
+   },
+   "growth_rate_over_angular_frequency": {
+    "median": -1.06e-07,
+    "lowest": -9.68e-05,
+    "highest": 5.95e-05,
+    "size_95_percent": 4.26e-05
+   }
+  }
+ },
+ "cooling": {
+  "cases": 200,
+  "refused": 346,
+  "changes": {
+   "heat_load_w": {
+    "median": 0.00205,
+    "lowest": 0.00128,
+    "highest": 0.00233,
+    "size_95_percent": 0.00224
+   },
+   "highest_wall_temperature_k": {
+    "median": 0.00202,
+    "lowest": 0.00135,
+    "highest": 0.00399,
+    "size_95_percent": 0.00232
+   }
+  }
+ }
+}

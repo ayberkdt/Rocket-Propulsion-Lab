@@ -1,0 +1,211 @@
+{
+ "id": "transient-timeline",
+ "revision": 1,
+ "title": "multi-burn propulsion timeline with discrete mass jettison",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPULSION_TIMELINE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transient/timeline"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.timeline.PropulsionTimeline",
+  "rocket_propulsion.propulsion.burns.tabulated.TabulatedBurnArtifact",
+  "rocket_propulsion.propulsion.burns.propagator.PropagatorPropulsionBridge",
+  "rocket_propulsion.propulsion.burns.timeline.ScheduledBurn",
+  "rocket_propulsion.propulsion.burns.timeline.MassJettison",
+  "rocket_propulsion.propulsion.burns.tabulated.TabulatedBurnSegment",
+  "rocket_propulsion.propulsion.burns.propagator.StreamStateBinding"
+ ],
+ "equations": [
+  {
+   "statement": "sum of the active burns; mass drops at jettison events",
+   "source": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "burns placed on one clock; overlap only where declared"
+ ],
+ "initial_conditions": [
+  "stated vehicle mass"
+ ],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "constant-thrust-tabulated-burns-one-clock": "constant-thrust tabulated burns on one clock",
+  "instantaneous-jettison-mass-drops": "instantaneous jettison mass drops",
+  "no-orbit-mass-velocity-integration-belong": "no orbit; mass and velocity integration belong to the consumer"
+ },
+ "range": [
+  {
+   "quantity": "initial_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "overlap that is not declared",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3"
+ },
+ "inputs": [
+  {
+   "name": "allow_overlapping_burns",
+   "unit": "1",
+   "meaning": "Permit concurrent burns, whose forces and drains are then summed (for example attitude thrusters during a main burn)"
+  },
+  {
+   "name": "end_time_s",
+   "unit": "s",
+   "meaning": "End time"
+  },
+  {
+   "name": "fuel_mass_kg",
+   "unit": "kg",
+   "meaning": "Fuel"
+  },
+  {
+   "name": "initial_vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Initial vehicle mass"
+  },
+  {
+   "name": "jettisons",
+   "unit": "1",
+   "meaning": "Discrete mass drops"
+  },
+  {
+   "name": "max_points",
+   "unit": "1",
+   "meaning": "max points"
+  },
+  {
+   "name": "oxidizer_mass_kg",
+   "unit": "kg",
+   "meaning": "Oxidizer"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/initial_vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Total mass greater than initial liquid mass, kg"
+  },
+  {
+   "name": "inputs/oxidizer_mass_kg",
+   "unit": "kg",
+   "meaning": "oxidizer mass"
+  },
+  {
+   "name": "inputs/fuel_mass_kg",
+   "unit": "kg",
+   "meaning": "fuel mass"
+  },
+  {
+   "name": "inputs/end_time_s",
+   "unit": "s",
+   "meaning": "Segment limits in relative burn time, s"
+  },
+  {
+   "name": "summary/burn_count",
+   "unit": "1",
+   "meaning": "burn count"
+  },
+  {
+   "name": "summary/jettison_count",
+   "unit": "1",
+   "meaning": "jettison count"
+  },
+  {
+   "name": "summary/total_delivered_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "Total impulse"
+  },
+  {
+   "name": "summary/total_consumed_propellant_kg",
+   "unit": "kg",
+   "meaning": "Propellant used"
+  },
+  {
+   "name": "summary/total_jettisoned_mass_kg",
+   "unit": "kg",
+   "meaning": "Ejected mass"
+  },
+  {
+   "name": "summary/final_vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Final vehicle mass"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "impulse and mass of the timeline against its burns",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_timeline.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "role": "equations"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-20040000363",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact ledgers",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "burn-simulate"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -26,6 +26,8 @@ class StabilityExamples(unittest.TestCase):
         self.assertEqual(len(worst), 4)
         self.assertEqual(max(worst, key=worst.__getitem__), "tubes for 3900 Hz")
         self.assertLess(worst["tubes for 3400 Hz"], worst["no tubes"] + 0.02)
+        guide = " ".join((EXAMPLES.parent / "docs" / "ACOUSTIC_STABILITY.md").read_text("utf-8").split())
+        self.assertIn(f"from {worst['no tubes']:.2f} to {worst['tubes for 3900 Hz']:.2f}", guide)
 
     def test_a_flame_table_drives_the_transverse_modes(self) -> None:
         lines = printed("flame_table_to_modes.py")

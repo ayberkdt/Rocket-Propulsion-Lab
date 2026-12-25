@@ -29,7 +29,7 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import ceil, exp, isfinite
+from math import ceil, exp, fsum, isfinite
 
 from rocket_propulsion.core.errors import DomainError
 
@@ -291,12 +291,12 @@ class RealizedThrottleHistory:
     @property
     def exposure_s(self) -> float:
         """Total throttle exposure ``integral(r(t) dt)``, in s."""
-        return sum(segment.exposure_s for segment in self.segments)
+        return fsum(segment.exposure_s for segment in self.segments)
 
     @property
     def throttle_first_moment_s2(self) -> float:
         """Total absolute-time first moment ``integral(t r(t) dt)``, in s**2."""
-        return sum(segment.throttle_first_moment_s2 for segment in self.segments)
+        return fsum(segment.throttle_first_moment_s2 for segment in self.segments)
 
     @property
     def centroid_time_s(self) -> float:
@@ -374,7 +374,7 @@ class RealizedThrottleHistory:
         if not isfinite(maximum_step_s) or maximum_step_s <= 0.0:
             raise DomainError("Maximum response sample step must be positive and finite.")
         # Count before building: a 1e9 s burn at a 1e-300 s step must be refused, not looped over.
-        requested = sum(segment.duration_s / maximum_step_s for segment in self.segments)
+        requested = fsum(segment.duration_s / maximum_step_s for segment in self.segments)
         if not requested <= MAXIMUM_RESPONSE_SAMPLES:
             raise DomainError(
                 f"Response grid needs about {requested:.3g} samples; the limit is "

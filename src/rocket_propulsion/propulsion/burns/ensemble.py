@@ -35,6 +35,7 @@ from fractions import Fraction
 from math import isfinite
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational, sqrt_output
 from rocket_propulsion.core.validation import (
     coerce_fields,
     integer,
@@ -46,13 +47,11 @@ from rocket_propulsion.core.validation import (
 )
 
 from .marginal_numerics import _SAMPLING_POLICY
-from .numeric_outputs import _finite_rational, _fraction
 from .probability_numerics import (
     _joint_weight,
     _quantiles,
     _relative_change,
     _sample_moments,
-    _sqrt_output,
     _weight_ledger,
 )
 from .scenarios import PropulsionScenarioEnsemble
@@ -553,13 +552,13 @@ def _scale_ledger(draw: UncertaintyDraw):
         "axial_efficiency_scale": Fraction(1),
     }
     for component_name, value in draw.values:
-        values[_target_scale_name(component_name)] *= _fraction(value)
+        values[_target_scale_name(component_name)] *= exact_fraction(value)
     return values
 
 
 def _scale_values(draw: UncertaintyDraw) -> dict[str, float]:
     """Return the scale products of ``draw`` rounded once to binary64."""
-    return {name: _finite_rational(value, f"Artifact scale {name}")
+    return {name: finite_rational(value, f"Artifact scale {name}")
             for name, value in _scale_ledger(draw).items()}
 
 
@@ -662,11 +661,11 @@ def _weighted_statistics(
     p05, p50, p95 = _quantiles(ledger)
     return HierarchicalMetricStatistics(
         metric=metric,
-        expected_value=_finite_rational(ledger.mean, "Weighted mean"),
-        standard_deviation=_sqrt_output(ledger.variance, "Weighted standard deviation"),
-        minimum=_finite_rational(ledger.rows[0][0], "Weighted minimum"),
+        expected_value=finite_rational(ledger.mean, "Weighted mean"),
+        standard_deviation=sqrt_output(ledger.variance, "Weighted standard deviation"),
+        minimum=finite_rational(ledger.rows[0][0], "Weighted minimum"),
         p05=p05, p50=p50, p95=p95,
-        maximum=_finite_rational(ledger.rows[-1][0], "Weighted maximum"),
+        maximum=finite_rational(ledger.rows[-1][0], "Weighted maximum"),
     )
 
 
@@ -696,10 +695,10 @@ def _variance_decomposition(
         group = _weight_ledger((getter(item.artifact), item.joint_probability) for item in selected)
         within_variance += group.total * group.variance / ledger.total
         between_variance += group.total * (group.mean - ledger.mean)**2 / ledger.total
-    total_output = _finite_rational(ledger.variance, "Total variance")
-    within_output = _finite_rational(within_variance, "Within-scenario variance")
-    between_output = _finite_rational(between_variance, "Between-scenario variance")
-    closure_error = abs(_fraction(total_output)-_fraction(within_output)-_fraction(between_output))
+    total_output = finite_rational(ledger.variance, "Total variance")
+    within_output = finite_rational(within_variance, "Within-scenario variance")
+    between_output = finite_rational(between_variance, "Between-scenario variance")
+    closure_error = abs(exact_fraction(total_output)-exact_fraction(within_output)-exact_fraction(between_output))
     if ledger.variance > 0:
         within_fraction = within_variance / ledger.variance
         between_fraction = between_variance / ledger.variance
@@ -711,9 +710,9 @@ def _variance_decomposition(
         total_variance=total_output,
         within_scenario_variance=within_output,
         between_scenario_variance=between_output,
-        closure_error=_finite_rational(closure_error, "Variance display closure"),
-        within_fraction=_finite_rational(_fraction(within_fraction), "Within variance fraction"),
-        between_fraction=_finite_rational(_fraction(between_fraction), "Between variance fraction"),
+        closure_error=finite_rational(closure_error, "Variance display closure"),
+        within_fraction=finite_rational(exact_fraction(within_fraction), "Within variance fraction"),
+        between_fraction=finite_rational(exact_fraction(between_fraction), "Between variance fraction"),
     )
 
 
@@ -738,7 +737,7 @@ def _impulses_for_draws(
     impulses = []
     for draw in draws:
         scales = _scale_ledger(draw)
-        impulses.append(_finite_rational(_fraction(base_impulse_n_s)*scales["thrust_scale"]*scales["time_scale"], "Audit impulse"))
+        impulses.append(finite_rational(exact_fraction(base_impulse_n_s)*scales["thrust_scale"]*scales["time_scale"], "Audit impulse"))
     return tuple(impulses)
 
 
@@ -878,11 +877,11 @@ def build_hierarchical_propulsion_ensemble(
             )
         )
 
-    total_weight = sum((_fraction(item.joint_probability) for item in realizations), Fraction(0))
+    total_weight = sum((exact_fraction(item.joint_probability) for item in realizations), Fraction(0))
     exact_closure = abs(total_weight-1)
-    joint_probability_sum = _finite_rational(total_weight, "Joint probability sum")
-    closure_error = _finite_rational(exact_closure, "Probability closure error")
-    if exact_closure > _fraction(1e-12):
+    joint_probability_sum = finite_rational(total_weight, "Joint probability sum")
+    closure_error = finite_rational(exact_closure, "Probability closure error")
+    if exact_closure > exact_fraction(1e-12):
         raise DomainError("Hierarchical joint probabilities do not close to one.")
     metric_getters = {
         "duration_s": lambda artifact: artifact.duration_s,
@@ -900,14 +899,14 @@ def build_hierarchical_propulsion_ensemble(
         selected = tuple(item for item in realizations if item.scenario_id == scenario.scenario_id)
         for metric, getter in metric_getters.items():
             group = _weight_ledger((getter(item.artifact), item.joint_probability) for item in selected)
-            conditional_mean = _finite_rational(group.mean, "Conditional mean")
+            conditional_mean = finite_rational(group.mean, "Conditional mean")
             contributions.append(
                 ScenarioMetricContribution(
                     scenario_id=scenario.scenario_id,
                     metric=metric,
                     scenario_probability=scenario.probability,
                     conditional_expected_value=conditional_mean,
-                    joint_expected_value_contribution=_finite_rational(group.mean*group.total/total_weight, "Scenario mean contribution"),
+                    joint_expected_value_contribution=finite_rational(group.mean*group.total/total_weight, "Scenario mean contribution"),
                 )
             )
     warnings = [
@@ -934,8 +933,8 @@ def build_hierarchical_propulsion_ensemble(
         ),
         contributions=tuple(contributions),
         sampling_evidence=tuple(evidence),
-        zero_thrust_probability=_finite_rational(sum((
-            _fraction(item.joint_probability)
+        zero_thrust_probability=finite_rational(sum((
+            exact_fraction(item.joint_probability)
             for item in realizations
             if item.artifact.delivered_total_impulse_n_s == 0.0
         ), Fraction(0))/total_weight, "Zero-thrust probability"),

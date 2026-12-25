@@ -35,20 +35,21 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+from math import fsum
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import real, real_mapping, records, text
 
-from .exchange_documents import _read_document, _timeline_document
-from .numeric_outputs import _finite_rational, _fraction
+from .exchange_documents import _timeline_document, read_document
 from .propagator import (
     BurnEventSurface,
     PropagatorPropulsionBridge,
     PropulsionDynamicsEvaluation,
 )
 from .serialization import _require_numerical_policies, canonical_sha256
-from .time_coordinates import _TIME_POLICY, _epoch_profile_time, _epoch_table
+from .time_coordinates import _TIME_POLICY, _epoch_table, epoch_profile_time
 
 PROPULSION_TIMELINE_SCHEMA = "rocket_propulsion_propulsion_timeline_v1"
 
@@ -118,7 +119,7 @@ class ScheduledBurn:
                https://docs.python.org/3.12/library/fractions.html.
         """
 
-        return _finite_rational(_fraction(self.ignition_time_s)+_fraction(self.bridge.artifact.duration_s),
+        return finite_rational(exact_fraction(self.ignition_time_s)+exact_fraction(self.bridge.artifact.duration_s),
                                 'Scheduled cutoff time')
 
 
@@ -340,8 +341,8 @@ class PropulsionTimeline:
         )
         if not self.allow_overlapping_burns:
             for earlier, later in zip(self.burns, self.burns[1:], strict=False):
-                if _fraction(later.ignition_time_s) < (_fraction(earlier.ignition_time_s)
-                                                     + _fraction(earlier.bridge.artifact.duration_s)):
+                if exact_fraction(later.ignition_time_s) < (exact_fraction(earlier.ignition_time_s)
+                                                     + exact_fraction(earlier.bridge.artifact.duration_s)):
                     raise DomainError(
                         f"Burns {earlier.burn_id!r} and {later.burn_id!r} overlap; "
                         "set allow_overlapping_burns to sum concurrent burns."
@@ -486,7 +487,7 @@ class PropulsionTimeline:
         """
 
         time_s = real(time_s, "Timeline time")
-        return sum(
+        return fsum(
             item.mass_kg
             for item in self.jettisons
             if item.time_s < time_s or (include_at_time and item.time_s == time_s)
@@ -673,16 +674,16 @@ class PropulsionTimeline:
             bias = timing.validate(
                 burn_overrides.get("ignition_time_bias_s", timing.reference_value)
             )
-            effective = _epoch_profile_time(burn.bridge.artifact.segments, time_s,
+            effective = epoch_profile_time(burn.bridge.artifact.segments, time_s,
                 burn.ignition_time_s, bias,
                 horizon=None if _clock_horizons is None else _clock_horizons[burn.burn_id],
                 allow_aliases=not _canonical_epoch)
-            if effective < 0 or effective > _fraction(burn.bridge.artifact.duration_s):
+            if effective < 0 or effective > exact_fraction(burn.bridge.artifact.duration_s):
                 continue
             if burn.burn_id not in directions:
                 raise DomainError(f"Burn {burn.burn_id!r} is active but has no direction.")
             evaluation = burn.bridge._evaluate(
-                relative_time_s=_finite_rational(_fraction(time_s)-_fraction(burn.ignition_time_s),
+                relative_time_s=finite_rational(exact_fraction(time_s)-exact_fraction(burn.ignition_time_s),
                                                  'Timeline relative time'),
                 _resolved_profile_time=effective,
                 vehicle_mass_kg=vehicle_mass_kg,
@@ -903,4 +904,4 @@ class PropulsionTimeline:
                Interchange Format", https://www.rfc-editor.org/rfc/rfc8259.
         """
 
-        return _read_document(text_value, "Propulsion timeline document", cls.from_dict)
+        return read_document(text_value, "Propulsion timeline document", cls.from_dict)

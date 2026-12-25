@@ -27,7 +27,6 @@ from rocket_propulsion.api.aero_routes import _clean, _linspace, _number, _posit
 from rocket_propulsion.compressible.isentropic import mach_from_isentropic
 from rocket_propulsion.core.constants import USSA1976_SEA_LEVEL_PRESSURE
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.heat_transfer import transpiration
 from rocket_propulsion.thermochemistry import (
@@ -36,6 +35,7 @@ from rocket_propulsion.thermochemistry import (
     get_propellant_pair,
     reactants_for_mass_ratio,
     vaporization,
+    warmed_reactant_enthalpy,
 )
 from rocket_propulsion.thermochemistry import combustion_instability as instability
 from rocket_propulsion.thermochemistry import feed_coupled_instability as feed
@@ -89,10 +89,13 @@ def transpiration_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean({"required": target, "sweep": sweep, "warnings": list(target.warnings)})
 
 
-def _chamber_state(pair_key: str, pressure: float, ratio: float) -> dict[str, float]:
-    pair = get_propellant_pair(pair_key)
-    chamber = LocalEquilibriumProvider().solve(
-        EquilibriumProblem.hp(reactants_for_mass_ratio(pair, ratio), pressure_pa=pressure))
+def _chamber_state(pair_key: str, pressure: float, ratio: float,
+                   enthalpy_rise_j_kg: float = 0.0) -> dict[str, float]:
+    """Burned gas; ``enthalpy_rise_j_kg`` is that of all propellant above the stored liquids."""
+    amounts = reactants_for_mass_ratio(get_propellant_pair(pair_key), ratio)
+    chamber = LocalEquilibriumProvider().solve(EquilibriumProblem.hp(
+        amounts, pressure_pa=pressure,
+        target_enthalpy_j=warmed_reactant_enthalpy(amounts, enthalpy_rise_j_kg) if enthalpy_rise_j_kg else None))
     gas_constant = chamber.gas_constant_j_kg_k
     return {"temperature_k": chamber.temperature_k, "gamma": chamber.gamma,
             "sound_speed_m_s": sqrt(chamber.gamma * gas_constant * chamber.temperature_k),
@@ -290,23 +293,4 @@ COMBUSTION_DYNAMICS_ROUTES = {
     "/api/v1/transpiration-cooling": transpiration_route,
     "/api/v1/combustion-stability": combustion_stability_route,
     "/api/v1/propellant-vaporization": propellant_vaporization_route,
-}
-
-COMBUSTION_DYNAMICS_ROUTE_METADATA = {
-    "/api/v1/transpiration-cooling": ModelMetadata(
-        model="film-theory transpiration cooling with wall energy balance", version="1.0",
-        assumptions=("Film theory h/h* = phi/(e^phi - 1)", "Coolant leaves at T_c + eta (T_w - T_c)",
-                     "Radiation not blocked by blowing"),
-        units={"temperature": "K", "mass_flux": "kg/(m^2 s)"},
-        references=("NACA TN 3208", "NASA CR-107268", "NACA Report 1182")),
-    "/api/v1/combustion-stability": ModelMetadata(
-        model="chamber acoustics and single-time-lag chugging (SP-194)", version="1.0",
-        assumptions=("Rigid closed cylinder, frozen sound speed", "Rigid resistive injectors",
-                     "Constant combustion time lag"),
-        units={"frequency": "Hz", "time": "s"}, references=("NASA SP-194",)),
-    "/api/v1/propellant-vaporization": ModelMetadata(
-        model="Priem-Heidmann generalized length and TN 4219 c* efficiency", version="1.0",
-        assumptions=("TR R-67 curve as tabulated in NASA CR-168066", "Saturated liquid at 1 atm",
-                     "Vaporized propellant burns at once"),
-        units={"length": "m", "percent": "%"}, references=("NASA CR-168066", "NACA TN 3883", "NACA TN 4219")),
 }

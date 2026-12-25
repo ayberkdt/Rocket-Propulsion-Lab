@@ -32,14 +32,13 @@ from fractions import Fraction
 from random import Random
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 from rocket_propulsion.core.validation import integer, real, real_mapping, records, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
-from rocket_propulsion.propulsion.burns.probability_numerics import _sqrt_output
 from rocket_propulsion.propulsion.burns.sample_statistics import (
-    _SUMMARY_POLICY,
-    _linear_quantile,
-    _pearson,
-    _sample_ledger,
+    SUMMARY_POLICY,
+    linear_quantile,
+    pearson,
+    sample_ledger,
 )
 
 _SAMPLING_POLICY = 'exact_binary_affine_uniform_latent_strata_v1'
@@ -283,7 +282,7 @@ class UncertaintyResult:
     sensitivity: tuple[SensitivityRecord, ...]
     parameters: tuple[ParameterRange, ...] = ()
     sampling_numerics: str = _SAMPLING_POLICY
-    summary_numerics: str = _SUMMARY_POLICY
+    summary_numerics: str = SUMMARY_POLICY
     warnings: tuple[str, ...] = ()
 
     def __post_init__(self):
@@ -295,7 +294,7 @@ class UncertaintyResult:
         mean = real(self.output_mean, 'Output mean')
         deviation = real(self.output_standard_deviation, 'Output standard deviation')
         percentiles = _owned_values(self.output_percentiles, 'Output percentiles')
-        if self.sampling_numerics != _SAMPLING_POLICY or self.summary_numerics != _SUMMARY_POLICY:
+        if self.sampling_numerics != _SAMPLING_POLICY or self.summary_numerics != SUMMARY_POLICY:
             raise DomainError('Unknown study numerical policy.', field='Numerical policy')
         if len(samples) != count:
             raise DomainError('Retained sample count is inconsistent.', field='Samples')
@@ -590,7 +589,7 @@ def _percentile(sorted_values, probability):
     .. [1] NUMPY-2.2-LINEAR-QUANTILE. NumPy 2.2, numpy.quantile: linear (Hyndman-Fan
            type 7) sample quantile definition.
     """
-    return _linear_quantile(sorted_values, probability)
+    return linear_quantile(sorted_values, probability)
 
 
 def _correlation(left, right):
@@ -603,7 +602,7 @@ def _correlation(left, right):
     .. [2] SCIPY-1.14.1-PEARSON. SciPy 1.14.1, scipy.stats.pearsonr: Pearson coefficient
            and its undefined value for constant input.
     """
-    return _pearson(left, right)
+    return pearson(left, right)
 
 
 def _summaries(samples):
@@ -628,9 +627,9 @@ def _summaries(samples):
            type 7) sample quantile definition.
     """
     outputs = tuple(sample.output for sample in samples)
-    ledger = _sample_ledger(outputs)
-    return (_finite_rational(ledger.mean, 'Output mean'),
-            _sqrt_output(ledger.variance, 'Output standard deviation'),
+    ledger = sample_ledger(outputs)
+    return (finite_rational(ledger.mean, 'Output mean'),
+            sqrt_output(ledger.variance, 'Output standard deviation'),
             _FrozenValues((key, _percentile(outputs, probability)) for key, probability in
                           (('p05',Fraction(1,20)), ('p50',Fraction(1,2)), ('p95',Fraction(19,20)))))
 

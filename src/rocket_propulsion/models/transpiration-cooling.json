@@ -1,0 +1,203 @@
+{
+ "id": "transpiration-cooling",
+ "revision": 1,
+ "title": "film-theory transpiration cooling with wall energy balance",
+ "level": "correlation",
+ "capability": "C-28",
+ "guide": "TRANSPIRATION_COOLING.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transpiration-cooling"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.transpiration.transpiration_coolant_flux",
+  "rocket_propulsion.heat_transfer.transpiration.transpiration_wall_temperature"
+ ],
+ "equations": [
+  {
+   "statement": "h/h* = phi/(e^phi - 1) with phi = ln(1 + R)",
+   "source": "NACA-TN-3208-MICKLEY-1954",
+   "locator": null
+  },
+  {
+   "statement": "heat carried to the porous wall equals the enthalpy rise of the coolant",
+   "source": "NASA-CR-107268-PWA-1969",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated gas-side coefficient without blowing; coolant leaves at wall temperature times an efficiency"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant properties"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "film-theory-h-h-phi-e": "Film theory h/h* = phi/(e^phi - 1)",
+  "coolant-leaves-t-c-eta-t": "Coolant leaves at T_c + eta (T_w - T_c)",
+  "radiation-not-blocked-blowing": "Radiation not blocked by blowing"
+ },
+ "range": [
+  {
+   "quantity": "recovery_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "coolant_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "temperature": "K",
+  "mass_flux": "kg/(m^2 s)"
+ },
+ "inputs": [
+  {
+   "name": "coolant_specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Coolant cp (J/(kg·K))"
+  },
+  {
+   "name": "coolant_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant inlet temperature"
+  },
+  {
+   "name": "radiative_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Gas radiation absorbed by the hot face (imposed, non-negative)"
+  },
+  {
+   "name": "recovery_temperature_k",
+   "unit": "K",
+   "meaning": "Recovery temperature"
+  },
+  {
+   "name": "target_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Target wall temperature"
+  },
+  {
+   "name": "unblown_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Gas h* without blowing (W/(m²·K))"
+  },
+  {
+   "name": "wall_efficiency",
+   "unit": "1",
+   "meaning": "Wall efficiency η"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "required/coolant_mass_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "Required coolant flux (kg/(m²·s))"
+  },
+  {
+   "name": "required/wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  },
+  {
+   "name": "required/rate_factor",
+   "unit": "1",
+   "meaning": "Velocity factor φ"
+  },
+  {
+   "name": "required/blowing_correction",
+   "unit": "1",
+   "meaning": "Blowing correction h/h*"
+  },
+  {
+   "name": "required/blown_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "h, the gas-side coefficient with blowing"
+  },
+  {
+   "name": "required/convective_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Heat flux to the wall"
+  },
+  {
+   "name": "required/absorbed_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "(rho v)_w c_p,c eta (T_w - T_c) taken up by the coolant"
+  },
+  {
+   "name": "required/unblown_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Heat flux without blowing"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "flux_ratio",
+   "kind": "published_table",
+   "statement": "Table VII of NACA TN 3208, theory column within 0.6 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_transpiration.py"
+  },
+  {
+   "output": "coolant_flux",
+   "kind": "published_table",
+   "statement": "example of Kelley's report within 1 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_transpiration.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TN-3208-MICKLEY-1954",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-107268-PWA-1969",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-REPORT-1182-ECKERT-LIVINGOOD-1954",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root search on the energy balance",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "not compared with a firing"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

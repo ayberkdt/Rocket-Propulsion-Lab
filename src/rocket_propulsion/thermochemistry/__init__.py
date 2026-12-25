@@ -46,7 +46,17 @@ from .cea_inputs import (
     CeaReactantAmount,
     CeaSpeciesDefinition,
 )
-from .cea_library import CeaLibraryInfo, cea_library_info, solve_cea_rocket
+from .cea_library import (
+    CeaCase,
+    CeaChamberDerivatives,
+    CeaLibraryInfo,
+    ChamberChange,
+    cea_chamber_derivatives,
+    cea_library_info,
+    generate_cea_oxidizer_fuel_sweep,
+    solve_cea_rocket,
+    solve_cea_rocket_batch,
+)
 from .combustion import (
     CombustionInlet,
     CombustionResiduals,
@@ -54,6 +64,7 @@ from .combustion import (
     CombustionStream,
     solve_combustion,
 )
+from .composition_derivatives import EquilibriumDerivatives, equilibrium_derivatives
 from .equilibrium import (
     EquilibriumConvergence,
     EquilibriumOptimality,
@@ -66,7 +77,6 @@ from .equilibrium import (
     LocalEquilibriumProvider,
     ReactantAmount,
 )
-from .equilibrium_derivatives import EquilibriumDerivatives, equilibrium_derivatives
 from .finite_rate import (
     FiniteRateReactorResult,
     ReactorResiduals,
@@ -87,6 +97,7 @@ from .rocket_equilibrium import (
     generate_oxidizer_fuel_sweep,
     get_propellant_pair,
     reactants_for_mass_ratio,
+    warmed_reactant_enthalpy,
 )
 from .rocket_performance import (
     RocketExit,
@@ -114,6 +125,8 @@ __all__ = [
     "CEA_MANUAL_URL",
     "PROPELLANT_PAIRS",
     "UNIVERSAL_GAS_CONSTANT_J_MOL_K",
+    "CeaCase",
+    "CeaChamberDerivatives",
     "CeaEquilibriumProblem",
     "CeaEquilibriumProvider",
     "CeaLibraryInfo",
@@ -124,6 +137,7 @@ __all__ = [
     "CeaRunArtifact",
     "CeaSpeciesDefinition",
     "CeaSubprocessAdapter",
+    "ChamberChange",
     "ChemistryNozzleComparison",
     "CombustionInlet",
     "CombustionResiduals",
@@ -158,6 +172,7 @@ __all__ = [
     "RocketStation",
     "Species",
     "SpeciesProperties",
+    "cea_chamber_derivatives",
     "cea_library_info",
     "cea_output_warnings",
     "combustion_efficiency",
@@ -168,6 +183,7 @@ __all__ = [
     "equilibrium_transport_properties",
     "finite_area_combustor",
     "finite_rate_available",
+    "generate_cea_oxidizer_fuel_sweep",
     "generate_oxidizer_fuel_sweep",
     "get_propellant_pair",
     "get_reactant",
@@ -181,9 +197,11 @@ __all__ = [
     "render_cea_equilibrium_input",
     "render_cea_rocket_input",
     "solve_cea_rocket",
+    "solve_cea_rocket_batch",
     "solve_combustion",
     "solve_finite_rate_reactor",
     "solve_rocket_performance",
     "species_catalog",
     "species_transport_catalog",
+    "warmed_reactant_enthalpy",
 ]

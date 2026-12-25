@@ -19,13 +19,14 @@
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <script src="/app.js?v=11" defer></script>
+    <script src="/app.js?v=12" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=9" defer></script>
     <script src="/thermal.js?v=6" defer></script>
     <script src="/acoustics.js?v=5" defer></script>
-    <script src="/handover.js?v=1" defer></script>
+    <script src="/chain.js?v=1" defer></script>
+    <script src="/handover.js?v=2" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
   <body>
@@ -682,10 +683,12 @@
                 <label><span>Minimum O/F</span><input name="minimum_ratio" type="number" value="4" min="0.01" step="any" required /></label>
                 <label><span>Maximum O/F</span><input name="maximum_ratio" type="number" value="8" min="0.01" step="any" required /></label>
               </div>
-              <input name="provider" type="hidden" value="local" />
-              <input name="point_count" type="hidden" value="5" />
+              <div class="field-row two-columns">
+                <label><span>Solver</span><select name="provider"><option value="local" selected>Local solver</option><option value="cea-library">NASA CEA (optional package)</option></select></label>
+                <label><span>Number of points</span><input name="point_count" type="number" value="5" min="3" max="41" step="1" required /></label>
+              </div>
               <button class="btn-primary" type="submit">Run equilibrium scan</button>
-              <p class="form-note">Liquid reactants enter at CEA storage enthalpy (O₂(L) 90.17 K). Fast expansion; CEA-equivalent values are in Rocket performance.</p>
+              <p class="form-note">Liquid reactants enter at CEA storage enthalpy (O₂(L) 90.17 K). The local solver expands with the properties of the chamber (impulse up to 1.4 % high); NASA CEA and Rocket performance follow the composition.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -1028,12 +1031,12 @@
             <figure class="chart-figure"><figcaption>Axial contour</figcaption><svg class="sci-chart engineering-chart contour-chart" id="nozzle-contour-chart" role="img" aria-label="Nozzle upper and lower wall contour"></svg></figure>
             <figure class="chart-figure"><figcaption>MOC grid</figcaption><svg class="sci-chart engineering-chart contour-chart" id="nozzle-characteristic-chart" role="img" aria-label="Nozzle characteristic lines"></svg></figure>
             <figure class="chart-figure"><figcaption>Mach</figcaption><svg class="sci-chart engineering-chart" id="nozzle-mach-chart" role="img" aria-label="Mach number along nozzle axis"></svg></figure>
-            <figure class="chart-figure"><figcaption>Static / total</figcaption><div class="chart-legend"><span class="legend-1">p/p₀</span><span class="legend-2">T/T₀</span></div><svg class="sci-chart engineering-chart" id="nozzle-state-chart" role="img" aria-label="Pressure and temperature ratios along nozzle axis"></svg></figure>
+            <figure class="chart-figure"><figcaption>Static / total</figcaption><div class="chart-legend"><span class="legend-1">p/p₀, one-dimensional</span><span class="legend-2">T/T₀, one-dimensional</span><span class="legend-3">p/p₀ on the wall, axisymmetric flow</span></div><svg class="sci-chart engineering-chart" id="nozzle-state-chart" role="img" aria-label="Pressure and temperature ratios along the nozzle axis and pressure on the wall"></svg></figure>
           </div>
           <div class="table-wrap">
             <table class="sci-table sci-table--data comparison-table">
-              <caption>Contour comparison on a shared input</caption>
-              <thead><tr><th>Model</th><th>L<sub>div</sub> (m)</th><th>Area (m²)</th><th>η<sub>div</sub></th><th>Mean exit angle (°)</th><th>Exit Mach, axis / wall</th><th>Lowest p₀ at exit / p₀</th></tr></thead>
+              <caption>Contour comparison on a shared input. ± is the error of the grid only</caption>
+              <thead><tr><th>Model</th><th>L<sub>div</sub> (m)</th><th>Area (m²)</th><th>η<sub>div</sub></th><th>Mean exit angle (°)</th><th>Mean exit Mach</th><th>Exit Mach at 10 / 50 / 90 % of the radius</th><th>Lowest p₀ at exit / p₀</th></tr></thead>
               <tbody id="geometry-comparison-body"></tbody>
             </table>
           </div>
@@ -1740,7 +1743,7 @@
             <div class="pane submodule" data-module="transient-calibration" data-pane="Hot-fire calibration">
               <div class="workbench">
                 <form class="control-panel" id="transient-calibration-form">
-                  <div class="field-row two-columns"><label><span>Scale</span><select name="parameter_name"><option value="thrust_scale" selected>Thrust scale</option><option value="specific_impulse_scale">Isp scale</option><option value="time_scale">Time scale</option><option value="axial_efficiency_scale">Axial efficiency scale</option></select></label><label><span>Coverage factor</span><input name="coverage_factor" type="number" value="3" min="0.1" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Scale</span><select name="parameter_name"><option value="thrust_scale" selected>Thrust scale</option><option value="specific_impulse_scale">Isp scale</option><option value="time_scale">Time scale</option><option value="axial_efficiency_scale">Axial efficiency scale</option></select></label><label><span>Probability of the intervals</span><input name="coverage" type="number" value="0.95" min="0.5" max="0.999" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Calibrate</button>
                   <p class="form-note">Synthetic data, six motors × three runs; Mandel–Paule random effects (examples/hot_fire_calibration.py).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -1752,6 +1755,10 @@
                     <div><dt>Share across engines</dt><dd data-key="between_engine_fraction">—</dd></div>
                     <div><dt>Share within engine</dt><dd data-key="within_engine_fraction">—</dd></div>
                     <div><dt>Observation / engine</dt><dd data-key="observation_label" data-ham-sayi>—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Prediction (statistics only)</h3><dl>
+                    <div><dt>A new engine</dt><dd data-key="new_engine_label">—</dd></div>
+                    <div><dt>Another burn of the first engine</dt><dd data-key="another_burn_label">—</dd></div>
                   </dl></div>
                 </div>
               </div>
@@ -2220,7 +2227,7 @@
                 <figure class="chart-figure"><figcaption>h – mass flux</figcaption><div class="chart-legend"><span class="legend-1">Gnielinski</span><span class="legend-2">Dittus–Boelter</span><span class="legend-reference">Colburn</span></div><svg class="sci-chart engineering-chart" id="convection-h-chart" role="img" aria-label="Convective heat transfer coefficient versus mass flux"></svg></figure>
               </div>
             </div>
-            <div class="pane submodule" data-module="kit-water-rig" data-pane="KIT water rig">
+            <div class="pane submodule" data-module="kit-water-rig" data-pane="Example: KIT water rig">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-rig-form">
                   <div class="field-row two-columns">
@@ -2252,7 +2259,7 @@
                   </div>
                   <div class="field-row two-columns">
                     <label><span>Ambient temperature (K)</span><input name="ambient_temperature_k" type="number" value="293.15" min="1" step="any" required /></label>
-                    <label><span>Circumferential heat convection</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT calibration</option><option value="kit_buoyancy">Lift force correction</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
+                    <label><span>Circumferential heat convection</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT calibration</option><option value="kit_buoyancy">Buoyancy correction</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
                   </div>
                   <div hidden><label><span>Circumferential mixing coefficient β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
                   <details class="form-note"><summary>Pressure model settings</summary><fieldset class="field-group" aria-label="Pressure model settings">
@@ -2318,7 +2325,7 @@
                 </figure>
               </div>
             </div>
-            <div class="pane submodule" data-module="kit-water-transient" data-pane="KIT transient">
+            <div class="pane submodule" data-module="kit-water-transient" data-pane="Example: KIT transient">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-transient-form">
                   <div class="field-row two-columns">
@@ -2385,7 +2392,7 @@
                       <label><span>Inner diameter (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
                       <label><span>Outer diameter (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
                     </div>
-                    <label><span>Axial wall profile</span><select name="nickel_wall_profile"><option value="drawn">Diameter steps in the plot</option><option value="uniform">Constant wall thickness</option></select></label>
+                    <label><span>Axial wall profile</span><select name="nickel_wall_profile"><option value="drawn">Diameter steps of the drawing</option><option value="uniform">Constant wall thickness</option></select></label>
                   </fieldset></details>
                   <details class="form-note"><summary>Heat exchange with ambient at unheated ends</summary><fieldset class="field-group" aria-label="Heat exchange with ambient at unheated ends">
                     <label><span>Ambient temperature (K)</span><input name="ambient_temperature_k" type="number" min="1" step="any" value="293.15" required /></label>
@@ -2426,7 +2433,7 @@
                 <svg class="sci-chart engineering-chart" id="kit-water-heater-power-chart" role="img" aria-label="Time series of electrical power and the heat power transferred to nickel"></svg>
               </figure>
             </div>
-            <div class="pane submodule" data-module="kit-water-replay" data-pane="KIT measurement replay">
+            <div class="pane submodule" data-module="kit-water-replay" data-pane="Example: KIT measurement replay">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-replay-form">
                   <label><span>Replay settings (JSON)</span><input name="replay_file" type="file" accept=".json,application/json" required /></label>
@@ -2555,6 +2562,7 @@
                   <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_CH4" selected>LOX / CH₄</option><option value="LOX_LH2">LOX / LH₂</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Coolant</span><select name="coolant"><option value="methane" selected>Methane</option><option value="parahydrogen">Parahydrogen</option></select></label></div>
                   <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Number of channels</span><input name="channel_count" type="number" value="100" min="4" max="1000" step="1" required /></label></div>
                   <label><span>Wall material</span><select name="wall_material"><option value="grcop-84" selected>GRCop-84</option><option value="ofhc-copper">OFHC copper</option><option value="inconel-718">Inconel 718</option><option value="stainless-304">304 stainless</option></select></label>
+                  <label><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For wall, heat load and coolant</option></select></label>
                   <button class="btn-primary" type="submit">Solve cooling</button>
                   <p class="form-note">NASA RTE method (Wadel, NASA/TM-1998-206313): counterflow, Chen friction, momentum loss; Taylor for hydrogen, Gnielinski otherwise. Channel 1.5×5 mm, wall 1 mm, A* 0.01 m², ε 10, coolant 15 MPa.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -2577,6 +2585,7 @@
                 <figure class="chart-figure"><figcaption>Coolant pressure – axis</figcaption><div class="chart-legend"><span class="legend-5">p<sub>c</sub></span></div><svg class="sci-chart engineering-chart" id="regen-pressure-chart" role="img" aria-label="Coolant pressure along the axis"></svg></figure>
                 <figure class="chart-figure scene-figure" data-scene="regen-wall" data-scene-form="regen-form" data-scene-result data-scene-note="The 3D view needs WebGL 2 (hardware acceleration). The charts show the same wall temperatures and heat flux."><figcaption>3D cooled wall · this case</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
               </div>
+              <div class="table-wrap" id="regen-effects" hidden><table class="sci-table sci-table--data comparison-table"><caption>What 1 % more of an input does, the other inputs held</caption><thead><tr><th>Input</th><th>Value</th><th>Peak wall temperature (K)</th><th>Heat load (kW)</th><th>Outlet temperature (K)</th><th>Pressure drop (kPa)</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="pane submodule" data-module="transpiration" data-pane="Transpiration">
               <div class="workbench">
@@ -3065,6 +3074,7 @@
                       <label data-when="oxidizer_state!=stated"><span>Oxidizer temperature (K)</span><input name="oxidizer_temperature_k" type="number" value="700" min="0" step="any" required /></label>
                       <div class="field-row two-columns" data-when="oxidizer_state=stated"><label><span>Oxidizer density (kg/m³)</span><input name="oxidizer_density_kg_m3" type="number" value="40" min="0" step="any" required /></label><label><span>Oxidizer sound speed (m/s)</span><input name="oxidizer_sound_speed_m_s" type="number" value="500" min="0" step="any" required /></label></div>
                     </div>
+                    <label><span>Enthalpy the burned gas starts with</span><select name="propellant_enthalpy"><option value="" selected>Usual: as injected; in uniform gas as stored</option><option value="injected">Propellants as injected, warmed from outside</option><option value="storage">Propellants as stored, warmed by the chamber wall</option></select></label>
                   </fieldset></details>
                   <details open><summary>Combustion response</summary><fieldset class="field-group" aria-label="Combustion response">
                     <label><span>Burning-rate response</span><select name="response_model"><option value="constant" selected>None: pure damping</option><option value="time_lag">Sensitive time lag n, τ</option><option value="vaporization">Evaporating spray</option><option value="table">Table of a flame transfer function</option><option value="injection">Injection through liquid passages</option><option value="gas_post">Injection through gas posts</option></select></label>
@@ -3110,6 +3120,7 @@
                     <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Tuned to (Hz), empty = 1T</span><input name="absorber_tuning_frequency_hz" type="number" value="" min="0" step="any" /></label><label><span>Oscillation amplitude / p<sub>c</sub></span><input name="absorber_amplitude_fraction" type="number" value="0.05" min="0" step="any" /></label></div>
                     <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Slot centre from the face (m)</span><input name="absorber_position_m" type="number" value="0.005" min="0" step="any" required /></label><label><span>Slot width (m)</span><input name="absorber_slot_width_m" type="number" value="0.01" min="0" step="any" required /></label></div>
                   </fieldset></details>
+                  <label><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For the least stable mode</option></select></label>
                   <button class="btn-primary" type="submit">Solve chamber modes</button>
                   <p class="form-note">Linear eigenvalue problem with mean flow, irrotational nozzle admittance (Crocco–Sirignano, Bell–Zinn), combustion planes with the gas between them and absorber slots. All modes in the window are counted before they are listed.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -3138,7 +3149,8 @@
                 <figure class="chart-figure"><figcaption>Gas along the chamber</figcaption><div class="chart-legend"><span class="legend-1">sound speed</span><span class="legend-2">velocity</span><span class="legend-3">burned share</span></div><svg class="sci-chart engineering-chart" id="chamber-gas-chart" role="img" aria-label="Sound speed, velocity and burned share along the chamber, relative to the burned gas"></svg></figure>
                 <figure class="chart-figure"><figcaption>Neutral curve of 1T</figcaption><div class="chart-legend"><span class="legend-1">without absorbers</span><span class="legend-2" data-needs-absorbers>with absorbers</span></div><svg class="sci-chart engineering-chart" id="chamber-neutral-chart" role="img" aria-label="Interaction index versus sensitive time lag at neutral stability"></svg></figure>
               </div>
-              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Closed chamber f (Hz)</th><th>Same in uniform hot gas (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
+              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes. ± is the scatter of a flame table only</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Closed chamber f (Hz)</th><th>Same in uniform hot gas (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
+              <div class="table-wrap" id="chamber-effects" hidden><table class="sci-table sci-table--data comparison-table"><caption>What 1 % more of an input does to the least stable mode, the other inputs held</caption><thead><tr><th>Input</th><th>Value</th><th>Growth rate α (1/s)</th><th>Frequency (Hz)</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="pane submodule" data-module="nozzle-admittance" data-pane="Nozzle admittance">
               <div class="workbench">

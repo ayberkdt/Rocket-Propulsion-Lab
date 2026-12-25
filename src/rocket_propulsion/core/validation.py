@@ -43,7 +43,7 @@ from numbers import Integral, Real
 from types import UnionType
 from typing import ParamSpec, TypeVar, Union, get_args, get_origin
 
-from .errors import DomainError, InputError
+from .errors import DomainError, InputError, RocketPropulsionError
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -180,7 +180,7 @@ def text(value: object, label: str) -> str:
     return _text_value(value, label)
 
 
-def _ordered_items(value, label, *, size=None):
+def ordered_items(value, label, *, size=None):
     """Snapshot an ordered iterable into a tuple.
 
     Strings, binary buffers, mappings and sets are refused because they are
@@ -225,7 +225,7 @@ def vector3(value: object, label: str) -> tuple[float, float, float]:
         component is not a finite real.
     """
 
-    items = _ordered_items(value, label, size=3)
+    items = ordered_items(value, label, size=3)
     return (real(items[0], label), real(items[1], label), real(items[2], label))
 
 
@@ -252,7 +252,7 @@ def real_tuple(value: object, label: str) -> tuple[float, ...]:
         real.
     """
 
-    return tuple(real(item, label) for item in _ordered_items(value, label))
+    return tuple(real(item, label) for item in ordered_items(value, label))
 
 
 def real_mapping(value: object, label: str) -> dict[str, float]:
@@ -327,7 +327,7 @@ def records(value: object, kind: type | tuple[type, ...], label: str) -> tuple:
     kinds = kind if isinstance(kind, tuple) else (kind,)
     if not kinds or any(not isinstance(item, type) for item in kinds):
         raise TypeError('records requires a type or a nonempty tuple of types.')
-    items = _ordered_items(value, label)
+    items = ordered_items(value, label)
     if any(not isinstance(item, kind) for item in items):
         raise DomainError(f"{label} contains a record of the wrong type.", field=label)
     return items
@@ -359,7 +359,7 @@ def strings(value: object, label: str, *, allow_blank: bool = False) -> tuple[st
 
     if not isinstance(allow_blank, bool):
         raise DomainError(f"{label} allow_blank must be a boolean.", field=label)
-    items = _ordered_items(value, label)
+    items = ordered_items(value, label)
     return tuple(_text_value(item, label, allow_blank=allow_blank) for item in items)
 
 
@@ -387,8 +387,8 @@ def name_value_pairs(value: object, label: str) -> tuple[tuple[str, float], ...]
     """
 
     result: list[tuple[str, float]] = []
-    for item in _ordered_items(value, label):
-        name, number = _ordered_items(item, label, size=2)
+    for item in ordered_items(value, label):
+        name, number = ordered_items(item, label, size=2)
         result.append((text(name, f"{label} name"), real(number, label)))
     return tuple(result)
 
@@ -418,7 +418,7 @@ def real_matrix(value: object, label: str) -> tuple[tuple[float, ...], ...]:
     """
 
     rows = tuple(real_tuple(row, f'{label}[{index}]')
-                 for index, row in enumerate(_ordered_items(value, label)))
+                 for index, row in enumerate(ordered_items(value, label)))
     if rows and any(len(row) != len(rows[0]) for row in rows):
         raise DomainError(f"{label} must be rectangular.", field=label)
     return rows
@@ -748,7 +748,9 @@ def numeric_range_guard(field: str) -> Callable[[Callable[_P, _R]], Callable[_P,
         def guarded(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             try:
                 return function(*args, **kwargs)
-            except (OverflowError, ZeroDivisionError) as exc:
+            except (OverflowError, ZeroDivisionError, ValueError) as exc:
+                if type(exc) is ValueError and "fsum" not in str(exc) or isinstance(exc, RocketPropulsionError):
+                    raise  # math.fsum refuses infinite terms of both signs
                 raise DomainError(
                     f"{function.__qualname__}: inputs are outside the floating-point range of the "
                     f"model ({type(exc).__name__}: {exc}).",

@@ -37,7 +37,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import sqrt
+from math import fsum, sqrt
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.core.validation import (
@@ -102,7 +102,7 @@ def _shift_operator(r: Vector) -> Matrix3:
 def _matrix_add(*terms: tuple[float, Matrix3]) -> Matrix3:
     """Return the weighted sum ``sum(weight * matrix)`` of 3x3 matrices."""
     return tuple(
-        tuple(sum(weight * matrix[i][j] for weight, matrix in terms) for j in range(3))
+        tuple(fsum(weight * matrix[i][j] for weight, matrix in terms) for j in range(3))
         for i in range(3)
     )  # type: ignore[return-value]
 
@@ -190,7 +190,7 @@ def _least_squares(columns: list[list[float]], target: list[float]) -> list[floa
     rhs = list(target)
     scale = max((abs(value) for row in matrix for value in row), default=0.0)
     for k in range(count):
-        norm = sqrt(sum(matrix[i][k] ** 2 for i in range(k, rows)))
+        norm = sqrt(fsum(matrix[i][k] ** 2 for i in range(k, rows)))
         if norm <= 1e-12 * max(scale, 1.0):
             return None
         alpha = -norm if matrix[k][k] >= 0.0 else norm
@@ -198,18 +198,18 @@ def _least_squares(columns: list[list[float]], target: list[float]) -> list[floa
         v[k] = matrix[k][k] - alpha
         for i in range(k + 1, rows):
             v[i] = matrix[i][k]
-        v_norm2 = sum(value * value for value in v[k:])
+        v_norm2 = fsum(value * value for value in v[k:])
         if v_norm2 > 0.0:
             for j in range(k, count):
-                factor = 2.0 * sum(v[i] * matrix[i][j] for i in range(k, rows)) / v_norm2
+                factor = 2.0 * fsum(v[i] * matrix[i][j] for i in range(k, rows)) / v_norm2
                 for i in range(k, rows):
                     matrix[i][j] -= factor * v[i]
-            factor = 2.0 * sum(v[i] * rhs[i] for i in range(k, rows)) / v_norm2
+            factor = 2.0 * fsum(v[i] * rhs[i] for i in range(k, rows)) / v_norm2
             for i in range(k, rows):
                 rhs[i] -= factor * v[i]
     solution = [0.0] * count
     for k in range(count - 1, -1, -1):
-        total = rhs[k] - sum(matrix[k][j] * solution[j] for j in range(k + 1, count))
+        total = rhs[k] - fsum(matrix[k][j] * solution[j] for j in range(k + 1, count))
         solution[k] = total / matrix[k][k]
     return solution
 
@@ -259,9 +259,9 @@ def _bvls(
 
     def gradient(values: list[float]) -> list[float]:
         residual = [
-            target[i] - sum(columns[j][i] * values[j] for j in range(count)) for i in range(rows)
+            target[i] - fsum(columns[j][i] * values[j] for j in range(count)) for i in range(rows)
         ]
-        return [sum(columns[j][i] * residual[i] for i in range(rows)) for j in range(count)]
+        return [fsum(columns[j][i] * residual[i] for i in range(rows)) for j in range(count)]
 
     def bound_tolerance(j: int) -> float:
         return 1e-12 * max(1.0, upper[j] if upper[j] != float("inf") else 1.0)
@@ -289,7 +289,7 @@ def _bvls(
                 raise ConvergenceError("Thrust allocation did not converge.")
             fixed = [j for j in range(count) if j not in free]
             rhs = [
-                target[i] - sum(columns[j][i] * x[j] for j in fixed) for i in range(rows)
+                target[i] - fsum(columns[j][i] * x[j] for j in fixed) for i in range(rows)
             ]
             solved = _least_squares([columns[j] for j in free], rhs)
             if solved is None:
@@ -613,7 +613,7 @@ class ThrusterLayout:
         target = [weights[row] * value for row, value in enumerate((*desired_force, *desired_torque))]
         if balance:
             target += [0.0] * count
-        demand_scale = max(1.0, sqrt(sum(value * value for value in target)))
+        demand_scale = max(1.0, sqrt(fsum(value * value for value in target)))
         thrusts, iterations = _bvls(
             columns,
             target,
@@ -628,8 +628,8 @@ class ThrusterLayout:
             a - b for a, b in zip(result.torque_n_m, desired_torque, strict=True)
         )
         norm = sqrt(
-            sum(value * value for value in force_residual)
-            + sum((value / length) ** 2 for value in torque_residual)
+            fsum(value * value for value in force_residual)
+            + fsum((value / length) ** 2 for value in torque_residual)
         )
         return ThrustAllocation(
             thrusts_n=tuple(allocation.items()),
@@ -863,7 +863,7 @@ class PropellantMassModel:
             if value < 0.0:
                 raise DomainError("Tank-state masses must be finite and non-negative.")
             masses.append(value)
-        total = self.dry_mass_kg + sum(masses)
+        total = self.dry_mass_kg + fsum(masses)
         moment = [self.dry_mass_kg * value for value in self.dry_center_of_mass_m]
         for mass, station in zip(masses, self.stations, strict=True):
             for index in range(3):

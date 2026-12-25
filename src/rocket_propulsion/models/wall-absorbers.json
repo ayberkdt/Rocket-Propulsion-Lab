@@ -1,0 +1,133 @@
+{
+ "id": "wall-absorbers",
+ "revision": 1,
+ "title": "Helmholtz and quarter-wave absorber impedance",
+ "level": "reduced_order",
+ "capability": "C-72",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.acoustics.absorbers.HelmholtzResonator",
+  "rocket_propulsion.acoustics.absorbers.QuarterWaveTube",
+  "rocket_propulsion.acoustics.absorbers.AbsorberRing"
+ ],
+ "equations": [
+  {
+   "statement": "plane waves in a narrow tube with viscous and thermal losses",
+   "source": "ZWIKKER-KOSTEN-1949",
+   "locator": null
+  },
+  {
+   "statement": "jet loss proportional to the velocity amplitude",
+   "source": "INGARD-ISING-1967",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed end of the cavity; stated wall pressure at the opening"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas in the cavity"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "circular-aperture-plane-waves-along-it": "Circular aperture or tube; plane waves along it (low reduced frequency solution)",
+  "cavity-helmholtz-resonator-compresses-isentropically-uniformly": "Cavity of a Helmholtz resonator compresses isentropically and uniformly",
+  "jet-loss-fundamental": "Jet loss K rho |u| u / 2 replaced by its fundamental, 4 K rho u/(3 pi)",
+  "no-steady-flow-through-aperture": "No steady flow through the aperture"
+ },
+ "range": [
+  {
+   "quantity": "cavity_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "grazing flow",
+   "behaviour": "no change of the impedance is modelled"
+  }
+ ],
+ "units": {
+  "impedance": "Pa*s/m",
+  "frequency": "Hz",
+  "velocity": "m/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "impedance",
+   "kind": "exact_solution",
+   "statement": "limits of wide and narrow tubes",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_absorbers.py"
+  },
+  {
+   "output": "chamber_modes",
+   "kind": "independent_code",
+   "statement": "finite volumes of the slotted chamber within 2e-4",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_absorbers.py"
+  },
+  {
+   "output": "impedance",
+   "kind": "experiment",
+   "statement": "ceramic liner CT57 with tubes of 0.6 mm: resonance 13 % too low with the printed depth; with a depth fitted at one frequency the resistance is -8 to +22 % and the reactance within 7 % of the measurement at the others",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/ct57/REPORT.md"
+  },
+  {
+   "output": "chamber_modes",
+   "kind": "experiment",
+   "statement": "ring of 42 tubes on a cylinder of cold air: measured over computed decay of the tubes 0.9 to 1.5 in the median of five series, up to 2.0 where the mode sits in the tubes",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cold_absorber/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "ZWIKKER-KOSTEN-1949",
+   "role": "equations"
+  },
+  {
+   "key": "INGARD-ISING-1967",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "two cold experiments, neither with a stated error: decay from the tubes 0.5 to 2 times the computed value, resonance of a liner 13 % off its printed depth"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

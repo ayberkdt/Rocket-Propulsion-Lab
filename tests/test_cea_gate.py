@@ -14,8 +14,20 @@ from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
-from rocket_propulsion.thermochemistry.cea_library import cea_library_info, solve_cea_rocket
+from rocket_propulsion.thermochemistry.cea_library import (
+    cea_chamber_derivatives,
+    cea_library_info,
+    solve_cea_rocket,
+    solve_cea_rocket_batch,
+)
+from rocket_propulsion.thermochemistry.equilibrium import (
+    EquilibriumProblem,
+    LocalEquilibriumProvider,
+)
+from rocket_propulsion.thermochemistry.rocket_equilibrium import warmed_reactant_enthalpy
 from rocket_propulsion.thermochemistry.rocket_performance import solve_rocket_performance
 from rocket_propulsion.thermochemistry.species import get_reactant
 
@@ -47,6 +59,8 @@ class NinePointGateTests(unittest.TestCase):
                          {"chamber_temperature_k", "characteristic_velocity_m_s",
                           "vacuum_specific_impulse_s"})
 
+    @pytest.mark.ykn_claim("rpl.equilibrium#cea_nine_points", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4, stored", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_local_solver_matches_cea_within_declared_tolerance(self) -> None:
         pressure = GATE["conditions"]["chamber_pressure_pa"]
         area = GATE["conditions"]["area_ratio"]
@@ -64,6 +78,8 @@ class NinePointGateTests(unittest.TestCase):
                     # Same NASA data and the same problem: agreement is far tighter.
                     self.assertLessEqual(abs(measured[name] / expected - 1.0), 2.0e-5)
 
+    @pytest.mark.ykn_claim("rpl.equilibrium#cea_nine_points", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "RP-1311 part 2, example 8", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_rp1311_example_8_is_reproduced_at_its_published_station(self) -> None:
         case = next(item for item in MATRIX["cases"] if item["id"] == "cea-rp1311-example-8-lox-lh2")
         conditions = case["conditions"]
@@ -126,6 +142,70 @@ class InstalledCeaTests(unittest.TestCase):
                                        point["expected"]["chamber_temperature_k"], delta=1.0e-6)
                 self.assertAlmostEqual(result.exits[0].vacuum_specific_impulse_s,
                                        point["expected"]["vacuum_specific_impulse_s"], delta=1.0e-6)
+
+
+@unittest.skipUnless(cea_library_info().available, "NASA cea package not installed")
+class BatchTests(unittest.TestCase):
+    CASES = ((2.8, 5.0e6), (3.4, 7.0e6), (3.4, 7.0e6), (4.1, 2.0e6), (3.0, 1.2e7))
+
+    def test_a_batch_gives_the_bits_of_single_runs_in_any_order(self) -> None:
+        options = {"fuel": "CH4(L)", "oxidizer": "O2(L)", "area_ratios": (10.0, 40.0)}
+        single = {case: solve_cea_rocket(oxidizer_fuel_ratio=case[0], chamber_pressure_pa=case[1], **options)
+                  for case in self.CASES}
+        for cases in (self.CASES, self.CASES[::-1]):
+            found = solve_cea_rocket_batch(cases=cases, **options)
+            self.assertEqual([(item.oxidizer_fuel_ratio, item.chamber_pressure_pa) for item in found], list(cases))
+            for case, item in zip(cases, found, strict=True):
+                self.assertEqual(item.performance, single[case])
+                self.assertIsNone(item.error)
+
+    def test_a_case_that_fails_does_not_stop_the_others(self) -> None:
+        found = solve_cea_rocket_batch(fuel="H2(L)", oxidizer="O2(L)", cases=((-1.0, 5.0e6), (6.0, 5.0e6)))
+        self.assertIsNone(found[0].performance)
+        self.assertTrue(found[0].error)
+        self.assertIsNotNone(found[1].performance)
+
+
+@unittest.skipUnless(cea_library_info().available, "NASA cea package not installed")
+class DerivativeTests(unittest.TestCase):
+    #: Three pairs of propellants near and far from the best ratio; the last chamber holds soot.
+    CASES = (("CH4(L)", 3.4, 7.0e6), ("H2(L)", 4.0, 2.0e7), ("H2(L)", 6.0, 7.0e6), ("RP-1", 2.6, 7.0e6), ("RP-1", 0.9, 7.0e6))
+
+    def test_they_are_the_differences_of_two_solutions_of_cea(self) -> None:
+        """The energy of the propellants cannot be set here; the comparison with the local solver has it."""
+        step = 1.0e-4
+        for fuel, ratio, pressure in self.CASES:
+            found = cea_chamber_derivatives(fuel=fuel, oxidizer="O2(L)", oxidizer_fuel_ratio=ratio, chamber_pressure_pa=pressure)
+            for name, place in (("oxidizer_fuel_ratio", ratio), ("chamber_pressure_pa", pressure)):
+                with self.subTest(fuel=fuel, ratio=ratio, name=name):
+                    above, below = (cea_chamber_derivatives(fuel=fuel, oxidizer="O2(L)", **{
+                        "oxidizer_fuel_ratio": ratio, "chamber_pressure_pa": pressure, name: place * (1.0 + sign * step)}) for sign in (1, -1))
+                    for quantity, relative in (("temperature_k", 1.0e-6), ("molecular_mass_kg_mol", 1.0e-6)):
+                        slope = (getattr(above, quantity) - getattr(below, quantity)) / (2.0 * step * place)
+                        self.assertAlmostEqual(getattr(found.derivatives[name], quantity) / slope, 1.0, delta=relative)
+
+    def test_they_are_the_differences_of_the_local_solver(self) -> None:
+        provider = LocalEquilibriumProvider()
+
+        def local(fuel: str, ratio: float, pressure: float, rise: float) -> tuple[float, float]:
+            reactants = _reactants(fuel, "O2(L)", ratio)
+            found = provider.solve(EquilibriumProblem.hp(reactants, pressure_pa=pressure, target_enthalpy_j=warmed_reactant_enthalpy(reactants, rise)))
+            return found.temperature_k, found.molecular_mass_kg_mol
+
+        for fuel, ratio, pressure in self.CASES[:4]:
+            found = cea_chamber_derivatives(fuel=fuel, oxidizer="O2(L)", oxidizer_fuel_ratio=ratio, chamber_pressure_pa=pressure)
+            for name, steps in (("oxidizer_fuel_ratio", (5.0e-4 * ratio, 0.0, 0.0)), ("chamber_pressure_pa", (0.0, 1.0e-3 * pressure, 0.0)),
+                                ("reactant_enthalpy_j_kg", (0.0, 0.0, 5.0e3))):
+                with self.subTest(fuel=fuel, ratio=ratio, name=name):
+                    above, below = (local(fuel, ratio + sign * steps[0], pressure + sign * steps[1], sign * steps[2]) for sign in (1, -1))
+                    for own, high, low in zip(found.derivatives[name], above, below, strict=True):
+                        self.assertAlmostEqual(own * 2.0 * sum(steps) / (high - low), 1.0, delta=1.0e-5)
+
+    def test_a_chamber_without_propellant_or_pressure_is_refused(self) -> None:
+        for ratio, pressure, field in ((0.0, 5.0e6, "oxidizer_fuel_ratio"), (6.0, -1.0, "chamber_pressure_pa")):
+            with self.assertRaises(DomainError) as caught:
+                cea_chamber_derivatives(fuel="H2(L)", oxidizer="O2(L)", oxidizer_fuel_ratio=ratio, chamber_pressure_pa=pressure)
+            self.assertEqual(caught.exception.field, field)
 
 
 class MissingCeaTests(unittest.TestCase):

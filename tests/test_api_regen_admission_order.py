@@ -25,14 +25,14 @@ class RegenAdmissionOrderTests(unittest.TestCase):
         }
         for field, value in cases.items():
             with (self.subTest(field=field),
-                  patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+                  patch('rocket_propulsion.api.thermal_routes._hot_gas',
                         side_effect=AssertionError('Expensive chemistry reached for invalid controls.')) as gas):
                 with self.assertRaises(RocketPropulsionError):
                     dispatch_calculation('/api/v1/regen-chamber', {field: value})
                 gas.assert_not_called()
 
     def test_incompatible_closeout_is_rejected_before_chemistry(self):
-        with patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+        with patch('rocket_propulsion.api.thermal_routes._hot_gas',
                    side_effect=AssertionError('Chemistry reached for incompatible wall controls.')) as gas:
             with self.assertRaises(RocketPropulsionError) as error:
                 dispatch_calculation('/api/v1/regen-chamber', {'wall_model':'fin', 'closeout_thickness_m':.001})
@@ -45,7 +45,7 @@ class RegenAdmissionOrderTests(unittest.TestCase):
                  ('coolant_inlet_pressure_pa', math.nextafter(1e9, math.inf))]
         for field, value in cases:
             with (self.subTest(field=field, value=value),
-                  patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+                  patch('rocket_propulsion.api.thermal_routes._hot_gas',
                         side_effect=AssertionError('Chemistry reached outside the methane EOS range.')) as gas):
                 with self.assertRaises(RocketPropulsionError) as error:
                     dispatch_calculation('/api/v1/regen-chamber', {field:value})
@@ -56,7 +56,7 @@ class RegenAdmissionOrderTests(unittest.TestCase):
         for angle in (0., 60.):
             pitch = 2*math.pi*(math.sqrt(.01/math.pi)+.001)*math.cos(math.radians(angle))/100
             with (self.subTest(angle=angle),
-                  patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+                  patch('rocket_propulsion.api.thermal_routes._hot_gas',
                         side_effect=AssertionError('Chemistry reached for overlapping channels.')) as gas):
                 with self.assertRaises(RocketPropulsionError) as error:
                     dispatch_calculation('/api/v1/regen-chamber', {
@@ -71,7 +71,7 @@ class RegenAdmissionOrderTests(unittest.TestCase):
                         {'wall_model':'2d','closeout_thickness_m':.001},
                         {'axial_conduction':'false'}, {'channel_helix_angle_deg':60.,'channel_width_m':.001}):
             with (self.subTest(payload=payload),
-                  patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+                  patch('rocket_propulsion.api.thermal_routes._hot_gas',
                         side_effect=ReachedChemistry) as gas):
                 with self.assertRaises(ReachedChemistry):
                     dispatch_calculation('/api/v1/regen-chamber', payload)
@@ -87,7 +87,7 @@ class RegenAdmissionOrderTests(unittest.TestCase):
             valid.append({'channel_helix_angle_deg':angle,'channel_width_m':math.nextafter(pitch, 0.)})
         for payload in valid:
             with (self.subTest(payload=payload),
-                  patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+                  patch('rocket_propulsion.api.thermal_routes._hot_gas',
                         side_effect=ReachedChemistry) as gas):
                 try:
                     dispatch_calculation('/api/v1/regen-chamber', payload)

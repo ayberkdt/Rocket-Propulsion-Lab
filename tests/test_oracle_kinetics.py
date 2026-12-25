@@ -23,6 +23,7 @@ import os
 import unittest
 
 import numpy as np
+import pytest
 from scipy import integrate
 
 from rocket_propulsion.thermochemistry import EquilibriumProblem, LocalEquilibriumProvider
@@ -65,6 +66,8 @@ class ReactorAgainstRadau(unittest.TestCase):
         cls.ref = integrate.solve_ivp(lambda t, y: omega(y), (0.0, 1e-3), start(), method="Radau",
                                       rtol=1e-10, atol=1e-14, t_eval=cls.times)
 
+    @pytest.mark.ykn_claim("rpl.combustion_finite_rate#separate_integrator", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "SciPy Radau with its own rate expressions", "shared_dependencies": ["mechanism file"]})
     def test_histories_agree(self) -> None:
         mine = np.array(self.mine.y)
         ref = self.ref.y.T
@@ -84,6 +87,8 @@ class ReactorAgainstRadau(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("RPL_SLOW_TESTS") == "1", "slow (~4 min): set RPL_SLOW_TESTS=1")
 class EquilibriumLimit(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.combustion_finite_rate#separate_integrator", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "equilibrium solver", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_detailed_balance_and_agreement_with_gibbs_solver(self) -> None:
         sol = k.solve_stiff(lambda t, y: list(omega(y)), (0.0, 1.0), start(), rtol=1e-10, atol=1e-14,
                             jacobian=lambda t, y: k.production_rate_jacobian(MECH, T_REACTOR, list(np.maximum(y, 0.0))),

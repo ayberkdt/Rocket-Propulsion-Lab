@@ -38,6 +38,7 @@ from math import isfinite
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     finite_float_text,
     name_value_pairs,
@@ -48,9 +49,8 @@ from rocket_propulsion.core.validation import (
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .models import ProfiledBurnResult
-from .numeric_outputs import _finite_rational, _fraction
 from .profiles import resolved_schedule_intervals
 from .serialization import burn_result_to_dict, canonical_json_bytes
 from .tabulated_documents import _utf8, _validate_document
@@ -80,23 +80,23 @@ def _segment_ledger(segment):
     .. [1] NASA-ISP. NASA Glenn Research Center, "Specific Impulse".
            https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
     """
-    duration = _fraction(segment.end_time_s) - _fraction(segment.start_time_s)
-    f0, f1 = _fraction(segment.start_delivered_thrust_n), _fraction(segment.end_delivered_thrust_n)
+    duration = exact_fraction(segment.end_time_s) - exact_fraction(segment.start_time_s)
+    f0, f1 = exact_fraction(segment.start_delivered_thrust_n), exact_fraction(segment.end_delivered_thrust_n)
     impulse = duration * (f0 + f1) / 2
     axial = (
         duration
-        * (_fraction(segment.start_axial_thrust_n) + _fraction(segment.end_axial_thrust_n))
+        * (exact_fraction(segment.start_axial_thrust_n) + exact_fraction(segment.end_axial_thrust_n))
         / 2
     )
     mass = (
         duration
         * (
-            _fraction(segment.start_total_mass_flow_kg_s)
-            + _fraction(segment.end_total_mass_flow_kg_s)
+            exact_fraction(segment.start_total_mass_flow_kg_s)
+            + exact_fraction(segment.end_total_mass_flow_kg_s)
         )
         / 2
     )
-    moment = _fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6
+    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6
     return duration, impulse, axial, mass, moment
 
 
@@ -251,11 +251,11 @@ class TabulatedBurnSegment:
             (self.end_total_mass_flow_kg_s, "End total mass flow"),
         ):
             _nonnegative(value, label)
-        if _fraction(self.start_axial_thrust_n) > _fraction(
+        if exact_fraction(self.start_axial_thrust_n) > exact_fraction(
             self.start_delivered_thrust_n
-        ) * _fraction(1.0 + 1e-12):
+        ) * exact_fraction(1.0 + 1e-12):
             raise DomainError("Start axial thrust cannot exceed delivered thrust.")
-        if _fraction(self.end_axial_thrust_n) > _fraction(self.end_delivered_thrust_n) * _fraction(
+        if exact_fraction(self.end_axial_thrust_n) > exact_fraction(self.end_delivered_thrust_n) * exact_fraction(
             1.0 + 1e-12
         ):
             raise DomainError("End axial thrust cannot exceed delivered thrust.")
@@ -281,9 +281,9 @@ class TabulatedBurnSegment:
         """Require stream flows, when given, to sum to ``total`` within tolerance."""
         if not streams:
             return
-        actual = sum((_fraction(flow) for _, flow in streams), Fraction(0))
-        if abs(actual - _fraction(total)) > max(
-            _fraction(1e-12), _fraction(total) * _fraction(1e-10)
+        actual = sum((exact_fraction(flow) for _, flow in streams), Fraction(0))
+        if abs(actual - exact_fraction(total)) > max(
+            exact_fraction(1e-12), exact_fraction(total) * exact_fraction(1e-10)
         ):
             raise DomainError(f"Tabulated {side} stream flows do not close to total flow.")
 
@@ -291,21 +291,6 @@ class TabulatedBurnSegment:
     def duration_s(self) -> float:
         """Segment duration ``end_time_s - start_time_s``, s."""
         return self.end_time_s - self.start_time_s
-
-    @staticmethod
-    def _integral(start: float, end: float, duration: float) -> float:
-        """Return the trapezoid integral ``h * (q0 + q1) / 2`` of a linear quantity."""
-        return _finite_rational(
-            (_fraction(start) + _fraction(end)) * _fraction(duration) / 2, "Tabulated integral"
-        )
-
-    @staticmethod
-    def _local_first_moment(start: float, end: float, duration: float) -> float:
-        """Return ``h**2 * (q0 + 2 * q1) / 6``, the first moment about the segment start."""
-        return _finite_rational(
-            _fraction(duration) ** 2 * (_fraction(start) + 2 * _fraction(end)) / 6,
-            "Tabulated local first moment",
-        )
 
     @property
     def delivered_impulse_n_s(self) -> float:
@@ -316,7 +301,7 @@ class TabulatedBurnSegment:
         .. [1] NASA-ISP. NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        return _finite_rational(_segment_ledger(self)[1], "Tabulated delivered impulse")
+        return finite_rational(_segment_ledger(self)[1], "Tabulated delivered impulse")
 
     @property
     def axial_impulse_n_s(self) -> float:
@@ -327,32 +312,32 @@ class TabulatedBurnSegment:
         .. [1] NASA-ISP. NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        return _finite_rational(_segment_ledger(self)[2], "Tabulated axial impulse")
+        return finite_rational(_segment_ledger(self)[2], "Tabulated axial impulse")
 
     @property
     def propellant_mass_kg(self) -> float:
         """Propellant drained over the segment, the integral of total flow, kg."""
-        return _finite_rational(_segment_ledger(self)[3], "Tabulated propellant mass")
+        return finite_rational(_segment_ledger(self)[3], "Tabulated propellant mass")
 
     @property
     def delivered_thrust_first_moment_n_s2(self) -> float:
         """First moment ``integral t F dt`` of delivered thrust about burn start, N s^2."""
-        return _finite_rational(_segment_ledger(self)[4], "Tabulated global first moment")
+        return finite_rational(_segment_ledger(self)[4], "Tabulated global first moment")
 
     def _fraction_at(self, time_s):
         """Return the exact normalized position of ``time_s`` inside the segment.
 
         Raises `DomainError` if the time lies outside ``[start, end]``.
         """
-        time_s = _fraction(time_s, "Tabulated segment time")
+        time_s = exact_fraction(time_s, "Tabulated segment time")
         if not self.start_time_s <= time_s <= self.end_time_s:
             raise DomainError("Tabulated evaluation time lies outside the segment.")
-        return (_fraction(time_s) - _fraction(self.start_time_s)) / _segment_ledger(self)[0]
+        return (exact_fraction(time_s) - exact_fraction(self.start_time_s)) / _segment_ledger(self)[0]
 
     def _axial_at(self, time_s):
         """Return the exact linearly interpolated axial thrust at ``time_s``."""
         fraction = self._fraction_at(time_s)
-        return (1 - fraction) * _fraction(self.start_axial_thrust_n) + fraction * _fraction(
+        return (1 - fraction) * exact_fraction(self.start_axial_thrust_n) + fraction * exact_fraction(
             self.end_axial_thrust_n
         )
 
@@ -381,8 +366,8 @@ class TabulatedBurnSegment:
         time_s = real(time_s, "Tabulated segment time")
 
         def interpolate(start: float, end: float) -> float:
-            return _finite_rational(
-                (1 - fraction) * _fraction(start) + fraction * _fraction(end),
+            return finite_rational(
+                (1 - fraction) * exact_fraction(start) + fraction * exact_fraction(end),
                 "Tabulated interpolated state",
             )
 
@@ -602,7 +587,7 @@ class TabulatedBurnArtifact:
         .. [1] NASA-ISP. NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        return _finite_rational(
+        return finite_rational(
             _artifact_ledger(self.segments)[0], "Tabulated delivered total impulse"
         )
 
@@ -615,12 +600,12 @@ class TabulatedBurnArtifact:
         .. [1] NASA-ISP. NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        return _finite_rational(_artifact_ledger(self.segments)[1], "Tabulated axial total impulse")
+        return finite_rational(_artifact_ledger(self.segments)[1], "Tabulated axial total impulse")
 
     @property
     def consumed_propellant_kg(self) -> float:
         """Propellant consumed over the burn, the integral of total tank flow, kg."""
-        return _finite_rational(_artifact_ledger(self.segments)[2], "Tabulated consumed propellant")
+        return finite_rational(_artifact_ledger(self.segments)[2], "Tabulated consumed propellant")
 
     @property
     def thrust_centroid_time_s(self) -> float:
@@ -629,7 +614,7 @@ class TabulatedBurnArtifact:
         Zero when the delivered impulse is zero.
         """
         impulse, _, _, moment = _artifact_ledger(self.segments)
-        return _finite_rational(moment / impulse, "Tabulated thrust centroid") if impulse else 0.0
+        return finite_rational(moment / impulse, "Tabulated thrust centroid") if impulse else 0.0
 
     @property
     def system_equivalent_specific_impulse_s(self) -> float | None:
@@ -646,8 +631,8 @@ class TabulatedBurnArtifact:
         """
         impulse, _, mass, _ = _artifact_ledger(self.segments)
         return (
-            _finite_rational(
-                impulse / (_fraction(STANDARD_GRAVITY_M_S2) * mass),
+            finite_rational(
+                impulse / (exact_fraction(STANDARD_GRAVITY_M_S2) * mass),
                 "Tabulated equivalent specific impulse",
             )
             if mass
@@ -741,7 +726,7 @@ class TabulatedBurnArtifact:
         if side not in ("left", "right"):
             raise DomainError("Tabulated boundary side must be 'left' or 'right'.")
         time_s = real(time_s, "Tabulated burn time")
-        return self._segment_index_at(_fraction(time_s), side=side)
+        return self._segment_index_at(exact_fraction(time_s), side=side)
 
     def _segment_index_at(self, time_s: Fraction, *, side: str) -> int:
         """Return the owning segment index for an exact rational time."""
@@ -805,7 +790,7 @@ class TabulatedBurnArtifact:
         """
 
         time_s = real(time_s, "Tabulated burn time")
-        return _finite_rational(self._snap_to_boundary(_fraction(time_s), tolerance_s),
+        return finite_rational(self._snap_to_boundary(exact_fraction(time_s), tolerance_s),
                                 'Snapped profile time')
 
     def _snap_to_boundary(self, time_s: Fraction, tolerance_s: float | None) -> Fraction:
@@ -816,11 +801,11 @@ class TabulatedBurnArtifact:
             if requested < 0.0:
                 raise DomainError("Boundary tolerance must be non-negative.")
             shortest = min(_segment_ledger(segment)[0] for segment in self.segments)
-            if 2 * _fraction(requested) >= shortest:
+            if 2 * exact_fraction(requested) >= shortest:
                 raise DomainError(
                     "Boundary tolerance must be below half the shortest segment duration."
                 )
-            tolerance = _fraction(requested)
+            tolerance = exact_fraction(requested)
         probe: Fraction | float = time_s  # exact time bisected against float keys
         index = bisect_left(self.segments, probe, key=_segment_end)
         candidates = [0.0]
@@ -828,10 +813,10 @@ class TabulatedBurnArtifact:
             candidates.append(self.segments[index].end_time_s)
         if index > 0:
             candidates.append(self.segments[index-1].end_time_s)
-        exact_time = _fraction(time_s)
-        nearest = min(candidates, key=lambda value: abs(_fraction(value)-exact_time))
-        if abs(_fraction(nearest)-exact_time) <= tolerance:
-            return _fraction(nearest)
+        exact_time = exact_fraction(time_s)
+        nearest = min(candidates, key=lambda value: abs(exact_fraction(value)-exact_time))
+        if abs(exact_fraction(nearest)-exact_time) <= tolerance:
+            return exact_fraction(nearest)
         return time_s
 
     def is_boundary_time(self, time_s: float) -> bool:
@@ -854,7 +839,7 @@ class TabulatedBurnArtifact:
         """
 
         time_s = real(time_s, "Tabulated burn time")
-        return self._is_boundary_time(_fraction(time_s))
+        return self._is_boundary_time(exact_fraction(time_s))
 
     def _is_boundary_time(self, time_s: Fraction) -> bool:
         """Return whether an exact rational time equals zero or a segment end."""
@@ -1020,7 +1005,7 @@ class TabulatedBurnArtifact:
         .. [1] IETF RFC 8259, "The JavaScript Object Notation (JSON) Data
                Interchange Format". https://www.rfc-editor.org/rfc/rfc8259
         """
-        return _read_document(text, "Tabulated burn artifact", cls.from_dict)
+        return read_document(text, "Tabulated burn artifact", cls.from_dict)
 
 
 def scale_tabulated_artifact(
@@ -1105,7 +1090,7 @@ def scale_tabulated_artifact(
     axial_scale = normalized["axial_efficiency_scale"]
     maximum_axial_ratio = max(
         (
-            _fraction(axial) / _fraction(delivered)
+            exact_fraction(axial) / exact_fraction(delivered)
             for segment in artifact.segments
             for axial, delivered in (
                 (segment.start_axial_thrust_n, segment.start_delivered_thrust_n),
@@ -1115,13 +1100,13 @@ def scale_tabulated_artifact(
         ),
         default=0.0,
     )
-    if maximum_axial_ratio * _fraction(axial_scale) > _fraction(1.0 + 1e-12):
+    if maximum_axial_ratio * exact_fraction(axial_scale) > exact_fraction(1.0 + 1e-12):
         raise DomainError("Artifact scale can make axial thrust exceed delivered thrust.")
-    flow_scale = _fraction(thrust_scale) / _fraction(isp_scale)
+    flow_scale = exact_fraction(thrust_scale) / exact_fraction(isp_scale)
 
     def scaled(value, factor, label):
         """Multiply exactly and round once, checking finiteness."""
-        return _finite_rational(_fraction(value) * _fraction(factor), label)
+        return finite_rational(exact_fraction(value) * exact_fraction(factor), label)
 
     def scaled_streams(
         streams: tuple[tuple[str, float], ...],
@@ -1143,12 +1128,12 @@ def scale_tabulated_artifact(
             ),
             start_axial_thrust_n=scaled(
                 segment.start_axial_thrust_n,
-                _fraction(thrust_scale) * _fraction(axial_scale),
+                exact_fraction(thrust_scale) * exact_fraction(axial_scale),
                 "Scaled axial thrust",
             ),
             end_axial_thrust_n=scaled(
                 segment.end_axial_thrust_n,
-                _fraction(thrust_scale) * _fraction(axial_scale),
+                exact_fraction(thrust_scale) * exact_fraction(axial_scale),
                 "Scaled axial thrust",
             ),
             start_total_mass_flow_kg_s=scaled(
@@ -1227,14 +1212,14 @@ def tabulated_artifact_from_profiled_burn(result: ProfiledBurnResult) -> Tabulat
     tank_rates: dict[str, Fraction] = {}
     for stream in result.operating_point.streams:
         if stream.tank_depleting:
-            tank_rates[stream.tank_id] = tank_rates.get(stream.tank_id, Fraction(0)) + _fraction(
+            tank_rates[stream.tank_id] = tank_rates.get(stream.tank_id, Fraction(0)) + exact_fraction(
                 stream.mass_flow_kg_s
             )
 
     def flows(throttle: float) -> tuple[tuple[str, float], ...]:
         """Return per-tank drains at a throttle, sorted by tank identifier."""
         return tuple(
-            (tank_id, _finite_rational(rate * _fraction(throttle), f"Profile stream {tank_id}"))
+            (tank_id, finite_rational(rate * exact_fraction(throttle), f"Profile stream {tank_id}"))
             for tank_id, rate in sorted(tank_rates.items())
         )
 
@@ -1244,32 +1229,32 @@ def tabulated_artifact_from_profiled_burn(result: ProfiledBurnResult) -> Tabulat
         TabulatedBurnSegment(
             start_time_s=interval.start_time_s,
             end_time_s=interval.end_time_s,
-            start_delivered_thrust_n=_finite_rational(
-                _fraction(point.delivered_thrust_n) * _fraction(interval.start_throttle),
+            start_delivered_thrust_n=finite_rational(
+                exact_fraction(point.delivered_thrust_n) * exact_fraction(interval.start_throttle),
                 "Profile delivered thrust",
             ),
-            end_delivered_thrust_n=_finite_rational(
-                _fraction(point.delivered_thrust_n) * _fraction(interval.end_throttle),
+            end_delivered_thrust_n=finite_rational(
+                exact_fraction(point.delivered_thrust_n) * exact_fraction(interval.end_throttle),
                 "Profile delivered thrust",
             ),
-            start_axial_thrust_n=_finite_rational(
-                _fraction(point.delivered_thrust_n)
-                * _fraction(cant)
-                * _fraction(interval.start_throttle),
+            start_axial_thrust_n=finite_rational(
+                exact_fraction(point.delivered_thrust_n)
+                * exact_fraction(cant)
+                * exact_fraction(interval.start_throttle),
                 "Profile axial thrust",
             ),
-            end_axial_thrust_n=_finite_rational(
-                _fraction(point.delivered_thrust_n)
-                * _fraction(cant)
-                * _fraction(interval.end_throttle),
+            end_axial_thrust_n=finite_rational(
+                exact_fraction(point.delivered_thrust_n)
+                * exact_fraction(cant)
+                * exact_fraction(interval.end_throttle),
                 "Profile axial thrust",
             ),
-            start_total_mass_flow_kg_s=_finite_rational(
-                _fraction(point.total_tank_flow_kg_s) * _fraction(interval.start_throttle),
+            start_total_mass_flow_kg_s=finite_rational(
+                exact_fraction(point.total_tank_flow_kg_s) * exact_fraction(interval.start_throttle),
                 "Profile total flow",
             ),
-            end_total_mass_flow_kg_s=_finite_rational(
-                _fraction(point.total_tank_flow_kg_s) * _fraction(interval.end_throttle),
+            end_total_mass_flow_kg_s=finite_rational(
+                exact_fraction(point.total_tank_flow_kg_s) * exact_fraction(interval.end_throttle),
                 "Profile total flow",
             ),
             start_stream_mass_flows_kg_s=flows(interval.start_throttle),
@@ -1333,7 +1318,7 @@ def _csv_point(row, stream_columns):
     for value, label in ((delivered, 'Delivered thrust'), (axial, 'Axial thrust'),
                          (flow, 'Total flow')):
         _nonnegative(value, label)
-    if _fraction(axial) > _fraction(delivered)*_fraction(1.0+1e-12):
+    if exact_fraction(axial) > exact_fraction(delivered)*exact_fraction(1.0+1e-12):
         raise InputError('CSV axial thrust cannot exceed delivered thrust.')
     _flow_pairs(streams, 'CSV streams')
     TabulatedBurnSegment._validate_stream_closure(streams, flow, 'CSV')

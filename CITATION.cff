@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it with the version that produced your results."
+title: "Rocket Propulsion Lab"
+type: software
+version: 0.11.0
+abstract: "Python library, JSON API and browser workbench for the preliminary analysis of rocket propulsion: combustion equilibrium and kinetics, nozzle flow, injection, combustion stability, heat transfer, finite burns and electric propulsion. Every result carries the revision of its model, its inputs and what is known about its errors."
+authors:
+  - family-names: Demirkanat
+    given-names: Ayberk
+    affiliation: "Istanbul Technical University"
+repository-code: "https://github.com/ayberkdt/Rocket-Propulsion-Lab"
+keywords:
+  - rocket propulsion
+  - nozzle flow
+  - chemical equilibrium
+  - combustion instability
+  - regenerative cooling
+  - verification and validation

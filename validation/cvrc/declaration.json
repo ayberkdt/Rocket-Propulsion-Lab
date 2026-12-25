@@ -1,0 +1,123 @@
+{
+ "schema": 1,
+ "id": "cvrc",
+ "title": "First longitudinal mode of the combustor CVRC with an oxidizer post of variable length",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "YU-2011-CVRC",
+   "locator": "Table 1, eight tests at five lengths of the post"
+  },
+  {
+   "key": "GARBY-2013-CVRC",
+   "locator": "flows, temperatures and gas data"
+  },
+  {
+   "key": "XU-DURAISAMY-2018-CVRC",
+   "locator": "Table 1, radii of chamber, throat and post"
+  },
+  {
+   "key": "FREZZOTTI-2015-CVRC",
+   "locator": "p. 2, place of the heat release in their model"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/injector_chamber_acoustics.json"
+ ],
+ "transcription": "Values copied from open copies on 2026-12-22 with their pages. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {
+   "id": "acoustics-chamber-modes",
+   "role": "modes of a chamber whose heat release follows the flow out of one gas post"
+  },
+  {
+   "id": "injection-gas-post",
+   "role": "flow through the post"
+  }
+ ],
+ "inputs": {
+  "combustion_planes": 14,
+  "start": {
+   "interaction_index": 2.2,
+   "lag_s": 0.00025,
+   "temperature_k": 2100.0
+  },
+  "scales": {
+   "interaction_index": 2.0,
+   "lag_s": 0.00025,
+   "temperature_k": 2000.0
+  },
+  "statement": "Flows, temperatures and dimensions as printed. The heat is released evenly over 70 mm, the length that a published model of this combustor uses. The gas that burns keeps its flame temperature."
+ },
+ "quantities": [
+  {
+   "name": "frequency of 1L",
+   "unit": "Hz",
+   "points": "eight tests at five lengths",
+   "model": [
+    "acoustics-chamber-modes"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error is given. Two tests at one length differ by 30 to 40 Hz.",
+    "locator": "YU-2011-CVRC, Table 1"
+   }
+  },
+  {
+   "name": "growth rate of 1L",
+   "unit": "1/s",
+   "points": "seven tests; at 190.5 mm the source gives none",
+   "model": [
+    "acoustics-chamber-modes"
+   ],
+   "scale": "Differences are related to 250 1/s, the size of the largest measured rates, because the rate passes through zero.",
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error is given. Two tests at 101.6 mm give 318 and 179 1/s; the linear fit at 95.3 mm has a coefficient of determination of 0.63.",
+    "locator": "YU-2011-CVRC, Table 1"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "every choice",
+   "fitted": "interaction index, time lag and gas temperature from the mean frequencies and growth rates of two, three or four of the four lengths at which the mode grows: eleven choices",
+   "predicted": "all lengths that are not fitted"
+  }
+ ],
+ "fit": {
+  "residuals": "15 Hz weigh as much as 20 1/s",
+  "ranges": {
+   "interaction_index": [
+    0.1,
+    7.0
+   ],
+   "lag_s": [
+    2.5e-05,
+    0.001
+   ],
+   "temperature_k": [
+    1300.0,
+    3200.0
+   ]
+  },
+  "rule": "A parameter at the edge of its range, or a condition number of the scaled sensitivities above 100, ends a fit as not identified. Nothing is predicted from it."
+ },
+ "unknown_inputs": [
+  {
+   "name": "interaction index, time lag, gas temperature",
+   "treatment": "fitted; the eleven choices of the fitted lengths take the place of a band"
+  },
+  {
+   "name": "length of the heat release",
+   "treatment": "70 mm from a published model; no band"
+  }
+ ],
+ "numerical_error": "Not carried: against 28 planes of heat release 14 change the frequency by 0.01 Hz and the growth rate by 0.2 1/s.",
+ "judgement": "Outcome of each value by validation/protocol.py. No source states an error, so no value can show an error of the model. Reported is the spread of the predictions over the choices of the fitted lengths, next to the spread of repeated tests.",
+ "known_before": [
+  "The fit to 139.7 and 165.1 mm and its predictions had been published in docs/ACOUSTIC_STABILITY.md.",
+  "An audit had run all eleven choices with another fitting program: five of the six pairs gave the same parameters, the pair 95.3 and 101.6 mm did not identify them (condition 817), and no parameters met both of these lengths. Nothing here is blind."
+ ]
+}

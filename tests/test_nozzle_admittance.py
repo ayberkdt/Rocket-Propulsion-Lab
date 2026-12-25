@@ -19,6 +19,7 @@ import unittest
 from itertools import pairwise
 
 import mpmath as mp
+import pytest
 from scipy.integrate import solve_ivp
 
 from rocket_propulsion.acoustics.nozzle_admittance import (
@@ -156,6 +157,7 @@ class SteadyFlow(unittest.TestCase):
 
 
 class ExactSolutions(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms", oracle={"kind": "exact_solution", "revision": "compact nozzle"})
     def test_compact_nozzle(self) -> None:
         """``y -> M (gamma - 1)/2`` when the wave is long against the nozzle."""
         for gamma in (1.15, 1.2, 1.3):
@@ -166,6 +168,8 @@ class ExactSolutions(unittest.TestCase):
                     self.assertAlmostEqual(y.real, 0.5 * (gamma - 1.0) * nozzle.mach_number, places=10)
                     self.assertAlmostEqual(y.imag, 0.0, places=7)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms",
+                           oracle={"kind": "exact_solution", "revision": "hypergeometric solution for a linear velocity"})
     def test_linear_velocity_nozzle(self) -> None:
         gamma, speed, throat_x = 1.2, 1000.0, 0.1
         for mach in (0.1, 0.2, 0.4):
@@ -179,6 +183,8 @@ class ExactSolutions(unittest.TestCase):
                     y = nozzle.evaluate(s, 0.0).specific_admittance
                     self.assertLess(abs(y - exact_linear_velocity(gamma, mach, speed, throat_x, s)), 1e-7)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#three_dimensional_modes", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "integration in mass flow, enthalpy and transverse velocity (SciPy)", "shared_dependencies": []})
     def test_three_dimensional_modes_against_primitive_variables(self) -> None:
         for angle, contraction, throat, entrance in ((30.0, 3.0, 1.0, 1.0), (15.0, 5.0, 0.44, 1.2)):
             nozzle = SupercriticalNozzle(cone(angle, contraction, throat, entrance), 1.2, 1100.0, 24)
@@ -264,6 +270,34 @@ class Physics(unittest.TestCase):
         self.assertLess(self.nozzle.refinement_error(25000j, T1), 1e-6)
         coarse = SupercriticalNozzle(cone(), 1.2, 1200.0, 4)
         self.assertGreater(coarse.refinement_error(25000j, T1), 5.0 * self.nozzle.refinement_error(25000j, T1))
+
+    def test_short_waves_get_more_steps(self) -> None:
+        """Up to 0.10.0 every wave had about thirty steps, and between ``|s| L/c = 30`` and 100 errors reached 7 %."""
+        chance = random.Random(5)
+        errors: list[float] = []
+        while len(errors) < 60:
+            contraction, reach = 10.0 ** chance.uniform(0.15, 1.1), 10.0 ** chance.uniform(1.0, 2.0)
+            try:
+                contour = conical_convergent(throat_radius_m=0.05, contraction_ratio=contraction, half_angle_deg=chance.uniform(15.0, 60.0),
+                                             throat_curvature_ratio=chance.uniform(0.4, 2.0), entrance_curvature_ratio=chance.uniform(0.2, 2.0))
+            except RocketPropulsionError:
+                continue
+            nozzle, fine = (SupercriticalNozzle(contour, 1.2, 1200.0, steps) for steps in (10, 40))
+            omega = reach * 1200.0 / contour.length_m
+            if -0.05 * omega < 0.5 * nozzle.minimum_growth_rate_s:
+                continue
+            s = omega * complex(chance.uniform(-0.05, 0.05), 1.0)
+            eigenvalue = chance.uniform(0.0, 1.2) * omega * contour.entrance_radius_m / 1200.0
+            exact = fine.evaluate(s, eigenvalue).specific_admittance
+            errors.append(abs(nozzle.evaluate(s, eigenvalue).specific_admittance - exact) / (1.0 + abs(exact)))
+        self.assertLess(max(errors), 5e-5)
+
+    def test_frequencies_beyond_the_largest_number_of_steps_are_refused(self) -> None:
+        top = 1200.0 / self.nozzle.contour.length_m
+        self.nozzle.evaluate(399.0j * top, T1)
+        with self.assertRaises(DomainError) as caught:
+            self.nozzle.evaluate(401.0j * top, T1)
+        self.assertEqual(caught.exception.code, "nozzle_frequency_limit")
 
     def test_decay_beyond_the_regular_solution_is_refused(self) -> None:
         limit = self.nozzle.minimum_growth_rate_s

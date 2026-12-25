@@ -7,6 +7,7 @@ import random
 import unittest
 
 import numpy as np
+import pytest
 
 from rocket_propulsion.acoustics.chamber_modes import chamber_modes
 from rocket_propulsion.acoustics.combustion_response import InjectionCoupledResponse
@@ -47,6 +48,8 @@ def marched(case: GasPost, s: complex, sigma: float, steps: int = 3000) -> tuple
 
 
 class Admittance(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.injection_gas_post#marched_equations", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "integration along the post", "shared_dependencies": []})
     def test_against_the_marched_equations(self) -> None:
         for inlet, loss in (("choked", 0.0), ("plenum", 0.0), ("plenum", 2.0)):
             case = post(inlet=inlet, loss=loss)

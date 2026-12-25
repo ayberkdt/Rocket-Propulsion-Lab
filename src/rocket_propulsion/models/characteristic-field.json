@@ -1,0 +1,101 @@
+{
+ "id": "characteristic-field",
+ "revision": 1,
+ "title": "supersonic field between an axis and one wall by characteristics",
+ "level": "multidimensional",
+ "capability": "C-08",
+ "guide": "MOC_FIELD_REVIEW.md",
+ "reviews": [
+  "MOC_UNIT_PROCESS_REVIEW.md",
+  "MOC_BOUNDARY_REVIEW.md",
+  "MOC_AXIS_DEPARTURE_REVIEW.md",
+  "HALL_THROAT_REVIEW.md"
+ ],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.geometry.moc_field.solve_moc_field"
+ ],
+ "equations": [
+  {
+   "statement": "compatibility relations along C+ and C- in axisymmetric flow",
+   "source": "NASA-TRR33-AXISYMMETRIC",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "supersonic inlet; smooth axis; flow tangent to the wall"
+ ],
+ "initial_conditions": [
+  "stated axis history"
+ ],
+ "constitutive_relations": [
+  "constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "inviscid-shock-free": "inviscid flow without shocks",
+  "prescribed-wall": "prescribed straight wall"
+ },
+ "range": [
+  {
+   "quantity": "marching_steps",
+   "lower": 1.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "sonic line, curved wall or exit design",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "*_rad": "rad"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "mach",
+   "kind": "exact_solution",
+   "statement": "radial and spherical flows written separately",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_moc_field.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TRR33-AXISYMMETRIC",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "refinement is shown in the tests and not in the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

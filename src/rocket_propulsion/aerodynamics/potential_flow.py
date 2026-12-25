@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from math import asin, atan2, cos, exp, hypot, isfinite, log, pi, sin, sinh, sqrt
+from math import asin, atan2, cos, exp, fsum, hypot, isfinite, log, pi, sin, sinh, sqrt
 from typing import Protocol
 
 from rocket_propulsion.core.errors import DomainError
@@ -366,7 +366,7 @@ def superpose_stream_function(flows: Iterable[ElementaryFlow], x: float, y: floa
     values = [flow.stream_function(x, y) for flow in flows]
     if not values:
         raise DomainError("At least one elementary flow is required.")
-    return sum(values)
+    return fsum(values)
 
 
 def superpose_potential(flows: Iterable[ElementaryFlow], x: float, y: float) -> float:
@@ -393,7 +393,7 @@ def superpose_potential(flows: Iterable[ElementaryFlow], x: float, y: float) -> 
     values = [flow.potential(x, y) for flow in flows]
     if not values:
         raise DomainError("At least one elementary flow is required.")
-    return sum(values)
+    return fsum(values)
 
 
 def pressure_coefficient(local_speed: float, freestream_speed: float) -> float:

@@ -1,0 +1,129 @@
+{
+ "case": "nitrous_oxide",
+ "declaration": {
+  "revision": 2,
+  "sha256": "904e26be5009427db829fd0fa4ea467e05f3920cfbf3dd3af41f1c6d18f44615",
+  "commit": "c7ca2e847a38af1f867b0b9fea302deed9c340b5"
+ },
+ "data": {
+  "../../tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "injection-flashing": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [
+  {
+   "reason": "revision 2 of the declaration corrects what was known before",
+   "changed": [
+    "declaration"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "49532f4b86519812fa1f71568feb2452f0a47b230f01775230fce4381f9fb748",
+    "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+   },
+   "calculated": {
+    "on": "2026-12-24",
+    "library": "0.11.0",
+    "models": {
+     "injection-flashing": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "critical mass flow",
+     "model": "homogeneous equilibrium",
+     "split": "all",
+     "points": 1,
+     "consistent": 1,
+     "relative_difference": {
+      "smallest": -0.043499198,
+      "median": -0.043499198,
+      "largest": -0.043499198
+     }
+    },
+    {
+     "quantity": "critical mass flow",
+     "model": "weighted mean of Dyer at the measured drop",
+     "split": "all",
+     "points": 1,
+     "model_error": 1,
+     "relative_difference": {
+      "smallest": 0.403642215,
+      "median": 0.403642215,
+      "largest": 0.403642215
+     },
+     "largest_least_model_error": 0.2130685782
+    },
+    {
+     "quantity": "critical pressure drop",
+     "model": "homogeneous equilibrium",
+     "split": "all",
+     "points": 1,
+     "model_error": 1,
+     "relative_difference": {
+      "smallest": -0.2803170868,
+      "median": -0.2803170868,
+      "largest": -0.2803170868
+     },
+     "largest_least_model_error": 0.206411131
+    }
+   ]
+  }
+ ],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "critical mass flow",
+   "model": "homogeneous equilibrium",
+   "split": "all",
+   "points": 1,
+   "consistent": 1,
+   "relative_difference": {
+    "smallest": -0.043499198,
+    "median": -0.043499198,
+    "largest": -0.043499198
+   }
+  },
+  {
+   "quantity": "critical mass flow",
+   "model": "weighted mean of Dyer at the measured drop",
+   "split": "all",
+   "points": 1,
+   "model_error": 1,
+   "relative_difference": {
+    "smallest": 0.403642215,
+    "median": 0.403642215,
+    "largest": 0.403642215
+   },
+   "largest_least_model_error": 0.2130685782
+  },
+  {
+   "quantity": "critical pressure drop",
+   "model": "homogeneous equilibrium",
+   "split": "all",
+   "points": 1,
+   "model_error": 1,
+   "relative_difference": {
+    "smallest": -0.2803170868,
+    "median": -0.2803170868,
+    "largest": -0.2803170868
+   },
+   "largest_least_model_error": 0.206411131
+  }
+ ],
+ "extra": {},
+ "rows": [
+  {"quantity": "critical mass flow", "condition": {"model": "homogeneous equilibrium"}, "measured": 0.0454, "computed": 0.04342513641, "uncertainty": [0.005, 0.005], "band": [0.04048452957, 0.04641667721], "relative_difference": -0.043499198, "beyond_band": 0.0, "outcome": "consistent"},
+  {"quantity": "critical mass flow", "condition": {"model": "weighted mean of Dyer at the measured drop"}, "measured": 0.0454, "computed": 0.06372535656, "uncertainty": [0.005, 0.005], "band": [0.06007331345, 0.06738318194], "relative_difference": 0.403642215, "beyond_band": 0.3232007368, "outcome": "model_error", "model_error_at_least": 0.2130685782},
+  {"quantity": "critical pressure drop", "condition": {"model": "homogeneous equilibrium"}, "measured": 1700000.0, "computed": 1223460.952, "uncertainty": [90000.0, 90000.0], "band": [1188109.067, 1259101.077], "relative_difference": -0.2803170868, "beyond_band": 0.2593523075, "outcome": "model_error", "model_error_at_least": 0.206411131}
+ ]
+}

@@ -38,6 +38,15 @@ that it works. Four rules apply:
 | `test_oracle_equilibrium.py` | Gibbs-minimum composition | KKT element-potential certificate; SciPy SLSQP never finds a lower G; extensive scaling; Le Chatelier; HP/TP consistency |
 | `test_oracle_kinetics.py` | Finite-rate H₂–O₂ reactor and Jacobian | SciPy Radau; atom conservation; Kc from species data; fourth-order finite-difference Jacobian; detailed balance at the Gibbs equilibrium (slow, `RPL_SLOW_TESTS=1`) |
 | `test_oracle_aerodynamics.py` | Lifting line and the vortex-panel method | Elliptic-wing closed forms; `e ≤ 1`; Kutta–Joukowski against integrated pressure; d'Alembert; Kutta condition; refinement; thin-airfoil limit; an independent Hess–Smith code |
+| `test_api_extreme_pairs.py` | Two numeric fields of a valid request at once, with absolute extremes or the valid value times a power of ten | Coded refusal or finite JSON. The nightly run draws new pairs |
+| `test_properties.py` | Number handling, records, units, linear systems, perfect gas, fluid states, equilibrium, thrust-chamber sizing and the whole chain of calculators, for inputs that Hypothesis draws and reduces | Statements that hold for every input: conservation, identities, round trips, refusal by name. The nightly run draws new inputs |
+| `test_metamorphic.py` | 35 pairs of similar problems over the whole answer of 32 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
+| `test_helmholtz_precision.py` | Ten properties of six fluids in 120 random states | One free energy as a function of temperature and density, differentiated by `mpmath` with fifty digits |
+| `test_convection_formulas.py` | Every correlation of convection at random points, and both ends of every range | The formula written a second time |
+| `test_reported_numbers.py` | Numbers that an answer gives beside its main result | Definitions, balances, sums over the listed parts |
+| `test_exact.py` | Exact arithmetic with one rounding at the end | Rational numbers, sixty digits |
+| `test_acoustic_parts.py`, `test_cooling_parts.py` | Parts of the models for sound and cooling that random faults showed to be untested | Series, quadrature, forty-digit arithmetic, analytic functions |
+| `test_openturns.py` | Rank measures with ties and correlated inputs, total indices | OpenTURNS on the same samples (weekly run) |
 
 ## Defects these tests found
 
@@ -96,6 +105,14 @@ All of the following were fixed, and each has a regression test.
   a float zero from an exact `Fraction`, turning the thrust into a float before
   it was projected onto the force and acceleration axes. The zero is now a
   `Fraction`.
+- **Two extremes at a time.** 31,000 random pairs of extreme inputs found eight requests in six calculators that ended in a bare
+  `ZeroDivisionError` or `OverflowError`, or in an infinite result without a name. Results are now checked in one place:
+  the refusal has the code `numeric_range` and names the first result that is not finite.
+- **A chain that only missed a mass flow.** Random engines with warm oxygen ended with "Missing required field: mass_flow_kg_s",
+  because holes are sized for liquids and the step from the thrust chamber did not apply. The refusal now names the step and the
+  condition.
+- **Bessel functions of high order.** The number of points in the sum for `J_n(x)` did not depend on the order, so `bessel_jn(45, 1.0)` was 0.77 in
+  place of 2·10⁻⁷⁰. No calculator uses orders above 28 at such small arguments.
 
 ## Known limits (deliberate)
 
@@ -116,9 +133,9 @@ python scripts/run_numeric_mutations.py --list
 python scripts/run_numeric_mutations.py --output-dir output/assurance/numeric_mutations
 ```
 
-`--case NAME` selects a particular fault and can be repeated. The current case
-file contains 72 selected admission, integer-budget, ownership, range, profile, reuse and
-test-oracle faults. That count is an inventory, not a passing result or an
+`--case NAME` selects a particular fault and can be repeated. The case
+file contains selected admission, integer-budget, ownership, range, profile, reuse and
+test-oracle faults. It is an inventory, not a passing result or an
 exhaustive mutation score. Each case loads a fresh source/test copy, runs its
 original control, applies one compilable change, restores the exact original
 bytes and runs the restored control. A kill requires an assertion failure;
@@ -149,6 +166,76 @@ Other exception types remain unexpected failures, not accepted assertion kills.
 These checks establish sensitivity to particular equation and refusal defects.
 They do not provide calibration data, relevant-environment hardware evidence or
 TRL certification.
+
+## Faults in the code for sound and for cooling
+
+`scripts/physics_faults.py` puts one small fault into a module and runs the tests that ought to find it. A fault exchanges an
+operator or two functions, drops a sign, or changes a constant by 2 %. The places are drawn at random, so the share
+of faults that are found says something about the tests. The first draw showed gaps, for which tests were written. The second draw was
+made after that, so it measures the improved tests. Its gaps were closed too.
+
+<!-- evidence:physics-faults -->
+| Place of the faults | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters |
+|---|---|---|---|---|
+| Acoustics, first draw | 60 | 46 | 10 | 4 |
+| Acoustics, second draw | 60 | 45 | 7 | 8 |
+| Cooling, first draw | 50 | 34 | 15 | 1 |
+| Cooling, second draw | 50 | 41 | 7 | 2 |
+| Correlations of convection, every place | 628 | 434 | 191 | 3 |
+<!-- /evidence -->
+
+What the missing tests had in common:
+
+- **Correlations.** Examples of a textbook use one or two points of a formula and allow for the rounding of printed numbers.
+  `test_convection_formulas.py` now holds every formula a second time and tries both ends of every range. No formula was wrong.
+- **Branches for special cases:** small arguments, nearly singular equations, a chamber 1.6 m across, the gas radiation of the
+  cooling march, arithmetic beyond the range of floating-point numbers.
+- **Numbers that are only reported,** in warnings or beside the main result.
+
+The search also led to two corrections. The integration through a nozzle now takes more steps for short waves; for
+`|s| L/c` between 30 and 100 its error had reached 7 %, without a notice. And the temperature at which the heat capacity peaks is now
+found just above the critical pressure, where the search had refused.
+
+```text
+python -m scripts.physics_faults draw 60 --group acoustics --seed 3
+python -m scripts.physics_faults run --group acoustics --seed 3
+python -m scripts.physics_faults formulas
+```
+
+## Faults in what changed
+
+The same script takes the whole package with `changed`. It draws places among the lines that changed since a commit and tries each fault with
+up to eight test files: those that name the function or its route, those that the registry names for the model, and those that import the
+module. A test that a mere comment makes fail watches the text of the source and does not count.
+
+```text
+python -m scripts.physics_faults changed COMMIT --count 80 --seed 1 --write
+python -m scripts.physics_faults changed COMMIT --again
+```
+
+The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
+For 0.11.0 these were <!-- evidence:changed-faults -->
+240 faults at random places among the 3,682 in 114 modules:
+
+| Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters | Found at once, of those that matter |
+|---|---|---|---|---|---|
+| first | 80 | 60 | 10 | 10 | 86% |
+| second | 80 | 59 | 8 | 13 | 88% |
+| third | 80 | 69 | 4 | 7 | 95% |
+<!-- /evidence -->
+
+Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
+oxygen, the error of a flame table that all its lines share. New tests also hold what other tests had only used: exact arithmetic with one rounding
+([`test_exact.py`](../tests/test_exact.py)), the search for a minimum step by step against SciPy, the Bessel functions over their whole range, and
+the defaults of the HTTP routes against those of the library.
+
+Because every draw found such numbers, a list was made of all numbers in the answers of the routes whose name no test used: about 230 of 2,170.
+[`test_reported_numbers.py`](../tests/test_reported_numbers.py) holds about 170 of them against a definition, a balance or a sum written for this
+purpose. All of them were right. The others are counters, limits and settings that an answer repeats. The third draw was made after that.
+
+A fault that changed nothing led to an error of the library. The number of points in the sum for `bessel_jn` did not grow with the order, so
+`bessel_jn(45, 1.0)` returned 0.77 in place of a number next to zero. Orders up to 28 were right, and no calculator uses higher ones at such
+arguments; every route gives the same bits as before. The absolute error is now below 1e-13 for orders and arguments up to 10,000.
 
 ## References
 

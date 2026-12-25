@@ -35,7 +35,6 @@ from rocket_propulsion.compressible import cone_flow, linearized_flow, shock_exp
 from rocket_propulsion.compressible.off_design_nozzle import standard_atmosphere_pressure_pa
 from rocket_propulsion.core.constants import AIR_SPECIFIC_GAS_CONSTANT_J_KG_K
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.thermodynamics.real_fluids import (
     REFERENCE_FLUID_KEYS,
     cubic_counterpart,
@@ -564,40 +563,4 @@ AERO_ROUTES = {
     "/api/v1/flat-plate": flat_plate_route,
     "/api/v1/entry": entry_route,
     "/api/v1/launch-vehicle-aero": launch_vehicle_route,
-}
-
-_REFERENCES = ("Anderson, Fundamentals of Aerodynamics, 6th ed., 2017",)
-AERO_ROUTE_METADATA = {
-    "/api/v1/real-fluid": ModelMetadata(
-        model="reference Helmholtz equations of state", version="1.0",
-        assumptions=("Single-component reference EOS within the published T/p range",
-                     "Verified against NIST WebBook within 11 ppm"),
-        units={"temperature": "K", "pressure": "Pa", "density": "kg/m^3"},
-        references=("LEACHMAN-2009-H2", "STEWART-1991-O2", "SCHMIDT-WAGNER-1985-O2",
-                    "SPAN-2000-N2", "SETZMANN-WAGNER-1991-CH4", "ORTIZVEGA-2023-HE")),
-    "/api/v1/airfoil": ModelMetadata(
-        model="thin airfoil theory and lifting panel method", version="1.0",
-        assumptions=("Inviscid incompressible flow", "Kutta condition at the trailing edge"),
-        units={"angle": "deg", "coefficients": "1"}, references=_REFERENCES + ("NACA Report 824",)),
-    "/api/v1/wing": ModelMetadata(
-        model="Prandtl lifting line (Glauert series)", version="1.0",
-        assumptions=("Unswept high-aspect-ratio wing", "Linear section lift"),
-        units={"angle": "deg", "coefficients": "1"}, references=_REFERENCES),
-    "/api/v1/supersonic-body": ModelMetadata(
-        model="Taylor-Maccoll cone flow and shock-expansion theory", version="1.0",
-        assumptions=("Calorically perfect air, gamma 1.4", "Attached shocks"),
-        units={"angle": "deg", "coefficients": "1"}, references=_REFERENCES + ("NASA SP-3004",)),
-    "/api/v1/flat-plate": ModelMetadata(
-        model="reference-temperature and Van Driest II flat plate", version="1.0",
-        assumptions=("Zero pressure gradient", "Transition not predicted; laminar and turbulent shown"),
-        units={"skin_friction": "1", "heat_flux": "W/m^2"}, references=_REFERENCES + ("NASA TN D-6945",)),
-    "/api/v1/entry": ModelMetadata(
-        model="planar point-mass entry with Tauber stagnation heating", version="1.0",
-        assumptions=("Non-rotating spherical Earth, USSA-1976 below 86 km", "Constant CD, cold-wall heating"),
-        units={"velocity": "m/s", "heating": "W/m^2"}, references=("NACA TN 4276", "NASA TP-2914")),
-    "/api/v1/launch-vehicle-aero": ModelMetadata(
-        model="slender-body, viscous crossflow and Barrowman drag build-up", version="1.0",
-        assumptions=("Axisymmetric nose-cylinder body without fins", "Small sideslip; no plume or protuberances"),
-        units={"force": "N", "pressure": "Pa", "coefficients": "1"},
-        references=("Barrowman 1967", "NACA Report 1048", "NASA SP-8035")),
 }

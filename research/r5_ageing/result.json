@@ -1,0 +1,6216 @@
+{
+ "list_updated": "2026-12-01 06:58:41",
+ "visited": 6215,
+ "of_the_fields": [
+  {
+   "package": "spgrep",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "kerykeion",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "tblite",
+   "taken": true
+  },
+  {
+   "package": "tesseract",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "vesin",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "viennarna",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pyerfa",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "aerosandbox",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "spglib",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pdbfixer",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pymatgen",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "cotengra",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "albumentations",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "periodictable",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "flopy",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "fabio",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "xclim",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "gstools-cython",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "lscsoft-glue",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "arm-pyart",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "zfit-interface",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pycuda",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pyroomacoustics",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "numpy-quaternion",
+   "taken": true
+  },
+  {
+   "package": "mmcif-pdbx",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "openbabel-wheel",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "xradar",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "segyio",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "metatensor-core",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "metatensor-operations",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "alchemlyb",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "tensorcircuit-nightly",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "awkward-cpp",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "featomic",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "py3dmol",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pdbeccdutils",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pymeeus",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "mefikit",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pyfai",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "osmnx",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "qctrl-client",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "uproot3",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "xee",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "nglview",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "networkx",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "phonors",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "exmol",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "sympy",
+   "taken": true
+  },
+  {
+   "package": "accelerator-middle-layer-apg",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "zfit",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "islpy",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "smact",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "thermo",
+   "taken": true
+  },
+  {
+   "package": "regionmask",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "packmol",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "igraph",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pdb2pqr",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "pennylane-lightning",
+   "taken": true
+  },
+  {
+   "package": "molbloom",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "eumdac",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "regions",
+   "taken": true
+  },
+  {
+   "package": "ovito",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "uproot",
+   "taken": true
+  },
+  {
+   "package": "pyaml-test-lattice",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "opensim",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "astroquery",
+   "taken": true
+  },
+  {
+   "package": "silx",
+   "taken": true
+  },
+  {
+   "package": "janaf",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "lsst-sphgeom",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "gstools",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "sep",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "metpy",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "sunpy",
+   "taken": true
+  }
+ ],
+ "packages": [
+  {
+   "package": "tblite",
+   "version": "0.8.0",
+   "uploaded": "2026-10-29",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "0.8.0",
+     "claims": [
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 35,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'res' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 38,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'res' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 40,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'res' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 56,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'get_damping_param' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 58,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'get_damping_param' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 91,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atomic_result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 107,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 111,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 113,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 138,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 140,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 180,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'd4' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 199,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'disp' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
+       "line": 201,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'mf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 12,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'dftd4'",
+        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 84,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 88,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 90,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 115,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 117,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'atoms' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 157,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'd3' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 160,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'd3' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 163,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'd3' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 182,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'disp' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      },
+      {
+       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
+       "line": 184,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'grad' is not defined",
+       "first_failure_of_the_file": {
+        "line": 80,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'ase'",
+        "source": "from ase.build import molecule\n"
+       }
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "0.3.0",
+     "claims": [],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "numpy-quaternion",
+   "version": "2024.0.13",
+   "uploaded": "2025-11-24",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "2024.0.13",
+     "claims": [
+      {
+       "file": "numpy_quaternion-2024.0.13/README.md",
+       "line": 94,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "numpy_quaternion-2024.0.13/README.md",
+       "line": 103,
+       "outcome": "same text"
+      },
+      {
+       "file": "numpy_quaternion-2024.0.13/README.md",
+       "line": 144,
+       "outcome": "other numbers",
+       "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+       "got": "array([[0.52055889, 0.1869292 , 0.54139698, 0.63453842],\n       [0.34037571, 0.94346039, 0.62600197, 0.78794079],\n       [0.96350728, 0.90605054, 0.93129805, 0."
+      },
+      {
+       "file": "numpy_quaternion-2024.0.13/README.md",
+       "line": 153,
+       "outcome": "other numbers",
+       "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
+       "got": "array([quaternion(0.520558893276232, 0.186929200229322, 0.541396977043556, 0.634538419051256),\n       quaternion(0.340375709752473, 0.94346039137766, 0.62600196"
+      },
+      {
+       "file": "numpy_quaternion-2024.0.13/README.md",
+       "line": 168,
+       "outcome": "other numbers",
+       "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+       "got": "array([[0.52055889, 0.1869292 , 0.54139698, 0.63453842],\n       [0.34037571, 0.94346039, 0.62600197, 0.78794079],\n       [0.96350728, 0.90605054, 0.93129805, 0."
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "2023.0.2",
+     "claims": [
+      {
+       "file": "numpy-quaternion-2023.0.2/README.md",
+       "line": 134,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "numpy-quaternion-2023.0.2/README.md",
+       "line": 143,
+       "outcome": "same text"
+      },
+      {
+       "file": "numpy-quaternion-2023.0.2/README.md",
+       "line": 184,
+       "outcome": "other numbers",
+       "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+       "got": "array([[0.65825987, 0.60608503, 0.69602855, 0.06422208],\n       [0.21156277, 0.6960678 , 0.85770344, 0.79102172],\n       [0.00792102, 0.21603742, 0.9118136 , 0."
+      },
+      {
+       "file": "numpy-quaternion-2023.0.2/README.md",
+       "line": 193,
+       "outcome": "other numbers",
+       "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
+       "got": "array([quaternion(0.658259869937501, 0.606085032486785, 0.696028548913782, 0.0642220759955903),\n       quaternion(0.211562766278517, 0.696067798213207, 0.857703"
+      },
+      {
+       "file": "numpy-quaternion-2023.0.2/README.md",
+       "line": 208,
+       "outcome": "other numbers",
+       "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+       "got": "array([[0.65825987, 0.60608503, 0.69602855, 0.06422208],\n       [0.21156277, 0.6960678 , 0.85770344, 0.79102172],\n       [0.00792102, 0.21603742, 0.9118136 , 0."
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "sympy",
+   "version": "1.14.0",
+   "uploaded": "2025-04-27",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "1.14.0",
+     "claims": [
+      {
+       "file": "sympy-1.14.0/doc/src/contributing/docstring.rst",
+       "line": 237,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/contributing/docstring.rst",
+       "line": 507,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/contributing/docstring.rst",
+       "line": 509,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/contributing/new-contributors-guide/writing-tests.md",
+       "line": 793,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 401,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 403,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 424,
+       "outcome": "other numbers",
+       "want": "x + 0.2857142857142857",
+       "got": "x + 0.285714285714286"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 464,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 474,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 487,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 668,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 685,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 688,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 718,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 720,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/best-practices.md",
+       "line": 763,
+       "outcome": "other shape",
+       "want": "array([1.00000000000000, 0.0], dtype=object)",
+       "got": "a"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 320,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 324,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 337,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 366,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 410,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 412,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 420,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 422,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 426,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 439,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 441,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/gotchas.rst",
+       "line": 456,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 442,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 445,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 563,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 623,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 696,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 698,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 745,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 800,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 802,
+       "outcome": "other shape",
+       "want": "0.1*exp(-3.98991349867535*(-1 + l_M(t)/l_M_opt)**2) + 0.433*exp(-12.5*(-0.717 + l_M(t)/l_M_opt)**2/(-0.1495 + l_M(t)/l_M_opt)**2) + 0.814*exp(-21.4067977442463*",
+       "got": "0.1*exp(-(-2.82485875706215 + 2.82485875706215*l_M(t)/l_M_opt)**2/2) + 0.433*exp(-(-0.717 + l_M(t)/l_M_opt)**2/(2*(-0.0299 + 0.2*l_M(t)/l_M_opt)**2)) + 0.814*ex"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 897,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 899,
+       "outcome": "other numbers",
+       "want": "0.886 - 0.318*log(8.149*sqrt((-0.0458952018652595 - v_M(t)/v_M_max)**2 + 0.0150588346410601) - 0.374 - 8.149*v_M(t)/v_M_max)",
+       "got": "0.886 - 0.318*log(sqrt((-0.374 - 8.149*v_M(t)/v_M_max)**2 + 1) - 0.374 - 8.149*v_M(t)/v_M_max)"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 946,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1041,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1045,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1049,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1053,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1057,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1275,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1336,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1349,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1475,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'x_vals' is not defined",
+       "first_failure_of_the_file": {
+        "line": 582,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'matplotlib'",
+        "source": "import matplotlib.pyplot as plt\n"
+       }
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/modules/physics/biomechanics/biomechanics.rst",
+       "line": 1477,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'x_vals' is not defined",
+       "first_failure_of_the_file": {
+        "line": 582,
+        "kind": "ModuleNotFoundError",
+        "message": "No module named 'matplotlib'",
+        "source": "import matplotlib.pyplot as plt\n"
+       }
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/solve_output.rst",
+       "line": 115,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/explanation/solve_output.rst",
+       "line": 118,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/assumptions.rst",
+       "line": 940,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/assumptions.rst",
+       "line": 948,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/custom-functions.md",
+       "line": 644,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/custom-functions.md",
+       "line": 783,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/custom-functions.md",
+       "line": 791,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/custom-functions.md",
+       "line": 1407,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/custom-functions.md",
+       "line": 1717,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.14.0/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 232,
+       "outcome": "same numbers"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "1.12",
+     "claims": [
+      {
+       "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+       "line": 235,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+       "line": 505,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+       "line": 507,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 322,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 326,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 338,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 367,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 386,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 394,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 426,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 428,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 436,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 438,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 442,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 455,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 457,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+       "line": 472,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/solve_output.rst",
+       "line": 115,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/explanation/solve_output.rst",
+       "line": 118,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/assumptions.rst",
+       "line": 940,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/assumptions.rst",
+       "line": 948,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+       "line": 643,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+       "line": 782,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+       "line": 790,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+       "line": 1405,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+       "line": 1715,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 232,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 240,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 269,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 397,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 443,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 458,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 494,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 498,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+       "line": 500,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 61,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 63,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 75,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 85,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 101,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 114,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 137,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sol' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "ValueError",
+        "message": "Could not find root within given tolerance. (4.18466446988997098217 > 2.16840434497100886801e-19)",
+        "source": "nsolve(x**2 + 2, 1) # Real initial point returns no root\n"
+       }
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 153,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 171,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+       "line": 177,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solve-system-of-equations-algebraically.md",
+       "line": 159,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+       "line": 41,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+       "line": 55,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+       "line": 79,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+       "line": 95,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+       "line": 118,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 82,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 85,
+       "outcome": "same text"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 354,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 436,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 527,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 529,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sympy-1.12/doc/src/modules/codegen.rst",
+       "line": 532,
+       "outcome": "skipped by the authors"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "thermo",
+   "version": "0.6.1",
+   "uploaded": "2026-07-13",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "0.6.1",
+     "claims": [
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 89,
+       "outcome": "other numbers",
+       "want": "(-48458.137745529726, -112.67831317511894, -340578.897757812, -791.9383098029132)",
+       "got": "(-49043.95309777927, -113.09637036218355, -344696.1906675495, -794.8765460330771)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 92,
+       "outcome": "other numbers",
+       "want": "(295.17313861592686, 269.62465319082014, 2074.568831461133, 1895.0061117553582)",
+       "got": "(295.0669398081244, 269.7826976962554, 2073.822433134922, 1896.1168978062067)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 95,
+       "outcome": "other numbers",
+       "want": "(0.00020989856076374984, 4764.206082982839, 677.8592453530177)",
+       "got": "(0.0002122599692231074, 4711.203924414479, 670.318009188285)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 98,
+       "outcome": "other numbers",
+       "want": "(0.0006977350520992281, 1.1999043797490713e-09, -5.622547043844744e-07)",
+       "got": "(0.0006817587946884953, 1.1705794872070804e-09, -5.722326571030154e-07)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 101,
+       "outcome": "other numbers",
+       "want": "(437.61281158744987, 1160.1537167375043)",
+       "got": "(445.334994574931, 1180.6259676795064)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 112,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 120,
+       "outcome": "other numbers",
+       "want": "(0.10365, [0.881788, 2.6758e-05, 0.11818], [0.97462, 0.02007, 0.005298])",
+       "got": "(0.0890324823053421, [0.8688207153216468, 2.576578369136588e-05, 0.13115351889466176], [0.9743999844066187, 0.019756693470108957, 0.005843322123272337])"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 122,
+       "outcome": "other numbers",
+       "want": "133.6",
+       "got": "133.78495563588118"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 124,
+       "outcome": "other numbers",
+       "want": "518367.4",
+       "got": "515029.61938668136"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 126,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 128,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 130,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 132,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 150,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 152,
+       "outcome": "other numbers",
+       "want": "(862.238, 1706.07, 0.13034, 0.0005522)",
+       "got": "(862.3405711027134, 1701.106743027554, 0.12783011918040393, 0.0005533012139177846)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 168,
+       "outcome": "other numbers",
+       "want": "(4.0320096, 1126.553, 0.010736, 6.97332e-06)",
+       "got": "(3.7660698814119558, 1126.4706798428635, 0.009356044722238634, 6.972680104694857e-06)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 179,
+       "outcome": "other numbers",
+       "want": "(851.1582219886011, 1743.280497511088, 0.12705495902514785, 0.00048161578053599225)",
+       "got": "(851.2636535844473, 1739.5176732581813, 0.1246123406325904, 0.00048226314680261713)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 182,
+       "outcome": "other numbers",
+       "want": "(852.7643604407997, 1743.280497511088, 0.12773606382684732, 0.0004894942399156052)",
+       "got": "(853.3378858789969, 1739.5176732581813, 0.12535522378383637, 0.0004932159499675013)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 194,
+       "outcome": "other numbers",
+       "want": "409.5909115602903",
+       "got": "409.56419971700313"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 207,
+       "outcome": "other numbers",
+       "want": "(35.13075699606542, 0.9822705235442692)",
+       "got": "(35.1309599410541, 0.9469945530182374)"
+      },
+      {
+       "file": "thermo-0.6.1/README.rst",
+       "line": 210,
+       "outcome": "other numbers",
+       "want": "1013.7956176577836",
+       "got": "1013.5640093795752"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "0.2.27",
+     "claims": [
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 89,
+       "outcome": "other numbers",
+       "want": "(-48458.137745529726, -112.67831317511894, -340578.897757812, -791.9383098029132)",
+       "got": "(-49043.95309777927, -113.09637036218355, -344696.1906675495, -794.8765460330771)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 92,
+       "outcome": "other numbers",
+       "want": "(295.17313861592686, 269.62465319082014, 2074.568831461133, 1895.0061117553582)",
+       "got": "(295.0669398081244, 269.7826976962554, 2073.822433134922, 1896.1168978062067)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 95,
+       "outcome": "other numbers",
+       "want": "(0.00020989856076374984, 4764.206082982839, 677.8592453530177)",
+       "got": "(0.0002122599692231074, 4711.203924414479, 670.318009188285)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 98,
+       "outcome": "other numbers",
+       "want": "(0.0006977350520992281, 1.1999043797490713e-09, -5.622547043844744e-07)",
+       "got": "(0.0006817587946884953, 1.1705794872070804e-09, -5.722326571030154e-07)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 101,
+       "outcome": "other numbers",
+       "want": "(437.61281158744987, 1160.1537167375043)",
+       "got": "(445.334994574931, 1180.6259676795064)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 112,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 120,
+       "outcome": "other numbers",
+       "want": "(0.10365, [0.881788, 2.6758e-05, 0.11818], [0.97462, 0.02007, 0.005298])",
+       "got": "(0.0890324823053421, [0.8688207153216468, 2.576578369136588e-05, 0.13115351889466176], [0.9743999844066187, 0.019756693470108957, 0.005843322123272337])"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 122,
+       "outcome": "other numbers",
+       "want": "133.6",
+       "got": "133.78495563588118"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 124,
+       "outcome": "other numbers",
+       "want": "518367.4",
+       "got": "515029.61938668136"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 126,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 128,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 130,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 132,
+       "outcome": "same text"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 150,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 152,
+       "outcome": "other numbers",
+       "want": "(862.238, 1706.07, 0.13034, 0.0005522)",
+       "got": "(862.3405711027134, 1701.106743027554, 0.12783011918040393, 0.0005533012139177846)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 168,
+       "outcome": "other numbers",
+       "want": "(4.0320096, 1126.553, 0.010736, 6.97332e-06)",
+       "got": "(3.7660698814119558, 1126.4706798428635, 0.009356044722238634, 6.972680104694857e-06)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 179,
+       "outcome": "other numbers",
+       "want": "(851.1582219886011, 1743.280497511088, 0.12705495902514785, 0.00048161578053599225)",
+       "got": "(851.2636535844473, 1739.5176732581813, 0.1246123406325904, 0.00048226314680261713)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 182,
+       "outcome": "other numbers",
+       "want": "(852.7643604407997, 1743.280497511088, 0.12773606382684732, 0.0004894942399156052)",
+       "got": "(853.3378858789969, 1739.5176732581813, 0.12535522378383637, 0.0004932159499675013)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 194,
+       "outcome": "other numbers",
+       "want": "409.5909115602903",
+       "got": "409.56419971700313"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 207,
+       "outcome": "other numbers",
+       "want": "(35.13075699606542, 0.9822705235442692)",
+       "got": "(35.1309599410541, 0.9469945530182374)"
+      },
+      {
+       "file": "thermo-0.2.27/README.rst",
+       "line": 210,
+       "outcome": "other numbers",
+       "want": "1013.7956176577836",
+       "got": "1013.5640093795752"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "pennylane-lightning",
+   "version": "0.45.0",
+   "uploaded": "2026-05-12",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "0.45.0",
+     "claims": [
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2240,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'circuit' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      },
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2246,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'jax' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      },
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2254,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'qml' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      },
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2265,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'qml' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      },
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2943,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'circuit' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      },
+      {
+       "file": "pennylane_lightning-0.45.0/.github/CHANGELOG.md",
+       "line": 2945,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'qml' is not defined",
+       "first_failure_of_the_file": {
+        "line": 2234,
+        "kind": "NameError",
+        "message": "name 'qml' is not defined",
+        "source": "dev = qml.device('lightning.qubit', wires=1)\n"
+       }
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "0.33.1",
+     "claims": [],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "regions",
+   "version": "0.13",
+   "uploaded": "2026-10-17",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "0.13",
+     "claims": [
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 146,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 167,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 176,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 213,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 260,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 27,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 60,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 73,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 93,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/compound.rst",
+       "line": 106,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/contains.rst",
+       "line": 14,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/contains.rst",
+       "line": 87,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/masks.rst",
+       "line": 258,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'np' is not defined",
+       "first_failure_of_the_file": {
+        "line": 140,
+        "kind": "NameError",
+        "message": "name 'get_pkg_data_filename' is not defined",
+        "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/region_io.rst",
+       "line": 115,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/region_io.rst",
+       "line": 149,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/region_io.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 319,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 331,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 379,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 401,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 418,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 426,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 442,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 526,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 533,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 537,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 45,
+       "outcome": "other numbers",
+       "want": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (0., 16.32494994)>\nradius: 47.2657903991002 deg",
+       "got": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (0., 16.32494994)>\nradius: 47.2658 deg"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 60,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 63,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 65,
+       "outcome": "other numbers",
+       "want": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (ICRS): (ra, dec) in deg\n    (251.64674219, -19.64298539)>\nradius: 47.26579039910021 deg",
+       "got": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (ICRS): (ra, dec) in deg\n    (251.64674219, -19.64298539)>\nradius: 47.2658 deg"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 47,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 52,
+       "outcome": "same text"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "0.8",
+     "claims": [
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 27,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 60,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 73,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 93,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/compound.rst",
+       "line": 106,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/contains.rst",
+       "line": 11,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 140,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 165,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 176,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 219,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/masks.rst",
+       "line": 281,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'np' is not defined",
+       "first_failure_of_the_file": {
+        "line": 150,
+        "kind": "NameError",
+        "message": "name 'get_pkg_data_filename' is not defined",
+        "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "regions-0.8/docs/region_io.rst",
+       "line": 115,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "regions-0.8/docs/region_io.rst",
+       "line": 149,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/region_io.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 259,
+       "outcome": "other numbers",
+       "want": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.35205711214607, y=40.0958313892697)\nradius: 0.010259141135043101",
+       "got": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.3521, y=40.0958)\nradius: 0.0083"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 271,
+       "outcome": "other numbers",
+       "want": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.55481729935556 arcsec",
+       "got": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 30.0 arcsec"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 356,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 363,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 367,
+       "outcome": "same text"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "uproot",
+   "version": "5.7.9",
+   "uploaded": "2026-12-08",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "5.7.9",
+     "claims": [
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 90,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 112,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 125,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 144,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 171,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 188,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 218,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 306,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 313,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 321,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 367,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 374,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 382,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 390,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 399,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 415,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 442,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 468,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 493,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 498,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 515,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 522,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 529,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 536,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 543,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 554,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 594,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 615,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 651,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 663,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 690,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 727,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 744,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 784,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 852,
+       "outcome": "error",
+       "kind": "FileNotFoundError",
+       "message": "file not found",
+       "first_failure_of_the_file": {
+        "line": 11,
+        "kind": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run4/uproot/today/uproot-5.7.9/docs-sphinx/path/to/dataset.root'",
+        "source": "file = uproot.open(\"path/to/dataset.root\")\n"
+       }
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 894,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 902,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 1104,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/basic.rst",
+       "line": 1175,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 301,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 304,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 307,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 310,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 313,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 322,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.7.9/docs-sphinx/uproot3-to-4.rst",
+       "line": 327,
+       "outcome": "not decidable here"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "5.2.0",
+     "claims": [
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 90,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 112,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 125,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 144,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 171,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 188,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 218,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 306,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 313,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 321,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 367,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 374,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 382,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 390,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 399,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 415,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 442,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 468,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 493,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 498,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 515,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 522,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 529,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 536,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 543,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 554,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 594,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 615,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 651,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 663,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 686,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 723,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 740,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 780,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 848,
+       "outcome": "error",
+       "kind": "FileNotFoundError",
+       "message": "file not found",
+       "first_failure_of_the_file": {
+        "line": 11,
+        "kind": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run4/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
+        "source": "file = uproot.open(\"path/to/dataset.root\")\n"
+       }
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 890,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 898,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 1030,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+       "line": 1097,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 301,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 304,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 307,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 310,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 313,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 322,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+       "line": 327,
+       "outcome": "not decidable here"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "astroquery",
+   "version": "0.4.12",
+   "uploaded": "2026-11-30",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "0.4.12",
+     "claims": [
+      {
+       "file": "astroquery-0.4.12/README.rst",
+       "line": 36,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'theta1c' is not defined",
+       "first_failure_of_the_file": {
+        "line": 35,
+        "kind": "DALServiceError",
+        "message": "Unable to access the capabilities endpoint at:",
+        "source": "theta1c = Simbad.query_object('tet01 Ori C')\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/atomic/atomic.rst",
+       "line": 31,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/casda/casda.rst",
+       "line": 27,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result_table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 27,
+        "kind": "NameError",
+        "message": "name 'result_table' is not defined",
+        "source": "print(result_table['obs_publisher_did','s_ra', 's_dec', 'obs_release_date'][:5])  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/casda/casda.rst",
+       "line": 47,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'public_results' is not defined",
+       "first_failure_of_the_file": {
+        "line": 27,
+        "kind": "NameError",
+        "message": "name 'result_table' is not defined",
+        "source": "print(result_table['obs_publisher_did','s_ra', 's_dec', 'obs_release_date'][:5])  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 123,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 200,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 225,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 250,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 115,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 177,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'emds' is not defined",
+       "first_failure_of_the_file": {
+        "line": 46,
+        "kind": "NameError",
+        "message": "name 'emds' is not defined",
+        "source": "emds.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 202,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 230,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 375,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'emds' is not defined",
+       "first_failure_of_the_file": {
+        "line": 46,
+        "kind": "NameError",
+        "message": "name 'emds' is not defined",
+        "source": "emds.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 150,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 170,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 199,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 260,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 283,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 466,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hsa/hsa.rst",
+       "line": 100,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hsa/hsa.rst",
+       "line": 162,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 133,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 182,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 264,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 308,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 28,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'isla' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 57,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 76,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'metadata' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 92,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'isla' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 145,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'timeline' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 104,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 126,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 167,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 204,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 455,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 478,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 79,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 145,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 160,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 175,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 244,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 261,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 28,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 96,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 76,
+        "kind": "NameError",
+        "message": "name 'XMMNewton' is not defined",
+        "source": "XMMNewton.get_postcard('0505720401')        # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 155,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'XMMNewton' is not defined",
+       "first_failure_of_the_file": {
+        "line": 76,
+        "kind": "NameError",
+        "message": "name 'XMMNewton' is not defined",
+        "source": "XMMNewton.get_postcard('0505720401')        # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esasky/esasky.rst",
+       "line": 144,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'interesting_table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 33,
+        "kind": "NameError",
+        "message": "name 'catalog_list' is not defined",
+        "source": "print(catalog_list) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esasky/esasky.rst",
+       "line": 363,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_cat_query.rst",
+       "line": 129,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 22,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_catalogs(all_versions=False) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_cat_query.rst",
+       "line": 157,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 22,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_catalogs(all_versions=False) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_login.rst",
+       "line": 59,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_login.rst",
+       "line": 70,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_header_info.rst",
+       "line": 31,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table_headers' is not defined",
+       "first_failure_of_the_file": {
+        "line": 31,
+        "kind": "NameError",
+        "message": "name 'table_headers' is not defined",
+        "source": "table_headers # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 86,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 126,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 157,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 201,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_instrument.rst",
+       "line": 108,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 24,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_instruments() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 77,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 94,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 113,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
+      }
+     ],
+     "files_without_an_answer": [
+      "astroquery-0.4.12/docs/alma/alma.rst",
+      "astroquery-0.4.12/docs/besancon/besancon.rst",
+      "astroquery-0.4.12/docs/cadc/cadc.rst",
+      "astroquery-0.4.12/docs/cosmosim/cosmosim.rst",
+      "astroquery-0.4.12/docs/esa/iso/iso.rst",
+      "astroquery-0.4.12/docs/eso/eso_cat_cone_search.rst",
+      "astroquery-0.4.12/docs/eso/eso_obs_apex.rst",
+      "astroquery-0.4.12/docs/eso/eso_obs_download.rst"
+     ]
+    },
+    "three years": {
+     "version": "0.4.6",
+     "claims": [
+      {
+       "file": "astroquery-0.4.6/README.rst",
+       "line": 36,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'theta1c' is not defined",
+       "first_failure_of_the_file": {
+        "line": 35,
+        "kind": "DALServiceError",
+        "message": "Unable to access the capabilities endpoint at:",
+        "source": "theta1c = Simbad.query_object('tet01 Ori C')\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/atomic/atomic.rst",
+       "line": 33,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+       "line": 79,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+       "line": 147,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+       "line": 186,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+       "line": 216,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/casda/casda.rst",
+       "line": 29,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/casda/casda.rst",
+       "line": 66,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/dace/dace.rst",
+       "line": 22,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
+       "line": 92,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
+       "line": 159,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/esasky/esasky.rst",
+       "line": 128,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+       "line": 16,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+       "line": 44,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+       "line": 46,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+       "line": 48,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/gama/gama.rst",
+       "line": 25,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 30,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 49,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 78,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 137,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 161,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+       "line": 235,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+       "line": 41,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+       "line": 146,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+       "line": 186,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 70,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 96,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 125,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 158,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 178,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 208,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 235,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 27,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 51,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 79,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 111,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 138,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 163,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Ned' is not defined",
+       "first_failure_of_the_file": {
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 187,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'image_list' is not defined",
+       "first_failure_of_the_file": {
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 200,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Ned' is not defined",
+       "first_failure_of_the_file": {
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 29,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'NasaExoplanetArchive' is not defined",
+       "first_failure_of_the_file": {
+        "line": 29,
+        "kind": "NameError",
+        "message": "name 'NasaExoplanetArchive' is not defined",
+        "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 55,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 73,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'NasaExoplanetArchive' is not defined",
+       "first_failure_of_the_file": {
+        "line": 29,
+        "kind": "NameError",
+        "message": "name 'NasaExoplanetArchive' is not defined",
+        "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 114,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 133,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 156,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 41,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 68,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 120,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 150,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 222,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 266,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 329,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 366,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 387,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 410,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 438,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 460,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 516,
+       "outcome": "skipped by the authors"
+      }
+     ],
+     "files_without_an_answer": [
+      "astroquery-0.4.6/docs/alma/alma.rst",
+      "astroquery-0.4.6/docs/besancon/besancon.rst",
+      "astroquery-0.4.6/docs/cds/cds.rst",
+      "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
+      "astroquery-0.4.6/docs/esa/iso.rst",
+      "astroquery-0.4.6/docs/eso/eso.rst",
+      "astroquery-0.4.6/docs/gaia/gaia.rst",
+      "astroquery-0.4.6/docs/gemini/gemini.rst",
+      "astroquery-0.4.6/docs/hips2fits/hips2fits.rst",
+      "astroquery-0.4.6/docs/index.rst",
+      "astroquery-0.4.6/docs/ipac/irsa/irsa_dust/irsa_dust.rst",
+      "astroquery-0.4.6/docs/ipac/irsa/sha/sha.rst"
+     ]
+    }
+   }
+  },
+  {
+   "package": "silx",
+   "version": "3.1.3",
+   "uploaded": "2026-10-06",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "3.1.3",
+     "claims": [
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 151,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 217,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 226,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 239,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 241,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 256,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-3.1.3/doc/source/Tutorials/io.rst",
+       "line": 258,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "1.1.2",
+     "claims": [
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 151,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 217,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 226,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 239,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 241,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 256,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      },
+      {
+       "file": "silx-1.1.2/doc/source/Tutorials/io.rst",
+       "line": 258,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'sf' is not defined",
+       "first_failure_of_the_file": {
+        "line": 149,
+        "kind": "OSError",
+        "message": "Filename 'data/CuZnO_2.spec' must be a file path",
+        "source": "sf = silx.io.open(\"data/CuZnO_2.spec\")\n"
+       }
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  },
+  {
+   "package": "sunpy",
+   "version": "8.0.2",
+   "uploaded": "2026-12-17",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "8.0.2",
+     "claims": [
+      {
+       "file": "sunpy-8.0.2/docs/dev_guide/contents/soar/query.rst",
+       "line": 29,
+       "outcome": "other shape",
+       "want": "<sunpy.net.fido_factory.UnifiedResponse object at ...>\nResults from 1 Provider:\n<BLANKLINE>\n... Results from the SOARClient:\n<BLANKLINE>\nInstrument     Data pro",
+       "got": "<sunpy.net.fido_factory.UnifiedResponse object at 0x7fd04a2db5c0>\nResults from 1 Provider:\n\n0 Results from the SOARClient:\nErrors: HTTPConnectionPool(host='127."
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 36,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 65,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 67,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 17,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 28,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 39,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 42,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 31,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 72,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 114,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 155,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 24,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 33,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 44,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 23,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 48,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 58,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 68,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 90,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 101,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 113,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 123,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/read_asdf_file.rst",
+       "line": 31,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 21,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 44,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 79,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 19,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 45,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 64,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 93,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 113,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 146,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/soar_wavelength.rst",
+       "line": 27,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/soar_wavelength.rst",
+       "line": 49,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 19,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 22,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 38,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+       "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.5303196656, -4833386.583916271, 3992696.622115747) m, pressure=0.0 hPa, temperature=0.0 deg"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 30,
+       "outcome": "other numbers",
+       "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+       "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 37,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 40,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 79,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 96,
+       "outcome": "other numbers",
+       "want": "<Longitude 14.32632838 deg>",
+       "got": "<Longitude 14.326328 deg>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 108,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 116,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 129,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 144,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 178,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 206,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 230,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 240,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 266,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 295,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "5.0.2",
+     "claims": [
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 36,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 65,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 67,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 17,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 28,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 39,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 42,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 31,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 72,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 114,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 155,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 23,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 48,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 58,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 68,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 90,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 101,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 113,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 123,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 19,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 42,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 77,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 17,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 43,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 62,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 91,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 111,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 144,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 19,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 22,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 38,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+       "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.5303196656, -4833386.583916271, 3992696.622115747) m, pressure=0.0 hPa, temperature=0.0 deg"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/reference/io.rst",
+       "line": 50,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 30,
+       "outcome": "other numbers",
+       "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+       "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 37,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 40,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 79,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 96,
+       "outcome": "other numbers",
+       "want": "<Longitude 14.32632838 deg>",
+       "got": "<Longitude 14.326328 deg>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 108,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 116,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 129,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 144,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 178,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 206,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 230,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 240,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 266,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 295,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 306,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 310,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 321,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 26,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 44,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 67,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc",
+       "got": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
+  }
+ ],
+ "summary": {
+  "today": {
+   "packages": 10,
+   "claims": 252,
+   "held": 131,
+   "share": 0.5198412698412699,
+   "low": 0.1232876712328767,
+   "high": 0.7567567567567568,
+   "by_package": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.286,
+    0.4,
+    0.702,
+    0.895,
+    0.914
+   ],
+   "outcomes": {
+    "same text": 122,
+    "error": 88,
+    "not decidable here": 52,
+    "other numbers": 30,
+    "skipped by the authors": 20,
+    "same numbers": 9,
+    "other shape": 3
+   },
+   "causes": {
+    "uses a name that the page sets up in another form": 53,
+    "needs a package that it does not name as an extra": 26,
+    "needs a file that is not there": 8,
+    "needs a service or a login": 1
+   },
+   "kinds_of_error": {
+    "NameError": 87,
+    "FileNotFoundError": 1
+   }
+  },
+  "three years": {
+   "packages": 8,
+   "claims": 165,
+   "held": 120,
+   "share": 0.7272727272727273,
+   "low": 0.3108108108108108,
+   "high": 0.888135593220339,
+   "by_package": [
+    0.0,
+    0.0,
+    0.0,
+    0.286,
+    0.4,
+    0.824,
+    0.85,
+    0.981
+   ],
+   "outcomes": {
+    "same text": 109,
+    "skipped by the authors": 60,
+    "not decidable here": 54,
+    "other numbers": 29,
+    "error": 16,
+    "same numbers": 11
+   },
+   "causes": {
+    "needs a file that is not there": 8,
+    "uses a name that the page sets up in another form": 6,
+    "fails for another reason": 1,
+    "needs a service or a login": 1
+   },
+   "kinds_of_error": {
+    "NameError": 15,
+    "FileNotFoundError": 1
+   }
+  },
+  "three years, with the releases of that day": {
+   "packages": 7,
+   "claims": 157,
+   "held": 120,
+   "share": 0.7643312101910829,
+   "low": 0.3974358974358974,
+   "high": 0.9090909090909091,
+   "by_package": [
+    0.0,
+    0.0,
+    0.286,
+    0.4,
+    0.824,
+    0.85,
+    0.981
+   ],
+   "outcomes": {
+    "same text": 111,
+    "skipped by the authors": 60,
+    "not decidable here": 55,
+    "other numbers": 29,
+    "same numbers": 9,
+    "error": 8
+   },
+   "causes": {
+    "uses a name that the page sets up in another form": 6,
+    "fails for another reason": 1,
+    "needs a file that is not there": 1
+   },
+   "kinds_of_error": {
+    "NameError": 7,
+    "FileNotFoundError": 1
+   }
+  }
+ },
+ "then": [
+  {
+   "package": "tblite",
+   "version": "0.3.0",
+   "installed": false,
+   "claims": []
+  },
+  {
+   "package": "numpy-quaternion",
+   "version": "2023.0.2",
+   "installed": true,
+   "claims": [
+    {
+     "file": "numpy-quaternion-2023.0.2/README.md",
+     "line": 134,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "numpy-quaternion-2023.0.2/README.md",
+     "line": 143,
+     "outcome": "same text"
+    },
+    {
+     "file": "numpy-quaternion-2023.0.2/README.md",
+     "line": 184,
+     "outcome": "other numbers",
+     "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+     "got": "array([[0.977918  , 0.22467349, 0.92018494, 0.04183501],\n       [0.38801521, 0.60265275, 0.44632749, 0.45375794],\n       [0.07053004, 0.31123633, 0.17289679, 0."
+    },
+    {
+     "file": "numpy-quaternion-2023.0.2/README.md",
+     "line": 193,
+     "outcome": "other numbers",
+     "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
+     "got": "array([quaternion(0.977918001256563, 0.224673488350915, 0.920184941345095, 0.0418350129111464),\n       quaternion(0.388015208949948, 0.60265275382659, 0.4463274"
+    },
+    {
+     "file": "numpy-quaternion-2023.0.2/README.md",
+     "line": 208,
+     "outcome": "other numbers",
+     "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
+     "got": "array([[0.977918  , 0.22467349, 0.92018494, 0.04183501],\n       [0.38801521, 0.60265275, 0.44632749, 0.45375794],\n       [0.07053004, 0.31123633, 0.17289679, 0."
+    }
+   ]
+  },
+  {
+   "package": "sympy",
+   "version": "1.12",
+   "installed": true,
+   "claims": [
+    {
+     "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+     "line": 235,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+     "line": 505,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/contributing/docstring.rst",
+     "line": 507,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 322,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 326,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 338,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 367,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 386,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 394,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 426,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 428,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 436,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 438,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 442,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 455,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 457,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/gotchas.rst",
+     "line": 472,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/solve_output.rst",
+     "line": 115,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/explanation/solve_output.rst",
+     "line": 118,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/assumptions.rst",
+     "line": 940,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/assumptions.rst",
+     "line": 948,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+     "line": 643,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+     "line": 782,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+     "line": 790,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+     "line": 1405,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/custom-functions.md",
+     "line": 1715,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 232,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 240,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 269,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 397,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 443,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 458,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 494,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 498,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/find-roots-polynomial.md",
+     "line": 500,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 40,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 61,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 63,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 75,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 85,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 101,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 114,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 137,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'sol' is not defined",
+     "first_failure_of_the_file": {
+      "line": 55,
+      "kind": "ValueError",
+      "message": "Could not find root within given tolerance. (4.18466446988997098217 > 2.16840434497100886801e-19)",
+      "source": "nsolve(x**2 + 2, 1) # Real initial point returns no root\n"
+     }
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 153,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 155,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 171,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-numerically.md",
+     "line": 177,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solve-system-of-equations-algebraically.md",
+     "line": 159,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+     "line": 41,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+     "line": 55,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+     "line": 79,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+     "line": 95,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/guides/solving/solving-guidance.md",
+     "line": 118,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 82,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 85,
+     "outcome": "same text"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 354,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 436,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 527,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 529,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "sympy-1.12/doc/src/modules/codegen.rst",
+     "line": 532,
+     "outcome": "skipped by the authors"
+    }
+   ]
+  },
+  {
+   "package": "thermo",
+   "version": "0.2.27",
+   "installed": true,
+   "claims": [
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 89,
+     "outcome": "other numbers",
+     "want": "(-48458.137745529726, -112.67831317511894, -340578.897757812, -791.9383098029132)",
+     "got": "(-49043.95309777927, -113.09637036218355, -344696.1906675495, -794.8765460330771)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 92,
+     "outcome": "other numbers",
+     "want": "(295.17313861592686, 269.62465319082014, 2074.568831461133, 1895.0061117553582)",
+     "got": "(295.0669398081244, 269.7826976962554, 2073.822433134922, 1896.1168978062067)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 95,
+     "outcome": "other numbers",
+     "want": "(0.00020989856076374984, 4764.206082982839, 677.8592453530177)",
+     "got": "(0.0002122599692231074, 4711.203924414479, 670.318009188285)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 98,
+     "outcome": "other numbers",
+     "want": "(0.0006977350520992281, 1.1999043797490713e-09, -5.622547043844744e-07)",
+     "got": "(0.0006817587946884953, 1.1705794872070804e-09, -5.722326571030154e-07)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 101,
+     "outcome": "other numbers",
+     "want": "(437.61281158744987, 1160.1537167375043)",
+     "got": "(445.334994574931, 1180.6259676795064)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 112,
+     "outcome": "same text"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 120,
+     "outcome": "other numbers",
+     "want": "(0.10365, [0.881788, 2.6758e-05, 0.11818], [0.97462, 0.02007, 0.005298])",
+     "got": "(0.08903248230534218, [0.8688207153216468, 2.5765783691365886e-05, 0.13115351889466176], [0.9743999844066187, 0.01975669347010896, 0.005843322123272326])"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 122,
+     "outcome": "other numbers",
+     "want": "133.6",
+     "got": "133.78495563588118"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 124,
+     "outcome": "other numbers",
+     "want": "518367.4",
+     "got": "515029.61938668136"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 126,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 128,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 130,
+     "outcome": "same text"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 132,
+     "outcome": "same text"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 150,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 152,
+     "outcome": "other numbers",
+     "want": "(862.238, 1706.07, 0.13034, 0.0005522)",
+     "got": "(862.3405711027134, 1701.106743027554, 0.12783011918040393, 0.0005533012139177846)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 168,
+     "outcome": "other numbers",
+     "want": "(4.0320096, 1126.553, 0.010736, 6.97332e-06)",
+     "got": "(3.7660698814119558, 1126.4706798428635, 0.009356044722238634, 6.972680104694857e-06)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 179,
+     "outcome": "other numbers",
+     "want": "(851.1582219886011, 1743.280497511088, 0.12705495902514785, 0.00048161578053599225)",
+     "got": "(851.2636535844473, 1739.5176732581813, 0.1246123406325904, 0.00048226314680261713)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 182,
+     "outcome": "other numbers",
+     "want": "(852.7643604407997, 1743.280497511088, 0.12773606382684732, 0.0004894942399156052)",
+     "got": "(853.3378858789969, 1739.5176732581813, 0.12535522378383637, 0.0004932159499675013)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 194,
+     "outcome": "other numbers",
+     "want": "409.5909115602903",
+     "got": "409.56419971700313"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 207,
+     "outcome": "other numbers",
+     "want": "(35.13075699606542, 0.9822705235442692)",
+     "got": "(35.130959941049646, 0.9469945530182375)"
+    },
+    {
+     "file": "thermo-0.2.27/README.rst",
+     "line": 210,
+     "outcome": "other numbers",
+     "want": "1013.7956176577836",
+     "got": "1013.5640093795752"
+    }
+   ]
+  },
+  {
+   "package": "pennylane-lightning",
+   "version": "0.33.1",
+   "installed": true,
+   "claims": []
+  },
+  {
+   "package": "regions",
+   "version": "0.8",
+   "installed": true,
+   "claims": [
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 27,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 40,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 60,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 73,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 93,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/compound.rst",
+     "line": 106,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/contains.rst",
+     "line": 11,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 140,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 165,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 176,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 219,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/masks.rst",
+     "line": 281,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'np' is not defined",
+     "first_failure_of_the_file": {
+      "line": 150,
+      "kind": "NameError",
+      "message": "name 'get_pkg_data_filename' is not defined",
+      "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "regions-0.8/docs/region_io.rst",
+     "line": 115,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/region_io.rst",
+     "line": 149,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/region_io.rst",
+     "line": 155,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 259,
+     "outcome": "other numbers",
+     "want": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.35205711214607, y=40.0958313892697)\nradius: 0.010259141135043101",
+     "got": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.352057112146014, y=40.09583138926971)\nradius: 0.010259141135431695"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 271,
+     "outcome": "other numbers",
+     "want": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.55481729935556 arcsec",
+     "got": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.554817300189992 arcsec"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 356,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 363,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 367,
+     "outcome": "same text"
+    }
+   ]
+  },
+  {
+   "package": "uproot",
+   "version": "5.2.0",
+   "installed": true,
+   "claims": [
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 90,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 112,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 125,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 144,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 171,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 188,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 218,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 306,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 313,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 321,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 367,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 374,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 382,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 390,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 399,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 415,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 442,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 468,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 493,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 498,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 515,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 522,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 529,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 536,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 543,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 554,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 594,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 615,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 651,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 663,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 686,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 723,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 740,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 780,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 848,
+     "outcome": "error",
+     "kind": "FileNotFoundError",
+     "message": "file not found",
+     "first_failure_of_the_file": {
+      "line": 11,
+      "kind": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: '/tmp/pilot_run5/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
+      "source": "file = uproot.open(\"path/to/dataset.root\")\n"
+     }
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 890,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 898,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 1030,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/basic.rst",
+     "line": 1097,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 301,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 304,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 307,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 310,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 313,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 322,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "uproot-5.2.0/docs-sphinx/uproot3-to-4.rst",
+     "line": 327,
+     "outcome": "not decidable here"
+    }
+   ]
+  },
+  {
+   "package": "astroquery",
+   "version": "0.4.6",
+   "installed": true,
+   "claims": [
+    {
+     "file": "astroquery-0.4.6/README.rst",
+     "line": 36,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/atomic/atomic.rst",
+     "line": 33,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+     "line": 79,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+     "line": 147,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+     "line": 186,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
+     "line": 216,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/casda/casda.rst",
+     "line": 29,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/casda/casda.rst",
+     "line": 66,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/dace/dace.rst",
+     "line": 22,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
+     "line": 92,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
+     "line": 159,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/esasky/esasky.rst",
+     "line": 128,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+     "line": 16,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+     "line": 44,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+     "line": 46,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
+     "line": 48,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/gama/gama.rst",
+     "line": 25,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 30,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 49,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 78,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 137,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 161,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
+     "line": 235,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+     "line": 41,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+     "line": 146,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
+     "line": 186,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 70,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 96,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 125,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 158,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 178,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 208,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 235,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 27,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 51,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 79,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 111,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 138,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 163,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'Ned' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 187,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'image_list' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 200,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'Ned' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 29,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'NasaExoplanetArchive' is not defined",
+     "first_failure_of_the_file": {
+      "line": 29,
+      "kind": "NameError",
+      "message": "name 'NasaExoplanetArchive' is not defined",
+      "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 55,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 73,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'NasaExoplanetArchive' is not defined",
+     "first_failure_of_the_file": {
+      "line": 29,
+      "kind": "NameError",
+      "message": "name 'NasaExoplanetArchive' is not defined",
+      "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 114,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 133,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 156,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 41,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 68,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 120,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 150,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 222,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 266,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 329,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 366,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 387,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 410,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 438,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 460,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 516,
+     "outcome": "skipped by the authors"
+    }
+   ]
+  },
+  {
+   "package": "silx",
+   "version": "1.1.2",
+   "installed": false,
+   "claims": []
+  },
+  {
+   "package": "sunpy",
+   "version": "5.0.2",
+   "installed": true,
+   "claims": [
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 36,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 38,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 65,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 67,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 17,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 28,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 39,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 42,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 31,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 72,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 114,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 155,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 23,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 30,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 38,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 40,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 48,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 58,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 68,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 88,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 90,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 101,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 113,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 123,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 19,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 42,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 77,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 17,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 43,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 62,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 91,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 111,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 144,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 19,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 22,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 38,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+     "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, "
+    },
+    {
+     "file": "sunpy-5.0.2/docs/reference/io.rst",
+     "line": 50,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 30,
+     "outcome": "other numbers",
+     "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+     "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 37,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+     "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 40,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+     "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 79,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 88,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 96,
+     "outcome": "other numbers",
+     "want": "<Longitude 14.32632838 deg>",
+     "got": "<Longitude 14.326328 deg>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 108,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 116,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 129,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 144,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 155,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 178,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 206,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 230,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 240,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 266,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 295,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 306,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 310,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 321,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 26,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 44,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 67,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc",
+     "got": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,469 @@
+{
+ "id": "nozzle-contour",
+ "revision": 4,
+ "title": "multi-fidelity axisymmetric nozzle contour",
+ "level": "multidimensional",
+ "capability": "C-06",
+ "guide": "NOZZLE_CONTOUR_FLOW.md",
+ "reviews": [
+  "GEOMETRY_REVIEW.md",
+  "GEOMETRY_GENERATOR_REVIEW.md",
+  "GEOMETRY_PRECISION_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/nozzle-contour"
+ ],
+ "implementation": [
+  "rocket_propulsion.geometry.contour_flow.optimize_bell_angles",
+  "rocket_propulsion.geometry.nozzle_contour.generate_nozzle_contour",
+  "rocket_propulsion.geometry.rao.generate_rao_contour",
+  "rocket_propulsion.geometry.contour_flow.solve_contour_flow",
+  "rocket_propulsion.geometry.export.export_nozzle_contour",
+  "rocket_propulsion.geometry.moc.generate_moc_nozzle",
+  "rocket_propulsion.geometry.comparison.compare_nozzle_contours",
+  "rocket_propulsion.geometry.contour_flow.contour_wall_pressure"
+ ],
+ "equations": [
+  {
+   "statement": "steady axisymmetric Euler equations marched in x at constant total enthalpy; central scheme with minmod slopes",
+   "source": "KURGANOV-TADMOR-2000",
+   "locator": null
+  },
+  {
+   "statement": "bell wall as a quadratic Bezier curve between throat and exit angle",
+   "source": "RAO-1958",
+   "locator": null
+  },
+  {
+   "statement": "planar characteristic net theta -+ nu = constant, mapped to the round wall",
+   "source": "NASA-MOC-CARTESIAN-1993",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "uniform flow at the throat, slightly above Mach 1; flow tangent to the wall; symmetry on the axis"
+ ],
+ "initial_conditions": [
+  "the throat plane is the start of the march"
+ ],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [
+  "second order in smooth flow and first order at internal shocks; the error comes from two grids"
+ ],
+ "assumptions": {
+  "axisymmetric-equivalent-area-geometry": "axisymmetric equivalent-area geometry",
+  "prescribed-isentropic-station-states-construction-flow": "prescribed isentropic station states; construction and flow applicability remain under review",
+  "mapped-planar-moc-field-full-axisymmetric": "mapped planar MOC field; full axisymmetric source-term solve not implemented",
+  "exported-closed-sampled-fluid-domain-not": "exported closed sampled fluid domain, not a manufactured nozzle wall; STL coordinates in metres",
+  "owned-export-replay-binary64-coordinate-round": "owned export replay and binary64 coordinate round trips do not establish physical qualification"
+ },
+ "range": [
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "half_angle_deg",
+   "lower": 2.0,
+   "upper": 45.0,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "shape of the preliminary contour",
+   "enforced": true
+  },
+  {
+   "quantity": "bell_length_fraction",
+   "lower": 0.5,
+   "upper": 1.2,
+   "unit": "1",
+   "basis": "shape of the preliminary contour",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_radius_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "throat_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "station_count",
+   "lower": 41.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a wall angle beyond the attached Prandtl-Meyer turn",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "thrust optimum without a bracket",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_m": "m",
+  "*_m2": "m2",
+  "mach": "1",
+  "*_ratio": "1"
+ },
+ "inputs": [
+  {
+   "name": "angular_segments",
+   "unit": "1",
+   "meaning": "Segments of a revolution in the STL export"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Exit area ratio, Aₑ/A*"
+  },
+  {
+   "name": "bell_length_fraction",
+   "unit": "1",
+   "meaning": "Length fraction"
+  },
+  {
+   "name": "chamber_radius_ratio",
+   "unit": "1",
+   "meaning": "Chamber radius / r*"
+  },
+  {
+   "name": "characteristic_count",
+   "unit": "1",
+   "meaning": "Number of characteristics of the MOC contour"
+  },
+  {
+   "name": "contour",
+   "unit": "1",
+   "meaning": "Contour"
+  },
+  {
+   "name": "exit_angle_deg",
+   "unit": "deg",
+   "meaning": "Rao exit angle"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Conical half-angle"
+  },
+  {
+   "name": "include_comparison",
+   "unit": "1",
+   "meaning": "include comparison"
+  },
+  {
+   "name": "include_exports",
+   "unit": "1",
+   "meaning": "include exports"
+  },
+  {
+   "name": "optimize_angles",
+   "unit": "1",
+   "meaning": "Rao angles"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Total number of stations, between 41 and 401"
+  },
+  {
+   "name": "throat_angle_deg",
+   "unit": "deg",
+   "meaning": "Rao throat angle"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area, A*"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "throat_radius_m",
+   "unit": "m",
+   "meaning": "Throat radius"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Vortex chamber radius"
+  },
+  {
+   "name": "exit_radius_m",
+   "unit": "m",
+   "meaning": "Exit radius"
+  },
+  {
+   "name": "converging_length_m",
+   "unit": "m",
+   "meaning": "Converging length"
+  },
+  {
+   "name": "diverging_length_m",
+   "unit": "m",
+   "meaning": "Diverging length"
+  },
+  {
+   "name": "total_length_m",
+   "unit": "m",
+   "meaning": "Overall and diverging-section lengths in m"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Positive throat area in m^2"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Exit-to-throat area ratio, at least one"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Divergence half-angle (conical), or the representative angle reported by the generator for other families"
+  },
+  {
+   "name": "estimated_divergence_efficiency",
+   "unit": "1",
+   "meaning": "Divergence efficiency"
+  },
+  {
+   "name": "surface_area_m2",
+   "unit": "m^2",
+   "meaning": "Surface area"
+  },
+  {
+   "name": "exit_flow/divergence_efficiency",
+   "unit": "1",
+   "meaning": "Vacuum specific impulse over that of one-dimensional flow with the same area ratio, extrapolated from two grids"
+  },
+  {
+   "name": "exit_flow/divergence_efficiency_error",
+   "unit": "1",
+   "meaning": "Numerical error of the efficiency: the magnitude of the change between the two grids"
+  },
+  {
+   "name": "exit_flow/grid_difference",
+   "unit": "1",
+   "meaning": "Efficiency of the finer grid minus that of the coarser one"
+  },
+  {
+   "name": "exit_flow/one_dimensional_exit_mach",
+   "unit": "1",
+   "meaning": "Mach number that the area ratio gives in one-dimensional flow"
+  },
+  {
+   "name": "exit_flow/mean_exit_mach",
+   "unit": "1",
+   "meaning": "Mass-averaged exit Mach number of the computed flow and its numerical error"
+  },
+  {
+   "name": "exit_flow/mean_exit_mach_error",
+   "unit": "1",
+   "meaning": "Mass-averaged exit Mach number of the computed flow and its numerical error"
+  },
+  {
+   "name": "exit_flow/exit_mach_axis",
+   "unit": "1",
+   "meaning": "Innermost and outermost cells of the grid"
+  },
+  {
+   "name": "exit_flow/exit_mach_wall",
+   "unit": "1",
+   "meaning": "Innermost and outermost cells of the grid"
+  },
+  {
+   "name": "exit_flow/mean_exit_angle_deg",
+   "unit": "deg",
+   "meaning": "Mass-averaged magnitude of the flow angle at the exit"
+  },
+  {
+   "name": "exit_flow/mean_total_pressure_ratio",
+   "unit": "1",
+   "meaning": "Mass average and minimum over the exit plane"
+  },
+  {
+   "name": "exit_flow/minimum_total_pressure_ratio",
+   "unit": "1",
+   "meaning": "Smallest share of the chamber total pressure left at the exit"
+  },
+  {
+   "name": "exit_flow/radial_cells",
+   "unit": "1",
+   "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/x_m",
+   "unit": "m",
+   "meaning": "Distance from the throat along the axis"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/pressure_total_ratio",
+   "unit": "1",
+   "meaning": "Static pressure on the wall over chamber total pressure"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/pressure_total_ratio_error",
+   "unit": "1",
+   "meaning": "Numerical error of the wall pressure from two grids"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/one_dimensional_ratio",
+   "unit": "1",
+   "meaning": "The same ratio in one-dimensional isentropic flow"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "divergence_efficiency",
+   "kind": "exact_solution",
+   "statement": "spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 % of (1 + cos alpha)/2",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_contour_flow.py"
+  },
+  {
+   "output": "divergence_efficiency",
+   "kind": "refinement",
+   "statement": "stated grid error holds in 97 % of 200 random contours",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "exit_samples",
+   "kind": "refinement",
+   "statement": "stated error holds in 95 % of 600 values at fixed radii",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "wall_samples",
+   "kind": "refinement",
+   "statement": "stated error holds in 97 % of 2000 wall pressures; the pressure integral gives the thrust within 4e-4",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "wall_samples",
+   "kind": "experiment",
+   "statement": "wall pressure behind the throat of a cooled nozzle with heated air: within 7 % at 55 taps, 2 to 3 % root mean square; the source states no error",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/jpl_nozzle/REPORT.md"
+  },
+  {
+   "output": "divergence_efficiency",
+   "kind": "exact_solution",
+   "statement": "chosen smooth flow along a curved wall with sources: second order in mass, both momenta and wall pressure",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "RAO-1958",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-MOC-CARTESIAN-1993",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TRR33-AXISYMMETRIC",
+   "role": "source of the method"
+  },
+  {
+   "key": "KURGANOV-TADMOR-2000",
+   "role": "equations"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "measurements"
+  }
+ ],
+ "uncertainty": {
+  "divergence_efficiency": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change between two grids",
+    "form": "difference",
+    "from": "exit_flow/divergence_efficiency_error"
+   }
+  },
+  "mean_exit_mach": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "half the change between two grids",
+    "form": "difference",
+    "from": "exit_flow/mean_exit_mach_error"
+   }
+  },
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no boundary layer; no comparison with a measured thrust"
+   }
+  }
+ },
+ "depends_on": [
+  "isentropic"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 3,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.1"
+  },
+  {
+   "revision": 4,
+   "release": "0.11.0",
+   "change": "exit values at fixed radii with a stated error replace the value of the innermost cell"
+  }
+ ]
+}

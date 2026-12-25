@@ -40,7 +40,7 @@ from .equilibrium import (
     EquilibriumThermalResponse,
     ReactantAmount,
 )
-from .species import Species, get_species, species_catalog
+from .species import Species, get_species, require_first_data_set, species_catalog
 
 CEA_MANUAL_URL = "https://ntrs.nasa.gov/citations/19960044559"
 _FORTRAN_NUMBER = re.compile(
@@ -321,7 +321,7 @@ def _resolve_species(
 def _reactant_mass(
     problem: EquilibriumProblem, catalog: dict[str, Species | CeaSpeciesDefinition]
 ) -> float:
-    mass = sum(
+    mass = fsum(
         item.moles * _resolve_species(catalog, item.species).molecular_mass_kg_mol
         for item in problem.reactants
     )
@@ -1028,6 +1028,7 @@ class CeaEquilibriumProvider:
     def solve(self, problem: EquilibriumProblem) -> EquilibriumResult:
         """Execute CEA and convert its numeric plot to versioned Python data."""
 
+        require_first_data_set("NASA CEA")
         if problem.schema_version != "1.0":
             raise InputError(
                 "Unsupported equilibrium problem schema.",
@@ -1103,7 +1104,7 @@ class CeaEquilibriumProvider:
         mass_sum = fsum(species_masses.values())
         product_formulas = {key: dict(species.formula) for key, species in products.items()}
         calculated = {
-            element: sum(
+            element: fsum(
                 moles * product_formulas[key].get(element, 0.0)
                 for key, moles in species_moles.items()
             )

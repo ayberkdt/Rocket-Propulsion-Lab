@@ -32,9 +32,8 @@ from functools import lru_cache
 from math import atan2, comb, degrees, inf, isfinite, nextafter
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 from rocket_propulsion.core.validation import integer, real, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
-from rocket_propulsion.propulsion.burns.probability_numerics import _sqrt_output
 
 from .moc_unit_process import _owned
 
@@ -204,7 +203,7 @@ def _signed_root(square, sign, label):
     """Return ``sqrt(square)`` rounded to nearest-even, with the sign of ``sign``."""
     if square == 0:
         return 0.
-    value = _sqrt_output(square, label)
+    value = sqrt_output(square, label)
     return value if sign > 0 else -value
 
 
@@ -214,7 +213,7 @@ def _optional(value, label, *, squared=False, sign=1):
     With ``squared=True`` the signed square root of ``value`` is exported.
     """
     try:
-        return (_signed_root(value, sign, label) if squared else _finite_rational(value, label)), 'finite'
+        return (_signed_root(value, sign, label) if squared else finite_rational(value, label)), 'finite'
     except DomainError:
         return None, 'unrepresentable'
 
@@ -299,13 +298,13 @@ def _evaluate(inputs):
     wall2 = 1 + eps * w * w / k
     r2 = F(inputs.radius_fraction) ** 2 * (wall2 if inputs.radial_basis == 'wall' else 1)
     u, v2, speed2, sound2, h, terms, irrotational = _ledgers(model, w, r2, inputs.order)
-    axial = _finite_rational(u, 'Hall axial velocity / a*')
+    axial = finite_rational(u, 'Hall axial velocity / a*')
     radial, radial_status = _optional(v2, 'Hall radial velocity / a*', squared=True, sign=h)
     perturbation, perturbation_status = _optional(u - 1, 'Hall axial perturbation / a*')
     angle = None if radial is None else degrees(atan2(radial, axial))
     if angle == 0 and h != 0 and r2 != 0:
         angle = None
-    mach = _sqrt_output(speed2 / sound2, 'Hall Mach')
+    mach = sqrt_output(speed2 / sound2, 'Hall Mach')
     denominator = sum(map(abs, terms))
     residual = _upper(abs(sum(terms)) / eps)
     relative = _upper(abs(sum(terms)) / denominator) if denominator else 0.
@@ -628,14 +627,14 @@ class HallSonicInputs:
 
 def _float_bounds(value):
     """Return binary64 values ``(lower, upper)`` with ``lower <= value <= upper``."""
-    number = _finite_rational(value, 'Hall root parameter')
+    number = finite_rational(value, 'Hall root parameter')
     return (nextafter(number, -inf) if F(number) > value else number,
             nextafter(number, inf) if F(number) < value else number)
 
 
 def _root_bounds(square, sign):
     """Return binary64 bounds on ``sqrt(square)``, negated and swapped when ``sign < 0``."""
-    number = _sqrt_output(square, 'Hall root coordinate') if square else 0.
+    number = sqrt_output(square, 'Hall root coordinate') if square else 0.
     low = nextafter(number, -inf) if F(number) ** 2 > square else number
     high = nextafter(number, inf) if F(number) ** 2 < square else number
     return (low, high) if sign >= 0 else (-high, -low)

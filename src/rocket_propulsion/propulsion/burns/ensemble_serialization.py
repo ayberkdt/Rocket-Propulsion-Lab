@@ -28,10 +28,11 @@ import hashlib
 import json
 from dataclasses import asdict
 from fractions import Fraction
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 
 from .ensemble import (
     ConditionalPropulsionRealization,
@@ -46,9 +47,8 @@ from .ensemble import (
     _weighted_statistics,
 )
 from .ensemble_documents import _ensemble_document
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .marginal_numerics import _SAMPLING_POLICY
-from .numeric_outputs import _finite_rational, _fraction
 from .probability_numerics import _PROBABILITY_POLICY, _weight_ledger
 from .serialization import _require_numerical_policies, canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact
@@ -71,8 +71,11 @@ _METRIC_GETTERS = {
 
 
 def _parameter_to_dict(parameter: UncertainParameter) -> dict[str, Any]:
-    """Return the JSON-compatible record of an uncertain parameter."""
-    return {
+    """Return the JSON-compatible record of an uncertain parameter.
+
+    Degrees of freedom are written for Student's law only, so that the digests of older documents hold.
+    """
+    record = {
         "name": parameter.name,
         "nominal": parameter.nominal,
         "lower": parameter.lower,
@@ -83,6 +86,9 @@ def _parameter_to_dict(parameter: UncertainParameter) -> dict[str, Any]:
         "rationale": parameter.rationale,
         "standard_deviation": parameter.standard_deviation,
     }
+    if parameter.degrees_of_freedom is not None:
+        record["degrees_of_freedom"] = parameter.degrees_of_freedom
+    return record
 
 
 def _parameter_from_dict(payload: dict[str, Any]) -> UncertainParameter:
@@ -101,6 +107,7 @@ def _parameter_from_dict(payload: dict[str, Any]) -> UncertainParameter:
             if payload.get("standard_deviation") is None
             else float(payload["standard_deviation"])
         ),
+        degrees_of_freedom=payload.get("degrees_of_freedom"),
     )
 
 
@@ -399,7 +406,7 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
                 raise InputError("Conditional input lies outside its declared bounds.", field="inputs")
             if item.conditional_probability != 1.0 / definition.sample_count:
                 raise InputError("Conditional draws must have the declared equal weight.", field="conditional_probability")
-        if not _close(sum(item.conditional_probability for item in selected), 1.0):
+        if not _close(fsum(item.conditional_probability for item in selected), 1.0):
             raise InputError("Conditional probabilities do not close to one.")
         for item in selected:
             if not _close(
@@ -408,14 +415,14 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
             ):
                 raise InputError("A joint realization probability does not reproduce.")
 
-    total_weight = sum((_fraction(item.joint_probability) for item in ensemble.realizations), Fraction(0))
-    if abs(total_weight-1) > _fraction(1e-12) or ensemble.joint_probability_sum != _finite_rational(total_weight, "Joint probability sum"):
+    total_weight = sum((exact_fraction(item.joint_probability) for item in ensemble.realizations), Fraction(0))
+    if abs(total_weight-1) > exact_fraction(1e-12) or ensemble.joint_probability_sum != finite_rational(total_weight, "Joint probability sum"):
         raise InputError("Hierarchical joint probability does not reproduce.")
-    expected_closure = _finite_rational(abs(total_weight-1), "Probability closure error")
+    expected_closure = finite_rational(abs(total_weight-1), "Probability closure error")
     if ensemble.joint_probability_closure_error != expected_closure:
         raise InputError("Hierarchical probability closure evidence does not reproduce.")
-    zero_probability = _finite_rational(sum((
-        _fraction(item.joint_probability)
+    zero_probability = finite_rational(sum((
+        exact_fraction(item.joint_probability)
         for item in ensemble.realizations
         if item.artifact.delivered_total_impulse_n_s == 0.0
     ), Fraction(0))/total_weight, "Zero-thrust probability")
@@ -493,12 +500,12 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
                 raise InputError("Hierarchical scenario contribution is missing.")
             group = _weight_ledger((getter(item.artifact), item.joint_probability) for item in selected)
             total = _weight_ledger((0.0, item.joint_probability) for item in ensemble.realizations).total
-            conditional_mean = _finite_rational(group.mean, "Conditional mean")
+            conditional_mean = finite_rational(group.mean, "Conditional mean")
             if not all(
                 (
                     actual.scenario_probability == scenario_probability,
                     actual.conditional_expected_value == conditional_mean,
-                    actual.joint_expected_value_contribution == _finite_rational(group.mean*group.total/total, "Scenario mean contribution"),
+                    actual.joint_expected_value_contribution == finite_rational(group.mean*group.total/total, "Scenario mean contribution"),
                 )
             ):
                 raise InputError("Hierarchical scenario contribution does not reproduce.")
@@ -709,5 +716,5 @@ def hierarchical_ensemble_from_json(text: str) -> HierarchicalPropulsionEnsemble
            duplicate-member and nonstandard numeric token behavior.
     """
 
-    return _read_document(text, "Hierarchical ensemble", hierarchical_ensemble_from_dict)
+    return read_document(text, "Hierarchical ensemble", hierarchical_ensemble_from_dict)
 

@@ -187,7 +187,7 @@ class SectorHeatedWall:
         """Reconstruct the inner temperature and flux with known net outer heating.
 
         Sensors span one full turn at uniform angles starting at zero. This is
-        the inverse radial-azimuthal problem used for the KIT wall observations.
+        the inverse radial-azimuthal problem of a tube with thermocouples in its wall.
         The supplied net heater flux includes any independently determined loss.
         """
         radius = real(inner_radius_m, "inner_radius_m")

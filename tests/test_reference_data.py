@@ -71,7 +71,8 @@ class ReferenceDataTests(unittest.TestCase):
 
     def test_example_workspace_is_current_and_portable(self) -> None:
         workspace = workspace_from_json(EXAMPLE_WORKSPACE.read_text(encoding="utf-8"))
-        self.assertEqual(workspace.schema_version, 2)
+        self.assertEqual(workspace.schema_version, 3)
+        self.assertEqual({case.state for case in workspace.cases}, {"no_record"})
         self.assertEqual(len(workspace.cases), 2)
 
     def test_cea_example_fixture_is_automated_with_its_station(self) -> None:

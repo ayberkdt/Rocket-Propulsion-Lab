@@ -24,10 +24,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 from typing import Any, Literal
 
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     integer,
     real,
@@ -36,15 +37,14 @@ from rocket_propulsion.core.validation import (
     text,
 )
 from rocket_propulsion.propulsion.burns import HierarchicalPropulsionEnsemble
-from rocket_propulsion.propulsion.burns.ensemble_documents import _handoff_document
+from rocket_propulsion.propulsion.burns.ensemble_documents import handoff_document
 from rocket_propulsion.propulsion.burns.ensemble_serialization import (
     HIERARCHICAL_ENSEMBLE_SCHEMA,
     hierarchical_ensemble_from_dict,
     hierarchical_ensemble_hash,
     hierarchical_ensemble_to_dict,
 )
-from rocket_propulsion.propulsion.burns.exchange_documents import _read_document
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational, _fraction
+from rocket_propulsion.propulsion.burns.exchange_documents import read_document
 from rocket_propulsion.propulsion.burns.serialization import canonical_json_bytes
 from rocket_propulsion.propulsion.burns.tabulated import TabulatedBurnArtifact
 
@@ -177,7 +177,7 @@ class SideraEnsembleBurnJob:
                502.0-B-3, https://ccsds.org/Pubs/502x0b3e1.pdf
         """
 
-        return _finite_rational(_fraction(self.t_start_s) + _fraction(self.artifact.duration_s), "Sidera job end time")
+        return finite_rational(exact_fraction(self.t_start_s) + exact_fraction(self.artifact.duration_s), "Sidera job end time")
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,7 +251,7 @@ class SideraEnsembleHandoff:
         )
         if len(identities) != len(set(identities)):
             raise DomainError("Sidera ensemble job identities must be unique.")
-        computed_sum = sum(item.joint_probability for item in self.jobs)
+        computed_sum = fsum(item.joint_probability for item in self.jobs)
         if not isclose(computed_sum, 1.0, rel_tol=0.0, abs_tol=1e-12):
             raise DomainError("Sidera ensemble joint probabilities must close to one.")
         if not isclose(
@@ -266,7 +266,7 @@ class SideraEnsembleHandoff:
             if tuple(sorted(item.conditional_index for item in selected)) != tuple(range(len(selected))):
                 raise DomainError("Sidera conditional indices must be complete.", field="conditional_index")
             if not isclose(
-                sum(item.conditional_probability for item in selected),
+                fsum(item.conditional_probability for item in selected),
                 1.0,
                 rel_tol=0.0,
                 abs_tol=1e-12,
@@ -414,7 +414,7 @@ class SideraEnsembleHandoff:
                https://standards.nasa.gov/standard/NASA/NASA-STD-7009
         """
 
-        _handoff_document(payload)
+        handoff_document(payload)
         if payload.get("schema") != SIDERA_ENSEMBLE_HANDOFF_SCHEMA:
             raise InputError("Unsupported Sidera ensemble hand-off schema.")
         expected_semantics = {
@@ -502,7 +502,7 @@ class SideraEnsembleHandoff:
                https://standards.nasa.gov/standard/NASA/NASA-STD-7009
         """
 
-        return _read_document(text, "Sidera ensemble hand-off", cls.from_dict)
+        return read_document(text, "Sidera ensemble hand-off", cls.from_dict)
 
 
 def export_sidera_ensemble_handoff(
@@ -575,7 +575,7 @@ def export_sidera_ensemble_handoff(
     return SideraEnsembleHandoff(
         source_ensemble_hash=hierarchical_ensemble_hash(verified),
         jobs=jobs,
-        joint_probability_sum=sum(item.joint_probability for item in jobs),
+        joint_probability_sum=fsum(item.joint_probability for item in jobs),
         warnings=(
             "Sidera must split propagation at every artifact segment boundary.",
             "Use axial thrust for force and total tank flow for spacecraft mass rate.",

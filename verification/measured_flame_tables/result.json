@@ -1,0 +1,109 @@
+{
+ "schema": 1,
+ "divisions": 50,
+ "stations": 12,
+ "decays_s": [
+  0.0,
+  50.0
+ ],
+ "tables": {
+  "flame B, amplitude 0.269": {
+   "halves": 100,
+   "refused": 90,
+   "values": 24,
+   "root_mean_square": 1.338,
+   "below_one": 0.292,
+   "below_two": 0.958,
+   "largest": 2.24
+  },
+  "flame B, amplitude 0.509": {
+   "halves": 100,
+   "refused": 45,
+   "values": 312,
+   "root_mean_square": 0.825,
+   "below_one": 0.753,
+   "below_two": 1.0,
+   "largest": 1.81
+  },
+  "flame B, amplitude 0.679": {
+   "halves": 100,
+   "refused": 27,
+   "values": 576,
+   "root_mean_square": 1.108,
+   "below_one": 0.589,
+   "below_two": 0.948,
+   "largest": 3.03
+  },
+  "flame B, amplitude 0.848": {
+   "halves": 100,
+   "refused": 34,
+   "values": 504,
+   "root_mean_square": 0.912,
+   "below_one": 0.75,
+   "below_two": 0.978,
+   "largest": 2.73
+  },
+  "burner of the ring combustor MICCA": {
+   "halves": 100,
+   "refused": 0,
+   "values": 1200,
+   "root_mean_square": 0.915,
+   "below_one": 0.782,
+   "below_two": 0.974,
+   "largest": 3.59
+  }
+ },
+ "below_two": 0.972,
+ "verdict": "holds",
+ "added_after_the_result": {
+  "why": "The library refused many halves, those with the largest misfits. Here it accepts every misfit.",
+  "tables": {
+   "flame B, amplitude 0.269": {
+    "halves": 100,
+    "refused": 0,
+    "values": 1200,
+    "root_mean_square": 1.055,
+    "below_one": 0.627,
+    "below_two": 0.961,
+    "largest": 3.73
+   },
+   "flame B, amplitude 0.509": {
+    "halves": 100,
+    "refused": 0,
+    "values": 1200,
+    "root_mean_square": 0.873,
+    "below_one": 0.745,
+    "below_two": 0.993,
+    "largest": 3.59
+   },
+   "flame B, amplitude 0.679": {
+    "halves": 100,
+    "refused": 0,
+    "values": 1200,
+    "root_mean_square": 1.027,
+    "below_one": 0.657,
+    "below_two": 0.963,
+    "largest": 3.03
+   },
+   "flame B, amplitude 0.848": {
+    "halves": 100,
+    "refused": 0,
+    "values": 1200,
+    "root_mean_square": 1.044,
+    "below_one": 0.64,
+    "below_two": 0.962,
+    "largest": 2.87
+   },
+   "burner of the ring combustor MICCA": {
+    "halves": 100,
+    "refused": 0,
+    "values": 1200,
+    "root_mean_square": 0.915,
+    "below_one": 0.782,
+    "below_two": 0.974,
+    "largest": 3.59
+   }
+  },
+  "below_two": 0.971
+ }
+}

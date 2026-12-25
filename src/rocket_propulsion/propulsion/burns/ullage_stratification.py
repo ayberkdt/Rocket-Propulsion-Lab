@@ -43,7 +43,7 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import exp, isfinite, pi
+from math import exp, fsum, isfinite, pi
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.validation import coerce_fields, real
@@ -760,15 +760,15 @@ def simulate_ullage(configuration: UllageConfiguration, *, well_mixed: bool = Fa
     layers = [[initial_mass / count, c.initial_gas_temperature_k] for _ in range(count)]
 
     def gas_energy() -> float:
-        return cv * sum(m * t for m, t in layers)
+        return cv * fsum(m * t for m, t in layers)
 
-    energy0 = gas_energy() + wall_capacity * sum(walls)
+    energy0 = gas_energy() + wall_capacity * fsum(walls)
     added = enthalpy_in = work_out = heat_to_wall = heat_to_liquid = 0.0
     merges = 0
     samples = []
 
     def sample(time: float, inflow: float) -> UllageSample:
-        mass = sum(m for m, _ in layers)
+        mass = fsum(m for m, _ in layers)
         return UllageSample(
             time_s=time, pressure_pa=pressure, ullage_volume_m3=volume, gas_mass_kg=mass,
             added_mass_kg=added, inflow_kg_s=inflow,
@@ -822,10 +822,10 @@ def simulate_ullage(configuration: UllageConfiguration, *, well_mixed: bool = Fa
             sinks = [(walls[j], g) for j, g in links[index]]
             if index == len(layers) - 1 and interface > 0.0:
                 sinks.append((c.liquid_temperature_k, interface))
-            total = sum(g for _, g in sinks)
+            total = fsum(g for _, g in sinks)
             if total == 0.0:
                 continue
-            sink_temperature = sum(t * g for t, g in sinks) / total
+            sink_temperature = fsum(t * g for t, g in sinks) / total
             relaxed = sink_temperature + (temperature - sink_temperature) * exp(
                 -total * dt / (mass * cp))
             heat = mass * cp * (relaxed - temperature)  # J into the gas over dt
@@ -843,7 +843,7 @@ def simulate_ullage(configuration: UllageConfiguration, *, well_mixed: bool = Fa
 
         # 3. Outflow, inflow and the new uniform pressure.
         new_volume = volume + c.liquid_outflow_m3_s * dt
-        old_sum = sum(m * t for m, t in layers)
+        old_sum = fsum(m * t for m, t in layers)
         if c.set_pressure_pa is not None:
             ratio = c.set_pressure_pa / pressure
             new_mass = (new_volume * c.set_pressure_pa / r_gas
@@ -868,8 +868,8 @@ def simulate_ullage(configuration: UllageConfiguration, *, well_mixed: bool = Fa
         added += new_mass
         pressure, volume = new_pressure, new_volume
         if well_mixed and len(layers) > 1:
-            mass = sum(m for m, _ in layers)
-            layers[:] = [[mass, sum(m * t for m, t in layers) / mass]]
+            mass = fsum(m for m, _ in layers)
+            layers[:] = [[mass, fsum(m * t for m, t in layers) / mass]]
         while len(layers) > c.maximum_layer_count:
             _merge_closest(layers)
             merges += 1
@@ -884,7 +884,7 @@ def simulate_ullage(configuration: UllageConfiguration, *, well_mixed: bool = Fa
         height = mass * r_gas * temperature / (pressure * area)
         depths.append(top + 0.5 * height)
         top += height
-    energy1 = gas_energy() + wall_capacity * sum(walls)
+    energy1 = gas_energy() + wall_capacity * fsum(walls)
     residual = energy1 - energy0 - enthalpy_in + work_out + heat_to_liquid
     scale = enthalpy_in + cv * initial_mass * c.initial_gas_temperature_k
     return UllageHistory(

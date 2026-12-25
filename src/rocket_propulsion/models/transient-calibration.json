@@ -1,0 +1,393 @@
+{
+ "id": "transient-calibration",
+ "revision": 3,
+ "title": "one-way random-effects hot-fire scale calibration",
+ "level": "statistical",
+ "capability": "C-56",
+ "guide": "HOT_FIRE_CALIBRATION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transient/calibration"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.calibration.calibrate_hot_fire_scale",
+  "rocket_propulsion.propulsion.burns.calibration.HotFireScaleMeasurement"
+ ],
+ "equations": [
+  {
+   "statement": "x_ij = mu + b_i + w_ij + e_ij with variances between and within engines; Mandel-Paule weights",
+   "source": "PAULE-MANDEL-1982",
+   "locator": null
+  },
+  {
+   "statement": "one-way random effects",
+   "source": "NIST-SEMATECH-7.4.4",
+   "locator": null
+  },
+  {
+   "statement": "every value of chi-square for the weighted sum of squares stands for one variance, between burns with N - k and between engines with k - 1 degrees of freedom",
+   "source": "VIECHTBAUER-2007",
+   "locator": null
+  },
+  {
+   "statement": "new engine: mean over these variances of normal distributions with the centre mu and the variance B + W + var(mu)",
+   "source": "NAGASHIMA-2019",
+   "locator": "for one variance, with random draws"
+  }
+ ],
+ "boundary_conditions": [
+  "burns of several engines at one condition with stated measurement uncertainty"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "normal effects; engines are independent"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "engine-effect-run-run-process-declared": "engine effect, run-to-run process and declared measurement error kept separate",
+  "mandel-paule-heteroscedastic-consensus-mean": "Mandel-Paule heteroscedastic consensus mean",
+  "predictions-assume-normal-spread": "engines and burns scatter normally; the intervals contain the sampling uncertainty of mean and variances, no error common to all measurements and no model-form discrepancy"
+ },
+ "range": [
+  {
+   "quantity": "relative_tolerance",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_iterations",
+   "lower": 1.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "cost",
+   "enforced": true
+  },
+  {
+   "quantity": "coverage",
+   "lower": 0.5,
+   "upper": 0.999,
+   "unit": "1",
+   "basis": "definition of the interval",
+   "enforced": true
+  },
+  {
+   "quantity": "coverage_factor",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "engine_count",
+   "lower": 2.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "variance between engines needs two",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "fewer than two engines",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "prediction for a new engine after two engines",
+   "behaviour": "no interval and no factor; the reason is returned"
+  }
+ ],
+ "units": {
+  "*_scale": "1",
+  "*_variance": "1",
+  "*_fraction": "1",
+  "standard_uncertainty": "1"
+ },
+ "inputs": [
+  {
+   "name": "coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
+   "name": "coverage_factor",
+   "unit": "1",
+   "meaning": "Half-width at which a handed-over distribution is cut, in units of its scale; empty = where 0.1 % lies beyond"
+  },
+  {
+   "name": "maximum_iterations",
+   "unit": "1",
+   "meaning": "Positive iteration limit"
+  },
+  {
+   "name": "parameter_name",
+   "unit": "1",
+   "meaning": "Scale"
+  },
+  {
+   "name": "rationale",
+   "unit": "1",
+   "meaning": "Non-empty engineering rationale"
+  },
+  {
+   "name": "relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "source",
+   "unit": "1",
+   "meaning": "Validated inputs"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "inputs/maximum_iterations",
+   "unit": "1",
+   "meaning": "Positive iteration limit"
+  },
+  {
+   "name": "inputs/coverage_factor",
+   "unit": "1",
+   "meaning": "Half-width at which a handed-over distribution is cut, in units of its scale"
+  },
+  {
+   "name": "summary/observation_count",
+   "unit": "1",
+   "meaning": "Compared measurements"
+  },
+  {
+   "name": "summary/engine_count",
+   "unit": "1",
+   "meaning": "N burns on k engines"
+  },
+  {
+   "name": "summary/within_degrees_of_freedom",
+   "unit": "1",
+   "meaning": "N - k"
+  },
+  {
+   "name": "summary/consensus_scale",
+   "unit": "1",
+   "meaning": "Consensus scale"
+  },
+  {
+   "name": "summary/consensus_standard_uncertainty",
+   "unit": "1",
+   "meaning": "Standard uncertainty"
+  },
+  {
+   "name": "summary/observed_within_engine_variance",
+   "unit": "1",
+   "meaning": "Pooled within-engine sample variance"
+  },
+  {
+   "name": "summary/measurement_within_variance_contribution",
+   "unit": "1",
+   "meaning": "Expected measurement contribution to that pooled variance"
+  },
+  {
+   "name": "summary/within_engine_process_variance",
+   "unit": "1",
+   "meaning": "sigma_w**2, nonnegative"
+  },
+  {
+   "name": "summary/between_engine_process_variance",
+   "unit": "1",
+   "meaning": "sigma_b**2, nonnegative"
+  },
+  {
+   "name": "summary/population_process_variance",
+   "unit": "1",
+   "meaning": "sigma_w**2 + sigma_b**2"
+  },
+  {
+   "name": "summary/within_engine_fraction",
+   "unit": "1",
+   "meaning": "Share within engine"
+  },
+  {
+   "name": "summary/between_engine_fraction",
+   "unit": "1",
+   "meaning": "Share across engines"
+  },
+  {
+   "name": "evidence/target_degrees_of_freedom",
+   "unit": "1",
+   "meaning": "k - 1 for k groups, the target of the Mandel-Paule equation"
+  },
+  {
+   "name": "evidence/iterations",
+   "unit": "1",
+   "meaning": "Iterations performed, including the accepted one"
+  },
+  {
+   "name": "evidence/equation_value",
+   "unit": "1",
+   "meaning": "Weighted sum of squares at the returned variance"
+  },
+  {
+   "name": "evidence/equation_residual",
+   "unit": "1",
+   "meaning": "|equation_value - (k - 1)|; zero for a boundary solution"
+  },
+  {
+   "name": "evidence/variance_floor",
+   "unit": "1",
+   "meaning": "Lower floor (1e-12 max(max |x_i|, 1))**2 applied to each within-group variance so that zero-variance groups keep finite weight"
+  },
+  {
+   "name": "inputs/coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
+   "name": "prediction/coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
+   "name": "prediction/new_engine/centre",
+   "unit": "1",
+   "meaning": "Consensus scale"
+  },
+  {
+   "name": "prediction/new_engine/lower",
+   "unit": "1",
+   "meaning": "Lower end of the interval for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/upper",
+   "unit": "1",
+   "meaning": "Upper end of the interval for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/standard_error",
+   "unit": "1",
+   "meaning": "Scale of Student's distribution for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/degrees_of_freedom",
+   "unit": "1",
+   "meaning": "Degrees of freedom for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/coverage",
+   "unit": "1",
+   "meaning": "Probability of this interval"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "variance_components",
+   "kind": "published_table",
+   "statement": "NIST example 7.4.4",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_burn_calibration.py"
+  },
+  {
+   "output": "prediction/new_engine",
+   "kind": "synthetic_truth",
+   "statement": "95 % intervals hold at least 94.5 % of new engines in campaigns with 3 to 20 engines and known truth, and up to 99.8 % where the measurements hide the difference between engines",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/calibration_coverage.json"
+  },
+  {
+   "output": "prediction/new_engine",
+   "kind": "independent_code",
+   "statement": "variance between engines and consensus against statsmodels 0.15.0 in 60 campaigns; intervals against Student's distribution, chi-square quantiles of SciPy and random draws",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_calibration_prediction.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NIST-SEMATECH-7.4.4",
+   "role": "equations"
+  },
+  {
+   "key": "NIST-TN-1297",
+   "role": "source of the method"
+  },
+  {
+   "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  },
+  {
+   "key": "VIECHTBAUER-2007",
+   "role": "equations"
+  },
+  {
+   "key": "NAGASHIMA-2019",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root of the Mandel-Paule equation",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "measurement": {
+    "status": "unknown",
+    "basis": "the stated errors of the measurements are in the fit; an error common to all of them is not"
+   }
+  },
+  "consensus_scale": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread between engines and runs over the number of engines, stated measurement uncertainty included",
+    "form": "standard_uncertainty",
+    "from": "summary/consensus_standard_uncertainty"
+   }
+  },
+  "prediction/new_engine": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread between engines and burns, averaged over the variances that the measurements allow, and the uncertainty of the consensus",
+    "form": "standard_uncertainty",
+    "from": "prediction/new_engine/standard_error"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the discrepancy of the corrected model is not in it"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "New engines get a prediction interval with Student's distribution in place of a normal one, and two engines give a reason in place of an interval."
+  },
+  {
+   "revision": 3,
+   "release": "0.11.0",
+   "change": "The interval of a new engine and the factor for the ensemble are averaged over every variance that the measurements allow, in place of Student's distribution with k - 2 degrees of freedom. They now also hold their share where the measurements are more uncertain than the engines differ, and three engines give a narrower interval."
+  }
+ ]
+}

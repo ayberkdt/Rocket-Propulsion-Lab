@@ -8,13 +8,13 @@ from dataclasses import replace
 from math import cos, exp, log, pi, radians
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_heater_fluxes, kit_water_geometry
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.rig import kit_heater_fluxes, kit_water_geometry
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     fully_developed_tube_angular_film,
     tube_transverse_variance_ratio,
 )
-from rocket_propulsion.heat_transfer.tube_thermal_entry import tube_thermal_entry_step
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import tube_thermal_entry_step
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from scripts.kit_copper_water_vv import COPPER_CONDUCTIVITY, RING_ANGLES
 from scripts.kit_copper_water_vv import FIXTURE as COPPER_FIXTURE

@@ -25,7 +25,7 @@ from rocket_propulsion.thermochemistry import (
     get_species,
 )
 from rocket_propulsion.thermochemistry.cea import render_cea_equilibrium_input
-from rocket_propulsion.thermochemistry.equilibrium_derivatives import derivatives_from_composition
+from rocket_propulsion.thermochemistry.composition_derivatives import derivatives_from_composition
 from rocket_propulsion.thermochemistry.kinetics import (
     ArrheniusRate,
     Mechanism,

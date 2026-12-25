@@ -60,8 +60,8 @@ from rocket_propulsion.core.validation import real, text
 from rocket_propulsion.propulsion.burns import BurnEventKind, PropagatorPropulsionBridge
 from rocket_propulsion.propulsion.burns.propagator import INVENTORY_LIMIT_TOLERANCE
 from rocket_propulsion.propulsion.burns.time_coordinates import (
-    _clock_table,
-    _profile_boundaries,
+    clock_table,
+    profile_boundaries,
 )
 
 from .contracts import SideraCapabilities
@@ -776,8 +776,8 @@ class SideraNativeBurn:
             raise DomainError("Sidera maneuver frame must be inertial, ric or vnb.")
         drivers = bridge.resolved_parameters(parameter_overrides)
         ignition = real(ignition_epoch_s, "Sidera ignition epoch")
-        dates, _ = _clock_table(
-            _profile_boundaries(bridge.artifact.segments, None),
+        dates, _ = clock_table(
+            profile_boundaries(bridge.artifact.segments, None),
             ignition,
             drivers["ignition_time_bias_s"],
         )

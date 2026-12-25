@@ -1,0 +1,2300 @@
+{
+ "schema": 1,
+ "since": "085a49d",
+ "places": 3682,
+ "modules": 114,
+ "faults": [
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "polynomial",
+   "fault": "- becomes +",
+   "before": "        rho = (x + sqrt(x * x - 1.0)) * (1.0 - 1e-12)  # the ellipse stays inside the disc",
+   "after": "        rho = (x + sqrt(x * x - 1.0)) * (1.0 + 1e-12)  # the ellipse stays inside the disc",
+   "found_by": "none",
+   "reason": "A margin of 1e-12 against rounding in a bound that lies far above the error."
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "value",
+   "fault": "- becomes +",
+   "before": "        step = radius = max(abs(corners[1] - corners[0]), abs(corners[2] - corners[1])) / 4.0",
+   "after": "        step = radius = max(abs(corners[1] - corners[0]), abs(corners[2] + corners[1])) / 4.0",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "value",
+   "fault": "/ becomes *",
+   "before": "                exact = (value(end) / value(place)).arg()",
+   "after": "                exact = (value(end) * value(place)).arg()",
+   "found_by": "test_certify::KnownFunctions::test_a_branch_cut_gives_no_certificate"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "advance",
+   "fault": "* becomes /",
+   "before": "        return factor * (even - drift * odd), factor * odd, factor * rest * odd, factor * (even + drift * odd)",
+   "after": "        return factor * (even - drift * odd), factor * odd, factor * rest * odd, factor * (even + drift / odd)",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "slopes",
+   "fault": "1 becomes 2 % more",
+   "before": "        return [-1 / s / s, s * 0, s * 0 + 1, slope, self.basis(s)[3] + s * slope]",
+   "after": "        return [-1.02 / s / s, s * 0, s * 0 + 1, slope, self.basis(s)[3] + s * slope]",
+   "found_by": "test_certify::Chambers::test_the_state_at_the_face_and_at_the_throat"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "path",
+   "fault": "- becomes +",
+   "before": "            yield index - family.at_face, gas, 0.0",
+   "after": "            yield index + family.at_face, gas, 0.0",
+   "found_by": "test_certify::Chambers::test_every_step_alone"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "in_chamber",
+   "fault": "- becomes +",
+   "before": "                phi, slope = (d * one - b * two) / size, (a * two - c * one) / size",
+   "after": "                phi, slope = (d * one - b * two) / size, (a * two + c * one) / size",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_product",
+   "fault": "* becomes /",
+   "before": "            one[2] * two[0] + one[3] * two[2], one[2] * two[1] + one[3] * two[3])",
+   "after": "            one[2] * two[0] + one[3] * two[2], one[2] * two[1] + one[3] / two[3])",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_times",
+   "fault": "* becomes /",
+   "before": "    return matrix[0] * state[0] + matrix[1] * state[1], matrix[2] * state[0] + matrix[3] * state[1]",
+   "after": "    return matrix[0] * state[0] + matrix[1] / state[1], matrix[2] * state[0] + matrix[3] * state[1]",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_settled",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    one, two = 1.0 - q[0], 1.0 - q[3]",
+   "after": "    one, two = 1.0 - q[0], 1.02 - q[3]",
+   "found_by": "test_certify::Chambers::test_every_step_alone"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_settled",
+   "fault": "* becomes /",
+   "before": "    return (two * b[0] + q[1] * b[1]) / rest, (q[2] * b[0] + one * b[1]) / rest",
+   "after": "    return (two * b[0] + q[1] * b[1]) / rest, (q[2] / b[0] + one * b[1]) / rest",
+   "found_by": "test_certify::Chambers::test_every_step_alone"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_across",
+   "fault": "/ becomes *",
+   "before": "    return -state[1].conjugate() / weight, state[0].conjugate() * weight",
+   "after": "    return -state[1].conjugate() * weight, state[0].conjugate() * weight",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "__init__",
+   "fault": "* becomes /",
+   "before": "        sizes = [a * d - b * c for a, b, c, d in steps]",
+   "after": "        sizes = [a * d - b / c for a, b, c, d in steps]",
+   "found_by": "test_certify::Chambers::test_a_layered_chamber"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "__call__",
+   "fault": "* becomes /",
+   "before": "        one, two = p * a + q * c, p * b + q * d",
+   "after": "        one, two = p / a + q * c, p * b + q * d",
+   "found_by": "test_certify::Chambers::test_every_step_alone"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "prepare_nozzle",
+   "fault": "+ becomes -",
+   "before": "        frames = _Frames((self.s * 0 + 1, -self.s / flow._throat_sound_speed / flow._throat_sound_speed), matrices, weights)",
+   "after": "        frames = _Frames((self.s * 0 - 1, -self.s / flow._throat_sound_speed / flow._throat_sound_speed), matrices, weights)",
+   "found_by": "test_certify::Chambers::test_the_bound_holds_on_discs"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify.py",
+   "function": "_clear_edge",
+   "fault": "- becomes +",
+   "before": "    distances = [min((abs(candidate - place) for place in places), default=inf) for candidate in candidates]",
+   "after": "    distances = [min((abs(candidate + place) for place in places), default=inf) for candidate in candidates]",
+   "found_by": "test_certify::Chambers::test_the_edges_keep_away_from_the_modes",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify_index.py",
+   "function": "__init__",
+   "fault": "* becomes /",
+   "before": "            responses = [largest * (1.0 - cmath.exp(-2j * pi * k / count)) for k in range(count)]",
+   "after": "            responses = [largest / (1.0 - cmath.exp(-2j * pi * k / count)) for k in range(count)]",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify_index.py",
+   "function": "smallest_index",
+   "fault": "min becomes max",
+   "before": "        return min((abs(response) ** 2 / (2.0 * response.real) for response in responses if response.real > 0.0), default=None)",
+   "after": "        return max((abs(response) ** 2 / (2.0 * response.real) for response in responses if response.real > 0.0), default=None)",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify_index.py",
+   "function": "sufficient",
+   "fault": "/ becomes *",
+   "before": "            place = (place - polynomial(place) / slope(place)).mid()",
+   "after": "            place = (place - polynomial(place) * slope(place)).mid()",
+   "found_by": "test_certify_index::Chambers::test_the_lag_of_the_curve_is_only_a_start"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/certify_index.py",
+   "function": "sufficient",
+   "fault": "- becomes +",
+   "before": "        around = self.largest * (1 - place - acb(arb(0, radius), arb(0, radius)))",
+   "after": "        around = self.largest * (1 + place - acb(arb(0, radius), arb(0, radius)))",
+   "found_by": "test_certify_index::Chambers::test_the_lag_of_the_curve_is_only_a_start"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_slot_matrix",
+   "fault": "* becomes /",
+   "before": "            total[i][i] -= s * mass + gas.velocity * loss",
+   "after": "            total[i][i] -= s * mass + gas.velocity / loss",
+   "found_by": "test_acoustic_parts::Absorbers::test_a_large_chamber_has_the_modes_of_a_small_one"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "double",
+   "fault": "* becomes /",
+   "before": "                total += a * b * cmath.exp(-0.5 * (shifted_a + rate_b) * width) * (behind + in_front)",
+   "after": "                total += a * b * cmath.exp(-0.5 / (shifted_a + rate_b) * width) * (behind + in_front)",
+   "found_by": "test_acoustic_parts::Absorbers::test_a_large_chamber_has_the_modes_of_a_small_one"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "* becomes /",
+   "before": "        total += weight / (2.0 * q) * (2.0 / x * (1.0 - fraction) + image)",
+   "after": "        total += weight / (2.0 / q) * (2.0 / x * (1.0 - fraction) + image)",
+   "found_by": "test_acoustic_parts::Absorbers::test_a_large_chamber_has_the_modes_of_a_small_one"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "* becomes /",
+   "before": "        loss += 0.5 * weight * image",
+   "after": "        loss += 0.5 * weight / image",
+   "found_by": "test_acoustic_parts::Absorbers::test_a_large_chamber_has_the_modes_of_a_small_one"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "* becomes /",
+   "before": "    return (total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),",
+   "after": "    return (total + 2.0 * radius / (pi / pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),",
+   "found_by": "test_acoustic_parts::Absorbers::test_near_field_of_a_slot"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/chamber_modes.py",
+   "function": "function",
+   "fault": "1.0 becomes 2 % more",
+   "before": "            return family.dispersion(z, family.quiet._replace(local=lower * (1.0 - cmath.exp(-z * lag.time_lag_s))))",
+   "after": "            return family.dispersion(z, family.quiet._replace(local=lower * (1.02 - cmath.exp(-z * lag.time_lag_s))))",
+   "found_by": "none",
+   "reason": "The way from the full interaction index to zero; at zero the factor has no effect."
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/contour_roots.py",
+   "function": "_contour",
+   "fault": "* becomes /",
+   "before": "    return count, [value / (2j * pi) for value in sums], place / (2j * pi)",
+   "after": "    return count, [value / (2j / pi) for value in sums], place / (2j * pi)",
+   "found_by": "test_contour_roots::Counting::test_multiple_and_close_zeros"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/sensitivity.py",
+   "function": "at",
+   "fault": "- becomes +",
+   "before": "    determinant = along.real * across.imag - along.imag * across.real",
+   "after": "    determinant = along.real * across.imag + along.imag * across.real",
+   "found_by": "test_sensitivity::Modes::test_exact_derivatives_of_a_closed_chamber"
+  },
+  {
+   "seed": 1,
+   "file": "acoustics/sensitivity.py",
+   "function": "slope",
+   "fault": "a sign is lost",
+   "before": "        change = -(at(place + width, response) - at(place - width, response)) / (2.0 * width * rate)",
+   "after": "        change = +(at(place + width, response) - at(place - width, response)) / (2.0 * width * rate)",
+   "found_by": "none",
+   "reason": "The slope stands above and below the line, so its sign cancels."
+  },
+  {
+   "seed": 1,
+   "file": "aerodynamics/aero_database.py",
+   "function": "fit_linear",
+   "fault": "/ becomes *",
+   "before": "    rms = sqrt(fsum((b - intercept - slope * a) ** 2 for a, b in zip(xs, ys, strict=True)) / len(xs))",
+   "after": "    rms = sqrt(fsum((b - intercept - slope * a) ** 2 for a, b in zip(xs, ys, strict=True)) * len(xs))",
+   "found_by": "test_launch_vehicle_aero::DatabaseTests::test_hemsch_fits",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "api/example_routes.py",
+   "function": "kit_water_replay_route",
+   "fault": "8 becomes 2 % more",
+   "before": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8, 144), radial_cells=_integer(payload, \"radial_cells\", 4, 2, 12),",
+   "after": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8.16, 144), radial_cells=_integer(payload, \"radial_cells\", 4, 2, 12),",
+   "found_by": "test_kit_water_replay::ReplayAdmissionTests::test_dense_tap_input_and_outputs_preserve_probe_timing_without_refining_thermal_steps"
+  },
+  {
+   "seed": 1,
+   "file": "api/example_routes.py",
+   "function": "kit_water_replay_route",
+   "fault": "72 becomes 2 % more",
+   "before": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8, 144), radial_cells=_integer(payload, \"radial_cells\", 4, 2, 12),\n        harmonics=_integer(payload, \"harmonics\", 18, 8, 72),",
+   "after": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8, 144), radial_cells=_integer(payload, \"radial_cells\", 4, 2, 12),\n        harmonics=_integer(payload, \"harmonics\", 18, 8, 73.44),",
+   "found_by": "test_kit_water_replay::ReplayAdmissionTests::test_the_grid_has_limits",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "core/exact.py",
+   "function": "sqrt_output",
+   "fault": "- becomes +",
+   "before": "    midpoint = 4 * numerator - (2 * root + 1) ** 2 * denominator",
+   "after": "    midpoint = 4 * numerator + (2 * root + 1) ** 2 * denominator",
+   "found_by": "test_exact::SquareRoot::test_random_values_are_rounded_once",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "core/linalg.py",
+   "function": "condition",
+   "fault": "- becomes +",
+   "before": "        x = [(-1.0) ** k * (1.0 + k / max(size - 1, 1)) for k in range(size)]",
+   "after": "        x = [(-1.0) ** k * (1.0 + k / max(size + 1, 1)) for k in range(size)]",
+   "found_by": "none",
+   "reason": "The second starting vector of an estimate from below; every vector gives one."
+  },
+  {
+   "seed": 1,
+   "file": "core/linalg.py",
+   "function": "solve_tridiagonal",
+   "fault": "* becomes /",
+   "before": "        values[index] -= above[index] * values[index + 1]",
+   "after": "        values[index] -= above[index] / values[index + 1]",
+   "found_by": "test_linalg::SymmetricAndBanded::test_tridiagonal"
+  },
+  {
+   "seed": 1,
+   "file": "core/linalg.py",
+   "function": "singular_values",
+   "fault": "* becomes /",
+   "before": "                    pair[q] = [sine * x + cosine * y for x, y in zip(first, second, strict=True)]",
+   "after": "                    pair[q] = [sine / x + cosine * y for x, y in zip(first, second, strict=True)]",
+   "found_by": "test_linalg::SingularValues::test_a_dependent_column_has_a_zero_value"
+  },
+  {
+   "seed": 1,
+   "file": "core/numerics.py",
+   "function": "objective",
+   "fault": "0.5 becomes 2 % more",
+   "before": "    golden_mean = 0.5 * (3.0 - sqrt(5.0))",
+   "after": "    golden_mean = 0.51 * (3.0 - sqrt(5.0))",
+   "found_by": "test_core::BoundedMinimum::test_a_value_that_is_not_finite_is_refused",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "core/numerics.py",
+   "function": "objective",
+   "fault": "- becomes +",
+   "before": "            numerator = (xf - third) * q - (xf - second) * r",
+   "after": "            numerator = (xf - third) * q - (xf + second) * r",
+   "found_by": "test_core::BoundedMinimum::test_a_smooth_minimum_takes_few_evaluations",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "core/numerics.py",
+   "function": "objective",
+   "fault": "- becomes +",
+   "before": "            previous = (a - xf) if xf >= middle else (b - xf)",
+   "after": "            previous = (a + xf) if xf >= middle else (b - xf)",
+   "found_by": "test_sensitivity::Indices::test_smallest_index_of_random_chambers"
+  },
+  {
+   "seed": 1,
+   "file": "core/numerics.py",
+   "function": "difference_rule",
+   "fault": "0.5 becomes 2 % more",
+   "before": "    return (-1.5 / (near - value), build(value)), (2.0 / (near - value), middle), (-0.5 / (near - value), build(far))",
+   "after": "    return (-1.5 / (near - value), build(value)), (2.0 / (near - value), middle), (-0.51 / (near - value), build(far))",
+   "found_by": "test_sensitivity::Rule::test_both_sides_and_one_side"
+  },
+  {
+   "seed": 1,
+   "file": "core/special.py",
+   "function": "_k_series",
+   "fault": "* becomes /",
+   "before": "    \"\"\"\n    quarter = 0.25 * x * x",
+   "after": "    \"\"\"\n    quarter = 0.25 / x * x",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3"
+  },
+  {
+   "seed": 1,
+   "file": "core/special.py",
+   "function": "_scaled_k_integral",
+   "fault": "2.0 becomes 2 % more",
+   "before": "        total += math.exp(-2.0 * x * math.sinh(0.5 * t) ** 2) * math.cosh(order * t)",
+   "after": "        total += math.exp(-2.04 * x * math.sinh(0.5 * t) ** 2) * math.cosh(order * t)",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3"
+  },
+  {
+   "seed": 1,
+   "file": "core/special.py",
+   "function": "bessel_j",
+   "fault": "3.0 becomes 2 % more",
+   "before": "    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.0)",
+   "after": "    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.06) + 32.0)",
+   "found_by": "none",
+   "reason": "A few points more or less in a sum with a margin."
+  },
+  {
+   "seed": 1,
+   "file": "core/special.py",
+   "function": "bessel_j",
+   "fault": "32.0 becomes 2 % more",
+   "before": "    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.0)",
+   "after": "    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.64)",
+   "found_by": "none",
+   "reason": "A few points more or less in a sum with a margin."
+  },
+  {
+   "seed": 1,
+   "file": "design/tank_geometry.py",
+   "function": "dome_area",
+   "fault": "* becomes /",
+   "before": "    return pi * radius_m * radius_m + pi * h * h * factor",
+   "after": "    return pi * radius_m * radius_m + pi * h / h * factor",
+   "found_by": "test_design_chain::TankGeometryTests::test_a_very_flat_dome_has_the_area_of_its_base"
+  },
+  {
+   "seed": 1,
+   "file": "geometry/contour_flow.py",
+   "function": "_wall_samples",
+   "fault": "* becomes /",
+   "before": "        samples.append(WallPressureSample(position * fine.wall.scale, area, value, error,",
+   "after": "        samples.append(WallPressureSample(position / fine.wall.scale, area, value, error,",
+   "found_by": "test_contour_flow::WallPressure::test_positions",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "heat_transfer/channel_wall.py",
+   "function": "wall_grid_error",
+   "fault": "2 becomes 2 % more",
+   "before": "    coarse = solve_channel_wall_section(**{**arguments, **{name: count // 2 for name, count in halves.items()}})",
+   "after": "    coarse = solve_channel_wall_section(**{**arguments, **{name: count // 2.04 for name, count in halves.items()}})",
+   "found_by": "test_grid_error::Calibration::test_a_few_cases_again"
+  },
+  {
+   "seed": 1,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "coolant",
+   "fault": "* becomes /",
+   "before": "            (h_warm - h_cold) / (2.0 * dt), (h_high - h_low) / (2.0 * dp),",
+   "after": "            (h_warm - h_cold) / (2.0 / dt), (h_high - h_low) / (2.0 * dp),",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs"
+  },
+  {
+   "seed": 1,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "pressure",
+   "fault": "- becomes +",
+   "before": "        by_density = (pressure(system, here.coolant, density + dd) - pressure(system, here.coolant, density - dd)) / (",
+   "after": "        by_density = (pressure(system, here.coolant, density + dd) + pressure(system, here.coolant, density - dd)) / (",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs"
+  },
+  {
+   "seed": 1,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "pressure",
+   "fault": "- becomes +",
+   "before": "        d_temperature = (d_enthalpy - there.enthalpy_pressure * d_pressure) / there.enthalpy_temperature",
+   "after": "        d_temperature = (d_enthalpy + there.enthalpy_pressure * d_pressure) / there.enthalpy_temperature",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs"
+  },
+  {
+   "seed": 1,
+   "file": "heat_transfer/regen_chamber.py",
+   "function": "balance",
+   "fault": "- becomes +",
+   "before": "            updated = equations.downstream_pressure(place, following, bulk, path, next_density) - junction",
+   "after": "            updated = equations.downstream_pressure(place, following, bulk, path, next_density) + junction",
+   "found_by": "test_regen_channel_geometry::PressureDropRecomputed::test_bifurcation_against_the_recomputation"
+  },
+  {
+   "seed": 1,
+   "file": "injection/injected_state.py",
+   "function": "injected_state",
+   "fault": "+ becomes -",
+   "before": "                             enthalpy_j_kg=equation.state_tp(limit, pressure).enthalpy_j_kg + heating)",
+   "after": "                             enthalpy_j_kg=equation.state_tp(limit, pressure).enthalpy_j_kg - heating)",
+   "found_by": "test_injected_state::InjectedStates::test_enthalpy_of_hot_oxygen_is_the_integral_of_its_heat_capacity",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/blowdown.py",
+   "function": "ullage_volume_m3",
+   "fault": "/ becomes *",
+   "before": "                                + expelled / exact_fraction(self.propellant_density_kg_m3), 'Ullage volume')",
+   "after": "                                + expelled * exact_fraction(self.propellant_density_kg_m3), 'Ullage volume')",
+   "found_by": "test_blowdown_direct_queries::BlowdownDirectQueryTests::test_the_ullage_gains_the_volume_of_the_expelled_liquid",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/electric.py",
+   "function": "_level_efficiency",
+   "fault": "2 becomes 2 % more",
+   "before": "        2 * exact_fraction(level.mass_flow_kg_s) * exact_fraction(level.input_power_w))",
+   "after": "        2.04 * exact_fraction(level.mass_flow_kg_s) * exact_fraction(level.input_power_w))",
+   "found_by": "test_burn_electric::ThrottleTableTests::test_derived_isp_and_efficiency"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/feed_system.py",
+   "function": "_pressure_terms",
+   "fault": "* becomes /",
+   "before": "            exact_fraction(state.tank_pressurant_mass_kg) * gas_constant",
+   "after": "            exact_fraction(state.tank_pressurant_mass_kg) / gas_constant",
+   "found_by": "test_burn_feed_line::DynamicFeedPropulsionCouplingTests::test_dynamic_line_closes_engine_demand_and_vehicle_mass"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/integration.py",
+   "function": "simulate_constant_burn",
+   "fault": "- becomes +",
+   "before": "    final_tanks = tuple((tank_id, finite_rational(exact_fraction(loaded) - used, f\"Tank {tank_id!r} mass\"))",
+   "after": "    final_tanks = tuple((tank_id, finite_rational(exact_fraction(loaded) + used, f\"Tank {tank_id!r} mass\"))",
+   "found_by": "test_burn_constant_numerics::ConstantBurnNumericalAttacks::test_nearly_depleted_burn_keeps_positive_reserve_and_logarithm"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/integration.py",
+   "function": "simulate_constant_burn",
+   "fault": "2 becomes 2 % more",
+   "before": "        thrust_centroid_time_s=finite_rational(exact_duration / 2, \"Thrust centroid time\"),",
+   "after": "        thrust_centroid_time_s=finite_rational(exact_duration / 2.04, \"Thrust centroid time\"),",
+   "found_by": "test_burns::ConstantBurnTests::test_duration_target_closes_mass_impulse_and_delta_v",
+   "new_test": true
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_extent",
+   "fault": "/ becomes *",
+   "before": "        term *= cosine*(2*index/(2*index+1) if odd else (2*index-1)/(2*index))",
+   "after": "        term *= cosine*(2*index/(2*index+1) if odd else (2*index-1)*(2*index))",
+   "found_by": "test_calibration_prediction::Distribution::test_equal_groups_without_measurement_errors_give_student"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_hint",
+   "fault": "1 becomes 2 % more",
+   "before": "        density = exp(constant-0.5*(degrees+1)*log(1.0+value*value/degrees))",
+   "after": "        density = exp(constant-0.5*(degrees+1.02)*log(1.0+value*value/degrees))",
+   "found_by": "none",
+   "reason": "The slope of a search; intervals decide the result."
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "compare",
+   "fault": "2 becomes 2 % more",
+   "before": "    elif kind=='truncated-student-t':\n        if lower+upper == 2*mode and target == Fraction(1,2):return item.nominal",
+   "after": "    elif kind=='truncated-student-t':\n        if lower+upper == 2.04*mode and target == Fraction(1,2):return item.nominal",
+   "found_by": "none",
+   "reason": "A short cut for the median of a symmetric distribution; the search finds the same number."
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/prediction.py",
+   "function": "_chi_square",
+   "fault": "* becomes /",
+   "before": "        found.append((q, 0.5 * (high - low) * weight * exp(0.5 * degrees * log(q) - 0.5 * q - constant)))",
+   "after": "        found.append((q, 0.5 * (high - low) / weight * exp(0.5 * degrees * log(q) - 0.5 * q - constant)))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_of_model_discrepancy_again"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/prediction.py",
+   "function": "further_group",
+   "fault": "* becomes /",
+   "before": "            parts.append(Part(share * second, centre, max(between + inside, floor) + (0.0 if known_consensus else variance)))",
+   "after": "            parts.append(Part(share / second, centre, max(between + inside, floor) + (0.0 if known_consensus else variance)))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/prediction.py",
+   "function": "further_value",
+   "fault": "+ becomes -",
+   "before": "        parts.append(Part(share, centre, inside + variance))",
+   "after": "        parts.append(Part(share, centre, inside - variance))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/prediction.py",
+   "function": "inside",
+   "fault": "/ becomes *",
+   "before": "            above, below = (reach - shift) / sigma, (reach + shift) / sigma",
+   "after": "            above, below = (reach - shift) / sigma, (reach + shift) * sigma",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/profile_integration.py",
+   "function": "_point",
+   "fault": "* becomes /",
+   "before": "            - exact_fraction(operating_point.total_tank_flow_kg_s) * exposure,",
+   "after": "            - exact_fraction(operating_point.total_tank_flow_kg_s) / exposure,",
+   "found_by": "test_burn_profile_numerics::ProfileBurnNumericalAttacks::test_declared_flow_discrepancy_remains_visible"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/tabulated.py",
+   "function": "_segment_ledger",
+   "fault": "/ becomes *",
+   "before": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6",
+   "after": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) * 6",
+   "found_by": "test_tabulated_ledger_numerics::TabulatedLedgerAttacks::test_aggregate_terms_are_not_exported_before_the_sum"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/tabulated.py",
+   "function": "_segment_ledger",
+   "fault": "6 becomes 2 % more",
+   "before": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6",
+   "after": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6.12",
+   "found_by": "test_tabulated_ledger_numerics::TabulatedLedgerAttacks::test_aggregate_terms_are_not_exported_before_the_sum"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/tabulated.py",
+   "function": "_local_first_moment",
+   "fault": "2 becomes 2 % more",
+   "before": "            exact_fraction(duration) ** 2 * (exact_fraction(start) + 2 * exact_fraction(end)) / 6,",
+   "after": "            exact_fraction(duration) ** 2 * (exact_fraction(start) + 2.04 * exact_fraction(end)) / 6,",
+   "found_by": "none",
+   "reason": "Nothing called this function. It is removed."
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/tabulated.py",
+   "function": "flows",
+   "fault": "* becomes /",
+   "before": "            (tank_id, finite_rational(rate * exact_fraction(throttle), f\"Profile stream {tank_id}\"))",
+   "after": "            (tank_id, finite_rational(rate / exact_fraction(throttle), f\"Profile stream {tank_id}\"))",
+   "found_by": "test_tabulated_ledger_numerics::TabulatedLedgerAttacks::test_profile_conversion_groups_before_scaling_and_checks_result_authority"
+  },
+  {
+   "seed": 1,
+   "file": "propulsion/burns/vehicle_geometry.py",
+   "function": "_least_squares",
+   "fault": "* becomes /",
+   "before": "        total = rhs[k] - fsum(matrix[k][j] * solution[j] for j in range(k + 1, count))",
+   "after": "        total = rhs[k] - fsum(matrix[k][j] / solution[j] for j in range(k + 1, count))",
+   "found_by": "test_burn_vehicle_geometry::ThrustAllocationTests::test_bounds_are_imposed_so_a_feasible_exact_split_is_found"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/cea_library.py",
+   "function": "chamber_derivatives",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        cea, whole = self.cea, 1.0 + oxidizer_fuel_ratio",
+   "after": "        cea, whole = self.cea, 1.02 + oxidizer_fuel_ratio",
+   "found_by": "test_cea_gate::DerivativeTests::test_they_are_the_differences_of_the_local_solver"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/cea_library.py",
+   "function": "chamber_derivatives",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        weights = self.array([1.0 / whole, oxidizer_fuel_ratio / whole])",
+   "after": "        weights = self.array([1.02 / whole, oxidizer_fuel_ratio / whole])",
+   "found_by": "test_cea_gate::DerivativeTests::test_they_are_the_differences_of_the_local_solver"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "        cp = r * (a * i2 + b * i + c + d * t + e * t2 + f * t3 + g * t4)",
+   "after": "        cp = r * (a / i2 + b * i + c + d * t + e * t2 + f * t3 + g * t4)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "+ becomes -",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r * (b * ln - a * i + c * t - d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r * (b * ln - a * i + c * t + d / t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "        entropy = r * (c * ln - a * i2 / 2 - b * i + d * t + e * t2 / 2 + f * t3 / 3 + g * t4 / 4 + s)",
+   "after": "        entropy = r * (c * ln - a * i2 / 2 - b * i + d * t + e / t2 / 2 + f * t3 / 3 + g * t4 / 4 + s)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 1,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "_hermite",
+   "fault": "min becomes max",
+   "before": "    after = min(max(bisect_left(points, x, key=lambda point: point[0]), 1), len(points) - 1)",
+   "after": "    after = max(max(bisect_left(points, x, key=lambda point: point[0]), 1), len(points) - 1)",
+   "found_by": "test_finite_rate_kinetics"
+  },
+  {
+   "seed": 1,
+   "file": "thermodynamics/real_fluids/helmholtz.py",
+   "function": "along_density",
+   "fault": "* becomes /",
+   "before": "        powers_t = [exp(t * log_t) for t in exponents_t]",
+   "after": "        powers_t = [exp(t / log_t) for t in exponents_t]",
+   "found_by": "test_helmholtz_precision::FiftyDigits::test_every_property_keeps_ten_digits"
+  },
+  {
+   "seed": 1,
+   "file": "thermodynamics/real_fluids/helmholtz.py",
+   "function": "_near",
+   "fault": "* becomes /",
+   "before": "            if abs(p - pressure) <= 1e-15 * pressure:",
+   "after": "            if abs(p - pressure) <= 1e-15 / pressure:",
+   "found_by": "none",
+   "reason": "Another condition ends the iteration."
+  },
+  {
+   "seed": 1,
+   "file": "thermodynamics/real_fluids/transport.py",
+   "function": "_fei_dilute_viscosity",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    inv_omega = fsum(c * t ** (i / 3.0 - 1.0) for i, c in enumerate(_FEI_C))",
+   "after": "    inv_omega = fsum(c * t ** (i / 3.0 - 1.02) for i, c in enumerate(_FEI_C))",
+   "found_by": "test_real_fluid_transport::MethaneWebBookTests::test_against_webbook"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "half",
+   "fault": "1.0 becomes 2 % more",
+   "before": "                rho = max(1.001, (share / (rho - 1.0)) ** (1.0 / (_NODES - 1)))",
+   "after": "                rho = max(1.001, (share / (rho - 1.02)) ** (1.0 / (_NODES - 1)))",
+   "found_by": "none",
+   "reason": "A proposal for the length of a piece; its bound is calculated afterwards."
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "even_functions",
+   "fault": "* becomes /",
+   "before": "                even, odd = even + power, odd + power / (2 * k + 1)",
+   "after": "                even, odd = even + power, odd + power / (2 / k + 1)",
+   "found_by": "test_certify::Chambers::test_the_even_functions_on_both_sides_of_their_series",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "advance",
+   "fault": "* becomes /",
+   "before": "        rest = (wave * wave + self.kappa * self.kappa) / beta",
+   "after": "        rest = (wave * wave + self.kappa / self.kappa) / beta",
+   "found_by": "test_certify::Chambers::test_a_closed_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "_above",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    return float(ball.abs_upper()) * (1.0 + 1e-15)",
+   "after": "    return float(ball.abs_upper()) * (1.02 + 1e-15)",
+   "found_by": "test_certify::Chambers::test_a_state_that_dies_out_and_grows_again"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "_settled",
+   "fault": "* becomes /",
+   "before": "    return (two * b[0] + q[1] * b[1]) / rest, (q[2] * b[0] + one * b[1]) / rest",
+   "after": "    return (two / b[0] + q[1] * b[1]) / rest, (q[2] * b[0] + one * b[1]) / rest",
+   "found_by": "test_certify_index::Chambers::test_refusals"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "__call__",
+   "fault": "2.0 becomes 2 % more",
+   "before": "        if not x < 2.0:",
+   "after": "        if not x < 2.04:",
+   "found_by": "none",
+   "reason": "The bound holds for every x below 4; the limit keeps it short."
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "prepare_chamber",
+   "fault": "* becomes /",
+   "before": "        (a, b, c, d), (one, two) = frames.states[0], chamber.conditions[:2]\n        size = a * d - b * c",
+   "after": "        (a, b, c, d), (one, two) = frames.states[0], chamber.conditions[:2]\n        size = a * d - b / c",
+   "found_by": "test_certify::Chambers::test_a_closed_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "stretch",
+   "fault": "* becomes /",
+   "before": "        kappa, wave, beta = self.chamber.kappa, self.unit / gas.speed, 1.0 - gas.mach * gas.mach",
+   "after": "        kappa, wave, beta = self.chamber.kappa, self.unit / gas.speed, 1.0 - gas.mach / gas.mach",
+   "found_by": "test_certify::Chambers::test_a_closed_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "stretch",
+   "fault": "2.0 becomes 2 % more",
+   "before": "        matrix = (chord * rest, 2.0 * chord * drift, 2.0 * chord * drift * rest, chord * (rest + 4.0 * drift * drift))",
+   "after": "        matrix = (chord * rest, 2.04 * chord * drift, 2.0 * chord * drift * rest, chord * (rest + 4.0 * drift * drift))",
+   "found_by": "none",
+   "reason": "The bound becomes larger, so the proof still holds."
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "stretch",
+   "fault": "2.0 becomes 2 % more",
+   "before": "                        2.0 * wave / gas.speed / beta, 1.0 / gas.speed ** 2 / beta, 2.0 * gas.mach / gas.speed / beta)",
+   "after": "                        2.04 * wave / gas.speed / beta, 1.0 / gas.speed ** 2 / beta, 2.0 * gas.mach / gas.speed / beta)",
+   "found_by": "none",
+   "reason": "The bound becomes larger, so the proof still holds."
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "crossing",
+   "fault": "/ becomes *",
+   "before": "        into = _product((d / size, -b / size, -c / size, a / size), inverse)",
+   "after": "        into = _product((d / size, -b / size, -c * size, a / size), inverse)",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "shares",
+   "fault": "* becomes /",
+   "before": "        bend = 0.5 * fsum(weight * lag * lag * exp(radius * lag) for weight, lag in self.delays)",
+   "after": "        bend = 0.5 / fsum(weight * lag * lag * exp(radius * lag) for weight, lag in self.delays)",
+   "found_by": "test_certify::Chambers::test_a_closed_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "shares",
+   "fault": "* becomes /",
+   "before": "        bend = 0.5 * fsum(weight * lag * lag * exp(radius * lag) for weight, lag in self.delays)",
+   "after": "        bend = 0.5 * fsum(weight * lag / lag * exp(radius * lag) for weight, lag in self.delays)",
+   "found_by": "test_certify::Chambers::test_a_layered_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "prepare_nozzle",
+   "fault": "/ becomes *",
+   "before": "        weights = [(unit / flow._throat_sound_speed + self.chamber.eigenvalue / flow.contour.throat_radius_m) / flow._throat_sound_speed]",
+   "after": "        weights = [(unit / flow._throat_sound_speed + self.chamber.eigenvalue * flow.contour.throat_radius_m) / flow._throat_sound_speed]",
+   "found_by": "none",
+   "reason": "The bound holds for any weights; these keep it short."
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "certify_modes",
+   "fault": "0.8 becomes 2 % more",
+   "before": "              else 0.8 * min(omega) if omega else 0.25 * highest)",
+   "after": "              else 0.816 * min(omega) if omega else 0.25 * highest)",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify.py",
+   "function": "certify_modes",
+   "fault": "* becomes /",
+   "before": "              else 0.8 * min(omega) if omega else 0.25 * highest)",
+   "after": "              else 0.8 / min(omega) if omega else 0.25 * highest)",
+   "found_by": "test_certify::Chambers::test_a_layered_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/certify_index.py",
+   "function": "at",
+   "fault": "* becomes /",
+   "before": "        found: list[Ball] = (self.weights * values).entries()",
+   "after": "        found: list[Ball] = (self.weights / values).entries()",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/chamber_modes.py",
+   "function": "budget",
+   "fault": "* becomes /",
+   "before": "            mean = -complex_sum(answer * other * u for answer, other, u in zip(answers[index], self.couplings, velocities))",
+   "after": "            mean = -complex_sum(answer / other * u for answer, other, u in zip(answers[index], self.couplings, velocities))",
+   "found_by": "test_chamber_modes::EnergyBudget::test_budget_with_absorbers"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        total += weight / (2.0 * q) * (2.0 / x * (1.0 - fraction) + image)",
+   "after": "        total += weight / (2.0 * q) * (2.0 / x * (1.02 - fraction) + image)",
+   "found_by": "test_acoustic_parts::Absorbers::test_near_field_of_a_slot"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_newton_step",
+   "fault": "+ becomes -",
+   "before": "    slope = (family.dispersion(s + h, response(s + h)) - family.dispersion(s - h, response(s - h))) / (2.0 * h)",
+   "after": "    slope = (family.dispersion(s - h, response(s + h)) - family.dispersion(s - h, response(s - h))) / (2.0 * h)",
+   "found_by": "test_chamber_modes::RigidChamber::test_the_distance_to_the_zero_is_estimated"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_responses_below",
+   "fault": "- becomes +",
+   "before": "    return [largest * (1.0 - zero.value) for zero in zeros if abs(zero.value) < 1.0]",
+   "after": "    return [largest * (1.0 + zero.value) for zero in zeros if abs(zero.value) < 1.0]",
+   "found_by": "test_chamber_modes::NeutralStability::test_a_mode_takes_the_solution_that_needs_least"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/nozzle_admittance.py",
+   "function": "_steps_for",
+   "fault": "/ becomes *",
+   "before": "        steps = ceil(reach / USUAL_REACH) * self.steps_per_piece",
+   "after": "        steps = ceil(reach * USUAL_REACH) * self.steps_per_piece",
+   "found_by": "test_nozzle_admittance::Physics::test_short_waves_get_more_steps"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/sensitivity.py",
+   "function": "moved",
+   "fault": "* becomes /",
+   "before": "        return complex(across.real * change.imag - across.imag * change.real,",
+   "after": "        return complex(across.real / change.imag - across.imag * change.real,",
+   "found_by": "test_sensitivity::Modes::test_exact_derivatives_of_a_closed_chamber"
+  },
+  {
+   "seed": 2,
+   "file": "acoustics/sensitivity.py",
+   "function": "_nearest",
+   "fault": "/ becomes *",
+   "before": "    return min(others) / s.imag if others else None",
+   "after": "    return min(others) * s.imag if others else None",
+   "found_by": "test_sensitivity::NearPairs::test_the_line_shortens_as_two_modes_approach"
+  },
+  {
+   "seed": 2,
+   "file": "aerodynamics/lifting_line.py",
+   "function": "solve_lifting_line",
+   "fault": "* becomes /",
+   "before": "            fsum(n * a * sin(n * theta) for n, a in enumerate(coefficients, start=1)) / sin(theta)",
+   "after": "            fsum(n * a * sin(n / theta) for n, a in enumerate(coefficients, start=1)) / sin(theta)",
+   "found_by": "test_oracle_aerodynamics::EllipticWingExact::test_closed_form_lift_downwash_and_drag"
+  },
+  {
+   "seed": 2,
+   "file": "api/acoustics_routes.py",
+   "function": "_growth_errors",
+   "fault": "* becomes /",
+   "before": "                    slope, value = (up - down) / (2.0 * shift), table(s)",
+   "after": "                    slope, value = (up - down) / (2.0 / shift), table(s)",
+   "found_by": "test_api_acoustics::Responses::test_scatter_of_a_table_leaves_an_error"
+  },
+  {
+   "seed": 2,
+   "file": "api/acoustics_routes.py",
+   "function": "_growth_errors",
+   "fault": "* becomes /",
+   "before": "                        None if common.gain is None else abs((slope * value).real) * common.gain,",
+   "after": "                        None if common.gain is None else abs((slope * value).real) / common.gain,",
+   "found_by": "test_api_acoustics::Responses::test_common_errors_are_what_a_changed_table_does",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "api/acoustics_routes.py",
+   "function": "_growth_errors",
+   "fault": "* becomes /",
+   "before": "                        None if common.phase_rad is None else abs((slope * 1j * value).real) * common.phase_rad,",
+   "after": "                        None if common.phase_rad is None else abs((slope / 1j * value).real) * common.phase_rad,",
+   "found_by": "none",
+   "reason": "i and 1/i differ only in sign, and the error is an absolute value."
+  },
+  {
+   "seed": 2,
+   "file": "api/acoustics_routes.py",
+   "function": "_solve",
+   "fault": "1 becomes 2 % more",
+   "before": "    highest_order = _integer(payload, \"maximum_tangential_order\", 1, 0, 4)",
+   "after": "    highest_order = _integer(payload, \"maximum_tangential_order\", 1.02, 0, 4)",
+   "found_by": "test_api_acoustics"
+  },
+  {
+   "seed": 2,
+   "file": "api/example_routes.py",
+   "function": "kit_water_rig_route",
+   "fault": "293.15 becomes 2 % more",
+   "before": "        heater_input_gain=_required_number(payload, \"heater_input_gain\") if \"heater_input_gain\" in payload else None,\n        ambient_temperature_k=_positive(payload, \"ambient_temperature_k\", 293.15),",
+   "after": "        heater_input_gain=_required_number(payload, \"heater_input_gain\") if \"heater_input_gain\" in payload else None,\n        ambient_temperature_k=_positive(payload, \"ambient_temperature_k\", 299.013),",
+   "found_by": "test_route_examples::Defaults::test_a_field_that_is_left_out_has_the_default_of_the_library",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "api/example_routes.py",
+   "function": "kit_water_replay_route",
+   "fault": "4 becomes 2 % more",
+   "before": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8, 144), radial_cells=_integer(payload, \"radial_cells\", 4, 2, 12),",
+   "after": "        time_step_s=_positive(payload, \"time_step_s\", 0.125),\n        axial_cells=_integer(payload, \"axial_cells\", 32, 8, 144), radial_cells=_integer(payload, \"radial_cells\", 4.08, 2, 12),",
+   "found_by": "test_kit_water_replay::ReplayAdmissionTests::test_exterior_probe_requires_valid_physical_location_and_boundary"
+  },
+  {
+   "seed": 2,
+   "file": "core/exact.py",
+   "function": "integer_root",
+   "fault": "- becomes +",
+   "before": "    low, high = 1, 1 << ((value.bit_length()+degree-1)//degree)",
+   "after": "    low, high = 1, 1 << ((value.bit_length()+degree+1)//degree)",
+   "found_by": "none",
+   "reason": "The upper end of a bisection."
+  },
+  {
+   "seed": 2,
+   "file": "core/graph.py",
+   "function": "value",
+   "fault": "min becomes max",
+   "before": "            return min(numbers)",
+   "after": "            return max(numbers)",
+   "found_by": "test_graph::ExpressionTests::test_every_kind_of_value"
+  },
+  {
+   "seed": 2,
+   "file": "core/linalg.py",
+   "function": "condition",
+   "fault": "1.0 becomes 2 % more",
+   "before": "            x[place] = 1.0",
+   "after": "            x[place] = 1.02",
+   "found_by": "test_linalg::Conditioning::test_hilbert_matrices"
+  },
+  {
+   "seed": 2,
+   "file": "core/linalg.py",
+   "function": "solve_tridiagonal",
+   "fault": "- becomes +",
+   "before": "        above[index] = upper[index] / pivot if index < size - 1 else 0.0",
+   "after": "        above[index] = upper[index] / pivot if index < size + 1 else 0.0",
+   "found_by": "none",
+   "reason": "The last entry is never read."
+  },
+  {
+   "seed": 2,
+   "file": "core/linalg.py",
+   "function": "scaled_condition",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    rows = [[value / (max(map(abs, row)) or 1.0) for value in row] for row in rows]",
+   "after": "    rows = [[value / (max(map(abs, row)) or 1.02) for value in row] for row in rows]",
+   "found_by": "none",
+   "reason": "Only a row of zeros meets this number, and it stays a row of zeros."
+  },
+  {
+   "seed": 2,
+   "file": "core/numerics.py",
+   "function": "minimize_bounded",
+   "fault": "- becomes +",
+   "before": "            numerator = (xf - third) * q - (xf - second) * r",
+   "after": "            numerator = (xf + third) * q - (xf - second) * r",
+   "found_by": "test_core::BoundedMinimum::test_a_smooth_minimum_takes_few_evaluations"
+  },
+  {
+   "seed": 2,
+   "file": "core/numerics.py",
+   "function": "minimize_bounded",
+   "fault": "* becomes /",
+   "before": "            q = 2.0 * (q - r)",
+   "after": "            q = 2.0 / (q - r)",
+   "found_by": "test_core::BoundedMinimum::test_a_smooth_minimum_takes_few_evaluations"
+  },
+  {
+   "seed": 2,
+   "file": "core/records.py",
+   "function": "_number",
+   "fault": "* becomes /",
+   "before": "        return sign + digits + \"0\" * (point - len(digits))",
+   "after": "        return sign + digits + \"0\" / (point - len(digits))",
+   "found_by": "test_records::CanonicalJson::test_numbers_are_written_as_rfc_8785_asks"
+  },
+  {
+   "seed": 2,
+   "file": "core/special.py",
+   "function": "_asymptotic_coefficients",
+   "fault": "2 becomes 2 % more",
+   "before": "        values.append(values[-1] * (four_nu2 - (2 * k - 1) ** 2) / (8.0 * k))",
+   "after": "        values.append(values[-1] * (four_nu2 - (2.04 * k - 1) ** 2) / (8.0 * k))",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_modified_functions_over_their_whole_range"
+  },
+  {
+   "seed": 2,
+   "file": "design/tank_geometry.py",
+   "function": "dome_area",
+   "fault": "* becomes /",
+   "before": "    return pi * radius_m * radius_m + pi * h * h * factor",
+   "after": "    return pi * radius_m * radius_m + pi / h * h * factor",
+   "found_by": "test_design_chain::TankGeometryTests::test_a_very_flat_dome_has_the_area_of_its_base"
+  },
+  {
+   "seed": 2,
+   "file": "geometry/contour_flow.py",
+   "function": "_wall_samples",
+   "fault": "1.0 becomes 2 % more",
+   "before": "                                          (1.0 + 0.5 * (gamma - 1.0) * mach * mach) ** (-gamma / (gamma - 1.0))))",
+   "after": "                                          (1.02 + 0.5 * (gamma - 1.0) * mach * mach) ** (-gamma / (gamma - 1.0))))",
+   "found_by": "test_contour_flow::WallPressure::test_positions",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "geometry/contour_flow.py",
+   "function": "_wall_samples",
+   "fault": "0.5 becomes 2 % more",
+   "before": "                                          (1.0 + 0.5 * (gamma - 1.0) * mach * mach) ** (-gamma / (gamma - 1.0))))",
+   "after": "                                          (1.0 + 0.51 * (gamma - 1.0) * mach * mach) ** (-gamma / (gamma - 1.0))))",
+   "found_by": "test_contour_flow::WallPressure::test_positions",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "geometry/contour_flow.py",
+   "function": "_solve",
+   "fault": "* becomes /",
+   "before": "        mean_exit_mach=2.0 * means[1] - means[0], mean_exit_mach_error=0.5 * abs(means[1] - means[0]),",
+   "after": "        mean_exit_mach=2.0 / means[1] - means[0], mean_exit_mach_error=0.5 * abs(means[1] - means[0]),",
+   "found_by": "test_contour_flow::ExitValues::test_stated_errors_hold_the_value_of_a_finer_grid"
+  },
+  {
+   "seed": 2,
+   "file": "geometry/moc_unit_process.py",
+   "function": "_coefficients",
+   "fault": "180 becomes 2 % more",
+   "before": "    theta=finite_rational(Fraction(point.flow_angle_deg)*Fraction(pi)/180,'Flow angle radians')",
+   "after": "    theta=finite_rational(Fraction(point.flow_angle_deg)*Fraction(pi)/183.6,'Flow angle radians')",
+   "found_by": "test_moc_unit_process::MocUnitProcessAttacks::test_actual_unit_solution_satisfies_independent_cartesian_equations"
+  },
+  {
+   "seed": 2,
+   "file": "geometry/moc_unit_process.py",
+   "function": "_coefficients",
+   "fault": "cos becomes sin",
+   "before": "    u=Fraction(finite_rational(Fraction(speed)*Fraction(cos(theta)),'Axial velocity / a*'))",
+   "after": "    u=Fraction(finite_rational(Fraction(speed)*Fraction(sin(theta)),'Axial velocity / a*'))",
+   "found_by": "test_moc_unit_process::MocUnitProcessAttacks::test_actual_unit_solution_satisfies_independent_cartesian_equations"
+  },
+  {
+   "seed": 2,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "_slopes",
+   "fault": "- becomes +",
+   "before": "            (warmer.density - colder.density) / (2.0 * dt), (higher.density - lower.density) / (2.0 * dp),",
+   "after": "            (warmer.density + colder.density) / (2.0 * dt), (higher.density - lower.density) / (2.0 * dp),",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs"
+  },
+  {
+   "seed": 2,
+   "file": "heat_transfer/radiation.py",
+   "function": "_residuals",
+   "fault": "max becomes min",
+   "before": "    summation = max(abs(fsum(row) - 1.0) for row in matrix)",
+   "after": "    summation = min(abs(fsum(row) - 1.0) for row in matrix)",
+   "found_by": "test_heat_radiation::ViewFactorTests::test_residuals_are_the_largest_of_all_rows_and_pairs",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "heat_transfer/radiation.py",
+   "function": "_residuals",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    summation = max(abs(fsum(row) - 1.0) for row in matrix)",
+   "after": "    summation = max(abs(fsum(row) - 1.02) for row in matrix)",
+   "found_by": "test_heat_radiation::ViewFactorTests::test_frustum_algebra_matches_howell_c111_and_c78"
+  },
+  {
+   "seed": 2,
+   "file": "heat_transfer/regen_chamber.py",
+   "function": "balance",
+   "fault": "* becomes /",
+   "before": "        wetted = place.width + 2.0 * fin.efficiency * place.height",
+   "after": "        wetted = place.width + 2.0 / fin.efficiency * place.height",
+   "found_by": "test_regen_channel_geometry::HelixAndHarccTrends::test_near_choking_design_is_flagged"
+  },
+  {
+   "seed": 2,
+   "file": "integrations/lunaris.py",
+   "function": "lunaris_burn_windows",
+   "fault": "+ becomes -",
+   "before": "        offset = exact_fraction(burn.ignition_time_s)+exact_fraction(drivers[\"ignition_time_bias_s\"])",
+   "after": "        offset = exact_fraction(burn.ignition_time_s)-exact_fraction(drivers[\"ignition_time_bias_s\"])",
+   "found_by": "test_adversarial_lunaris::ReviewRegressionTests::test_a_bias_that_reorders_burns_chains_masses_in_the_new_order"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/blowdown.py",
+   "function": "_scaled_operating_point",
+   "fault": "/ becomes *",
+   "before": "        thrust / (gravity * exact_fraction(system_specific_impulse_s)), \"Pressure-scaled total tank flow\"",
+   "after": "        thrust * (gravity * exact_fraction(system_specific_impulse_s)), \"Pressure-scaled total tank flow\"",
+   "found_by": "test_blowdown_evaluation_reuse::BlowdownEvaluationReuseTests::test_builtin_law_avoids_duplicate_solver_work_and_keeps_analytic_history"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/blowdown.py",
+   "function": "_scaled_operating_point",
+   "fault": "/ becomes *",
+   "before": "            exact_fraction(rated_point.ideal_thrust_n) * thrust / exact_fraction(rated_point.delivered_thrust_n),",
+   "after": "            exact_fraction(rated_point.ideal_thrust_n) * thrust * exact_fraction(rated_point.delivered_thrust_n),",
+   "found_by": "test_blowdown_range_numerics::PressurePerformanceRangeTests::test_overflowing_power_does_not_refuse_representable_scaled_thrust_or_streams"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/ensemble.py",
+   "function": "_impulses_for_draws",
+   "fault": "* becomes /",
+   "before": "        impulses.append(finite_rational(exact_fraction(base_impulse_n_s)*scales[\"thrust_scale\"]*scales[\"time_scale\"], \"Audit impulse\"))",
+   "after": "        impulses.append(finite_rational(exact_fraction(base_impulse_n_s)/scales[\"thrust_scale\"]*scales[\"time_scale\"], \"Audit impulse\"))",
+   "found_by": "test_ensemble_probability_numerics::WeightedKernelAttacks::test_audit_impulse_and_qualified_scale_components_recover_before_export"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_inverse_grid",
+   "fault": "+ becomes -",
+   "before": "            right = 1 if not isfinite(after) else compare((exact_fraction(hint)+exact_fraction(after))/2)",
+   "after": "            right = 1 if not isfinite(after) else compare((exact_fraction(hint)-exact_fraction(after))/2)",
+   "found_by": "test_uncertainty_marginal_contract::MarginalNumericalAttacks::test_triangular_wide_and_tiny_spans_match_decimal_root_ledger"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_primitive",
+   "fault": "- becomes +",
+   "before": "        step = Fraction(2*index, 2*index+1) if odd else Fraction(2*index-1, 2*index)",
+   "after": "        step = Fraction(2*index, 2*index+1) if odd else Fraction(2*index+1, 2*index)",
+   "found_by": "test_calibration_prediction::StudentQuantile::test_against_scipy"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_extent",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    cosine = 1.0/(1.0+square)",
+   "after": "    cosine = 1.0/(1.02+square)",
+   "found_by": "test_calibration_prediction"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_extent",
+   "fault": "* becomes /",
+   "before": "    return 0.5*sqrt(square*cosine)*total",
+   "after": "    return 0.5*sqrt(square/cosine)*total",
+   "found_by": "test_calibration_prediction::Distribution::test_equal_groups_without_measurement_errors_give_student"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/prediction.py",
+   "function": "_chi_square",
+   "fault": "- becomes +",
+   "before": "    return found, max(1.0 - fsum(share for _, share in found), 0.0)",
+   "after": "    return found, max(1.0 + fsum(share for _, share in found), 0.0)",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/prediction.py",
+   "function": "further_group",
+   "fault": "max becomes min",
+   "before": "            parts.append(Part(share * second, centre, max(between + inside, floor) + (0.0 if known_consensus else variance)))",
+   "after": "            parts.append(Part(share * second, centre, min(between + inside, floor) + (0.0 if known_consensus else variance)))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/prediction.py",
+   "function": "half_width",
+   "fault": "+ becomes -",
+   "before": "    reach = 0.5 * (low + high)",
+   "after": "    reach = 0.5 * (low - high)",
+   "found_by": "none",
+   "reason": "The first guess of a search."
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/prediction.py",
+   "function": "half_width",
+   "fault": "+ becomes -",
+   "before": "        following = following if low < following < high else 0.5 * (low + high)",
+   "after": "        following = following if low < following < high else 0.5 * (low - high)",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/prediction.py",
+   "function": "as_student",
+   "fault": "2 becomes 2 % more",
+   "before": "        middle = (low + high + 1) // 2",
+   "after": "        middle = (low + high + 1) // 2.04",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/propagator.py",
+   "function": "_evaluate",
+   "fault": "* becomes /",
+   "before": "        total_flow = finite_rational(surface_scaled_total_flow * flow_driver, \"Total mass flow\")",
+   "after": "        total_flow = finite_rational(surface_scaled_total_flow / flow_driver, \"Total mass flow\")",
+   "found_by": "test_burn_propagator::PropagatorBridgeTests::test_parameter_jacobians_match_central_finite_differences"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/tabulated.py",
+   "function": "_segment_ledger",
+   "fault": "* becomes /",
+   "before": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 * f1) / 6",
+   "after": "    moment = exact_fraction(segment.start_time_s) * impulse + duration * duration * (f0 + 2 / f1) / 6",
+   "found_by": "test_tabulated_ledger_numerics::TabulatedLedgerAttacks::test_aggregate_terms_are_not_exported_before_the_sum"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/burns/vehicle_geometry.py",
+   "function": "_least_squares",
+   "fault": "* becomes /",
+   "before": "        total = rhs[k] - fsum(matrix[k][j] * solution[j] for j in range(k + 1, count))",
+   "after": "        total = rhs[k] - fsum(matrix[k][j] / solution[j] for j in range(k + 1, count))",
+   "found_by": "test_burn_vehicle_geometry::ThrustAllocationTests::test_bounds_are_imposed_so_a_feasible_exact_split_is_found"
+  },
+  {
+   "seed": 2,
+   "file": "propulsion/staging.py",
+   "function": "_solve",
+   "fault": "* becomes /",
+   "before": "        delta_v_m_s=finite_rational(step*count, 'Stage delta-v'),",
+   "after": "        delta_v_m_s=finite_rational(step/count, 'Stage delta-v'),",
+   "found_by": "test_staging_contract::StagingAttacks::test_five_identical_stages_have_equal_allocation"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/cea_library.py",
+   "function": "chamber_derivatives",
+   "fault": "/ becomes *",
+   "before": "        weights = self.array([1.0 / whole, oxidizer_fuel_ratio / whole])",
+   "after": "        weights = self.array([1.0 / whole, oxidizer_fuel_ratio * whole])",
+   "found_by": "test_cea_gate::DerivativeTests::test_they_are_the_differences_of_the_local_solver"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/cea_library.py",
+   "function": "solution",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        weights = self.reactants.of_ratio_to_weights(self.array([0.0, 1.0]), self.array([1.0, 0.0]),",
+   "after": "        weights = self.reactants.of_ratio_to_weights(self.array([0.0, 1.02]), self.array([1.0, 0.0]),",
+   "found_by": "none",
+   "reason": "Only the ratio of the two shares counts."
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r / (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "/ becomes *",
+   "before": "        entropy = r * (c * ln - a * i2 / 2 - b * i + d * t + e * t2 / 2 + f * t3 / 3 + g * t4 / 4 + s)",
+   "after": "        entropy = r * (c * ln - a * i2 / 2 - b * i + d * t + e * t2 / 2 + f * t3 * 3 + g * t4 / 4 + s)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "        entropy_ = unit * (c_ * size + a_ * i2 + b_ * i + d_ * t + e_ * t2 + f_ * t3 + g_ * t4 + s_)",
+   "after": "        entropy_ = unit * (c_ * size + a_ * i2 + b_ * i + d_ * t + e_ * t2 + f_ * t3 + g_ / t4 + s_)",
+   "found_by": "test_bounded_properties::SameBits::test_the_radius_covers_every_term",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "* becomes /",
+   "before": "                              (cp / cv, 2 * (cp_ + abs(cp) * cv_ / cv) / cv),",
+   "after": "                              (cp / cv, 2 * (cp_ + abs(cp) / cv_ / cv) / cv),",
+   "found_by": "test_bounded_properties::SameBits::test_the_radius_covers_every_term",
+   "new_test": true
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "- becomes +",
+   "before": "            lower, upper = float(value - radius), float(value + radius)",
+   "after": "            lower, upper = float(value + radius), float(value + radius)",
+   "found_by": "test_bounded_properties::SameBits::test_a_radius_that_decides_nothing_hands_over"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "_hermite",
+   "fault": "+ becomes -",
+   "before": "    left, right = (1.0 + 2.0 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)",
+   "after": "    left, right = (1.0 - 2.0 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)",
+   "found_by": "test_finite_rate_kinetics::NozzleKineticsTests::test_the_profile_does_not_depend_on_the_steps"
+  },
+  {
+   "seed": 2,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "solve_nozzle_kinetics",
+   "fault": "* becomes /",
+   "before": "        if x < x_switch * (1.0 - 1.0e-12):",
+   "after": "        if x < x_switch / (1.0 - 1.0e-12):",
+   "found_by": "none",
+   "reason": "A limit that moves by 1e-12 of itself."
+  },
+  {
+   "seed": 2,
+   "file": "thermodynamics/real_fluids/helmholtz.py",
+   "function": "at",
+   "fault": "* becomes /",
+   "before": "            for el, c in inner:\n                e = c * exp(el * log_d)",
+   "after": "            for el, c in inner:\n                e = c / exp(el * log_d)",
+   "found_by": "test_state_path::SameStates::test_jumps"
+  },
+  {
+   "seed": 2,
+   "file": "thermodynamics/real_fluids/helmholtz.py",
+   "function": "at",
+   "fault": "* becomes /",
+   "before": "                ar_dd += n * f * (fa * fa + fb) * g",
+   "after": "                ar_dd += n * f * (fa / fa + fb) * g",
+   "found_by": "test_state_path::AlongDensity::test_the_bits_are_those_of_the_full_derivatives"
+  },
+  {
+   "seed": 2,
+   "file": "thermodynamics/real_fluids/helmholtz.py",
+   "function": "_near",
+   "fault": "* becomes /",
+   "before": "            if abs(step) > 0.5 * x:",
+   "after": "            if abs(step) > 0.5 / x:",
+   "found_by": "none",
+   "reason": "The largest step of an iteration; a full search follows if it fails."
+  },
+  {
+   "seed": 2,
+   "file": "thermodynamics/regenerative_numerics.py",
+   "function": "_exact_argument",
+   "fault": "10 becomes 2 % more",
+   "before": "    n,d=integer_root(reynolds.numerator,10),integer_root(reynolds.denominator,10)",
+   "after": "    n,d=integer_root(reynolds.numerator,10),integer_root(reynolds.denominator,10.2)",
+   "found_by": "test_regenerative_contract::RegenerativeAttacks::test_exact_reynolds_below_threshold_does_not_branch_on_rounded_export"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "polynomial",
+   "fault": "* becomes /",
+   "before": "        tail, on_piece = (4 * arb(bound) * arb(rho) ** (1 - _NODES) / (arb(rho) - 1)).upper(), bounds(abs(half))",
+   "after": "        tail, on_piece = (4 / arb(bound) * arb(rho) ** (1 - _NODES) / (arb(rho) - 1)).upper(), bounds(abs(half))",
+   "found_by": "test_certify::KnownFunctions::test_what_a_polynomial_leaves_out",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "polynomial",
+   "fault": "* becomes /",
+   "before": "        if on_piece is None or not tail < self.left_out * size:",
+   "after": "        if on_piece is None or not tail < self.left_out / size:",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "certified_count",
+   "fault": "0.9 becomes 2 % more",
+   "before": "                place, step = end, 0.9 * longest",
+   "after": "                place, step = end, 0.918 * longest",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "enclose_zero",
+   "fault": "10000 becomes 2 % more",
+   "before": "        work = _Enclosure(function, flint, 10000)",
+   "after": "        work = _Enclosure(function, flint, 10200)",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "The largest number of steps of a calculation."
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "basis",
+   "fault": "* becomes /",
+   "before": "        return [1 / s, s * 0 + 1, s, response, s * response]",
+   "after": "        return [1 / s, s * 0 + 1, s, response, s / response]",
+   "found_by": "test_certify::Chambers::test_a_closed_chamber",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "into",
+   "fault": "* becomes /",
+   "before": "        return (d * one + b * two) / least, (c * one + a * two) / least",
+   "after": "        return (d * one + b / two) / least, (c * one + a * two) / least",
+   "found_by": "test_certify::Chambers::test_the_bound_holds_on_discs",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "__call__",
+   "fault": "+ becomes -",
+   "before": "        one, two = p * a + q * c, p * b + q * d",
+   "after": "        one, two = p * a - q * c, p * b + q * d",
+   "found_by": "test_certify::Chambers::test_every_step_alone",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "__call__",
+   "fault": "+ becomes -",
+   "before": "        x = self.length * (one * self.column[0] + two * self.column[1])",
+   "after": "        x = self.length * (one * self.column[0] - two * self.column[1])",
+   "found_by": "test_certify::StoredCampaign::test_a_wave_that_is_trapped_at_the_face",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "prepare_chamber",
+   "fault": "- becomes +",
+   "before": "                size = a * d - b * c",
+   "after": "                size = a * d + b * c",
+   "found_by": "test_certify::Chambers::test_every_step_alone",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "prepare_chamber",
+   "fault": "a sign is lost",
+   "before": "                inverse = d / size, -b / size, -c / size, a / size",
+   "after": "                inverse = d / size, +b / size, -c / size, a / size",
+   "found_by": "test_certify::Chambers::test_every_step_alone",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "prepare_chamber",
+   "fault": "* becomes /",
+   "before": "        face = ([_above((d * phi - b * slope) / size) for phi, slope in parts_of_face],",
+   "after": "        face = ([_above((d * phi - b / slope) / size) for phi, slope in parts_of_face],",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "along_nozzle",
+   "fault": "+ becomes -",
+   "before": "        return _through(steps, self.powers(radius), frames.start[0] + u, frames.start[1] + v)",
+   "after": "        return _through(steps, self.powers(radius), frames.start[0] + u, frames.start[1] - v)",
+   "found_by": "test_certify::Chambers::test_the_state_at_the_face_and_at_the_throat",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "_refuse_short_waves",
+   "fault": "* becomes /",
+   "before": "    reach = fastest * chamber.nozzle.length_m / chamber.sound_speed_m_s",
+   "after": "    reach = fastest / chamber.nozzle.length_m / chamber.sound_speed_m_s",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "certify_modes",
+   "fault": "* becomes /",
+   "before": "              else 0.8 * min(omega) if omega else 0.25 * highest)",
+   "after": "              else 0.8 / min(omega) if omega else 0.25 * highest)",
+   "found_by": "test_certify::Chambers::test_a_layered_chamber",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify.py",
+   "function": "certify_modes",
+   "fault": "a sign is lost",
+   "before": "    _refuse_short_waves(chamber, hypot(max(-window.real_minimum, window.real_maximum), window.imag_maximum), \"maximum_frequency_hz\")",
+   "after": "    _refuse_short_waves(chamber, hypot(max(+window.real_minimum, window.real_maximum), window.imag_maximum), \"maximum_frequency_hz\")",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "Both sides of the window lie equally far out, up to the steps that keep them off the modes."
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/certify_index.py",
+   "function": "smallest_index",
+   "fault": "/ becomes *",
+   "before": "        return min((abs(response) ** 2 / (2.0 * response.real) for response in responses if response.real > 0.0), default=None)",
+   "after": "        return min((abs(response) ** 2 * (2.0 * response.real) for response in responses if response.real > 0.0), default=None)",
+   "found_by": "test_certify_index::Chambers::test_a_curve_with_too_large_an_index_is_contradicted",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "budget",
+   "fault": "+ becomes -",
+   "before": "            absorbed -= coupling * gas.density * (((mean - centre).conjugate() * velocity).real + coupling * gas.velocity * loss * abs(velocity) ** 2)",
+   "after": "            absorbed -= coupling * gas.density * (((mean - centre).conjugate() * velocity).real - coupling * gas.velocity * loss * abs(velocity) ** 2)",
+   "found_by": "test_chamber_modes::EnergyBudget::test_budget_with_absorbers",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "/ becomes *",
+   "before": "    return (total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),",
+   "after": "    return (total + 2.0 * radius / (pi * pi * width) * (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),",
+   "found_by": "test_acoustic_parts::Absorbers::test_near_field_of_a_slot",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_near_field",
+   "fault": "0.25 becomes 2 % more",
+   "before": "    return (total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),",
+   "after": "    return (total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.255),",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "The start of the remainder of a sum moves by half a percent of one term."
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "neutral_curve",
+   "fault": "* becomes /",
+   "before": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "after": "    frequencies = [mode.frequency_hz / (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "found_by": "test_chamber_modes::NeutralStability::test_a_mode_takes_the_solution_that_needs_least",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_lowest_point",
+   "fault": "min becomes max",
+   "before": "    lowest = min(lags, key=lambda index: lags[index].interaction_index)",
+   "after": "    lowest = max(lags, key=lambda index: lags[index].interaction_index)",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "The start of a search; the search for other solutions that follows finds the lowest point."
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/chamber_modes.py",
+   "function": "_lowest_point",
+   "fault": "1 becomes 2 % more",
+   "before": "    if lowest - 1 not in lags or lowest + 1 not in lags:",
+   "after": "    if lowest - 1.02 not in lags or lowest + 1 not in lags:",
+   "found_by": "test_sensitivity::Indices::test_smallest_index_of_random_chambers",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/contour_roots.py",
+   "function": "_separate",
+   "fault": "+ becomes -",
+   "before": "    \"\"\"The zeros behind a count: from the moments, or from the two parts of a split window.\"\"\"\n    centre = 0.5 * (rectangle.corners[0] + rectangle.corners[2])",
+   "after": "    \"\"\"The zeros behind a count: from the moments, or from the two parts of a split window.\"\"\"\n    centre = 0.5 * (rectangle.corners[0] - rectangle.corners[2])",
+   "found_by": "test_contour_roots::Counting::test_multiple_and_close_zeros",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "api/acoustics_routes.py",
+   "function": "_solve",
+   "fault": "1 becomes 2 % more",
+   "before": "    default_top = 1.3 * (bare.rigid_frequency_hz(highest_order, 1, 0) if highest_order else first)",
+   "after": "    default_top = 1.3 * (bare.rigid_frequency_hz(highest_order, 1.02, 0) if highest_order else first)",
+   "found_by": "test_api_acoustics",
+   "shows_as": "error"
+  },
+  {
+   "seed": 3,
+   "file": "api/acoustics_routes.py",
+   "function": "_neutral_curves",
+   "fault": "1.12 becomes 2 % more",
+   "before": "        modes = chamber_modes.chamber_modes(chamber, tangential_order=order, maximum_frequency_hz=1.12 * reference,",
+   "after": "        modes = chamber_modes.chamber_modes(chamber, tangential_order=order, maximum_frequency_hz=1.1424 * reference,",
+   "found_by": "test_api_acoustics::NeutralCurve::test_minimum_and_absorbers",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/equality.py",
+   "function": "_relative",
+   "fault": "max becomes min",
+   "before": "    return abs(first - second) / max(abs(first), abs(second), floor)",
+   "after": "    return abs(first - second) / min(abs(first), abs(second), floor)",
+   "found_by": "test_properties::Records::test_a_difference_is_found_wherever_it_is",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/exact.py",
+   "function": "sqrt_output",
+   "fault": "2 becomes 2 % more",
+   "before": "    grid = max(exponent // 2 - 52, -1074)",
+   "after": "    grid = max(exponent // 2.04 - 52, -1074)",
+   "found_by": "test_exact::SquareRoot::test_random_values_are_rounded_once",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/exact.py",
+   "function": "sqrt_output",
+   "fault": "* becomes /",
+   "before": "    midpoint = 4 * numerator - (2 * root + 1) ** 2 * denominator",
+   "after": "    midpoint = 4 / numerator - (2 * root + 1) ** 2 * denominator",
+   "found_by": "test_exact::SquareRoot::test_random_values_are_rounded_once",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/exact.py",
+   "function": "integer_root",
+   "fault": "1 becomes 2 % more",
+   "before": "        if power < value:low = middle+1",
+   "after": "        if power < value:low = middle+1.02",
+   "found_by": "test_exact::Outputs::test_integer_roots",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/exact.py",
+   "function": "mul",
+   "fault": "max becomes min",
+   "before": "                max(self.up.multiply(x,y) for x in a for y in b))",
+   "after": "                min(self.up.multiply(x,y) for x in a for y in b))",
+   "found_by": "test_exact::Enclosures::test_every_operation_encloses_the_rational_result_tightly",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/linalg.py",
+   "function": "solve",
+   "fault": "* becomes /",
+   "before": "                        x[row] -= multiplier * head",
+   "after": "                        x[row] -= multiplier / head",
+   "found_by": "test_linalg::Elimination::test_one_factorisation_serves_both_sides_and_the_determinant",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/linalg.py",
+   "function": "singular_values",
+   "fault": "* becomes /",
+   "before": "                    pair[p] = [cosine * x - sine * y for x, y in zip(first, second, strict=True)]",
+   "after": "                    pair[p] = [cosine / x - sine * y for x, y in zip(first, second, strict=True)]",
+   "found_by": "test_linalg::SingularValues::test_a_dependent_column_has_a_zero_value",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/model_registry.py",
+   "function": "_stated_error",
+   "fault": "max becomes min",
+   "before": "        size = max((abs(item[key]) for key in (\"value\", \"lower\", \"upper\") if isinstance(item.get(key), (int, float))), default=None)",
+   "after": "        size = min((abs(item[key]) for key in (\"value\", \"lower\", \"upper\") if isinstance(item.get(key), (int, float))), default=None)",
+   "found_by": "test_model_registry::Comparison::test_the_errors_of_a_value_are_the_larger_ends_and_add_up",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "core/numerics.py",
+   "function": "minimize_bounded",
+   "fault": "* becomes /",
+   "before": "            numerator = (xf - third) * q - (xf - second) * r",
+   "after": "            numerator = (xf - third) / q - (xf - second) * r",
+   "found_by": "test_core::BoundedMinimum::test_a_smooth_minimum_takes_few_evaluations",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "scaled_i",
+   "fault": "* becomes /",
+   "before": "        return _i_series(order, x) * math.exp(-x)",
+   "after": "        return _i_series(order, x) / math.exp(-x)",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "scaled_i",
+   "fault": "a sign is lost",
+   "before": "        term = (-1) ** k * a_k / x**k",
+   "after": "        term = (+1) ** k * a_k / x**k",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_modified_functions_over_their_whole_range",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "_k_series",
+   "fault": "* becomes /",
+   "before": "    log_half = math.log(0.5 * x)",
+   "after": "    log_half = math.log(0.5 / x)",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "_k_series",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        term = 1.0",
+   "after": "        term = 1.02",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "_k_series",
+   "fault": "+ becomes -",
+   "before": "        psi_sum = (harmonic - _EULER_GAMMA) + (harmonic + 1.0 / (k + 1) - _EULER_GAMMA)",
+   "after": "        psi_sum = (harmonic - _EULER_GAMMA) - (harmonic + 1.0 / (k + 1) - _EULER_GAMMA)",
+   "found_by": "test_heat_conduction::BesselFunctionTests::test_derivative_identities_dlmf_10_29_3_and_10_6_3",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "core/special.py",
+   "function": "bessel_j",
+   "fault": "12.0 becomes 2 % more",
+   "before": "    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.0) + max(0, order - 28)",
+   "after": "    points = int(magnitude + 12.24 * magnitude ** (1.0 / 3.0) + 32.0) + max(0, order - 28)",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "A few points more or less in a sum with a margin."
+  },
+  {
+   "seed": 3,
+   "file": "geometry/contour_flow.py",
+   "function": "_interpolated",
+   "fault": "- becomes +",
+   "before": "    return p0 + (p1 - p0) * (position - x0) / (x1 - x0)",
+   "after": "    return p0 + (p1 + p0) * (position - x0) / (x1 - x0)",
+   "found_by": "test_contour_flow::WallPressure::test_stated_errors_hold_the_value_of_a_finer_grid",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "geometry/moc_axis_departure.py",
+   "function": "_solve",
+   "fault": "/ becomes *",
+   "before": "        finite_rational((F(a.mach)+F(b.mach))/2,'Mean Mach'),b.flow_angle_deg/2)",
+   "after": "        finite_rational((F(a.mach)+F(b.mach))/2,'Mean Mach'),b.flow_angle_deg*2)",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "The first guess of an iteration."
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "_slopes",
+   "fault": "/ becomes *",
+   "before": "            (above[1] - below[1]) / (2.0 * dw),",
+   "after": "            (above[1] - below[1]) * (2.0 * dw),",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "_slopes",
+   "fault": "* becomes /",
+   "before": "            (warmer.density - colder.density) / (2.0 * dt), (higher.density - lower.density) / (2.0 * dp),",
+   "after": "            (warmer.density - colder.density) / (2.0 / dt), (higher.density - lower.density) / (2.0 * dp),",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "_march",
+   "fault": "* becomes /",
+   "before": "        d_enthalpy = (here.enthalpy_temperature * d_temperature + here.enthalpy_pressure * d_pressure",
+   "after": "        d_enthalpy = (here.enthalpy_temperature / d_temperature + here.enthalpy_pressure * d_pressure",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/cooling_sensitivity.py",
+   "function": "_march",
+   "fault": "* becomes /",
+   "before": "                      + d_heat / system.mass_flow - here.heat_flux * area * d_flow / system.mass_flow ** 2)",
+   "after": "                      + d_heat / system.mass_flow - here.heat_flux / area * d_flow / system.mass_flow ** 2)",
+   "found_by": "test_sensitivity::Cooling::test_twelve_inputs",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/regen_chamber.py",
+   "function": "radiative",
+   "fault": "+ becomes -",
+   "before": "        compression = 1.0 + 0.5 * (gas.gamma - 1.0) * place.station.mach**2",
+   "after": "        compression = 1.0 - 0.5 * (gas.gamma - 1.0) * place.station.mach**2",
+   "found_by": "test_cooling_parts::GasRadiation::test_every_station_radiates_with_its_own_gas",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/regen_chamber.py",
+   "function": "radiative",
+   "fault": "- becomes +",
+   "before": "        static_pressure = gas.chamber_pressure_pa * compression ** (-gas.gamma / (gas.gamma - 1.0))",
+   "after": "        static_pressure = gas.chamber_pressure_pa * compression ** (-gas.gamma / (gas.gamma + 1.0))",
+   "found_by": "test_cooling_parts::GasRadiation::test_every_station_radiates_with_its_own_gas",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/regen_chamber.py",
+   "function": "balance",
+   "fault": "* becomes /",
+   "before": "        wetted = place.width + 2.0 * fin.efficiency * place.height",
+   "after": "        wetted = place.width + 2.0 * fin.efficiency / place.height",
+   "found_by": "test_regen_chamber::HydrogenCoolantTests::test_taylor_is_the_default_for_hydrogen_and_runs_hotter_than_uncorrected_gnielinski",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "injection/injected_state.py",
+   "function": "injected_state",
+   "fault": "1.0 becomes 2 % more",
+   "before": "        gas, limit = Mixture.from_fractions({_IDEAL[fluid]: 1.0}), equation.model.t_max_k",
+   "after": "        gas, limit = Mixture.from_fractions({_IDEAL[fluid]: 1.02}), equation.model.t_max_k",
+   "found_by": "test_injected_state::InjectedStates::test_enthalpy_of_hot_oxygen_is_the_integral_of_its_heat_capacity",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "injection/spray.py",
+   "function": "vaporization_planes",
+   "fault": "1 becomes 2 % more",
+   "before": "    count = counting(planes, \"planes\", 1, 200)",
+   "after": "    count = counting(planes, \"planes\", 1.02, 200)",
+   "found_by": "test_spray::CombustionDistribution::test_a_single_plane_stands_where_half_has_vaporized",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "integrations/native_mass.py",
+   "function": "coordinate",
+   "fault": "max becomes min",
+   "before": "        return primary.get(date, min(max(exact_fraction(date)-offset, Fraction(0)), end))",
+   "after": "        return primary.get(date, min(min(exact_fraction(date)-offset, Fraction(0)), end))",
+   "found_by": "test_native_reserve_numerics::NativeReserveAttacks::test_absolute_cutoff_is_safe_on_the_actual_epoch_grid",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "integrations/uncertis.py",
+   "function": "variance",
+   "fault": "* becomes /",
+   "before": "        return 0.5 * (self.upper ** 2 - self.lower ** 2) / self.width - self.mean ** 2",
+   "after": "        return 0.5 / (self.upper ** 2 - self.lower ** 2) / self.width - self.mean ** 2",
+   "found_by": "test_uncertis_integration::LogUniform::test_moments_and_quantiles_are_those_of_the_density",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/blowdown.py",
+   "function": "_scaled_operating_point",
+   "fault": "/ becomes *",
+   "before": "        thrust / (gravity * exact_fraction(system_specific_impulse_s)), \"Pressure-scaled total tank flow\"",
+   "after": "        thrust * (gravity * exact_fraction(system_specific_impulse_s)), \"Pressure-scaled total tank flow\"",
+   "found_by": "test_blowdown_evaluation_reuse::BlowdownEvaluationReuseTests::test_builtin_law_avoids_duplicate_solver_work_and_keeps_analytic_history",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/calibration_field.py",
+   "function": "residual_uncertain_parameter",
+   "fault": "2 becomes 2 % more",
+   "before": "        relative = sqrt(fsum(weight * scale**2 for weight, scale, _ in nodes)) / evaluation.consensus_scale",
+   "after": "        relative = sqrt(fsum(weight * scale**2.04 for weight, scale, _ in nodes)) / evaluation.consensus_scale",
+   "found_by": "test_burn_calibration_field::CalibrationFieldCompositionTests::test_residual_parameter_at_node_matches_node_calibration",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/direction.py",
+   "function": "project",
+   "fault": "* becomes /",
+   "before": "        gain = exact_fraction(coefficient) / (denominator * self.norm_estimate)",
+   "after": "        gain = exact_fraction(coefficient) / (denominator / self.norm_estimate)",
+   "found_by": "test_burn_direction_numerics::DirectionNumericalAttacks::test_huge_axis_scaling_preserves_force_in_every_shared_consumer",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/electric.py",
+   "function": "evaluate",
+   "fault": "* becomes /",
+   "before": "        flow = base_flow * exact_fraction(flow_scale)",
+   "after": "        flow = base_flow / exact_fraction(flow_scale)",
+   "found_by": "test_burn_electric::EvaluationTests::test_partials_match_central_finite_differences",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/ensemble_serialization.py",
+   "function": "_validate_semantics",
+   "fault": "- becomes +",
+   "before": "    expected_closure = finite_rational(abs(total_weight-1), \"Probability closure error\")",
+   "after": "    expected_closure = finite_rational(abs(total_weight+1), \"Probability closure error\")",
+   "found_by": "test_ensemble_document_contract",
+   "shows_as": "error"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_primitive",
+   "fault": "1 becomes 2 % more",
+   "before": "        extent = math.mul(_root_interval(math.rational(square/(1+square)), math), total)",
+   "after": "        extent = math.mul(_root_interval(math.rational(square/(1.02+square)), math), total)",
+   "found_by": "test_calibration_prediction::StudentQuantile::test_against_scipy",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/marginal_numerics.py",
+   "function": "_student_primitive",
+   "fault": "1 becomes 2 % more",
+   "before": "        product = math.div(math.mul(_root_interval(math.rational(square), math), total), math.rational(1+square))",
+   "after": "        product = math.div(math.mul(_root_interval(math.rational(square), math), total), math.rational(1.02+square))",
+   "found_by": "test_calibration_prediction::StudentQuantile::test_against_scipy",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/prediction.py",
+   "function": "_chi_square",
+   "fault": "* becomes /",
+   "before": "        found.append((q, 0.5 * (high - low) * weight * exp(0.5 * degrees * log(q) - 0.5 * q - constant)))",
+   "after": "        found.append((q, 0.5 * (high - low) * weight * exp(0.5 * degrees * log(q) - 0.5 / q - constant)))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/prediction.py",
+   "function": "_squares",
+   "fault": "- becomes +",
+   "before": "            term = weight * (value - mean) ** 2",
+   "after": "            term = weight * (value + mean) ** 2",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/prediction.py",
+   "function": "_variances",
+   "fault": "/ becomes *",
+   "before": "            step = (square - target) / slope * square / target",
+   "after": "            step = (square - target) * slope * square / target",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/prediction.py",
+   "function": "inside",
+   "fault": "/ becomes *",
+   "before": "            total += 0.5 * weight * (erf(above / sqrt(2.0)) + erf(below / sqrt(2.0)))",
+   "after": "            total += 0.5 * weight * (erf(above * sqrt(2.0)) + erf(below / sqrt(2.0)))",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/prediction.py",
+   "function": "as_student",
+   "fault": "1.0 becomes 2 % more",
+   "before": "    return wide / student_quantile(0.5 * (1.0 + coverage), low), low",
+   "after": "    return wide / student_quantile(0.5 * (1.02 + coverage), low), low",
+   "found_by": "test_calibration_prediction::Coverage::test_a_part_of_the_study_again",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/sample_statistics.py",
+   "function": "linear_quantile",
+   "fault": "1 becomes 2 % more",
+   "before": "    return finite_rational((1-fraction)*rows[low]+fraction*rows[high],'Sample quantile')",
+   "after": "    return finite_rational((1.02-fraction)*rows[low]+fraction*rows[high],'Sample quantile')",
+   "found_by": "test_uncertainty_summary_contract::SummaryNumericalAttacks::test_linear_percentiles_recover_opposite_extremes_and_subnormal_endpoints",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/ullage_stratification.py",
+   "function": "simulate_ullage",
+   "fault": "* becomes /",
+   "before": "    energy0 = gas_energy() + wall_capacity * fsum(walls)",
+   "after": "    energy0 = gas_energy() + wall_capacity / fsum(walls)",
+   "found_by": "test_ullage_stratification::AdiabaticLimitTests::test_closed_tank_adiabatic_filling_converges_to_linear_pressure_rise",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/ullage_stratification.py",
+   "function": "simulate_ullage",
+   "fault": "* becomes /",
+   "before": "    energy1 = gas_energy() + wall_capacity * fsum(walls)",
+   "after": "    energy1 = gas_energy() + wall_capacity / fsum(walls)",
+   "found_by": "test_ullage_stratification::AdiabaticLimitTests::test_closed_tank_adiabatic_filling_converges_to_linear_pressure_rise",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/uncertainty.py",
+   "function": "_cholesky",
+   "fault": "* becomes /",
+   "before": "        residual=exact_fraction(matrix[row][row])-sum((lower[row][k]**2*diagonal[k] for k in range(row)),Fraction(0))",
+   "after": "        residual=exact_fraction(matrix[row][row])-sum((lower[row][k]**2/diagonal[k] for k in range(row)),Fraction(0))",
+   "found_by": "test_burn_multivariate_calibration::HotFireMultivariateCalibrationTests::test_covariance_diagonals_reproduce_scalar_variance_components",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "propulsion/burns/vehicle_geometry.py",
+   "function": "allocate",
+   "fault": "max becomes min",
+   "before": "        demand_scale = max(1.0, sqrt(fsum(value * value for value in target)))",
+   "after": "        demand_scale = min(1.0, sqrt(fsum(value * value for value in target)))",
+   "found_by": "test_burn_vehicle_geometry::ThrustAllocationTests::test_a_demand_of_giant_engines_is_as_exact_as_a_small_one",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/cea_library.py",
+   "function": "chamber_derivatives",
+   "fault": "/ becomes *",
+   "before": "        fuel, oxidizer, mixture = (float(self.reactants.calc_property(cea.ENTHALPY, self.array(parts), self.temperatures)) / cea.R",
+   "after": "        fuel, oxidizer, mixture = (float(self.reactants.calc_property(cea.ENTHALPY, self.array(parts), self.temperatures)) * cea.R",
+   "found_by": "test_cea_gate::DerivativeTests::test_they_are_the_differences_of_the_local_solver",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/kinetics.py",
+   "function": "rates",
+   "fault": "* becomes /",
+   "before": "        production = [0.0] * self.size\n        for j, reaction in enumerate(self.reactions):\n            efficiencies = self.efficiencies[j]\n            third = (None if efficiencies is None\n                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))",
+   "after": "        production = [0.0] * self.size\n        for j, reaction in enumerate(self.reactions):\n            efficiencies = self.efficiencies[j]\n            third = (None if efficiencies is None\n                     else fsum(e / c for e, c in zip(efficiencies, concentrations, strict=True)))",
+   "found_by": "test_oracle_kinetics",
+   "shows_as": "error"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "3 becomes 2 % more",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3.06 + f * t4 / 4 + g * t5 / 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_a_heat_capacity_near_the_gas_constant_is_left_to_the_exact_evaluation",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "+ becomes -",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 - f * t4 / 4 + g * t5 / 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "/ becomes *",
+   "before": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)",
+   "after": "        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 * 5 + h)",
+   "found_by": "test_bounded_properties::SameBits::test_every_species",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nasa_polynomials.py",
+   "function": "_bounded_properties",
+   "fault": "2 becomes 2 % more",
+   "before": "                              (cp / cv, 2 * (cp_ + abs(cp) * cv_ / cv) / cv),",
+   "after": "                              (cp / cv, 2.04 * (cp_ + abs(cp) * cv_ / cv) / cv),",
+   "found_by": "test_bounded_properties::SameBits::test_a_radius_that_decides_nothing_hands_over",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "_hermite",
+   "fault": "2.0 becomes 2 % more",
+   "before": "    left, right = (1.0 + 2.0 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)",
+   "after": "    left, right = (1.0 + 2.04 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)",
+   "found_by": "test_finite_rate_kinetics::NozzleKineticsTests::test_the_profile_does_not_depend_on_the_steps",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "_hermite",
+   "fault": "- becomes +",
+   "before": "    return tuple(left * a + right * b + h * s * (1.0 - s) * ((1.0 - s) * da - s * db)",
+   "after": "    return tuple(left * a + right * b + h * s * (1.0 - s) * ((1.0 - s) * da + s * db)",
+   "found_by": "test_finite_rate_kinetics::NozzleKineticsTests::test_the_profile_does_not_depend_on_the_steps",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "thermochemistry/nozzle_kinetics.py",
+   "function": "solve_nozzle_kinetics",
+   "fault": "* becomes /",
+   "before": "        if x < x_switch * (1.0 - 1.0e-12):",
+   "after": "        if x < x_switch / (1.0 - 1.0e-12):",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "A limit that moves by 1e-12 of itself."
+  },
+  {
+   "seed": 3,
+   "file": "thermodynamics/bartz_numerics.py",
+   "function": "_profile",
+   "fault": "3 becomes 2 % more",
+   "before": "    rn,rd=integer_root(pr.numerator,3),integer_root(pr.denominator,3)",
+   "after": "    rn,rd=integer_root(pr.numerator,3.06),integer_root(pr.denominator,3)",
+   "found_by": "test_bartz_contract::BartzAttacks::test_boolean_pressure_is_not_one_pascal",
+   "shows_as": "failure"
+  }
+ ]
+}

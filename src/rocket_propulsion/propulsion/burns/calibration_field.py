@@ -58,7 +58,7 @@ References
        https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
 .. [6] MIT-TOTAL-VARIANCE. MIT RES.6-012, lecture 13.7, conditional and
        between-group variance identity (law of total variance).
-.. [7] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+.. [7] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
        https://ntrs.nasa.gov/citations/20140002378
 """
 
@@ -69,11 +69,12 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from types import MappingProxyType
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     DOCUMENT_ERRORS,
     real,
@@ -88,11 +89,11 @@ from .calibration import (
     HotFireScaleCalibration,
     HotFireScaleMeasurement,
     calibrate_hot_fire_scale,
+    predictive_factor,
 )
 from .discrepancy import qualified_scale_component_name
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .interpolation import _MULTILINEAR_POLICY, _multilinear_terms
-from .numeric_outputs import _finite_rational, _fraction
 from .performance_surface import (
     PerformanceAxis,
     PerformanceGridLineSurface,
@@ -102,7 +103,7 @@ from .performance_surface import (
     RectilinearPerformanceSurface,
 )
 from .serialization import _require_numerical_policies, canonical_json_bytes, canonical_sha256
-from .uncertainty import DistributionKind, UncertainParameter, UncertaintyClass
+from .uncertainty import UncertainParameter, UncertaintyClass
 
 CALIBRATION_FIELD_SCHEMA = "rocket_propulsion_hot_fire_calibration_field_v1"
 CALIBRATION_FIELD_UNCERTAINTY_POLICY = (
@@ -282,9 +283,9 @@ def _cell_brackets(
             boundary_axes.append(axis.name)
         upper = min(bisect_right(axis.values, value), len(axis.values) - 1)
         lower = max(0, upper - 1)
-        width = _fraction(axis.values[upper]) - _fraction(axis.values[lower])
+        width = exact_fraction(axis.values[upper]) - exact_fraction(axis.values[lower])
         brackets.append(
-            (lower, upper, (_fraction(value) - _fraction(axis.values[lower])) / width, width)
+            (lower, upper, (exact_fraction(value) - exact_fraction(axis.values[lower])) / width, width)
         )
     return normalized, brackets, boundary_axes
 
@@ -610,38 +611,38 @@ class HotFireCalibrationField:
                 for index, axis in enumerate(self.axes)
             )
             calibration = self._node_index[coordinate]
-            mu = _fraction(calibration.consensus_scale)
-            u = _fraction(calibration.consensus_standard_uncertainty)
+            mu = exact_fraction(calibration.consensus_scale)
+            u = exact_fraction(calibration.consensus_standard_uncertainty)
             consensus += weight * mu
             envelope += weight * u
             independent_variance += weight * weight * u * u
-            within += weight * _fraction(calibration.within_engine_process_variance)
-            between += weight * _fraction(calibration.between_engine_process_variance)
+            within += weight * exact_fraction(calibration.within_engine_process_variance)
+            between += weight * exact_fraction(calibration.between_engine_process_variance)
             for axis_index, derivative in enumerate(derivative_weights):
                 gradient[axis_index] += derivative * mu
             if weight != 0:
-                weights.append((coordinate, _finite_rational(weight, "Calibration-field weight")))
+                weights.append((coordinate, finite_rational(weight, "Calibration-field weight")))
         return CalibrationFieldEvaluation(
             parameter_name=self.parameter_name,
             conditions=tuple((axis.name, normalized[axis.name]) for axis in self.axes),
-            consensus_scale=_finite_rational(consensus, "Calibration-field consensus scale"),
-            consensus_standard_uncertainty=_finite_rational(
+            consensus_scale=finite_rational(consensus, "Calibration-field consensus scale"),
+            consensus_standard_uncertainty=finite_rational(
                 envelope, "Calibration-field consensus standard uncertainty"
             ),
             independent_nodes_standard_uncertainty=sqrt(
-                _finite_rational(independent_variance, "Calibration-field independent variance")
+                finite_rational(independent_variance, "Calibration-field independent variance")
             ),
-            within_engine_process_variance=_finite_rational(
+            within_engine_process_variance=finite_rational(
                 within, "Calibration-field within-engine variance"
             ),
-            between_engine_process_variance=_finite_rational(
+            between_engine_process_variance=finite_rational(
                 between, "Calibration-field between-engine variance"
             ),
-            population_process_variance=_finite_rational(
+            population_process_variance=finite_rational(
                 within + between, "Calibration-field population variance"
             ),
             consensus_scale_gradient=tuple(
-                (axis.name, _finite_rational(value, f"Calibration-field gradient: {axis.name}"))
+                (axis.name, finite_rational(value, f"Calibration-field gradient: {axis.name}"))
                 for axis, value in zip(self.axes, gradient, strict=True)
             ),
             cell_lower_coordinates=tuple(
@@ -659,18 +660,20 @@ class HotFireCalibrationField:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
         component_id: str | None = None,
     ) -> UncertainParameter:
         """Return the aleatory residual scale at an operating point.
 
         Apply the interpolated ``consensus_scale`` deterministically first.
-        The returned truncated-normal factor is centered at one with relative
-        standard deviation ``r = sigma(x) / mu(x)``, where ``sigma(x)**2`` is
-        the interpolated population or within-engine process variance [1]_,
-        and bounds ``[max(1e-12, 1 - k r), 1 + k r]`` — the same construction
-        and defaults as ``HotFireScaleCalibration.residual_uncertain_parameter``
-        [2]_.
+        The returned factor is centered at one and has Student's distribution
+        with the scale ``r = s(x) / mu(x)``. ``s(x)**2`` is interpolated between
+        the squares of the scales at the nodes, which come from
+        ``HotFireScaleCalibration.residual_student`` and contain that the
+        variances are uncertain [1]_ [2]_. The degrees of freedom are the fewest of the
+        nodes that take part. The
+        uncertainty of the consensus is not in it: it is the second factor of
+        :meth:`ensemble_parameters`.
 
         Parameters
         ----------
@@ -679,7 +682,8 @@ class HotFireCalibrationField:
         scope : CalibrationScope, optional
             Population or same-engine residual variance.
         coverage_factor : float, optional
-            Positive finite truncation half-width ``k`` in standard deviations.
+            Half-width at which the distribution is cut, in units of ``r``; by
+            default where 0.1 % of the probability lies beyond on each side.
         component_id : str or None, optional
             When given, the name is qualified as
             ``"<scale>::aleatory:<component_id>"`` so that it can coexist with
@@ -689,13 +693,15 @@ class HotFireCalibrationField:
         Returns
         -------
         UncertainParameter
-            Aleatory truncated-normal scale factor.
+            Aleatory scale factor.
 
         Raises
         ------
         DomainError
-            If the point is outside the domain, ``scope`` or
-            ``coverage_factor`` is invalid, or the residual variance is zero.
+            ``too_few_groups`` if a node that takes part has too few engines for
+            the population; if the point is outside
+            the domain, ``scope`` or ``coverage_factor`` is invalid, or the
+            residual variance is zero.
 
         References
         ----------
@@ -709,15 +715,12 @@ class HotFireCalibrationField:
 
         if not isinstance(scope, CalibrationScope):
             raise DomainError("Calibration scope must be a CalibrationScope value.")
-        coverage = _coverage(coverage_factor)
+        coverage = None if coverage_factor is None else _coverage(coverage_factor)
         evaluation = self.evaluate(conditions)
-        variance = (
-            evaluation.population_process_variance
-            if scope is CalibrationScope.POPULATION
-            else evaluation.within_engine_process_variance
-        )
-        relative = sqrt(variance) / evaluation.consensus_scale
-        if relative <= 0.0:
+        nodes = [(weight, *self._node_index[coordinate].residual_student(scope, known_consensus=True))
+                 for coordinate, weight in evaluation.node_weights]
+        relative = sqrt(fsum(weight * scale**2 for weight, scale, _ in nodes)) / evaluation.consensus_scale
+        if relative <= 1.0e-10:
             raise DomainError(
                 "Interpolated residual variance is zero; no stochastic parameter is needed."
             )
@@ -730,12 +733,11 @@ class HotFireCalibrationField:
                 component_id=component_id,
             )
         )
-        return UncertainParameter(
+        return predictive_factor(
             name=name,
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage * relative),
-            upper=1.0 + coverage * relative,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=relative,
+            degrees_of_freedom=min(degrees for _, _, degrees in nodes),
+            coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.ALEATORY,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",
             rationale=(
@@ -743,21 +745,20 @@ class HotFireCalibrationField:
                 f"applying interpolated consensus correction "
                 f"{evaluation.consensus_scale:.17g}; {self.rationale}"
             ),
-            standard_deviation=relative,
         )
 
     def consensus_uncertain_parameter(
         self,
         conditions: Mapping[str, float],
         *,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
         component_id: str = "hot-fire-field-consensus",
     ) -> UncertainParameter:
         """Return the epistemic factor for the interpolated consensus uncertainty.
 
-        The factor is centered at one with relative standard deviation
-        ``u(x) / mu(x)`` (the linear-envelope uncertainty [1]_) and the same
-        truncation as :meth:`residual_uncertain_parameter`. The uncertainty
+        The factor is centered at one with the relative scale
+        ``u(x) / mu(x)`` (the linear-envelope uncertainty [1]_) and the
+        distribution of :meth:`residual_uncertain_parameter`. The uncertainty
         of an estimated correction is reducible with more data, so it is
         classified as epistemic [2]_ and named
         ``"<scale>::epistemic:<component_id>"``.
@@ -767,14 +768,14 @@ class HotFireCalibrationField:
         conditions : Mapping of str to float
             In-domain operating point.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
         component_id : str, optional
             Component identifier without ``"::"``.
 
         Returns
         -------
         UncertainParameter
-            Epistemic truncated-normal scale factor.
+            Epistemic scale factor.
 
         Raises
         ------
@@ -791,26 +792,25 @@ class HotFireCalibrationField:
                https://ntrs.nasa.gov/citations/20090023159
         """
 
-        coverage = _coverage(coverage_factor)
+        coverage = None if coverage_factor is None else _coverage(coverage_factor)
         evaluation = self.evaluate(conditions)
         relative = evaluation.relative_standard_uncertainty
-        return UncertainParameter(
+        return predictive_factor(
             name=qualified_scale_component_name(
                 self.parameter_name,
                 uncertainty_class=UncertaintyClass.EPISTEMIC,
                 component_id=component_id,
             ),
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage * relative),
-            upper=1.0 + coverage * relative,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=relative,
+            degrees_of_freedom=min(self._node_index[coordinate].residual_student(CalibrationScope.POPULATION, known_consensus=True)[1]
+                                   for coordinate, _ in evaluation.node_weights),
+            coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",
             rationale=(
                 f"Consensus standard uncertainty (linear envelope over grid nodes) at "
                 f"{_conditions_text(evaluation)}; {self.rationale}"
             ),
-            standard_deviation=relative,
         )
 
     def ensemble_parameters(
@@ -818,7 +818,7 @@ class HotFireCalibrationField:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> tuple[UncertainParameter, UncertainParameter]:
         """Return the aleatory residual and epistemic consensus factors.
 
@@ -829,7 +829,7 @@ class HotFireCalibrationField:
         scope : CalibrationScope, optional
             Residual population.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
 
         Returns
         -------
@@ -1037,7 +1037,7 @@ class HotFireCalibrationField:
                Interchange Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(text, "Calibration-field artifact", cls.from_dict)
+        return read_document(text, "Calibration-field artifact", cls.from_dict)
 
 
 def _coverage(coverage_factor: float) -> float:
@@ -1327,7 +1327,7 @@ class CalibratedPerformanceSurface:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> tuple[UncertainParameter, ...]:
         """Return the residual and consensus factors of every applied field.
 
@@ -1338,7 +1338,7 @@ class CalibratedPerformanceSurface:
         scope : CalibrationScope, optional
             Residual population.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
 
         Returns
         -------
@@ -1438,23 +1438,23 @@ def apply_calibration_fields(
         thrust = (
             Fraction(1)
             if thrust_field is None
-            else _fraction(thrust_field.node_calibration(point.coordinates).consensus_scale)
+            else exact_fraction(thrust_field.node_calibration(point.coordinates).consensus_scale)
         )
         isp = (
             Fraction(1)
             if specific_impulse_field is None
-            else _fraction(
+            else exact_fraction(
                 specific_impulse_field.node_calibration(point.coordinates).consensus_scale
             )
         )
         points.append(
             PerformanceScalePoint(
                 coordinates=point.coordinates,
-                force_scale=_finite_rational(
-                    _fraction(point.force_scale) * thrust, "Calibrated force scale"
+                force_scale=finite_rational(
+                    exact_fraction(point.force_scale) * thrust, "Calibrated force scale"
                 ),
-                mass_flow_scale=_finite_rational(
-                    _fraction(point.mass_flow_scale) * thrust / isp, "Calibrated mass-flow scale"
+                mass_flow_scale=finite_rational(
+                    exact_fraction(point.mass_flow_scale) * thrust / isp, "Calibrated mass-flow scale"
                 ),
             )
         )

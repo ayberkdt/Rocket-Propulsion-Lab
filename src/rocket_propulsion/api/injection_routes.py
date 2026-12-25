@@ -21,7 +21,6 @@ from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
 from rocket_propulsion.core.errors import InputError, RocketPropulsionError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import (
     element_dynamics,
@@ -403,13 +402,4 @@ INJECTION_ROUTES = {
     "/api/v1/injection/passage": passage_route,
     "/api/v1/injection/plain-orifice": plain_orifice_route,
     "/api/v1/injection/swirl": swirl_route,
-}
-
-INJECTION_ROUTE_METADATA: dict[str, ModelMetadata] = {
-    "/api/v1/injection/flashing": flashing.FLASHING_METADATA,
-    "/api/v1/injection/gas-post": gas_post.GAS_POST_METADATA,
-    "/api/v1/injection/impinging": impinging.IMPINGING_METADATA,
-    "/api/v1/injection/passage": element_dynamics.ELEMENT_DYNAMICS_METADATA,
-    "/api/v1/injection/plain-orifice": orifice_regimes.PLAIN_ORIFICE_METADATA,
-    "/api/v1/injection/swirl": swirl.SWIRL_METADATA,
 }

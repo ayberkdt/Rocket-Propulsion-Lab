@@ -30,9 +30,8 @@ from functools import lru_cache
 from math import asin, atan2, cos, degrees, inf, isfinite, nextafter, pi, sin, tan, ulp
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 from rocket_propulsion.core.validation import integer, real, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
-from rocket_propulsion.propulsion.burns.probability_numerics import _sqrt_output
 
 _POLICY = 'averaged_cartesian_interior_characteristics_exact_binary_ledgers_v1'
 _TOLERANCE = Fraction(64 * ulp(1.0))
@@ -96,7 +95,7 @@ class MocFlowPoint:
         for f in fields(self):object.__setattr__(self,f.name,real(getattr(self,f.name),f.name))
         if self.mach<=1 or abs(self.flow_angle_deg)>=90:
             raise DomainError('An axially directed supersonic state is required.',field='Characteristic point')
-        theta=_finite_rational(Fraction(self.flow_angle_deg)*Fraction(pi)/180,'Flow angle radians')
+        theta=finite_rational(Fraction(self.flow_angle_deg)*Fraction(pi)/180,'Flow angle radians')
         if Fraction(self.mach)*Fraction(cos(theta))<=1:
             raise DomainError('This x-parameterized unit process requires supersonic axial Mach.',field='Characteristic point')
 
@@ -183,11 +182,11 @@ def _coefficients(point, gamma, family, axisymmetric):
     """
     m=Fraction(point.mach);g=Fraction(gamma)
     a2=(g+1)/(2+(g-1)*m*m)
-    speed=_sqrt_output(m*m*a2,'Characteristic speed / a*')
-    theta=_finite_rational(Fraction(point.flow_angle_deg)*Fraction(pi)/180,'Flow angle radians')
-    u=Fraction(_finite_rational(Fraction(speed)*Fraction(cos(theta)),'Axial velocity / a*'))
-    v=Fraction(_finite_rational(Fraction(speed)*Fraction(sin(theta)),'Radial velocity / a*'))
-    mu=asin(_finite_rational(1/m,'Inverse Mach'))
+    speed=sqrt_output(m*m*a2,'Characteristic speed / a*')
+    theta=finite_rational(Fraction(point.flow_angle_deg)*Fraction(pi)/180,'Flow angle radians')
+    u=Fraction(finite_rational(Fraction(speed)*Fraction(cos(theta)),'Axial velocity / a*'))
+    v=Fraction(finite_rational(Fraction(speed)*Fraction(sin(theta)),'Radial velocity / a*'))
+    mu=asin(finite_rational(1/m,'Inverse Mach'))
     slope=Fraction(tan(theta+family*mu))
     aa=u*u-a2
     bb=2*u*v-aa*slope
@@ -295,9 +294,9 @@ def _point_from_velocity(x,y,u,v,gamma):
     a2=((g+1)-(g-1)*speed2)/2
     if a2<=0 or speed2<=a2 or u<=0:
         raise ConvergenceError('Interior iteration left the supersonic energy branch.',code='moc_unit_invalid_iteration')
-    mach=_sqrt_output(speed2/a2,'Characteristic Mach')
-    angle=degrees(atan2(_finite_rational(v,'Radial velocity'),_finite_rational(u,'Axial velocity')))
-    return MocFlowPoint(_finite_rational(x,'Characteristic x'),_finite_rational(y,'Characteristic radius'),mach,angle)
+    mach=sqrt_output(speed2/a2,'Characteristic Mach')
+    angle=degrees(atan2(finite_rational(v,'Radial velocity'),finite_rational(u,'Axial velocity')))
+    return MocFlowPoint(finite_rational(x,'Characteristic x'),finite_rational(y,'Characteristic radius'),mach,angle)
 
 
 def _check_output_topology(point,inputs):
@@ -349,7 +348,7 @@ def _solve(inputs):
     constant=(a.mach==b.mach and a.flow_angle_deg==b.flow_angle_deg
               and (not inputs.axisymmetric or a.flow_angle_deg==0))
     if constant:
-        point=MocFlowPoint(_finite_rational(x,'Characteristic x'),_finite_rational(y,'Characteristic radius'),a.mach,a.flow_angle_deg)
+        point=MocFlowPoint(finite_rational(x,'Characteristic x'),finite_rational(y,'Characteristic radius'),a.mach,a.flow_angle_deg)
         _check_output_topology(point,inputs)
         if inputs.axisymmetric and point.radius_m<=0:
             raise ConvergenceError('Interior intersection reached the axis; a boundary solve is required.',code='moc_unit_axis_boundary')
@@ -357,8 +356,8 @@ def _solve(inputs):
         if adjusted>_TOLERANCE:
             raise ConvergenceError('Constant-state intersection could not be represented.',code='moc_unit_unresolved')
         return point,1,_upper_residual(residual),'constant_state_intersection',_upper_residual(adjusted),_upper_residual(allowance),residual>_TOLERANCE
-    point=MocFlowPoint(_finite_rational(x,'Characteristic x'),_finite_rational(y,'Characteristic radius'),
-                       _finite_rational((Fraction(a.mach)+Fraction(b.mach))/2,'Mean Mach'),(a.flow_angle_deg+b.flow_angle_deg)/2)
+    point=MocFlowPoint(finite_rational(x,'Characteristic x'),finite_rational(y,'Characteristic radius'),
+                       finite_rational((Fraction(a.mach)+Fraction(b.mach))/2,'Mean Mach'),(a.flow_angle_deg+b.flow_angle_deg)/2)
     for iteration in range(1,inputs.max_iterations+1):
         if inputs.axisymmetric and point.radius_m<=0:
             raise ConvergenceError('Interior intersection reached the axis; a boundary solve is required.',code='moc_unit_axis_boundary')

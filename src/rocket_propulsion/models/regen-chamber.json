@@ -1,0 +1,546 @@
+{
+ "id": "regen-chamber",
+ "revision": 1,
+ "title": "RTE-class coupled regenerative cooling march",
+ "level": "quasi_1d",
+ "capability": "C-26",
+ "guide": "REGENERATIVE_COOLING.md",
+ "reviews": [
+  "REGEN_ADMISSION_REVIEW.md",
+  "REGEN_CONTOUR_CONTRACT_REVIEW.md",
+  "REGEN_SOLVER_ADMISSION_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/regen-chamber"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.heat_transfer.regen_chamber.CoolingChannels",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid_model",
+  "rocket_propulsion.thermodynamics.materials.get_wall_material",
+  "rocket_propulsion.heat_transfer.regen_chamber.hot_gas_from_propellant",
+  "rocket_propulsion.geometry.nozzle_contour.generate_nozzle_contour",
+  "rocket_propulsion.heat_transfer.regen_chamber.solve_regen_chamber",
+  "rocket_propulsion.heat_transfer.regen_chamber.Coolant"
+ ],
+ "equations": [
+  {
+   "statement": "h_g of Bartz as in nozzle-thermal, with sigma from the wall temperature of each station",
+   "source": "NASA-SP125-BARTZ-PAGES",
+   "locator": null
+  },
+  {
+   "statement": "q_g(T_wg) = (T_wg - T_b)/(t/k + W/(h_c (w + 2 eta h))) at each station",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  },
+  {
+   "statement": "coolant enthalpy rise q_g 2 pi r ds; pressure drop from friction, momentum and area change",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "Bartz coefficient on the gas side; coolant inlet state and flow; adiabatic outer wall"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "real-fluid coolant; wall conductivity constant; lands as fins or a two-dimensional section"
+ ],
+ "numerical_limits": [
+  "first-order march along the channel; the errors of the totals come from every second station",
+  "the two-dimensional wall section adds the error of its own grid"
+ ],
+ "assumptions": {
+  "quasi-1d-station-march": "Quasi-1D station march",
+  "bartz-gas-side-local-wall-temperature": "Bartz gas side with local wall temperature",
+  "gnielinski-coolant-side-nist-real-fluid": "Gnielinski coolant side with NIST real-fluid properties"
+ },
+ "range": [
+  {
+   "quantity": "channel_count",
+   "lower": 4.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "geometry and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "channel_helix_angle_deg",
+   "lower": 0.0,
+   "upper": 75.0,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "derivation of the channel pitch",
+   "enforced": true
+  },
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "closeout_thickness_m",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "station_count",
+   "lower": 41.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "cost of the march",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "two-phase coolant",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "coolant close to choking",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "heat_flux": "W/m^2",
+  "pressure": "Pa"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "axial_conduction",
+   "unit": "1",
+   "meaning": "Couple the stations through conduction along the wall: each station receives sum G_ij (T_j - T_i) from its neighbours, with G = k A' 2 pi r "
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "channel_count",
+   "unit": "1",
+   "meaning": "Number of channels"
+  },
+  {
+   "name": "channel_height_m",
+   "unit": "m",
+   "meaning": "Channel width w < W and depth h"
+  },
+  {
+   "name": "channel_helix_angle_deg",
+   "unit": "deg",
+   "meaning": "channel helix angle"
+  },
+  {
+   "name": "channel_width_m",
+   "unit": "m",
+   "meaning": "Channel width w < W and depth h"
+  },
+  {
+   "name": "closeout_thickness_m",
+   "unit": "m",
+   "meaning": "Closeout thickness c; 0 leaves the land top adiabatic"
+  },
+  {
+   "name": "coolant",
+   "unit": "1",
+   "meaning": "Coolant"
+  },
+  {
+   "name": "coolant_inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "coolant inlet pressure"
+  },
+  {
+   "name": "coolant_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk inlet temperature, K"
+  },
+  {
+   "name": "coolant_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Coolant flow; empty: the fuel flow"
+  },
+  {
+   "name": "derivatives",
+   "unit": "1",
+   "meaning": "Adds the derivatives of the totals with respect to the numerical inputs"
+  },
+  {
+   "name": "hot_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Hot-wall thickness t under the channel"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "roughness_m",
+   "unit": "m",
+   "meaning": "Absolute wall roughness, m"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Stations of the march along the wall"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area in m^2"
+  },
+  {
+   "name": "wall_material",
+   "unit": "1",
+   "meaning": "Wall material"
+  },
+  {
+   "name": "wall_model",
+   "unit": "1",
+   "meaning": "Wall conduction model used"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "gas/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "gas/chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "gas/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "gas/specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant gas specific heat cp, J/(kg K)"
+  },
+  {
+   "name": "gas/viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Mixture viscosity, equation (5.3)"
+  },
+  {
+   "name": "gas/prandtl_number",
+   "unit": "1",
+   "meaning": "Constant Prandtl number Pr"
+  },
+  {
+   "name": "gas/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "gas/throat_radius_of_curvature_m",
+   "unit": "m",
+   "meaning": "Throat wall radius of curvature Rc, m"
+  },
+  {
+   "name": "gas/h2o_mole_fraction",
+   "unit": "1",
+   "meaning": "Absorber mole fractions (the rest is taken as non-absorbing)"
+  },
+  {
+   "name": "gas/co2_mole_fraction",
+   "unit": "1",
+   "meaning": "Absorber mole fractions (the rest is taken as non-absorbing)"
+  },
+  {
+   "name": "fuel_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "fuel flow"
+  },
+  {
+   "name": "coolant_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "coolant flow"
+  },
+  {
+   "name": "total_heat_load_w",
+   "unit": "W",
+   "meaning": "Heat load"
+  },
+  {
+   "name": "coolant_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant exit T"
+  },
+  {
+   "name": "coolant_outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Channel outlet state"
+  },
+  {
+   "name": "coolant_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Coolant Δp"
+  },
+  {
+   "name": "maximum_hot_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Highest hot wall"
+  },
+  {
+   "name": "wall_limit_temperature_k",
+   "unit": "K",
+   "meaning": "Material limit"
+  },
+  {
+   "name": "energy_balance_residual_w",
+   "unit": "W",
+   "meaning": "Energy balance residual"
+  },
+  {
+   "name": "wall_property_use/conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Thermal conductivity in W/(m K)"
+  },
+  {
+   "name": "numerical_error/maximum_hot_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the highest hot-wall temperature"
+  },
+  {
+   "name": "numerical_error/total_heat_load_w",
+   "unit": "W",
+   "meaning": "Numerical error of the heat load"
+  },
+  {
+   "name": "numerical_error/coolant_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the coolant outlet temperature"
+  },
+  {
+   "name": "numerical_error/coolant_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Numerical error of the coolant pressure drop"
+  },
+  {
+   "name": "numerical_error/stations",
+   "unit": "1",
+   "meaning": "Stations of the coarser march"
+  },
+  {
+   "name": "derivatives/*/maximum_hot_wall_temperature_k_per_unit",
+   "unit": "K per unit of the input",
+   "meaning": "Change of the highest wall temperature, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/total_heat_load_w_per_unit",
+   "unit": "W per unit of the input",
+   "meaning": "Change of the heat load, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/coolant_outlet_temperature_k_per_unit",
+   "unit": "K per unit of the input",
+   "meaning": "Change of the outlet temperature, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/coolant_pressure_drop_pa_per_unit",
+   "unit": "Pa per unit of the input",
+   "meaning": "Change of the pressure drop, the other inputs held"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "heat_load_w",
+   "kind": "conservation",
+   "statement": "energy balance below 1e-9 of the load; every segment recomputed from the reported states",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_regen_chamber.py"
+  },
+  {
+   "output": "wall_section",
+   "kind": "independent_code",
+   "statement": "separate sparse assembly of the wall section within 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_channel_wall_2d.py"
+  },
+  {
+   "output": "heat_transfer_coefficient",
+   "kind": "experiment",
+   "statement": "the gas side alone: 1.07 to 1.61 times the measured value of five firings",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/nasa_heat_sink/REPORT.md"
+  },
+  {
+   "output": "heat_transfer_coefficient",
+   "kind": "experiment",
+   "statement": "heated air in a cooled nozzle, 44 tests: heat load 1.19 to 1.75 times the measurement in turbulent flow, median 1.36; film coefficient 0.88 to 2.21 times at single plugs",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/jpl_nozzle/REPORT.md"
+  },
+  {
+   "output": "total_heat_load_w",
+   "kind": "exact_solution",
+   "statement": "chosen wall flux with an elementary integral: first order in the distance of the stations, 0.3 % with 121",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "total_heat_load_w",
+   "kind": "refinement",
+   "statement": "stated numerical errors of the four totals hold in at least 95 % of 200 random chambers against 161 stations",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "derivatives",
+   "kind": "identity",
+   "statement": "derivatives with respect to twelve inputs equal differences of complete solutions within 1.5e-6 for two coolants",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_sensitivity.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-1998-206313-WADEL",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP-125",
+   "role": "source of the method"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "measurements"
+  },
+  {
+   "key": "NASA-SP125-BARTZ-PAGES",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "local values of the stations; the totals carry an error"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "heat_flux_w_m2": {
+   "model": {
+    "status": "quantified",
+    "basis": "gas side only: computed over measured film coefficient minus one, 554 plugs in 27 turbulent tests with heated air and five firings with hydrogen; about twice the measurement below a throat Reynolds number of 8e5",
+    "form": "interval",
+    "lower": -0.12,
+    "upper": 1.21,
+    "relative": true
+   }
+  },
+  "total_heat_load_w": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/total_heat_load_w"
+   },
+   "model": {
+    "status": "quantified",
+    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen, whose wall temperature is only known to lie between 900 and 1600 K (-0.16 to 0.56)",
+    "form": "interval",
+    "lower": -0.16,
+    "upper": 0.75,
+    "relative": true
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the heat load with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.00128,
+    "upper": 0.00233,
+    "relative": true
+   }
+  },
+  "maximum_hot_wall_temperature_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/maximum_hot_wall_temperature_k"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no measured wall temperature of a cooled chamber is compared; the gas-side film coefficient alone is 46 % high in the median of 27 tests"
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the highest wall temperature with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.00135,
+    "upper": 0.00399,
+    "relative": true
+   }
+  },
+  "coolant_outlet_temperature_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/coolant_outlet_temperature_k"
+   }
+  },
+  "coolant_pressure_drop_pa": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/coolant_pressure_drop_pa"
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle-thermal",
+  "real-fluid",
+  "nozzle-contour",
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

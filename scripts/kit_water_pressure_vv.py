@@ -12,14 +12,14 @@ from pathlib import Path
 from statistics import mean
 
 from rocket_propulsion.core.numerics import bisect_monotonic
-from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITNickelDimensions,
     KITWaterRigResult,
     kit_heater_fluxes,
     kit_water_geometry,
     solve_kit_water_rig,
 )
+from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 
 ROOT = Path(__file__).resolve().parents[1]

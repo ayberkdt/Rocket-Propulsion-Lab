@@ -1,18 +1,31 @@
 # JSON API guide
 
-All calculations use `POST /api/v1/...` with a JSON object. Success returns:
+All calculations use `POST /api/v1/...` with a JSON object. There are
+<!-- evidence:routes -->93<!-- /evidence --> routes. Success returns:
 
 ```json
 {
   "data": {"mach": 2.0},
   "meta": {
     "model": "perfect-gas isentropic relations",
-    "version": "1.0",
+    "version": "1",
     "assumptions": ["calorically perfect gas"],
     "units": {"mach": "1"}
-  }
+  },
+  "record": {"record_key": "5c1f…", "model": {"id": "isentropic", "revision": 1}}
 }
 ```
+
+`meta.version` is the revision of the model. The [record](RESULT_RECORDS.md) identifies the calculation, and
+[the registry](MODEL_REGISTRY.md) describes every model. An input outside an enforced range of its model is refused with the code
+`outside_declared_range`; the message names the limit and its basis. A name the model does not know is ignored and gives the
+warning `unknown_input` in the record.
+
+Two things are the same on many routes:
+
+- `thermodynamic_data` is `nasa-glenn` (default) or `nasa-tm-4513` on every route that computes burned gas. The second value
+  repeats the calculation with the species data that NASA published in 1993 ([uncertainty of the results](UNCERTAINTY_OF_RESULTS.md)).
+- Results that come from a grid carry their [numerical error](NUMERICAL_ERRORS.md), as a field of its own or in `numerical_error`.
 
 Failures use a stable `error` object. Input/domain errors are HTTP 400,
 optional feature errors HTTP 501, and convergence failures HTTP 422.
@@ -423,7 +436,7 @@ defaults, except `maximum_supply_pressure_pa = 2.2e6`) and:
 
 | Field | Default | Unit |
 | --- | --- | --- |
-| `parameters` | initial pressure 1.9e6-2.1e6 truncated normal, sigma 40000, aleatory; rated thrust 97-103 triangular, epistemic | objects `{name, lower, upper, distribution, uncertainty_class, standard_deviation?, source, rationale, nominal?}` |
+| `parameters` | initial pressure 1.9e6-2.1e6 truncated normal, sigma 40000, aleatory; rated thrust 97-103 triangular, epistemic | objects `{name, lower, upper, distribution, uncertainty_class, standard_deviation?, degrees_of_freedom?, source, rationale, nominal?}` |
 | `sample_count` | 16 (4-256) | - |
 | `seed` | 42 | - |
 | `method` | `"latin-hypercube"` (or `"monte-carlo"`) | - |
@@ -501,12 +514,15 @@ Example: `examples/hot_fire_calibration.py`. Calls
 | `measurements` | six synthetic engines x three runs: 1.008 + engine offset + run deviation, u = 0.001 | objects `{engine_id, run_id, condition_id, value, standard_uncertainty, source}` |
 | `source`, `rationale` | example strings | - |
 | `relative_tolerance`, `maximum_iterations` | 1e-10, 200 (1-1000) | 1, - |
-| `coverage_factor` | 3 | 1 |
+| `coverage` | 0.95 (0.5-0.999) | 1 |
+| `coverage_factor` | none | 1 |
 
 Response: `summary` (consensus scale and standard uncertainty, observed and
 process variance components, within/between fractions, calibration hash),
-`evidence` (Mandel-Paule solver record), `residual_parameters` (`population`
-and `same_engine` truncated-normal scales with bounds), `engines`,
+`evidence` (Mandel-Paule solver record), `prediction` (`new_engine` and, by engine,
+`another_burn`: centre, lower and upper end with probability `coverage`; `new_engine` is null after two
+engines and `new_engine_refused` gives the reason), `residual_parameters` (`population`
+and `same-engine` factors with Student's distribution and bounds), `engines`,
 `series.engines` (x `engine_id`; mean, minimum, maximum scale) and
 `series.measurements` (x `engine_index`; `value`, `standard_uncertainty`).
 
@@ -542,13 +558,52 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/wall-transport` | Empty object or `fluid`, `temperature_k`, `pressure_pa` | NIST catalogue and source ranges, or one complete single-phase transport state |
 | `/api/v1/variable-wall-layer` | `fluid`, `pressure_pa`, `distance_along_wall_m`, `edge_velocity_m_s`, `edge_temperature_k`, `wall_temperature_k`, optional `viscous_dissipation` and `samples` | Resolved wall-normal velocity, temperature and transport, wall shear, heat flux and layer thicknesses. Requires the `wall-layers` extra. |
 | `/api/v1/variable-wall-tube` | `fluid`, `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, `inner_diameter_m`, `length_m`, `boundary`, optional `cells` and `sample_positions_m` | Axial bulk and wall states, heat flux, pressure losses, exact-position observations and conservation residuals |
+| `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
+| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401) | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors |
+| `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
+| `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O at 41 fixed A/A*) and the ODE → delivered Isp chain |
+
+Model details and verification: [HEAT_CONDUCTION.md](HEAT_CONDUCTION.md),
+[HEAT_CONVECTION.md](HEAT_CONVECTION.md), [HEAT_RADIATION.md](HEAT_RADIATION.md),
+[REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md),
+[COMBUSTION_EFFICIENCY.md](COMBUSTION_EFFICIENCY.md) and
+[FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md).
+
+The `variable-wall-tube` boundary is one object containing
+`heat_flux_into_fluid_w_m2`, `wall_temperature_k`, or both
+`external_temperature_k` and `resistance_k_m2_w`. The `sample_positions_m`
+array gives axial coordinates measured from the inlet. [Wall transport models and verification](WALL_TRANSPORT.md)
+
+Three more routes cover transpiration cooling, combustion stability and
+propellant vaporization (`api/combustion_dynamics_routes.py`); `{}` again
+returns a worked case.
+
+| Route | Main inputs (defaults) | Returns |
+|---|---|---|
+| `/api/v1/transpiration-cooling` | `unblown_heat_transfer_coefficient_w_m2_k` (2e4), `recovery_temperature_k` (3300), `target_wall_temperature_k` (900), `coolant_temperature_k` (100), `coolant_specific_heat_j_kg_k` (14300), `wall_efficiency` (1), `radiative_heat_flux_w_m2` (0) | Required coolant flux and wall state; wall temperature and h/h* over 0-2.5 × that flux |
+| `/api/v1/combustion-stability` | `propellant_pair` (LOX_CH4), `oxidizer_fuel_ratio`, `chamber_pressure_pa` (7e6), `chamber_radius_m` (0.10), `chamber_length_m` (0.30), `contraction_ratio` (3), `oxidizer_drop_fraction`, `fuel_drop_fraction` (0.2), `combustion_time_lag_s` (8e-4) | Chamber state, acoustic modes, chugging gain and limit, Nyquist verdict and the f(iω) curve |
+| `/api/v1/propellant-vaporization` | `propellant_pair` (LOX_CH4 or LOX_LH2), `chamber_pressure_pa`, `chamber_length_m` (0.25), `contraction_ratio` (3), `drop_radius_m` (7.62e-5), `injection_velocity_m_s` (30.48) | Liquid properties, generalized lengths, percent vaporized, c* efficiency and a chamber-length sweep |
+
+Details: [TRANSPIRATION_COOLING.md](TRANSPIRATION_COOLING.md),
+[COMBUSTION_INSTABILITY.md](COMBUSTION_INSTABILITY.md) and
+[PROPELLANT_VAPORIZATION.md](PROPELLANT_VAPORIZATION.md).
+
+### Worked example: the water rig of KIT
+
+Three routes in `api/example_routes.py` rebuild one test rig and replay its records. They hold the drawing and fitted constants of
+that rig, so their results say nothing about another tube. [Final report](../validation/kit_water/REPORT.md)
+
+| Route | Main inputs (defaults) | Returns |
+|---|---|---|
 | `/api/v1/kit-water-rig` | `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, heater control, optional ambient loss, `pressure_taps`, `pressure_friction_model`, `nickel_absolute_roughness_m`, `angular_mixing_model` and `angular_fluid_mixing_ratio` | Drawn nickel geometry, physical and virtual reduced pressure spans, heat balance, and the local heat flux, mixing coefficient and sensor temperatures at ten planes. The [KIT rig guide](KIT_WATER_RIG.md) documents the settings. |
 | `/api/v1/kit-water-transient` | `duration_s`, either a `stages` array or a preset heater step. Optional `advection_scheme`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `mass_flow_interpolation` and `pressure_taps`. Electrical input adds `heater_input_mode="electrical"` and one contact setting. | Time histories for the water outlet, pressure spans, heat budget, 70 virtual thermocouples and optional aluminum heater states. Linear flow adds the separate inertial pressure terms. Requires the `wall-layers` extra. See the [transient replay guide](KIT_WATER_RIG.md#transient-replay). |
 | `/api/v1/kit-water-replay` | `duration_s`, one contact setting, either `samples` or `telemetry_csv`, optional `mass_flow_interpolation`, `pressure_observation_model`, `pressure_sensor_response`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `include_diagnostics`, `prehistory_duration_s`, `outlet_hold_up_volume_m3`, `maximum_calorimetry_gap_s`, clock, hold-age, solver, `temperature_sensor_response` and `pressure_taps` settings | Exact-time electrical replay, per-channel residuals, nickel and post-mixer temperatures, and optional aligned diagnostics and calorimetry. See the [telemetry contract](KIT_WATER_REPLAY.md). |
-| `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
-| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure) and totals with the energy-balance residual |
-| `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
-| `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O along A/A*) and the ODE → delivered Isp chain |
+
+The KIT rig accepts either `heater_layout` (`all`, `top` or `bottom`) with
+`heater_flux_w_m2`, six `heater_fluxes_w_m2`, or six `heater_powers_w`. Optional
+`pressure_taps` contains `upstream_adapter` and `downstream_adapter`. Each
+adapter has `tap_bore_diameter_m`, `straight_length_m` and optional
+`absolute_roughness_m` and `local_loss_coefficient`. [KIT geometry and validation](KIT_WATER_RIG.md)
 
 KIT replay accepts an optional `outlet_mixer` object with metal heat
 capacity and water-side conductance. Use it with `outlet_hold_up_volume_m3`
@@ -702,37 +757,6 @@ breakdown. Replay accepts `pressure.reduced_nickel_span_pa` and
 `pressure.reduced_taps_pa` as measurement channels.
 [Replay pressure channels](KIT_WATER_REPLAY.md#input-and-channel-names)
 
-Model details and verification: [HEAT_CONDUCTION.md](HEAT_CONDUCTION.md),
-[HEAT_CONVECTION.md](HEAT_CONVECTION.md), [HEAT_RADIATION.md](HEAT_RADIATION.md),
-[REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md),
-[COMBUSTION_EFFICIENCY.md](COMBUSTION_EFFICIENCY.md) and
-[FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md).
-
-The `variable-wall-tube` boundary is one object containing
-`heat_flux_into_fluid_w_m2`, `wall_temperature_k`, or both
-`external_temperature_k` and `resistance_k_m2_w`. The `sample_positions_m`
-array gives axial coordinates measured from the inlet. [Wall transport models and verification](WALL_TRANSPORT.md)
-
-The KIT rig accepts either `heater_layout` (`all`, `top` or `bottom`) with
-`heater_flux_w_m2`, six `heater_fluxes_w_m2`, or six `heater_powers_w`. Optional
-`pressure_taps` contains `upstream_adapter` and `downstream_adapter`. Each
-adapter has `tap_bore_diameter_m`, `straight_length_m` and optional
-`absolute_roughness_m` and `local_loss_coefficient`. [KIT geometry and validation](KIT_WATER_RIG.md)
-
-Three more routes cover transpiration cooling, combustion stability and
-propellant vaporization (`api/combustion_dynamics_routes.py`); `{}` again
-returns a worked case.
-
-| Route | Main inputs (defaults) | Returns |
-|---|---|---|
-| `/api/v1/transpiration-cooling` | `unblown_heat_transfer_coefficient_w_m2_k` (2e4), `recovery_temperature_k` (3300), `target_wall_temperature_k` (900), `coolant_temperature_k` (100), `coolant_specific_heat_j_kg_k` (14300), `wall_efficiency` (1), `radiative_heat_flux_w_m2` (0) | Required coolant flux and wall state; wall temperature and h/h* over 0-2.5 × that flux |
-| `/api/v1/combustion-stability` | `propellant_pair` (LOX_CH4), `oxidizer_fuel_ratio`, `chamber_pressure_pa` (7e6), `chamber_radius_m` (0.10), `chamber_length_m` (0.30), `contraction_ratio` (3), `oxidizer_drop_fraction`, `fuel_drop_fraction` (0.2), `combustion_time_lag_s` (8e-4) | Chamber state, acoustic modes, chugging gain and limit, Nyquist verdict and the f(iω) curve |
-| `/api/v1/propellant-vaporization` | `propellant_pair` (LOX_CH4 or LOX_LH2), `chamber_pressure_pa`, `chamber_length_m` (0.25), `contraction_ratio` (3), `drop_radius_m` (7.62e-5), `injection_velocity_m_s` (30.48) | Liquid properties, generalized lengths, percent vaporized, c* efficiency and a chamber-length sweep |
-
-Details: [TRANSPIRATION_COOLING.md](TRANSPIRATION_COOLING.md),
-[COMBUSTION_INSTABILITY.md](COMBUSTION_INSTABILITY.md) and
-[PROPELLANT_VAPORIZATION.md](PROPELLANT_VAPORIZATION.md).
-
 ### Injector elements and chamber acoustics
 
 Ten routes in `api/injection_routes.py` and `api/acoustics_routes.py`. `{}`
@@ -747,7 +771,7 @@ unresolved mode counts are refused with a code.
 | `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
 | `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
 | `/api/v1/injection/gas-post` | `fluid` (oxygen, or `stated`), `fluid_temperature_k` (700), `post_count` (19), `post_length_m` (0.10), `post_diameter_m` (0.012), `post_inlet` (`choked`, `plenum`), flows (8 of 10 kg/s), `chamber_radius_m` (0.10) | Mach number, resonances, admittance over frequency |
-| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
+| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `propellant_enthalpy` (`injected`, or `storage` with uniform gas), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
 | `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
 | `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
 | `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
@@ -764,8 +788,16 @@ modes come out too high in frequency and too stable. Two inputs are tables:
   from the injector face to the end of combustion. Only ratios to the last row count.
 - `response_table`: rows `[frequency_hz, gain, phase_deg]` of a flame transfer function; a delay
   has a negative phase. Every mode then carries `growth_rate_error_s`, the standard error that the
-  scatter of the rows leaves. `table_accepted_error` (0.1) is the error of the fitted response that
+  scatter of the rows leaves. An error that all rows share is not in it. State it with `table_common_gain_error` (relative),
+  `table_common_phase_error_deg` and `table_common_delay_error_s`, all standard uncertainties; the mode then carries
+  their parts in `growth_rate_common_errors_s` and the sum in `growth_rate_total_error_s`. `growth_rate_error_basis` says
+  which ones were stated. `table_accepted_error` (0.1) is the error of the fitted response that
   is accepted, over the largest gain; modes that decay so fast that it would be larger are not sought.
+
+`propellant_enthalpy="injected"` computes the burned gas from the propellants as they enter,
+`"storage"` from the liquids in the tank. The answer names the choice and the enthalpy
+(`propellant_enthalpy_rise_j_kg`). A gas with stated density and sound speed has no known enthalpy
+and counts as stored.
 
 ```powershell
 $body = @{ gas_profile = "layered"; absorber_type = "helmholtz" } | ConvertTo-Json
@@ -836,8 +868,11 @@ MOC nozzle generator; its construction findings remain open. See the
 
 `POST /api/v1/nozzle-contour` returns `exit_flow`, the inviscid axisymmetric flow
 through the contour: its vacuum specific impulse over that of one-dimensional flow
-(`divergence_efficiency`), the exit Mach number on the axis and at the wall, the mean
-exit angle, the exit profile and the total pressure lost in shocks.
+(`divergence_efficiency`), the mass-averaged exit Mach number (`mean_exit_mach`), the
+values at 10, 50 and 90 % of the exit radius (`exit_samples`), the exit Mach number at the
+wall, the mean exit angle, the exit profile and the total pressure lost in shocks. The fields
+that end in `_error` bound the error of the grid and nothing else. `exit_mach_axis` is not
+converged and will be removed after version 0.11; `deprecated_fields` says so in the answer.
 `estimated_divergence_efficiency` repeats the efficiency. If the flow behind an internal
 shock becomes subsonic, both are null and `exit_flow_note` says why. With
 `contour="rao"` and `optimize_angles="true"` the two wall angles are those with the

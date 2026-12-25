@@ -14,14 +14,14 @@ from scipy.special import ive
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
+from rocket_propulsion.examples.kit_water.pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
     KITPressureWallCreepTerm,
     _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
-from rocket_propulsion.heat_transfer.kit_water_replay import DRIVER_CHANNELS
+from rocket_propulsion.examples.kit_water.replay import DRIVER_CHANNELS
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from scripts.kit_pressure_sensor_vv import FIXTURE, ROOT
 

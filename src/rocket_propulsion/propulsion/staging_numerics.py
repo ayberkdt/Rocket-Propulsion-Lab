@@ -22,9 +22,9 @@ from functools import lru_cache
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import PRECISIONS, Intervals, positive_enclosed_output
 
-from .burns.marginal_numerics import _PRECISIONS, _Intervals
-from .performance_numerics import _exp_interval, _positive_enclosed_output
+from .performance_numerics import _exp_interval
 
 _ONE = (Decimal(1), Decimal(1))
 _ZERO = (Decimal(0), Decimal(0))
@@ -89,7 +89,7 @@ def _feasible(stage, dv):
     # exp(-x) < 2**-2048 for x > 2048, below every positive binary64 eps.
     if x > 2048:
         return False
-    for precision in _PRECISIONS:
+    for precision in PRECISIONS:
         lo, hi = _exp_interval(-x, precision)
         eps = Fraction(stage.structural_fraction)
         if Fraction(lo) > eps:
@@ -132,10 +132,10 @@ def _state(stage, dv, precision):
            contexts and exact conversion of binary floats.
     """
     x = _exponent(stage, dv)
-    for p in _PRECISIONS:
+    for p in PRECISIONS:
         if p < precision:
             continue
-        math = _Intervals(p)
+        math = Intervals(p)
         survival = _exp_interval(-x, p)
         denominator = math.sub(survival, math.rational(Fraction(stage.structural_fraction)))
         if denominator[0] > 0:
@@ -214,8 +214,8 @@ def _compare_increment(a, ak, b, bk, step):
     """
     if _increment_identity(a, ak, b, bk, step):
         return 0
-    for precision in _PRECISIONS:
-        math = _Intervals(precision)
+    for precision in PRECISIONS:
+        math = Intervals(precision)
         an = math.sub(_exp_interval(-_exponent(a, step*ak), precision),
                       math.rational(Fraction(a.structural_fraction)))
         ad = math.sub(_exp_interval(-_exponent(a, step*(ak+1)), precision),
@@ -327,7 +327,7 @@ def _ledger(inputs, allocations, precision):
     .. [2] NASA Glenn Research Center, "Ideal Rocket Equation", Beginner's Guide to
            Aeronautics (Tsiolkovsky equation, mass ratio, effective exhaust velocity).
     """
-    math = _Intervals(precision)
+    math = Intervals(precision)
     upper = math.rational(Fraction(inputs.payload_mass_kg)); stages = []
     step = Fraction(inputs.target_delta_v_m_s)/inputs.resolution
     for stage, count in zip(reversed(inputs.stages), reversed(allocations)):
@@ -406,13 +406,13 @@ def _grid_difference(coarse, counts, refined, refined_counts):
     if _objective_polynomial(coarse, counts) == _objective_polynomial(refined, refined_counts):
         return 0.
     def evaluate(precision):
-        math = _Intervals(precision)
+        math = Intervals(precision)
         a = _ledger(coarse, counts, precision)[0]
         b = _ledger(refined, refined_counts, precision)[0]
         lo, hi = math.sub(a, b)
         absolute = (lo, hi) if lo >= 0 else (math.down.minus(hi), math.up.minus(lo)) if hi <= 0 else (Decimal(0), max(math.up.minus(lo), hi))
         return math.div(absolute, b)
-    return _positive_enclosed_output(evaluate, 'Grid mass difference')
+    return positive_enclosed_output(evaluate, 'Grid mass difference')
 
 
 def _exports(inputs, allocations):
@@ -442,10 +442,10 @@ def _exports(inputs, allocations):
         for name in ('initial_mass_kg', 'upper_stack_mass_kg', 'dry_mass_kg',
                      'propellant_mass_kg', 'mass_ratio'):
             fields[name] = (0. if count == 0 and name in ('dry_mass_kg', 'propellant_mass_kg') else
-                _positive_enclosed_output(lambda p, *, index=index, name=name: _ledger(inputs, allocations, p)[1][index][name], name))
+                positive_enclosed_output(lambda p, *, index=index, name=name: _ledger(inputs, allocations, p)[1][index][name], name))
         result.append(fields)
-    initial = _positive_enclosed_output(lambda p: _ledger(inputs, allocations, p)[0], 'Initial mass')
+    initial = positive_enclosed_output(lambda p: _ledger(inputs, allocations, p)[0], 'Initial mass')
     def fraction(p):
-        math = _Intervals(p)
+        math = Intervals(p)
         return math.div(math.rational(Fraction(inputs.payload_mass_kg)), _ledger(inputs, allocations, p)[0])
-    return initial, _positive_enclosed_output(fraction, 'Payload fraction'), tuple(result)
+    return initial, positive_enclosed_output(fraction, 'Payload fraction'), tuple(result)

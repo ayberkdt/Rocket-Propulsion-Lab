@@ -1,0 +1,131 @@
+{
+ "id": "model-discrepancy",
+ "revision": 2,
+ "title": "model and flight discrepancy as a constant factor",
+ "level": "statistical",
+ "capability": "C-57",
+ "guide": "MODEL_DISCREPANCY_TRANSFER.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.discrepancy.calibrate_scale_discrepancy",
+  "rocket_propulsion.propulsion.burns.discrepancy.build_layered_calibration_plan"
+ ],
+ "equations": [
+  {
+   "statement": "random effects over validation ratios with Mandel-Paule weights",
+   "source": "PAULE-MANDEL-1982",
+   "locator": null
+  },
+  {
+   "statement": "new case: mean of normal distributions over every variance between cases that the data allow",
+   "source": "NAGASHIMA-2019",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "ratios of measured to predicted values with their uncertainty"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "constant-in-domain": "constant factor inside the declared domain",
+  "independent-ratios": "independent validation ratios",
+  "normal-effects": "normally distributed effects"
+ },
+ "range": [
+  {
+   "quantity": "observation_count",
+   "lower": 2.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "evidence that was used for the calibration",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "factor for a new case after two cases",
+   "behaviour": "refused with the reason"
+  },
+  {
+   "condition": "application outside the declared domain",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_scale": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "scale",
+   "kind": "exact_solution",
+   "statement": "consensus and predictive variance of small sets",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_discrepancy.py"
+  },
+  {
+   "output": "scale",
+   "kind": "synthetic_truth",
+   "statement": "95 % intervals hold 93.4 to 98.5 % of new cases for 3 to 20 cases with known truth, 3000 campaigns each",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/calibration_coverage.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  },
+  {
+   "key": "NAGASHIMA-2019",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root of the Mandel-Paule equation",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  },
+  "scale": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread between cases and the uncertainty of the consensus, with Student's distribution of the returned factor",
+    "form": "standard_uncertainty",
+    "from": "residual_uncertain_parameter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "The factor for a new case has the distribution of the hot-fire calibration in place of a normal one, and two cases give the reason in place of a factor."
+  }
+ ]
+}

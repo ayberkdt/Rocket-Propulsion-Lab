@@ -1,0 +1,189 @@
+{
+ "firings": [
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at LP1",
+   "unit": "Hz",
+   "measured": [
+    10800.0
+   ],
+   "uniform": 12487.041406389413,
+   "band": [
+    10324.001003043422,
+    11574.893895858431
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at LP4",
+   "unit": "Hz",
+   "measured": [
+    10260.0
+   ],
+   "uniform": 11612.253134409304,
+   "band": [
+    10156.622031418303,
+    11045.454612759975
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at 77.6 bar",
+   "unit": "Hz",
+   "measured": [
+    10400.0
+   ],
+   "uniform": 11928.186981856436,
+   "band": [
+    10300.460185449485,
+    11282.114945241636
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 2T/1T",
+   "unit": "",
+   "measured": [
+    1.618
+   ],
+   "uniform": 1.6495378631638056,
+   "band": [
+    1.5259549766370883,
+    1.5576802660109468
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 3T/2T",
+   "unit": "",
+   "measured": [
+    1.362
+   ],
+   "uniform": 1.3705260525306815,
+   "band": [
+    1.3036253012339218,
+    1.311181529487588
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 4T/3T",
+   "unit": "",
+   "measured": [
+    1.249
+   ],
+   "uniform": 1.263002602691194,
+   "band": [
+    1.2164439869768833,
+    1.2184428408206907
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "growth rate of 1T near LP1",
+   "unit": "1/s",
+   "measured": [
+    -2124.0,
+    -2287.0
+   ],
+   "uniform": -1099.6383391458794,
+   "band": [
+    -2723.73316589908,
+    -1479.4599214513573
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "growth rate of 1T at LP1, not isolated",
+   "unit": "1/s",
+   "measured": [
+    -200.0
+   ],
+   "uniform": -1099.6383391458794,
+   "band": [
+    -2723.73316589908,
+    -1479.4599214513573
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/LNG",
+   "quantity": "1T in test C",
+   "unit": "Hz",
+   "measured": [
+    4700.0
+   ],
+   "uniform": 8778.191583154914,
+   "band": [
+    4735.752717562151,
+    6078.402555980063
+   ]
+  },
+  {
+   "chamber": "BKD, LOX/LNG",
+   "quantity": "1T in test A",
+   "unit": "Hz",
+   "measured": [
+    5000.0
+   ],
+   "uniform": 9196.41908197361,
+   "band": [
+    5014.7747483192325,
+    6458.774676273148
+   ]
+  }
+ ],
+ "computations": [
+  {
+   "chamber": "BKD, linearised Euler equations",
+   "quantity": "growth rate of 1T, 113 K hydrogen",
+   "unit": "1/s",
+   "measured": [
+    -1480.0
+   ],
+   "uniform": -1027.414928883856,
+   "band": [
+    -2308.1532128637787,
+    -1372.5185778078494
+   ]
+  },
+  {
+   "chamber": "BKD, linearised Euler equations",
+   "quantity": "growth rate of 1T, 80 K hydrogen",
+   "unit": "1/s",
+   "measured": [
+    -1995.0
+   ],
+   "uniform": -1025.579152043215,
+   "band": [
+    -2375.997378303486,
+    -1359.2207544792623
+   ]
+  },
+  {
+   "chamber": "Seven elements, LOX/methane, large-eddy simulation",
+   "quantity": "1T",
+   "unit": "Hz",
+   "measured": [
+    8000.0
+   ],
+   "uniform": 12550.192759183363,
+   "band": [
+    9189.168310580773,
+    10985.01543452546
+   ]
+  },
+  {
+   "chamber": "Seven elements, LOX/methane, large-eddy simulation",
+   "quantity": "1L",
+   "unit": "Hz",
+   "measured": [
+    4000.0
+   ],
+   "uniform": 4073.3208246652457,
+   "band": [
+    3879.042847260515,
+    4060.0383488157113
+   ]
+  }
+ ]
+}

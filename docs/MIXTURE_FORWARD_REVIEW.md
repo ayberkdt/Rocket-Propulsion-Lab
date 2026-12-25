@@ -148,9 +148,9 @@ global continuity/monotonicity certificates or new accuracy claims.
 
 Merged on 2026-10-29. Exported mixtures (`Mixture.from_fractions`,
 `Mixture.properties`) follow these contracts. Equilibrium results and the
-frozen rocket expansion use binary64 helpers (`_binary64_frozen`,
-`Mixture._binary64_state`) that reproduce the previous composition and mixing
-arithmetic without building owned records; full rocket-performance results
+frozen rocket expansion use the binary64 helper `Mixture._binary64_state`,
+which reproduces the previous mixing arithmetic without building owned
+records; full rocket-performance results
 were bit-identical to pre-merge main for three propellant pairs. Equal exact
 composition requests share one cached ledger.
 

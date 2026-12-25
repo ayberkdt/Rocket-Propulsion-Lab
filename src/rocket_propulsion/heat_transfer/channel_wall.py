@@ -39,16 +39,24 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import fsum, isfinite, sqrt
+from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.validation import numeric_range_guard, real
 
-__all__ = ["WallSection", "solve_channel_wall_section"]
+__all__ = ["WallGridError", "WallSection", "solve_channel_wall_section", "wall_grid_error"]
 
 # Library resource limits, not physical validity or runtime guarantees.
 MAXIMUM_CELLS = 20_000
 MAXIMUM_BAND_ENTRIES = 2_000_000
 MAXIMUM_FACTOR_WORK = 250_000_000
+
+#: Cells of the default grid. A coarser one for the error estimate has half of each.
+CELLS = {"cells_channel": 12, "cells_land": 8, "cells_wall": 8, "cells_height": 16, "cells_closeout": 4}
+#: The corner between channel floor and land limits the order to about 1.5. The stated error is this multiple of the
+#: change from half the cells; ``verification/grid_error.json`` holds how many of 200 random sections it covers.
+GRID_FACTOR = 0.7
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +95,48 @@ class WallSection:
     energy_residual_w_m: float
     peak_location_y_m: float
     hot_surface: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class WallGridError:
+    """Half-width of the numerical error of a :class:`WallSection`.
+
+    Attributes
+    ----------
+    peak_hot_wall_temperature_k, mean_hot_wall_temperature_k, mean_coolant_wall_temperature_k : float
+        Errors of the temperatures of the same names.
+    mean_heat_flux_w_m2 : float
+        Error of the flux per unit hot-wall area.
+    """
+
+    peak_hot_wall_temperature_k: float
+    mean_hot_wall_temperature_k: float
+    mean_coolant_wall_temperature_k: float
+    mean_heat_flux_w_m2: float
+
+
+def wall_grid_error(section: WallSection, **arguments: Any) -> WallGridError:
+    """Numerical error of a solved section, from a second solution with half the cells.
+
+    Parameters
+    ----------
+    section : WallSection
+        Result of :func:`solve_channel_wall_section`.
+    **arguments
+        The arguments it was solved with. Every number of cells must be even.
+
+    Returns
+    -------
+    WallGridError
+        Costs about a tenth of the solution itself.
+    """
+    halves = {name: arguments.get(name, count) for name, count in CELLS.items()}
+    if any(count % 2 for count in halves.values()):
+        raise InputError("The error estimate halves the cells, so their numbers must be even.", field="cells_channel")
+    coarse = solve_channel_wall_section(**{**arguments, **{name: count // 2 for name, count in halves.items()}})
+    names = ("peak_hot_wall_temperature_k", "mean_hot_wall_temperature_k", "mean_coolant_wall_temperature_k",
+             "mean_heat_flux_w_m2")
+    return WallGridError(*(two_grids(getattr(coarse, name), getattr(section, name), factor=GRID_FACTOR) for name in names))
 
 
 def _positive(value: float, name: str) -> float:

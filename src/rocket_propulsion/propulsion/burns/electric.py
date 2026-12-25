@@ -73,6 +73,7 @@ from math import isfinite
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     integer,
     real,
@@ -83,10 +84,9 @@ from rocket_propulsion.core.validation import (
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
-from .direction import _direction_geometry
-from .exchange_documents import _metadata, _read_document
+from .direction import direction_geometry
+from .exchange_documents import _metadata, read_document
 from .mass_closure import _MASS_CLOSURE_POLICY, _inventory_ledger
-from .numeric_outputs import _finite_rational, _fraction
 from .power_documents import _POWER_METADATA, _power_document, _table_document
 from .power_modes import _POWER_MODE_POLICY, _mode_roots, _select_mode
 from .propagator import (
@@ -168,8 +168,8 @@ def _level_efficiency(level):
     .. [2] PYTHON-3.12-FRACTION. Python 3.12, "fractions": float inputs retain
            their exact binary value as a rational.
     """
-    return _fraction(level.thrust_n)**2 / (
-        2 * _fraction(level.mass_flow_kg_s) * _fraction(level.input_power_w))
+    return exact_fraction(level.thrust_n)**2 / (
+        2 * exact_fraction(level.mass_flow_kg_s) * exact_fraction(level.input_power_w))
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,7 +224,7 @@ class ElectricThrottleLevel:
         _set(self, "input_power_w", _positive(self.input_power_w, "Throttle level input power"))
         _set(self, "thrust_n", _positive(self.thrust_n, "Throttle level thrust"))
         _set(self, "mass_flow_kg_s", _positive(self.mass_flow_kg_s, "Throttle level mass flow"))
-        if _level_efficiency(self) > _fraction(1.0 + 1e-12):
+        if _level_efficiency(self) > exact_fraction(1.0 + 1e-12):
             raise DomainError(
                 f"Throttle level {self.level_id!r} implies jet power above input power."
             )
@@ -247,8 +247,8 @@ class ElectricThrottleLevel:
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/.
         """
 
-        return _finite_rational(
-            _fraction(self.thrust_n) / (_fraction(STANDARD_GRAVITY_M_S2) * _fraction(self.mass_flow_kg_s)),
+        return finite_rational(
+            exact_fraction(self.thrust_n) / (exact_fraction(STANDARD_GRAVITY_M_S2) * exact_fraction(self.mass_flow_kg_s)),
             "Throttle level specific impulse")
 
     @property
@@ -267,7 +267,7 @@ class ElectricThrottleLevel:
                printed p. 14, eqs. (2-9)-(2-10).
         """
 
-        return _finite_rational(_level_efficiency(self), "Throttle level total efficiency")
+        return finite_rational(_level_efficiency(self), "Throttle level total efficiency")
 
 
 @dataclass(frozen=True, slots=True)
@@ -496,7 +496,7 @@ class ElectricThrottleTable:
                Interchange Format", https://www.rfc-editor.org/rfc/rfc8259.
         """
 
-        return _read_document(text, "Electric throttle-table artifact", cls.from_dict)
+        return read_document(text, "Electric throttle-table artifact", cls.from_dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -557,12 +557,12 @@ class _ExactLevelPoint:
         """Return the checked float record, raising ``DomainError`` on overflow."""
         return LevelOperatingPoint(
             self.level_index, self.level_id,
-            _finite_rational(self.thrust_n, "Continuous thrust"),
-            _finite_rational(self.mass_flow_kg_s, "Continuous mass flow"),
-            _finite_rational(self.input_power_w, "Throttle input power"),
-            _finite_rational(self.required_power_w, "Throttle required power"),
-            _finite_rational(self.thrust_wrt_available_power, "Continuous thrust/power slope"),
-            _finite_rational(self.mass_flow_wrt_available_power, "Continuous flow/power slope"),
+            finite_rational(self.thrust_n, "Continuous thrust"),
+            finite_rational(self.mass_flow_kg_s, "Continuous mass flow"),
+            finite_rational(self.input_power_w, "Throttle input power"),
+            finite_rational(self.required_power_w, "Throttle required power"),
+            finite_rational(self.thrust_wrt_available_power, "Continuous thrust/power slope"),
+            finite_rational(self.mass_flow_wrt_available_power, "Continuous flow/power slope"),
         )
 
 
@@ -642,7 +642,7 @@ class PowerSwitchSurface:
         if self.crossing == "decreasing" and self.to_level >= self.from_level:
             raise DomainError("A decreasing power event must lower the mode index.", field="Power-switch target")
         if self.threshold_ratio is None:
-            exact = _fraction(self.threshold_w)
+            exact = exact_fraction(self.threshold_w)
         else:
             if type(self.threshold_ratio) is not tuple or len(self.threshold_ratio) != 2:
                 raise DomainError("Power-switch threshold ratio requires two integers.", field="Power-switch threshold ratio")
@@ -650,7 +650,7 @@ class PowerSwitchSurface:
             if denominator <= 0:
                 raise DomainError("Power-switch threshold denominator must be positive.", field="Power-switch threshold ratio")
             exact = Fraction(numerator, denominator)
-            if _finite_rational(exact, "Power-switch threshold") != self.threshold_w:
+            if finite_rational(exact, "Power-switch threshold") != self.threshold_w:
                 raise DomainError("Power-switch display does not match its exact threshold.", field="Power-switch threshold")
         _set(self, "threshold_ratio", (exact.numerator, exact.denominator))
 
@@ -684,16 +684,16 @@ class PowerSwitchSurface:
             be exported as a finite float.
         """
 
-        return _finite_rational(_fraction(real(available_power_w, "Available power")) - self.threshold_exact_w,
+        return finite_rational(exact_fraction(real(available_power_w, "Available power")) - self.threshold_exact_w,
                                 "Power-switch residual")
 
 
 def _mode_data(law):
     """Return exact required powers, hysteresis and identifiers of a built-in law."""
     if isinstance(law, DiscreteThrottlePath):
-        return (tuple(_fraction(level.input_power_w) for level in law.levels),
-                _fraction(law.up_switch_hysteresis_w), tuple(level.level_id for level in law.levels))
-    return ((_fraction(law.minimum_power_w),), _fraction(law.start_hysteresis_w), (law.law_id,))
+        return (tuple(exact_fraction(level.input_power_w) for level in law.levels),
+                exact_fraction(law.up_switch_hysteresis_w), tuple(level.level_id for level in law.levels))
+    return ((exact_fraction(law.minimum_power_w),), exact_fraction(law.start_hysteresis_w), (law.law_id,))
 
 
 def _law_surfaces(law, current_level, margin=Fraction(0), *, include_kink=False):
@@ -709,9 +709,9 @@ def _law_surfaces(law, current_level, margin=Fraction(0), *, include_kink=False)
            EventDetector" API.
     """
     required, hysteresis, identifiers = _mode_data(law)
-    saturation = _fraction(law.maximum_power_w) if include_kink and isinstance(law, FixedEfficiencyThrottle) else None
+    saturation = exact_fraction(law.maximum_power_w) if include_kink and isinstance(law, FixedEfficiencyThrottle) else None
     specs = _mode_roots(required, hysteresis, current_level, identifiers, margin, saturation=saturation)
-    return tuple(PowerSwitchSurface(name, _finite_rational(threshold, "Power-switch threshold"),
+    return tuple(PowerSwitchSurface(name, finite_rational(threshold, "Power-switch threshold"),
                     crossing, source, target, threshold_ratio=(threshold.numerator, threshold.denominator))
                  for name, threshold, crossing, source, target in specs)
 
@@ -841,7 +841,7 @@ class DiscreteThrottlePath:
             raise DomainError("Throttle-path objective must be thrust or specific_impulse.")
 
         def score(level: ElectricThrottleLevel) -> Fraction:
-            return _fraction(level.thrust_n) if objective == "thrust" else _fraction(level.thrust_n) / _fraction(level.mass_flow_kg_s)
+            return exact_fraction(level.thrust_n) if objective == "thrust" else exact_fraction(level.thrust_n) / exact_fraction(level.mass_flow_kg_s)
 
         ordered = sorted(table.levels, key=lambda level: (level.input_power_w, -score(level)))
         selected: list[ElectricThrottleLevel] = []
@@ -887,7 +887,7 @@ class DiscreteThrottlePath:
         """
 
         required, hysteresis, _ = _mode_data(self)
-        return _select_mode(_fraction(real(available_power_w, "Available power")), required, hysteresis, current_level)
+        return _select_mode(exact_fraction(real(available_power_w, "Available power")), required, hysteresis, current_level)
 
     def switching_surfaces(self, current_level: int) -> tuple[PowerSwitchSurface, ...]:
         """Return the down- and up-switch surfaces of ``current_level``.
@@ -971,8 +971,8 @@ def _fixed_gain(law):
     .. [2] PYTHON-3.12-FRACTION. Python 3.12, "fractions": float inputs retain
            their exact binary value as a rational.
     """
-    return 2 * _fraction(law.total_efficiency) / (
-        _fraction(STANDARD_GRAVITY_M_S2) * _fraction(law.specific_impulse_s))
+    return 2 * exact_fraction(law.total_efficiency) / (
+        exact_fraction(STANDARD_GRAVITY_M_S2) * exact_fraction(law.specific_impulse_s))
 
 
 @dataclass(frozen=True, slots=True)
@@ -1061,7 +1061,7 @@ class FixedEfficiencyThrottle:
                printed p. 14, eqs. (2-9)-(2-10).
         """
 
-        return _finite_rational(_fixed_gain(self), "Continuous thrust/power gain")
+        return finite_rational(_fixed_gain(self), "Continuous thrust/power gain")
 
     def select_level(self, available_power_w: float, current_level: int | None) -> int:
         """Return ``0`` when the thruster runs and ``-1`` when it is off.
@@ -1085,7 +1085,7 @@ class FixedEfficiencyThrottle:
         """
 
         required, hysteresis, _ = _mode_data(self)
-        return _select_mode(_fraction(real(available_power_w, "Available power")), required, hysteresis, current_level)
+        return _select_mode(exact_fraction(real(available_power_w, "Available power")), required, hysteresis, current_level)
 
     def switching_surfaces(self, current_level: int) -> tuple[PowerSwitchSurface, ...]:
         """Return the shutdown surface when on, or the start surface when off.
@@ -1193,22 +1193,22 @@ def _operating_point_ledger(law, level_index, available_power_w):
            their exact binary value as a rational.
     """
     level_index = integer(level_index, "Throttle level index")
-    available_power_w = _fraction(available_power_w, "Available power")
+    available_power_w = exact_fraction(available_power_w, "Available power")
     if not 0 <= level_index < law.level_count:
         raise DomainError("Throttle level index is outside the law.", field="Throttle level index")
     if isinstance(law, DiscreteThrottlePath):
         level = law.levels[level_index]
-        return _ExactLevelPoint(level_index, level.level_id, _fraction(level.thrust_n),
-            _fraction(level.mass_flow_kg_s), _fraction(level.input_power_w),
-            _fraction(level.input_power_w), Fraction(0), Fraction(0))
+        return _ExactLevelPoint(level_index, level.level_id, exact_fraction(level.thrust_n),
+            exact_fraction(level.mass_flow_kg_s), exact_fraction(level.input_power_w),
+            exact_fraction(level.input_power_w), Fraction(0), Fraction(0))
     saturated = available_power_w >= law.maximum_power_w
-    power = _fraction(law.maximum_power_w if saturated else max(available_power_w, 0.0))
+    power = exact_fraction(law.maximum_power_w if saturated else max(available_power_w, 0.0))
     gain = _fixed_gain(law)
-    velocity = _fraction(STANDARD_GRAVITY_M_S2) * _fraction(law.specific_impulse_s)
+    velocity = exact_fraction(STANDARD_GRAVITY_M_S2) * exact_fraction(law.specific_impulse_s)
     # At zero use the right derivative; below zero clamped power is constant.
     slope = Fraction(0) if saturated or available_power_w < 0 else gain
     return _ExactLevelPoint(0, law.law_id, gain * power, gain * power / velocity,
-        power, _fraction(law.minimum_power_w), slope, slope / velocity)
+        power, exact_fraction(law.minimum_power_w), slope, slope / velocity)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1442,8 +1442,8 @@ class PowerLimitedPropulsionModel:
             If the power is not finite or the difference overflows.
         """
 
-        return _finite_rational(
-            _fraction(available_power_w, "Available power") - _fraction(self.power_margin_w),
+        return finite_rational(
+            exact_fraction(available_power_w, "Available power") - exact_fraction(self.power_margin_w),
             "Effective power")
 
     def select_level(self, available_power_w: float, current_level: int | None = None) -> int:
@@ -1476,7 +1476,7 @@ class PowerLimitedPropulsionModel:
 
         if type(self.throttle_law) in (DiscreteThrottlePath, FixedEfficiencyThrottle):
             required, hysteresis, _ = _mode_data(self.throttle_law)
-            power = _fraction(real(available_power_w, "Available power")) - _fraction(self.power_margin_w)
+            power = exact_fraction(real(available_power_w, "Available power")) - exact_fraction(self.power_margin_w)
             return _select_mode(power, required, hysteresis, current_level)
         return self.throttle_law.select_level(self.effective_power_w(available_power_w), current_level)
 
@@ -1508,19 +1508,19 @@ class PowerLimitedPropulsionModel:
         """
 
         if type(self.throttle_law) in (DiscreteThrottlePath, FixedEfficiencyThrottle):
-            return _law_surfaces(self.throttle_law, current_level, _fraction(self.power_margin_w), include_kink=True)
+            return _law_surfaces(self.throttle_law, current_level, exact_fraction(self.power_margin_w), include_kink=True)
         surfaces = self.throttle_law.switching_surfaces(current_level)
         if isinstance(self.throttle_law, FixedEfficiencyThrottle) and current_level == 0:
             surfaces = surfaces + self.throttle_law.kink_surfaces()
         return tuple(
             PowerSwitchSurface(
                 surface.event_id,
-                _finite_rational(surface.threshold_exact_w + _fraction(self.power_margin_w), "Power-switch threshold"),
+                finite_rational(surface.threshold_exact_w + exact_fraction(self.power_margin_w), "Power-switch threshold"),
                 surface.crossing,
                 surface.from_level,
                 surface.to_level,
-                threshold_ratio=((surface.threshold_exact_w + _fraction(self.power_margin_w)).numerator,
-                                 (surface.threshold_exact_w + _fraction(self.power_margin_w)).denominator),
+                threshold_ratio=((surface.threshold_exact_w + exact_fraction(self.power_margin_w)).numerator,
+                                 (surface.threshold_exact_w + exact_fraction(self.power_margin_w)).denominator),
             )
             for surface in surfaces
         )
@@ -1776,7 +1776,7 @@ class PowerLimitedPropulsionModel:
                Interchange Format", https://www.rfc-editor.org/rfc/rfc8259.
         """
 
-        return _read_document(text, "Power-limited model document", cls.from_dict)
+        return read_document(text, "Power-limited model document", cls.from_dict)
 
     @property
     def model_hash(self) -> str:
@@ -1901,10 +1901,10 @@ class PowerLimitedPropulsionModel:
         available_power_w = real(available_power_w, "Available power")
         if not isinstance(apply_inventory_limits, bool):
             raise DomainError("apply_inventory_limits must be a boolean.")
-        effective_power = (_fraction(available_power_w) - _fraction(self.power_margin_w)
+        effective_power = (exact_fraction(available_power_w) - exact_fraction(self.power_margin_w)
                            if type(self.throttle_law) in (DiscreteThrottlePath, FixedEfficiencyThrottle)
                            else self.effective_power_w(available_power_w))
-        geometry = _direction_geometry(direction)
+        geometry = direction_geometry(direction)
         states = _validated_states(additional_states)
         if self.propellant_state_name not in states:
             raise DomainError(f"Missing propellant state {self.propellant_state_name!r}.")
@@ -1956,18 +1956,18 @@ class PowerLimitedPropulsionModel:
             # such a law ``effective_power`` came from the float-valued effective_power_w.
             point = self.throttle_law.operating_point(level_index, cast(float, effective_power))
         duty = self.duty_cycle
-        base_thrust = _fraction(point.thrust_n) * _fraction(duty)
-        base_flow = _fraction(point.mass_flow_kg_s) * _fraction(duty)
-        exact_thrust = base_thrust * _fraction(thrust_scale)
-        thrust = _finite_rational(exact_thrust, "Axial thrust")
-        flow = base_flow * _fraction(flow_scale)
-        drain = _finite_rational(-flow, "Electric propellant drain")
+        base_thrust = exact_fraction(point.thrust_n) * exact_fraction(duty)
+        base_flow = exact_fraction(point.mass_flow_kg_s) * exact_fraction(duty)
+        exact_thrust = base_thrust * exact_fraction(thrust_scale)
+        thrust = finite_rational(exact_thrust, "Axial thrust")
+        flow = base_flow * exact_fraction(flow_scale)
+        drain = finite_rational(-flow, "Electric propellant drain")
         force = geometry.project(exact_thrust, label="Force")
         acceleration = geometry.project(exact_thrust, vehicle_mass_kg, label="Acceleration")
-        thrust_power_slope = (_fraction(point.thrust_wrt_available_power)
-                              * _fraction(duty) * _fraction(thrust_scale))
-        flow_power_slope = (_fraction(point.mass_flow_wrt_available_power)
-                            * _fraction(duty) * _fraction(flow_scale))
+        thrust_power_slope = (exact_fraction(point.thrust_wrt_available_power)
+                              * exact_fraction(duty) * exact_fraction(thrust_scale))
+        flow_power_slope = (exact_fraction(point.mass_flow_wrt_available_power)
+                            * exact_fraction(duty) * exact_fraction(flow_scale))
         return ElectricPropulsionEvaluation(
             active=True,
             level_index=level_index,
@@ -1978,21 +1978,21 @@ class PowerLimitedPropulsionModel:
             mass_derivative_kg_s=drain,
             additional_state_derivatives=((self.propellant_state_name, drain),),
             available_power_w=available_power_w,
-            consumed_power_w=_finite_rational(_fraction(point.input_power_w) * _fraction(duty), "Consumed electric power"),
-            power_deficit_w=_finite_rational(max(Fraction(0), _fraction(point.required_power_w) - _fraction(effective_power)), "Electric power deficit"),
+            consumed_power_w=finite_rational(exact_fraction(point.input_power_w) * exact_fraction(duty), "Consumed electric power"),
+            power_deficit_w=finite_rational(max(Fraction(0), exact_fraction(point.required_power_w) - exact_fraction(effective_power)), "Electric power deficit"),
             specific_impulse_s=(
-                _finite_rational(exact_thrust / (_fraction(STANDARD_GRAVITY_M_S2) * flow),
+                finite_rational(exact_thrust / (exact_fraction(STANDARD_GRAVITY_M_S2) * flow),
                                  "Electric specific impulse") if flow > 0 else None
             ),
             parameters=tuple(parameters.items()),
             inhibited_by=(),
             partials=ElectricPropulsionPartials(
                 acceleration_wrt_mass=geometry.project(
-                    -exact_thrust, _fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
+                    -exact_thrust, exact_fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
                 acceleration_wrt_direction=geometry.jacobian(exact_thrust, vehicle_mass_kg),
                 acceleration_wrt_available_power=geometry.project(
                     thrust_power_slope, vehicle_mass_kg, label="Power acceleration partial"),
-                mass_rate_wrt_available_power=_finite_rational(-flow_power_slope, "Electric flow/power partial"),
+                mass_rate_wrt_available_power=finite_rational(-flow_power_slope, "Electric flow/power partial"),
                 acceleration_wrt_parameters=(
                     (
                         "thrust_scale",
@@ -2003,7 +2003,7 @@ class PowerLimitedPropulsionModel:
                 ),
                 mass_rate_wrt_parameters=(
                     ("thrust_scale", 0.0),
-                    ("mass_flow_scale", _finite_rational(-base_flow, "Electric flow scale partial")),
+                    ("mass_flow_scale", finite_rational(-base_flow, "Electric flow scale partial")),
                 ),
             ),
         )

@@ -301,6 +301,19 @@ class NozzleKineticsTests(unittest.TestCase):
         self.assertLessEqual(abs(early.vacuum_specific_impulse_s - isp),
                              TOLERANCE["start_area_ratio_1.05_vs_1.1_isp_s"])
 
+    def test_the_profile_does_not_depend_on_the_steps(self) -> None:
+        fine = solve_nozzle_kinetics(reactants=self.reactants, chamber_pressure_pa=self.pc,
+                                     nozzle=self.nozzle, rtol=1.0e-8)
+        self.assertNotEqual(len(fine.stations), len(self.baseline.stations))
+        self.assertEqual(len(fine.profile), len(self.baseline.profile))
+        self.assertIs(self.baseline.profile[-1], self.baseline.exit)
+        for ours, theirs in zip(self.baseline.profile, fine.profile, strict=True):
+            self.assertEqual(ours.area_ratio, theirs.area_ratio)
+            self.assertLess(abs(ours.temperature_k / theirs.temperature_k - 1.0), 1.0e-6)
+            for (key, a), (_, b) in zip(ours.mole_fractions, theirs.mole_fractions, strict=True):
+                if key in {"H", "O", "OH", "H2O"}:
+                    self.assertLess(abs(a / b - 1.0), 1.0e-5)
+
     def test_radicals_recombine_along_the_nozzle(self) -> None:
         start = dict(self.baseline.stations[0].mole_fractions)
         exit_ = dict(self.baseline.exit.mole_fractions)

@@ -22,14 +22,14 @@ from struct import pack, unpack
 from sys import float_info
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational, _fraction
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 
 _NATIVE_MASS_POLICY = 'exact_mass_ledger_guarded_epoch_cutoff_v1'
 
 
 def _scale(value):
     """Return a nonnegative mass-flow scale driver as an exact rational."""
-    result = _fraction(value, 'Native mass-flow scale')
+    result = exact_fraction(value, 'Native mass-flow scale')
     if result < 0:
         raise DomainError('Native mass-flow scale must be nonnegative.')
     return result
@@ -51,13 +51,13 @@ def _consumption(segments, scale, time):
     """
     total = Fraction(0)
     for segment in segments:
-        start, end = _fraction(segment.start_time_s), _fraction(segment.end_time_s)
+        start, end = exact_fraction(segment.start_time_s), exact_fraction(segment.end_time_s)
         if time <= start:
             break
         h = end-start
         x = min((time-start)/h, Fraction(1))
-        first = _fraction(segment.start_total_mass_flow_kg_s)
-        last = _fraction(segment.end_total_mass_flow_kg_s)
+        first = exact_fraction(segment.start_total_mass_flow_kg_s)
+        last = exact_fraction(segment.end_total_mass_flow_kg_s)
         total += h * (first*x*(1-x/2) + last*x*x/2)
     return total*scale
 
@@ -123,7 +123,7 @@ def _upper_bound(value):
         raise DomainError('Native mass deficit bound is outside finite range.') from error
     if not isfinite(result):
         raise DomainError('Native mass deficit bound is outside finite range.')
-    if _fraction(result) < value:
+    if exact_fraction(result) < value:
         result = nextafter(result, inf)
     if not isfinite(result):
         raise DomainError('Native mass deficit bound is outside finite range.')
@@ -175,40 +175,40 @@ def _cutoff(segments, scale, target, offset):
     the same clock date, that date names the earliest of them. The consumer
     clock admits only the selected prefix.
     """
-    ignition = _finite_rational(offset, 'Native ignition time')
+    ignition = finite_rational(offset, 'Native ignition time')
     if target <= 0:
         return _Cut(ignition, Fraction(0), Fraction(0))
     prefix = Fraction(0)
     binding = None
     for index, segment in enumerate(segments):
-        h = _fraction(segment.end_time_s)-_fraction(segment.start_time_s)
-        available = h*(_fraction(segment.start_total_mass_flow_kg_s)
-                       + _fraction(segment.end_total_mass_flow_kg_s))*scale/2
+        h = exact_fraction(segment.end_time_s)-exact_fraction(segment.start_time_s)
+        available = h*(exact_fraction(segment.start_total_mass_flow_kg_s)
+                       + exact_fraction(segment.end_total_mass_flow_kg_s))*scale/2
         if prefix+available >= target:
             binding = index
             break
         prefix += available
     if binding is None:
         return None
-    end = _fraction(segments[binding].end_time_s)
+    end = exact_fraction(segments[binding].end_time_s)
     primary: dict[float, Fraction] = {}
     for boundary in (0.0,) + tuple(s.end_time_s for s in segments[:binding+1]):
         try:
-            date = float(offset+_fraction(boundary))
+            date = float(offset+exact_fraction(boundary))
         except OverflowError:
             continue
         if isfinite(date):
-            primary.setdefault(date, _fraction(boundary))
+            primary.setdefault(date, exact_fraction(boundary))
     exact_end = offset+end
-    if exact_end > _fraction(float_info.max):
+    if exact_end > exact_fraction(float_info.max):
         high = float_info.max
-        if _consumption(segments, scale, _fraction(high)-offset) < target:
+        if _consumption(segments, scale, exact_fraction(high)-offset) < target:
             raise DomainError('The native depletion date lies beyond the finite clock range.')
     else:
-        high = _finite_rational(exact_end, 'Native depletion bracket')
+        high = finite_rational(exact_end, 'Native depletion bracket')
 
     def coordinate(date):
-        return primary.get(date, min(max(_fraction(date)-offset, Fraction(0)), end))
+        return primary.get(date, min(max(exact_fraction(date)-offset, Fraction(0)), end))
 
     def safe(date):
         return _consumption(segments, scale, coordinate(date)) <= target

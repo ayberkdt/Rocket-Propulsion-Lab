@@ -1,0 +1,90 @@
+{
+ "case": "nasa_dump_cooled",
+ "declaration": {
+  "revision": 2,
+  "sha256": "d14ede404d3f22df731ad4210f0f88c56ddd46b528d737bb51c5d98f204aa5c7",
+  "commit": "c7ca2e847a38af1f867b0b9fea302deed9c340b5"
+ },
+ "data": {
+  "../../tests/reference_data/hotfire_tn_d3532.json": "f998b2ef59f2d7ba3fe36f0ad551361a80c08b07e3d27fbbeef3a44b56cc6a69"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "regen-chamber": 1,
+   "real-fluid": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [
+  {
+   "reason": "revision 2 of the declaration corrects what was known before",
+   "changed": [
+    "declaration"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "c221f720c46b103c03ddc7d7190178a527d45bd79003f85f50ac4c863d4512a2",
+    "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+   },
+   "calculated": {
+    "on": "2026-12-24",
+    "library": "0.11.0",
+    "models": {
+     "regen-chamber": 1,
+     "real-fluid": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "heat load",
+     "split": "all",
+     "points": 3,
+     "not_decidable": 3,
+     "relative_difference": {
+      "smallest": 0.1368891617,
+      "median": 0.1368910918,
+      "largest": 0.209253867
+     }
+    }
+   ]
+  }
+ ],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "heat load",
+   "split": "all",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": 0.1368891617,
+    "median": 0.1368910918,
+    "largest": 0.209253867
+   }
+  }
+ ],
+ "extra": {
+  "firing 8": {
+   "efficiency_of_the_characteristic_velocity": 0.9615962894,
+   "with_normal_hydrogen_w": 219826.3251
+  },
+  "firing 9": {
+   "efficiency_of_the_characteristic_velocity": 0.9624856888,
+   "with_normal_hydrogen_w": 206602.3426
+  },
+  "firing 10": {
+   "efficiency_of_the_characteristic_velocity": 0.9625062483,
+   "with_normal_hydrogen_w": 222031.3911
+  }
+ },
+ "rows": [
+  {"quantity": "heat load", "condition": {"firing": 8}, "measured": 252153.7443, "computed": 286670.859, "band": [212387.7957, 371158.7892], "relative_difference": 0.1368891617, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat load", "condition": {"firing": 9}, "measured": 238465.834, "computed": 288365.732, "band": [214813.5973, 371947.3067], "relative_difference": 0.209253867, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat load", "condition": {"firing": 10}, "measured": 253520.7558, "computed": 288225.4888, "band": [214498.4186, 372019.6147], "relative_difference": 0.1368910918, "beyond_band": 0.0, "outcome": "not_decidable"}
+ ]
+}

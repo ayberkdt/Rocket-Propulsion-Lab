@@ -25,10 +25,10 @@ from fractions import Fraction
 from math import isqrt
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import real, text
 
 from .models import BurnDefinition, EngineOperatingPoint, ThrottleSchedule
-from .numeric_outputs import _finite_rational, _fraction
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,8 +82,8 @@ class ScheduleInterval:
     @property
     def duration_s(self) -> float:
         """Interval duration ``t1 - t0``, s, rounded once from the exact difference."""
-        return _finite_rational(
-            _fraction(self.end_time_s) - _fraction(self.start_time_s), "Interval duration"
+        return finite_rational(
+            exact_fraction(self.end_time_s) - exact_fraction(self.start_time_s), "Interval duration"
         )
 
     @property
@@ -98,9 +98,9 @@ class ScheduleInterval:
         .. [1] NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        return _finite_rational(
-            (_fraction(self.start_throttle) + _fraction(self.end_throttle))
-            * (_fraction(self.end_time_s) - _fraction(self.start_time_s))
+        return finite_rational(
+            (exact_fraction(self.start_throttle) + exact_fraction(self.end_throttle))
+            * (exact_fraction(self.end_time_s) - exact_fraction(self.start_time_s))
             / 2,
             "Interval exposure",
         )
@@ -119,12 +119,12 @@ class ScheduleInterval:
         .. [1] NASA Glenn Research Center, "Specific Impulse".
                https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
         """
-        duration = _fraction(self.end_time_s) - _fraction(self.start_time_s)
-        a, b = _fraction(self.start_throttle), _fraction(self.end_throttle)
-        value = _fraction(self.start_time_s) * (a + b) * duration / 2 + duration**2 * (
+        duration = exact_fraction(self.end_time_s) - exact_fraction(self.start_time_s)
+        a, b = exact_fraction(self.start_throttle), exact_fraction(self.end_throttle)
+        value = exact_fraction(self.start_time_s) * (a + b) * duration / 2 + duration**2 * (
             a / 2 + (b - a) / 3
         )
-        return _finite_rational(value, "Interval first moment")
+        return finite_rational(value, "Interval first moment")
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,10 +165,10 @@ def _schedule_totals(schedule):
     """
     if not isinstance(schedule, ThrottleSchedule):
         raise DomainError("A throttle schedule is required.")
-    duration = sum((_fraction(s.duration_s) for s in schedule.segments), Fraction(0))
+    duration = sum((exact_fraction(s.duration_s) for s in schedule.segments), Fraction(0))
     exposure = sum(
         (
-            (_fraction(s.start_throttle) + _fraction(s.end_throttle)) * _fraction(s.duration_s) / 2
+            (exact_fraction(s.start_throttle) + exact_fraction(s.end_throttle)) * exact_fraction(s.duration_s) / 2
             for s in schedule.segments
         ),
         Fraction(0),
@@ -190,7 +190,7 @@ def _schedule_slices(schedule, stop_time=None):
         real number.
     """
     total, _ = _schedule_totals(schedule)
-    stop = total if stop_time is None else _fraction(stop_time, "Schedule stop time")
+    stop = total if stop_time is None else exact_fraction(stop_time, "Schedule stop time")
     if stop < 0:
         raise DomainError("Schedule stop time must be non-negative.")
     stop = min(stop, total)
@@ -199,10 +199,10 @@ def _schedule_slices(schedule, stop_time=None):
     for segment in schedule.segments:
         if cursor >= stop:
             break
-        duration = _fraction(segment.duration_s)
+        duration = exact_fraction(segment.duration_s)
         used = min(duration, stop - cursor)
-        a = _fraction(segment.start_throttle)
-        b = a + (_fraction(segment.end_throttle) - a) * used / duration
+        a = exact_fraction(segment.start_throttle)
+        b = a + (exact_fraction(segment.end_throttle) - a) * used / duration
         slices.append(_ScheduleSlice(cursor, used, a, b, segment.phase))
         cursor += duration
     return tuple(slices)
@@ -279,7 +279,7 @@ def _inverse_exposure(schedule, exposure):
     .. [1] D. Goldberg, "What Every Computer Scientist Should Know About
            Floating-Point Arithmetic", ACM Computing Surveys 23(1), 1991.
     """
-    requested = _fraction(exposure, "Requested throttle exposure")
+    requested = exact_fraction(exposure, "Requested throttle exposure")
     if requested < 0:
         raise DomainError("Requested throttle exposure must be non-negative.")
     _, total = _schedule_totals(schedule)
@@ -290,7 +290,7 @@ def _inverse_exposure(schedule, exposure):
     accumulated = cursor = Fraction(0)
     for segment in schedule.segments:
         duration, a, b = map(
-            _fraction, (segment.duration_s, segment.start_throttle, segment.end_throttle)
+            exact_fraction, (segment.duration_s, segment.start_throttle, segment.end_throttle)
         )
         segment_exposure = (a + b) * duration / 2
         if accumulated + segment_exposure < requested:
@@ -341,8 +341,8 @@ def resolved_schedule_intervals(
     """
     result = []
     for s in _schedule_slices(schedule, stop_time_s):
-        start = _finite_rational(s.start, "Interval start time")
-        end = _finite_rational(s.start + s.duration, "Interval end time")
+        start = finite_rational(s.start, "Interval start time")
+        end = finite_rational(s.start + s.duration, "Interval end time")
         if end <= start:
             raise DomainError(
                 "Interval endpoints cannot be distinguished in binary64.",
@@ -352,8 +352,8 @@ def resolved_schedule_intervals(
             ScheduleInterval(
                 start,
                 end,
-                _finite_rational(s.a, "Interval start throttle"),
-                _finite_rational(s.b, "Interval end throttle"),
+                finite_rational(s.a, "Interval start throttle"),
+                finite_rational(s.b, "Interval end throttle"),
                 s.phase,
             )
         )
@@ -388,8 +388,8 @@ def integrated_throttle(schedule: ThrottleSchedule, time_s: float) -> float:
     .. [1] NASA Glenn Research Center, "Specific Impulse".
            https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
     """
-    return _finite_rational(
-        _schedule_integrals(schedule, _fraction(time_s, "Schedule query time"))[0],
+    return finite_rational(
+        _schedule_integrals(schedule, exact_fraction(time_s, "Schedule query time"))[0],
         "Integrated throttle exposure",
     )
 
@@ -416,8 +416,8 @@ def throttle_first_moment(schedule: ThrottleSchedule, time_s: float) -> float:
         If the schedule or time is invalid, or the exact moment overflows or
         underflows the finite binary64 range.
     """
-    return _finite_rational(
-        _schedule_integrals(schedule, _fraction(time_s, "Schedule query time"))[1],
+    return finite_rational(
+        _schedule_integrals(schedule, exact_fraction(time_s, "Schedule query time"))[1],
         "Throttle first moment",
     )
 
@@ -454,7 +454,7 @@ def time_for_integrated_throttle(schedule: ThrottleSchedule, exposure_s: float) 
            Floating-Point Arithmetic", ACM Computing Surveys 23(1), 1991.
     """
     value = _inverse_exposure(schedule, exposure_s)
-    return None if value is None else _finite_rational(value, "Schedule inverse time")
+    return None if value is None else finite_rational(value, "Schedule inverse time")
 
 
 @dataclass(frozen=True, slots=True)
@@ -519,8 +519,8 @@ class ProfiledPerformanceProvider:
         cursor = Fraction(0)
         boundaries: list[float] = []
         for segment in self.schedule.segments[:-1]:
-            cursor += _fraction(segment.duration_s)
-            value = _finite_rational(cursor, "Schedule discontinuity time")
+            cursor += exact_fraction(segment.duration_s)
+            value = finite_rational(cursor, "Schedule discontinuity time")
             if boundaries and value <= boundaries[-1]:
                 raise DomainError(
                     "Schedule discontinuities cannot be distinguished in binary64.",

@@ -43,6 +43,17 @@ class InjectedStates(unittest.TestCase):
         self.assertAlmostEqual(hot.density_kg_m3, 7.0e6 * 0.0319988 / (8.314462618 * 700.0), places=2)
         self.assertAlmostEqual(hot.gamma, 1.337, delta=1e-3)
 
+    def test_enthalpy_of_hot_oxygen_is_the_integral_of_its_heat_capacity(self) -> None:
+        gas_constant, pressure, steps = 8.314462618 / 0.0319988, 7.0e6, 40
+        states = [injected_state("oxygen", temperature_k=300.0 + 1e-6 + 10.0 * k, pressure_pa=pressure) for k in range(steps + 1)]
+        capacities = [gas_constant * state.gamma / (state.gamma - 1.0) for state in states]
+        integral = 10.0 / 3.0 * sum(weight * value for weight, value in zip([1, *[4, 2] * (steps // 2 - 1), 4, 1], capacities, strict=True))
+        # The polynomials were made with a gas constant that is 5.7e-6 larger.
+        self.assertAlmostEqual((states[-1].enthalpy_j_kg - states[0].enthalpy_j_kg) / integral, 1.0, delta=1e-5)
+        below = injected_state("oxygen", temperature_k=299.9, pressure_pa=pressure)
+        # The dense gas below the seam has a heat capacity that is 13 % larger.
+        self.assertAlmostEqual(states[0].enthalpy_j_kg - below.enthalpy_j_kg, 0.1 * capacities[0], delta=0.02 * capacities[0])
+
     def test_viscosity_and_vapor_pressure(self) -> None:
         oxygen = injected_state("oxygen", temperature_k=90.0, pressure_pa=7.0e6)
         self.assertAlmostEqual(oxygen.vapor_pressure_pa, reference_fluid("oxygen").saturation_t(90.0).pressure_pa, places=6)

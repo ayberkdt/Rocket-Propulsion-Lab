@@ -8,6 +8,7 @@ from math import exp, log
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from rocket_propulsion.api.burn_cli import main as burn_cli_main
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.propulsion import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.propulsion.burns import (
@@ -27,7 +28,6 @@ from rocket_propulsion.propulsion.burns import (
     simulate_burn,
     simulate_constant_burn,
 )
-from rocket_propulsion.propulsion.burns.cli import main as burn_cli_main
 
 
 def example_operating_point() -> EngineOperatingPoint:
@@ -151,6 +151,7 @@ class ConstantBurnTests(unittest.TestCase):
             result.summary.ideal_delta_v_m_s,
             190_000.0 / 51.0 * log(1_000.0 / 949.0),
         )
+        self.assertAlmostEqual(result.summary.thrust_centroid_time_s, 0.5, places=15)
         self.assertLess(result.summary.mass_closure_error_kg, 1e-12)
         self.assertLess(result.summary.impulse_closure_error_n_s, 1e-12)
         self.assertLess(result.summary.delta_v_closure_error_m_s, 1e-10)

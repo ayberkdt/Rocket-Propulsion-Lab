@@ -1,0 +1,361 @@
+{
+ "id": "combustion-losses",
+ "revision": 2,
+ "title": "JANNAF-style impulse loss chain with FAC and finite-rate kinetics",
+ "level": "quasi_1d",
+ "capability": "C-16",
+ "guide": "COMBUSTION_EFFICIENCY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/combustion-losses"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio",
+  "rocket_propulsion.thermochemistry.combustion_efficiency.frozen_equilibrium_limits",
+  "rocket_propulsion.thermochemistry.finite_area_combustor.solve_finite_area_combustor",
+  "rocket_propulsion.thermochemistry.combustion_efficiency.jannaf_isp_loss_chain",
+  "rocket_propulsion.thermochemistry.rocket_performance.solve_rocket_performance",
+  "rocket_propulsion.thermochemistry.nozzle_kinetics.solve_nozzle_kinetics",
+  "rocket_propulsion.thermochemistry.nozzle_kinetics.HyperbolicNozzle"
+ ],
+ "equations": [
+  {
+   "statement": "losses in the order kinetics, divergence, boundary layer, energy release",
+   "source": "NASA-TP1999-208522",
+   "locator": null
+  },
+  {
+   "statement": "d sigma_i/dx = omega_i/G along the nozzle with finite rates",
+   "source": "NASA-RP-1328",
+   "locator": null
+  },
+  {
+   "statement": "finite-area combustor with the momentum balance of the chamber",
+   "source": "NASA-RP1311-P1-FAC",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "equilibrium in the chamber; choked throat found by bisection on the mass flow"
+ ],
+ "initial_conditions": [
+  "march from the subsonic part of the nozzle in equilibrium"
+ ],
+ "constitutive_relations": [
+  "mixture of ideal gases; hydrogen-oxygen rates of GRI-Mech 3.0"
+ ],
+ "numerical_limits": [
+  "implicit integration with an analytic Jacobian; relative tolerance 1e-6"
+ ],
+ "assumptions": {
+  "divergence-boundary-layer-c-efficiencies-inputs": "Divergence, boundary-layer and c* efficiencies are inputs",
+  "finite-rate-kinetics-gri-mech-3": "Finite-rate kinetics: GRI-Mech 3.0 H2-O2 subset"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "propellants other than hydrogen and oxygen",
+   "behaviour": "the kinetic loss is not computed"
+  }
+ ],
+ "units": {
+  "specific_impulse": "s"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "boundary_layer_decrement_s",
+   "unit": "s",
+   "meaning": "Boundary layer loss"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "characteristic_velocity_efficiency",
+   "unit": "1",
+   "meaning": "c* efficiency"
+  },
+  {
+   "name": "compute_kinetics",
+   "unit": "1",
+   "meaning": "compute kinetics"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "divergence_efficiency",
+   "unit": "1",
+   "meaning": "Divergence efficiency"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_radius_m",
+   "unit": "m",
+   "meaning": "Throat radius r_t; sets the residence time and hence the kinetic loss"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "limits/equilibrium_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Vacuum Isp with instantaneous and with infinitely slow reactions"
+  },
+  {
+   "name": "limits/frozen_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Vacuum Isp with instantaneous and with infinitely slow reactions"
+  },
+  {
+   "name": "limits/frozen_to_equilibrium_ratio",
+   "unit": "1",
+   "meaning": "I_frozen / I_equilibrium"
+  },
+  {
+   "name": "kinetics/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Delivered vacuum Isp"
+  },
+  {
+   "name": "finite_area_combustor/contraction_ratio",
+   "unit": "1",
+   "meaning": "Chamber-to-throat area ratio A_c/A_t (assigned, or converged from the assigned mass flux)"
+  },
+  {
+   "name": "finite_area_combustor/stagnation_pressure_ratio",
+   "unit": "1",
+   "meaning": "FAC p₀ ratio"
+  },
+  {
+   "name": "finite_area_combustor/infinite_area_vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "infinite area vacuum specific impulse"
+  },
+  {
+   "name": "finite_area_combustor/combustor_end_mach_number",
+   "unit": "1",
+   "meaning": "u_c / a_c with the equilibrium sound speed (RP-1311 eq"
+  },
+  {
+   "name": "chain/ode_specific_impulse_s",
+   "unit": "s",
+   "meaning": "ODE Isp"
+  },
+  {
+   "name": "chain/odk_specific_impulse_s",
+   "unit": "s",
+   "meaning": "After kinetic losses, I_ODE eta_kin"
+  },
+  {
+   "name": "chain/two_dimensional_specific_impulse_s",
+   "unit": "s",
+   "meaning": "After divergence and shock losses, I_ODK eta_div"
+  },
+  {
+   "name": "chain/boundary_layer_specific_impulse_s",
+   "unit": "s",
+   "meaning": "I_2D - Delta I_BL"
+  },
+  {
+   "name": "chain/delivered_specific_impulse_s",
+   "unit": "s",
+   "meaning": "eta_vap [X_R I(MR_R) + X_L I(MR_L)] (eq"
+  },
+  {
+   "name": "chain/kinetic_efficiency",
+   "unit": "1",
+   "meaning": "Kinetic efficiency"
+  },
+  {
+   "name": "chain/divergence_efficiency",
+   "unit": "1",
+   "meaning": "Inputs"
+  },
+  {
+   "name": "chain/boundary_layer_efficiency",
+   "unit": "1",
+   "meaning": "I_BL / I_2D"
+  },
+  {
+   "name": "chain/energy_release_efficiency",
+   "unit": "1",
+   "meaning": "The c* efficiency input"
+  },
+  {
+   "name": "chain/overall_efficiency",
+   "unit": "1",
+   "meaning": "Overall efficiency"
+  },
+  {
+   "name": "chain/kinetic_loss_s",
+   "unit": "s",
+   "meaning": "kinetic loss"
+  },
+  {
+   "name": "chain/divergence_loss_s",
+   "unit": "s",
+   "meaning": "divergence loss"
+  },
+  {
+   "name": "chain/boundary_layer_loss_s",
+   "unit": "s",
+   "meaning": "boundary layer loss"
+  },
+  {
+   "name": "chain/energy_release_loss_s",
+   "unit": "s",
+   "meaning": "energy release loss"
+  },
+  {
+   "name": "kinetics/numerical_error/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Numerical error of the kinetic impulse from ten times the tolerance"
+  },
+  {
+   "name": "kinetics/numerical_error/exit_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the exit temperature"
+  },
+  {
+   "name": "kinetics/numerical_error/mole_fraction",
+   "unit": "1",
+   "meaning": "Largest numerical error of a mole fraction at the fixed stations"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "kinetic_loss",
+   "kind": "exact_solution",
+   "statement": "zero rates give the frozen impulse within 2.6e-8; the result lies between frozen and shifting",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_finite_rate_kinetics.py"
+  },
+  {
+   "output": "finite_area",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4: impulse within 3.9e-6",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_combustion_efficiency.py"
+  },
+  {
+   "output": "kinetics/vacuum_specific_impulse_s",
+   "kind": "independent_code",
+   "statement": "second solution in velocity, temperature and mass fractions with the rates and the equilibrium of Cantera 3.2.0: impulse within 3e-7, exit temperature within 2e-6 and mole fractions within 2e-5 for three mixtures",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_nozzle_kinetics_cantera.py"
+  },
+  {
+   "output": "kinetics/vacuum_specific_impulse_s",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random nozzles against a tenth of the tolerance",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-RP-1328",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP1999-208522",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-RP1311-P1-FAC",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "refinement of tolerance and start station",
+    "form": "difference",
+    "value": 1e-05,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "kinetic_loss": {
+   "data": {
+    "status": "unknown",
+    "basis": "the rates were fitted at pressures far below a rocket chamber"
+   }
+  },
+  "kinetics/vacuum_specific_impulse_s": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from ten times the tolerance of the integrator",
+    "form": "difference",
+    "from": "kinetics/numerical_error/vacuum_specific_impulse_s"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-performance"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "state before the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "stations of the nozzle at fixed area ratios in place of the steps of the integrator"
+  }
+ ]
+}

@@ -27,9 +27,10 @@ import hashlib
 from dataclasses import dataclass, replace
 from enum import Enum
 from fractions import Fraction
-from math import isfinite
+from math import fsum, isfinite
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 
 from .blowdown import _scaled_operating_point
 from .cluster import (
@@ -39,7 +40,6 @@ from .cluster import (
     build_engine_cluster_profile,
 )
 from .models import ThrottleSchedule, ThrottleSegment
-from .numeric_outputs import _finite_rational, _fraction
 from .profiles import resolved_schedule_intervals
 from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, TabulatedBurnSegment
@@ -248,7 +248,7 @@ class PropulsionScenarioSet:
         identifiers = tuple(scenario.scenario_id for scenario in self.scenarios)
         if len(identifiers) != len(set(identifiers)):
             raise DomainError("Propulsion scenario identifiers must be unique.")
-        probability = sum(scenario.probability for scenario in self.scenarios)
+        probability = fsum(scenario.probability for scenario in self.scenarios)
         if abs(probability - 1.0) > 1e-12:
             raise DomainError("Mutually exclusive scenario probabilities must sum to one.")
 
@@ -419,7 +419,7 @@ def _schedule_after_cutoff(
         remaining = interval.end_time_s - cutoff_time_s
         if remaining > 0.0:
             segments.append(ThrottleSegment(remaining, 0.0, 0.0, "failure-cutoff-off"))
-    if not segments or sum(segment.exposure_s for segment in segments) <= 0.0:
+    if not segments or fsum(segment.exposure_s for segment in segments) <= 0.0:
         return None
     return ThrottleSchedule(tuple(segments), name=f"{schedule.name} with early cutoff")
 
@@ -445,16 +445,17 @@ def _metric_statistics(
     .. [1] NIST-WEIGHTED-MEAN. NIST Dataplot, "Weighted Mean", eq. 2-20,
            https://www.itl.nist.gov/div898/software/dataplot/refman2/ch2/weigmean.pdf.
     """
-    from .numeric_outputs import _finite_rational
+    from rocket_propulsion.core.exact import finite_rational
+
     from .probability_numerics import _quantiles, _weight_ledger
     ledger = _weight_ledger(values)
     p05, p50, p95 = _quantiles(ledger)
     return ScenarioMetricStatistics(
         metric=metric,
-        expected_value=_finite_rational(ledger.mean, "Discrete weighted mean"),
-        minimum=_finite_rational(ledger.rows[0][0], "Discrete weighted minimum"),
+        expected_value=finite_rational(ledger.mean, "Discrete weighted mean"),
+        minimum=finite_rational(ledger.rows[0][0], "Discrete weighted minimum"),
         p05=p05, p50=p50, p95=p95,
-        maximum=_finite_rational(ledger.rows[-1][0], "Discrete weighted maximum"),
+        maximum=finite_rational(ledger.rows[-1][0], "Discrete weighted maximum"),
     )
 
 
@@ -752,11 +753,11 @@ def build_propulsion_scenario_ensemble(
         statistics=tuple(
             _metric_statistics(metric, values) for metric, values in metric_values.items()
         ),
-        zero_thrust_probability=_finite_rational(sum((
-            _fraction(item.probability)
+        zero_thrust_probability=finite_rational(sum((
+            exact_fraction(item.probability)
             for item in realizations
             if item.artifact.delivered_total_impulse_n_s == 0.0
-        ), Fraction(0))/sum((_fraction(item.probability) for item in realizations), Fraction(0)), "Discrete zero-thrust probability"),
+        ), Fraction(0))/sum((exact_fraction(item.probability) for item in realizations), Fraction(0)), "Discrete zero-thrust probability"),
         reference_ids=SCENARIO_REFERENCE_IDS,
         warnings=(
             "Scenario probabilities are analyst-supplied and are not inferred by this library.",

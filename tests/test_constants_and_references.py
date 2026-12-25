@@ -167,7 +167,8 @@ class DocumentationReferenceTests(unittest.TestCase):
     # Index, plan and changelog pages carry no model equations of their own.
     EXEMPT: ClassVar[frozenset[str]] = frozenset({
         "README.md", "RELEASE_NOTES.md", "ROADMAP.md", "DEVELOPMENT_PLAN.md", "GAP_ANALYSIS.md",
-        "API.md", "ARCHITECTURE.md", "USER_GUIDE.md", "REFERENCES.md",
+        "API.md", "ARCHITECTURE.md", "USER_GUIDE.md", "REFERENCES.md", "CAPABILITIES.md",
+        "NUMERICAL_POLICY.md", "RESULT_RECORDS.md", "MODEL_REGISTRY.md", "TRACEABILITY.md",
         # A design plan; its sources are cited inline and indexed in REFERENCES.md.
         "SIDERA_BURN_INTEGRATION_PLAN.md",
     })

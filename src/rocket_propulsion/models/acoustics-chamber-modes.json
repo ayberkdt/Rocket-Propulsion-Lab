@@ -1,0 +1,847 @@
+{
+ "id": "acoustics-chamber-modes",
+ "revision": 6,
+ "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
+ "level": "reduced_order",
+ "capability": "C-40",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/acoustics/chamber-modes"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.species.get_reactant",
+  "rocket_propulsion.injection.injected_state.vapor_state",
+  "rocket_propulsion.injection.injected_state.injected_state",
+  "rocket_propulsion.injection.injected_state.enthalpy_above_storage",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio",
+  "rocket_propulsion.thermochemistry.equilibrium.EquilibriumProblem",
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.warmed_reactant_enthalpy",
+  "rocket_propulsion.acoustics.nozzle_admittance.conical_convergent",
+  "rocket_propulsion.acoustics.gas_profile.stratified_flame",
+  "rocket_propulsion.acoustics.gas_profile.tabulated_flame",
+  "rocket_propulsion.acoustics.chamber_modes.CombustionPlane",
+  "rocket_propulsion.injection.spray.vaporization_planes",
+  "rocket_propulsion.acoustics.gas_profile.GasStation",
+  "rocket_propulsion.acoustics.gas_profile.UnburnedGas",
+  "rocket_propulsion.injection.spray.vaporization_station",
+  "rocket_propulsion.acoustics.chamber_modes.AcousticChamber",
+  "rocket_propulsion.acoustics.absorbers.CavityGas",
+  "rocket_propulsion.acoustics.absorbers.AbsorberRing",
+  "rocket_propulsion.acoustics.absorbers.HelmholtzResonator",
+  "rocket_propulsion.acoustics.absorbers.QuarterWaveTube",
+  "rocket_propulsion.injection.gas_post.gas_post_stream",
+  "rocket_propulsion.injection.gas_post.GasPost",
+  "rocket_propulsion.acoustics.combustion_response.InjectionCoupledResponse",
+  "rocket_propulsion.injection.gas_post.gas_post_modes",
+  "rocket_propulsion.injection.element_dynamics.InjectorPassage",
+  "rocket_propulsion.injection.element_dynamics.matched_pressure_drop",
+  "rocket_propulsion.injection.element_dynamics.passage_modes",
+  "rocket_propulsion.acoustics.combustion_response.SensitiveTimeLag",
+  "rocket_propulsion.acoustics.transfer_function.fit_transfer_function",
+  "rocket_propulsion.acoustics.combustion_response.InjectionStream",
+  "rocket_propulsion.acoustics.combustion_response.CombinedResponse",
+  "rocket_propulsion.acoustics.chamber_modes.follow_mode",
+  "rocket_propulsion.thermochemistry.combustion_instability.transverse_eigenvalue",
+  "rocket_propulsion.acoustics.chamber_modes.chamber_modes",
+  "rocket_propulsion.acoustics.combustion_response.FixedFlameTemperature"
+ ],
+ "equations": [
+  {
+   "statement": "convected wave equation for the velocity potential between combustion planes, J_nu(s_nu,eta r/R) cos(nu theta) in each section",
+   "source": "NASA-SP-194-1972",
+   "locator": null
+  },
+  {
+   "statement": "mass, axial and transverse momentum across a combustion plane with the source w' = w R(s) p'/p_mean",
+   "source": "CANTRELL-HART-1964",
+   "locator": null
+  },
+  {
+   "statement": "potential of the choked nozzle at the nozzle entrance",
+   "source": "NASA-CR-121129-BELL-ZINN-1973",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "absorber slot: one radial velocity over the slot, driven by the mean of -rho (s phi + U dphi/dz) there"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal combustion gas, layered or uniform; stated combustion response"
+ ],
+ "numerical_limits": [
+  "all modes of a window are counted by the argument principle before they are located",
+  "second order in the number of planes of heat release; the error comes from half the planes",
+  "with up to eight absorbers a mode depends on the upper end of the window, which decides how many azimuthal orders are coupled; growth rates moved by up to 12 % with three absorbers"
+ ],
+ "assumptions": {
+  "circular-cylinder-gas-uniform-uniform-over": "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
+  "mean-velocity-rises-steps-combustion-planes": "Mean velocity rises in steps at the combustion planes; accurate to first order in the Mach number",
+  "homentropic-waves-vorticity-entropy-waves-not": "Homentropic waves; vorticity and entropy waves are not followed to the nozzle",
+  "burning-rate-follows-pressure-flame-time": "Burning rate follows the pressure at the flame (time lag) or at the injector face (injection coupling)",
+  "no-droplet-drag-wall-friction-baffles": "No droplet drag, wall friction or baffles"
+ },
+ "range": [
+  {
+   "quantity": "sound_speed_factor",
+   "lower": 0.3,
+   "upper": 1.2,
+   "unit": "1",
+   "basis": "plausible ratio of effective to equilibrium sound speed",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "convergent_half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "combustion_planes",
+   "lower": 1.0,
+   "upper": 80.0,
+   "unit": "1",
+   "basis": "cost of the search; layered gas needs at least 4 planes",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_tangential_order",
+   "lower": 0.0,
+   "upper": 4.0,
+   "unit": "1",
+   "basis": "cost of the search",
+   "enforced": true
+  },
+  {
+   "quantity": "absorber_count",
+   "lower": 1.0,
+   "upper": 2000.0,
+   "unit": "1",
+   "basis": "cost of the search",
+   "enforced": true
+  },
+  {
+   "quantity": "length_over_radius",
+   "lower": 0.05,
+   "upper": 30.0,
+   "unit": "1",
+   "basis": "tested range of the mode search",
+   "enforced": true
+  },
+  {
+   "quantity": "mean_mach_number",
+   "lower": 0.0,
+   "upper": 0.4,
+   "unit": "1",
+   "basis": "terms of order M^2 are not complete",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a root on the edge of the window or a count that does not close",
+   "behaviour": "refused, no incomplete list is returned"
+  },
+  {
+   "condition": "terms of order M^2",
+   "behaviour": "not complete; mean Mach numbers above 0.4 are refused"
+  }
+ ],
+ "units": {
+  "frequency": "Hz",
+  "growth_rate": "1/s",
+  "length": "m",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "absorber_amplitude_fraction",
+   "unit": "1",
+   "meaning": "Oscillation amplitude / pc"
+  },
+  {
+   "name": "absorber_count",
+   "unit": "1",
+   "meaning": "Number of absorbers"
+  },
+  {
+   "name": "absorber_diameter_m",
+   "unit": "m",
+   "meaning": "Aperture diameter"
+  },
+  {
+   "name": "absorber_end_correction_m",
+   "unit": "m",
+   "meaning": "Length added to the orifice of an absorber for the gas that moves with it outside"
+  },
+  {
+   "name": "absorber_loss_coefficient",
+   "unit": "1",
+   "meaning": "Velocity heads lost in the orifice of an absorber"
+  },
+  {
+   "name": "absorber_orifice_length_m",
+   "unit": "m",
+   "meaning": "Orifice length"
+  },
+  {
+   "name": "absorber_position_m",
+   "unit": "m",
+   "meaning": "Slot centre from the face"
+  },
+  {
+   "name": "absorber_prandtl_number",
+   "unit": "1",
+   "meaning": "Prandtl number of the gas in the absorbers"
+  },
+  {
+   "name": "absorber_slot_width_m",
+   "unit": "m",
+   "meaning": "Slot width"
+  },
+  {
+   "name": "absorber_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed of the gas in the absorbers"
+  },
+  {
+   "name": "absorber_tuning_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Tuned to, empty = 1T"
+  },
+  {
+   "name": "absorber_type",
+   "unit": "1",
+   "meaning": "Type"
+  },
+  {
+   "name": "absorber_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity of the gas in the absorbers"
+  },
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylindrical length"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Chamber radius"
+  },
+  {
+   "name": "combustion_distribution",
+   "unit": "1",
+   "meaning": "Combustion"
+  },
+  {
+   "name": "combustion_length_m",
+   "unit": "m",
+   "meaning": "Flame length, empty = half the chamber"
+  },
+  {
+   "name": "combustion_planes",
+   "unit": "1",
+   "meaning": "Number of planes that stand for a spread flame"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Convergent half-angle"
+  },
+  {
+   "name": "derivative_mode",
+   "unit": "1",
+   "meaning": "Name of that mode; the least stable one unless stated"
+  },
+  {
+   "name": "derivatives",
+   "unit": "1",
+   "meaning": "Adds the derivatives of one mode with respect to the numerical inputs"
+  },
+  {
+   "name": "element_count",
+   "unit": "1",
+   "meaning": "Number of liquid passages (response \"injection\")"
+  },
+  {
+   "name": "entrance_curvature_ratio",
+   "unit": "1",
+   "meaning": "Radius of curvature of the arc at the chamber end over r_t; 0 for a sharp corner"
+  },
+  {
+   "name": "flame_temperature",
+   "unit": "1",
+   "meaning": "Temperature of new combustion gas"
+  },
+  {
+   "name": "flow_interaction_index",
+   "unit": "1",
+   "meaning": "Relative change of the heat release per relative change of the post flow"
+  },
+  {
+   "name": "fuel_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Fuel density"
+  },
+  {
+   "name": "fuel_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Fuel sound speed"
+  },
+  {
+   "name": "fuel_state",
+   "unit": "1",
+   "meaning": "Fuel enters as"
+  },
+  {
+   "name": "fuel_temperature_k",
+   "unit": "K",
+   "meaning": "Fuel temperature, empty = usual"
+  },
+  {
+   "name": "gas_profile",
+   "unit": "1",
+   "meaning": "Gas"
+  },
+  {
+   "name": "gas_table",
+   "unit": "1",
+   "meaning": "Rows of position (m), burned fraction, density, sound speed and velocity (gas profile \"table\")"
+  },
+  {
+   "name": "generalized_length_m",
+   "unit": "m",
+   "meaning": "Generalized length Lgen"
+  },
+  {
+   "name": "heat_storage_ratio",
+   "unit": "1",
+   "meaning": "Heat that warms a drop over the heat that evaporates it"
+  },
+  {
+   "name": "injection_axial_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity of the propellant from the face to where it burns; empty: one lag for all planes"
+  },
+  {
+   "name": "injection_time_lag_s",
+   "unit": "s",
+   "meaning": "Time from the injection to the combustion"
+  },
+  {
+   "name": "interaction_index",
+   "unit": "1",
+   "meaning": "Interaction index n (response \"time_lag\")"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant flow, empty = from the throat"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Highest frequency of the search; empty: 1.3 times the highest first transverse mode"
+  },
+  {
+   "name": "maximum_tangential_order",
+   "unit": "1",
+   "meaning": "Tangential orders"
+  },
+  {
+   "name": "oxidizer_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Oxidizer density"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F, empty = usual"
+  },
+  {
+   "name": "oxidizer_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Oxidizer sound speed"
+  },
+  {
+   "name": "oxidizer_state",
+   "unit": "1",
+   "meaning": "Oxidizer enters as"
+  },
+  {
+   "name": "oxidizer_temperature_k",
+   "unit": "K",
+   "meaning": "Oxidizer temperature"
+  },
+  {
+   "name": "passage_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density of the liquid in the passages"
+  },
+  {
+   "name": "passage_diameter_m",
+   "unit": "m",
+   "meaning": "Diameter of a liquid passage"
+  },
+  {
+   "name": "passage_drop_fraction",
+   "unit": "1",
+   "meaning": "Pressure drop at the inlet of a passage over the chamber pressure"
+  },
+  {
+   "name": "passage_end_correction_m",
+   "unit": "m",
+   "meaning": "Length added to a liquid passage at its exit"
+  },
+  {
+   "name": "passage_exit_drop_fraction",
+   "unit": "1",
+   "meaning": "Pressure drop at the exit of a passage over the chamber pressure"
+  },
+  {
+   "name": "passage_flow_share",
+   "unit": "1",
+   "meaning": "Share of the propellant flow that runs through the passages"
+  },
+  {
+   "name": "passage_length_m",
+   "unit": "m",
+   "meaning": "Length of a liquid passage"
+  },
+  {
+   "name": "passage_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed of the liquid in the passages"
+  },
+  {
+   "name": "post_count",
+   "unit": "1",
+   "meaning": "Number of gas posts (response \"gas_post\")"
+  },
+  {
+   "name": "post_diameter_m",
+   "unit": "m",
+   "meaning": "Bore of a gas post"
+  },
+  {
+   "name": "post_inlet",
+   "unit": "1",
+   "meaning": "Upper end of a gas post: choked or plenum"
+  },
+  {
+   "name": "post_inlet_loss",
+   "unit": "1",
+   "meaning": "Velocity heads lost at a plenum inlet"
+  },
+  {
+   "name": "post_length_m",
+   "unit": "m",
+   "meaning": "Length of a gas post"
+  },
+  {
+   "name": "post_propellant",
+   "unit": "1",
+   "meaning": "Propellant that enters through the gas posts: oxidizer or fuel"
+  },
+  {
+   "name": "propellant_enthalpy",
+   "unit": "1",
+   "meaning": "Enthalpy the burned gas starts with"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "response_model",
+   "unit": "1",
+   "meaning": "Burning-rate response"
+  },
+  {
+   "name": "response_pressure",
+   "unit": "1",
+   "meaning": "Where the pressure of the flame table was taken: flame or face"
+  },
+  {
+   "name": "response_table",
+   "unit": "1",
+   "meaning": "Rows of frequency (Hz), gain and phase (deg) of a measured flame"
+  },
+  {
+   "name": "sensitive_time_lag_s",
+   "unit": "s",
+   "meaning": "Sensitive time lag (response \"time_lag\")"
+  },
+  {
+   "name": "sound_speed_factor",
+   "unit": "1",
+   "meaning": "Effective / equilibrium sound speed"
+  },
+  {
+   "name": "table_accepted_error",
+   "unit": "1",
+   "meaning": "Accepted error of the function fitted to the flame table, over its largest gain"
+  },
+  {
+   "name": "table_common_delay_error_s",
+   "unit": "s",
+   "meaning": "Standard uncertainty of the time between the two signals of the flame table"
+  },
+  {
+   "name": "table_common_gain_error",
+   "unit": "1",
+   "meaning": "Relative standard uncertainty of all gains together"
+  },
+  {
+   "name": "table_common_phase_error_deg",
+   "unit": "deg",
+   "meaning": "Standard uncertainty of all phases together"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_curvature_ratio",
+   "unit": "1",
+   "meaning": "Upstream wall radius of curvature at the throat over r_t"
+  },
+  {
+   "name": "vapor_pressure_ratio",
+   "unit": "1",
+   "meaning": "Vapour pressure at the surface of a drop over the chamber pressure"
+  },
+  {
+   "name": "vaporization_half_life_s",
+   "unit": "s",
+   "meaning": "Time in which half of the spray evaporates (response \"vaporization\")"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "chamber/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "chamber/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "chamber/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "chamber/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "chamber/equilibrium_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Equation (2.74)"
+  },
+  {
+   "name": "chamber/oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "chamber/propellant_enthalpy_rise_j_kg",
+   "unit": "J/kg",
+   "meaning": "propellant enthalpy rise"
+  },
+  {
+   "name": "chamber/mean_mach_number",
+   "unit": "1",
+   "meaning": "Mach number at the nozzle"
+  },
+  {
+   "name": "chamber/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "chamber/nozzle_length_m",
+   "unit": "m",
+   "meaning": "R_n and L_n"
+  },
+  {
+   "name": "least_stable/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Mode frequency"
+  },
+  {
+   "name": "least_stable/growth_rate_s",
+   "unit": "1/s",
+   "meaning": "omega/(2 pi) and alpha; positive alpha is unstable"
+  },
+  {
+   "name": "least_stable/frequency_numerical_error_hz",
+   "unit": "Hz",
+   "meaning": "Numerical error of the frequency from half the planes of heat release"
+  },
+  {
+   "name": "least_stable/growth_rate_numerical_error_s",
+   "unit": "1/s",
+   "meaning": "Numerical error of the growth rate from half the planes of heat release"
+  },
+  {
+   "name": "derivatives/inputs/*/growth_rate_s_per_unit",
+   "unit": "1/s per unit of the input",
+   "meaning": "Change of the growth rate, the other inputs held"
+  },
+  {
+   "name": "derivatives/inputs/*/frequency_hz_per_unit",
+   "unit": "Hz per unit of the input",
+   "meaning": "Change of the frequency, the other inputs held"
+  },
+  {
+   "name": "derivatives/nearest_mode_distance",
+   "unit": "1",
+   "meaning": "Distance to the next mode over the angular frequency; null beyond 2 %"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "linearised Euler solutions: difference below 0.2 % at M = 0.1 and proportional to M^2",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_chamber_modes.py"
+  },
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "layered gas with a density that falls to a quarter",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_layered_gas.py"
+  },
+  {
+   "output": "modes",
+   "kind": "conservation",
+   "statement": "no mode grows without a response in 1400 random chambers; energy budgets close",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_chamber_modes.py"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "experiment",
+   "statement": "cylinder of cold air with a ring of 42 tubes, two unknown inputs fitted: 1T and 2T within about 1 %, 1R- 2 % high (at most 4 %)",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cold_absorber/REPORT.md"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "experiment",
+   "statement": "five firings of the BKD: 1T 4 % below to 8 % above for hydrogen, 0 to 29 % above for natural gas, for flames of 0.3 to 0.7 chamber lengths; within 3 % after the length was set by another firing; ratios of the higher tangential modes 2 to 6 % low",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/bkd/REPORT.md"
+  },
+  {
+   "output": "growth_rate_1_s",
+   "kind": "experiment",
+   "statement": "BKD: one of two contradictory decay rates inside the range over the length of the flame, the other seven times smaller or more. CVRC, three parameters fitted to ten choices of post lengths: growth at 139.7 and 165.1 mm within 20 1/s of the range of two tests, no choice right at both 95.3 and 101.6 mm",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cvrc/REPORT.md"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "exact_solution",
+   "statement": "trapped transverse mode of a chosen gas profile: second order in the number of planes, 0.012 % with 40",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "growth_rate_s",
+   "kind": "synthetic_truth",
+   "statement": "stated errors of flame tables hold about 67 and 95 % of the true growth rates within one and two standard errors, with common errors of gain, phase and delay",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/flame_table_coverage.json"
+  },
+  {
+   "output": "derivatives/inputs",
+   "kind": "identity",
+   "statement": "derivatives with respect to twelve inputs of random chambers equal differences of complete solutions within 1e-6",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_sensitivity.py"
+  },
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "50 random chambers with layered gas, absorbers and answering flames against a separate program for the complete linearised Euler equations: the same number of modes; at Mach numbers of 0.03 to 0.06 frequencies within 0.08 % and growth rates within 1.3 % of the damping of the mode, one chamber excepted",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/euler_modes/REPORT.md"
+  },
+  {
+   "output": "growth_rate_s",
+   "kind": "independent_code",
+   "statement": "the exception: with unburned gas 7.6 times as dense as the burned gas the growth rate of a mode is 14 % off at a Mach number of 0.16 and 3 % at 0.04",
+   "outcome": "outside_declared_limit",
+   "artifact": "verification/euler_modes/REPORT.md"
+  },
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "lists of 200 random chambers with layered gas and of five firings proven complete in ball arithmetic; none contradicted, none undecided",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/certified_modes.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-121129-BELL-ZINN-1973",
+   "role": "equations"
+  },
+  {
+   "key": "CANTRELL-HART-1964",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "roots of the dispersion function; every mode carries the error of its planes of heat release",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "frequency_hz": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "least stable mode; change from half the planes of heat release",
+    "form": "difference",
+    "from": "least_stable/frequency_numerical_error_hz"
+   },
+   "model": {
+    "status": "quantified",
+    "basis": "computed over measured frequency of the first tangential mode minus one, five firings of one combustor, flames of 0.3 to 0.7 chamber lengths",
+    "form": "interval",
+    "lower": -0.044,
+    "upper": 0.293,
+    "relative": true
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the frequency of the least stable mode with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.000271,
+    "upper": 0.000461,
+    "relative": true
+   }
+  },
+  "growth_rate_s": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "least stable mode; change from half the planes of heat release",
+    "form": "difference",
+    "from": "least_stable/growth_rate_numerical_error_s"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the measured decay rates contradict each other"
+   },
+   "measurement": {
+    "status": "unknown",
+    "basis": "with a flame table every mode carries the error from its scatter and from the common errors that the request states; otherwise no measurement enters"
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the growth rate with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": -9.68e-05,
+    "upper": 5.95e-05,
+    "unit": "of the angular frequency"
+   }
+  }
+ },
+ "depends_on": [
+  "acoustics-nozzle-admittance",
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 3,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 1.2"
+  },
+  {
+   "revision": 4,
+   "release": "0.11.0",
+   "change": "burned and unburned gas start from one enthalpy"
+  },
+  {
+   "revision": 5,
+   "release": "0.11.0",
+   "change": "Two errors found by an independent solver of the linearised Euler equations: in layered gas the volume source at a combustion plane held the change of compressibility once too often (growth rates up to 17 % of the damping off where the gases differ in rho c^2), and at an absorber slot in a flow the part U dphi/dz of the pressure was not averaged over the slot and missing in its near field (up to 31 %)."
+  },
+  {
+   "revision": 6,
+   "release": "0.11.0",
+   "change": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same."
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "r4_mode_searches",
+ "title": "How often do common searches miss modes of acoustic networks?",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "question": "How often does a search in ordinary arithmetic miss a mode, and what does a proof of completeness cost?",
+ "hypothesis": "On networks with long delays and with absorbers near exceptional points, a widely used contour-integral method with its default settings misses at least 1 % of the modes.",
+ "decision": "Counted are the proven modes of the families 'long delays' and 'absorbers' together. Supported if the lower end of the 95 % interval of the missed share is at least 1 %, refuted if the upper end is below 1 %, open otherwise. The interval comes from 2000 draws of whole problems with replacement, because the modes of one problem are not independent.",
+ "problems": {
+  "families": ["long delays", "absorbers", "two cans"],
+  "count": 300,
+  "rule": "Problem k of a family is drawn from a random source that is seeded with the family and k. None is left out. A problem without a proof is reported and not counted.",
+  "proof": "winding number of the characteristic function in ball arithmetic with 160 bits, and a square around each zero from the interval form of Newton's method; repeated with 320 bits"
+ },
+ "methods": [
+  {"name": "contour integral, defaults", "settings": "five columns, 16 points per edge", "decides": true},
+  {"name": "contour integral, tutorials", "settings": "ten columns, 64 points per edge"},
+  {"name": "contour integral, known count", "settings": "as many columns as there are modes in the window, 16 points per edge"},
+  {"name": "start grid", "settings": "50 x 50 starting points over the window, duplicates removed in cells of 10 1/s and 10 rad/s, then below 1 1/s"},
+  {"name": "counted search", "settings": "defaults of the library, 20000 evaluations"}
+ ],
+ "missed": "Values of a method and proven modes are paired one to one with the smallest sum of distances. A mode is found if its partner lies within 0.1 % of its magnitude. A value without a mode is spurious. A method that refuses to answer has missed nothing and is counted as refused.",
+ "reported": [
+  "missed modes per method and family, with the 95 % interval",
+  "the same for modes whose nearest neighbour is farther than 1 % of their magnitude, so that close pairs do not hide other failures",
+  "problems in which the missed mode is the one that grows fastest",
+  "spurious values and refusals",
+  "time of the proof over the time of the counted search"
+ ],
+ "stop": "If no method fails in any family, only the set of problems is published.",
+ "known_before": [
+  "The settings of the two programs were read from their sources before the problems were drawn. Five columns cannot return more than five modes, and a window of the first and third family can hold more. The outcome for these windows was therefore known.",
+  "Six problems of each family had been proven to test the program. No method had been run.",
+  "An earlier check of the library on 4500 synthetic functions had found no failure of the counted search."
+ ]
+}

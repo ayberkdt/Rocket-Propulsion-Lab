@@ -1,0 +1,271 @@
+{
+ "id": "injection-plain-orifice",
+ "revision": 1,
+ "title": "plain orifice with cavitation and hydraulic flip",
+ "level": "correlation",
+ "capability": "C-32",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/plain-orifice"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.orifice_regimes.PlainOrifice",
+  "rocket_propulsion.injection.orifice_regimes.OrificeLiquid",
+  "rocket_propulsion.injection.orifice_regimes.plain_orifice_flow"
+ ],
+ "equations": [
+  {
+   "statement": "mdot = Cd A sqrt(2 rho dp); attached 1/Cd = 1/(0.827 - 0.0085 L/d) + 20 (1 + 2.25 L/d)/Re_h",
+   "source": "FLUENT-PLAIN-ORIFICE",
+   "locator": null
+  },
+  {
+   "statement": "cavitating Cd = Cc sqrt(K) with K = (p1 - pv)/(p1 - p2)",
+   "source": "NURICK-1976",
+   "locator": null
+  },
+  {
+   "statement": "flipped Cd = 0.611 below K_f",
+   "source": "FLUENT-PLAIN-ORIFICE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated pressures before and behind the hole; no cross flow in the manifold"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant density, viscosity and vapour pressure"
+ ],
+ "numerical_limits": [
+  "the smaller of the two discharge coefficients is used at inception, so that the flow is continuous"
+ ],
+ "assumptions": {
+  "steady-flow-one-liquid-no-cross": "Steady flow of one liquid, no cross-flow in the manifold",
+  "attached-discharge-coefficient-sharp-edged-hole": "Attached discharge coefficient of a sharp-edged hole",
+  "regime-decided-cavitation-number-alone-flow": "Regime decided by the cavitation number alone; flow history is not represented"
+ },
+ "range": [
+  {
+   "quantity": "length_over_diameter",
+   "lower": 2.0,
+   "upper": 10.0,
+   "unit": "1",
+   "basis": "LICHTAROWICZ-1965",
+   "enforced": false
+  },
+  {
+   "quantity": "inlet_radius_over_diameter",
+   "lower": 0.0,
+   "upper": 0.147,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "the contraction formula exceeds 1 above it",
+   "enforced": true
+  },
+  {
+   "quantity": "diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "viscosity_pa_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa*s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "vapor_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "flip depends on history and vibration",
+   "behaviour": "K_f marks where it is expected"
+  }
+ ],
+ "units": {
+  "pressure": "Pa",
+  "mass_flow": "kg/s",
+  "velocity": "m/s",
+  "length": "m"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "diameter_m",
+   "unit": "m",
+   "meaning": "Hole diameter"
+  },
+  {
+   "name": "inlet_radius_m",
+   "unit": "m",
+   "meaning": "Inlet edge radius"
+  },
+  {
+   "name": "length_m",
+   "unit": "m",
+   "meaning": "Hole length"
+  },
+  {
+   "name": "upstream_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Manifold pressure"
+  },
+  {
+   "name": "vapor_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Vapor pressure"
+  },
+  {
+   "name": "viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "flow/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "flow/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "flow/jet_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Jet velocity"
+  },
+  {
+   "name": "flow/jet_diameter_m",
+   "unit": "m",
+   "meaning": "Jet diameter"
+  },
+  {
+   "name": "flow/reynolds_number",
+   "unit": "1",
+   "meaning": "With jet diameter and velocity and the liquid properties"
+  },
+  {
+   "name": "flow/cavitation_number",
+   "unit": "1",
+   "meaning": "Cavitation number K"
+  },
+  {
+   "name": "flow/inception_number",
+   "unit": "1",
+   "meaning": "Inception Ki"
+  },
+  {
+   "name": "flow/flip_number",
+   "unit": "1",
+   "meaning": "Flip Kf"
+  },
+  {
+   "name": "flow/chamber_pressure_sensitivity",
+   "unit": "1",
+   "meaning": "Response to chamber pressure"
+  },
+  {
+   "name": "contraction_coefficient",
+   "unit": "1",
+   "meaning": "contraction coefficient"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "discharge_coefficient",
+   "kind": "exact_solution",
+   "statement": "relations as printed and limits between the regimes",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_orifice_regimes.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "FLUENT-PLAIN-ORIFICE",
+   "role": "equations"
+  },
+  {
+   "key": "NURICK-1976",
+   "role": "equations"
+  },
+  {
+   "key": "LICHTAROWICZ-1965",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "fixed point for the Reynolds number",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "discharge_coefficient": {
+   "model": {
+    "status": "unknown",
+    "basis": "the measurements behind the fit were read in secondary sources only"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

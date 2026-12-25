@@ -1,0 +1,543 @@
+{
+ "id": "acoustics-neutral-curve",
+ "revision": 8,
+ "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
+ "level": "reduced_order",
+ "capability": "C-41",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/acoustics/neutral-curve"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.species.get_reactant",
+  "rocket_propulsion.injection.injected_state.vapor_state",
+  "rocket_propulsion.injection.injected_state.injected_state",
+  "rocket_propulsion.injection.injected_state.enthalpy_above_storage",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio",
+  "rocket_propulsion.thermochemistry.equilibrium.EquilibriumProblem",
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.warmed_reactant_enthalpy",
+  "rocket_propulsion.acoustics.nozzle_admittance.conical_convergent",
+  "rocket_propulsion.acoustics.gas_profile.stratified_flame",
+  "rocket_propulsion.acoustics.gas_profile.tabulated_flame",
+  "rocket_propulsion.acoustics.chamber_modes.CombustionPlane",
+  "rocket_propulsion.injection.spray.vaporization_planes",
+  "rocket_propulsion.acoustics.gas_profile.GasStation",
+  "rocket_propulsion.acoustics.gas_profile.UnburnedGas",
+  "rocket_propulsion.injection.spray.vaporization_station",
+  "rocket_propulsion.acoustics.chamber_modes.AcousticChamber",
+  "rocket_propulsion.acoustics.absorbers.CavityGas",
+  "rocket_propulsion.acoustics.absorbers.AbsorberRing",
+  "rocket_propulsion.acoustics.absorbers.HelmholtzResonator",
+  "rocket_propulsion.acoustics.absorbers.QuarterWaveTube",
+  "rocket_propulsion.acoustics.chamber_modes.chamber_modes",
+  "rocket_propulsion.acoustics.chamber_modes.neutral_curve"
+ ],
+ "equations": [
+  {
+   "statement": "interaction index and time lag for which a mode of the chamber model neither grows nor decays",
+   "source": "NASA-SP-194-1972",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "as for the chamber modes",
+  "absorber slot: one radial velocity over the slot, driven by the mean of -rho (s phi + U dphi/dz) there"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "as for the chamber modes; the response is n (1 - exp(-s tau))"
+ ],
+ "numerical_limits": [
+  "secant method, and a count of all roots where it fails",
+  "the smallest index is sought between the points of the curve"
+ ],
+ "assumptions": {
+  "circular-cylinder-gas-uniform-uniform-over": "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
+  "mean-velocity-rises-steps-combustion-planes": "Mean velocity rises in steps at the combustion planes; accurate to first order in the Mach number",
+  "homentropic-waves-vorticity-entropy-waves-not": "Homentropic waves; vorticity and entropy waves are not followed to the nozzle",
+  "burning-rate-follows-pressure-flame-time": "Burning rate follows the pressure at the flame (time lag) or at the injector face (injection coupling)",
+  "no-droplet-drag-wall-friction-baffles": "No droplet drag, wall friction or baffles"
+ },
+ "range": [
+  {
+   "quantity": "sound_speed_factor",
+   "lower": 0.3,
+   "upper": 1.2,
+   "unit": "1",
+   "basis": "plausible ratio of effective to equilibrium sound speed",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "convergent_half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "combustion_planes",
+   "lower": 1.0,
+   "upper": 80.0,
+   "unit": "1",
+   "basis": "cost of the search; layered gas needs at least 4 planes",
+   "enforced": true
+  },
+  {
+   "quantity": "tangential_order",
+   "lower": 0.0,
+   "upper": 4.0,
+   "unit": "1",
+   "basis": "cost of the search",
+   "enforced": true
+  },
+  {
+   "quantity": "points",
+   "lower": 5.0,
+   "upper": 201.0,
+   "unit": "1",
+   "basis": "cost of the search",
+   "enforced": true
+  },
+  {
+   "quantity": "length_over_radius",
+   "lower": 0.05,
+   "upper": 30.0,
+   "unit": "1",
+   "basis": "tested range of the mode search",
+   "enforced": true
+  },
+  {
+   "quantity": "mean_mach_number",
+   "lower": 0.0,
+   "upper": 0.4,
+   "unit": "1",
+   "basis": "terms of order M^2 are not complete",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no neutral point in the window",
+   "behaviour": "refused with the window"
+  }
+ ],
+ "units": {
+  "frequency": "Hz",
+  "growth_rate": "1/s",
+  "length": "m",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "absorber_amplitude_fraction",
+   "unit": "1",
+   "meaning": "Oscillation amplitude / pc"
+  },
+  {
+   "name": "absorber_count",
+   "unit": "1",
+   "meaning": "Number of absorbers"
+  },
+  {
+   "name": "absorber_diameter_m",
+   "unit": "m",
+   "meaning": "Aperture diameter"
+  },
+  {
+   "name": "absorber_end_correction_m",
+   "unit": "m",
+   "meaning": "Length added to the orifice of an absorber for the gas that moves with it outside"
+  },
+  {
+   "name": "absorber_loss_coefficient",
+   "unit": "1",
+   "meaning": "Velocity heads lost in the orifice of an absorber"
+  },
+  {
+   "name": "absorber_orifice_length_m",
+   "unit": "m",
+   "meaning": "Orifice length"
+  },
+  {
+   "name": "absorber_position_m",
+   "unit": "m",
+   "meaning": "Slot centre from the face"
+  },
+  {
+   "name": "absorber_prandtl_number",
+   "unit": "1",
+   "meaning": "Prandtl number of the gas in the absorbers"
+  },
+  {
+   "name": "absorber_slot_width_m",
+   "unit": "m",
+   "meaning": "Slot width"
+  },
+  {
+   "name": "absorber_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed of the gas in the absorbers"
+  },
+  {
+   "name": "absorber_tuning_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Tuned to, empty = 1T"
+  },
+  {
+   "name": "absorber_type",
+   "unit": "1",
+   "meaning": "Type"
+  },
+  {
+   "name": "absorber_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity of the gas in the absorbers"
+  },
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylindrical length"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Chamber radius"
+  },
+  {
+   "name": "combustion_distribution",
+   "unit": "1",
+   "meaning": "Combustion"
+  },
+  {
+   "name": "combustion_length_m",
+   "unit": "m",
+   "meaning": "Flame length, empty = half the chamber"
+  },
+  {
+   "name": "combustion_planes",
+   "unit": "1",
+   "meaning": "Number of planes that stand for a spread flame"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Convergent half-angle"
+  },
+  {
+   "name": "derivatives",
+   "unit": "1",
+   "meaning": "Adds the derivatives of the smallest interaction index"
+  },
+  {
+   "name": "entrance_curvature_ratio",
+   "unit": "1",
+   "meaning": "Radius of curvature of the arc at the chamber end over r_t; 0 for a sharp corner"
+  },
+  {
+   "name": "fuel_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Fuel density"
+  },
+  {
+   "name": "fuel_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Fuel sound speed"
+  },
+  {
+   "name": "fuel_state",
+   "unit": "1",
+   "meaning": "Fuel enters as"
+  },
+  {
+   "name": "fuel_temperature_k",
+   "unit": "K",
+   "meaning": "Fuel temperature, empty = usual"
+  },
+  {
+   "name": "gas_profile",
+   "unit": "1",
+   "meaning": "Gas"
+  },
+  {
+   "name": "generalized_length_m",
+   "unit": "m",
+   "meaning": "Generalized length Lgen"
+  },
+  {
+   "name": "oxidizer_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Oxidizer density"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F, empty = usual"
+  },
+  {
+   "name": "oxidizer_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Oxidizer sound speed"
+  },
+  {
+   "name": "oxidizer_state",
+   "unit": "1",
+   "meaning": "Oxidizer enters as"
+  },
+  {
+   "name": "oxidizer_temperature_k",
+   "unit": "K",
+   "meaning": "Oxidizer temperature"
+  },
+  {
+   "name": "points",
+   "unit": "1",
+   "meaning": "Maximum response evaluations, 1000 to 1000000 (default 40000)"
+  },
+  {
+   "name": "propellant_enthalpy",
+   "unit": "1",
+   "meaning": "Enthalpy the burned gas starts with"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "relative_span",
+   "unit": "1",
+   "meaning": "Half-width of the frequency range over the mode frequency, up to 0.3"
+  },
+  {
+   "name": "sound_speed_factor",
+   "unit": "1",
+   "meaning": "Effective / equilibrium sound speed"
+  },
+  {
+   "name": "tangential_order",
+   "unit": "1",
+   "meaning": "nu >= 0, the number of nodal diameters"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_curvature_ratio",
+   "unit": "1",
+   "meaning": "Upstream wall radius of curvature at the throat over r_t"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "chamber/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "chamber/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "chamber/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "chamber/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "chamber/equilibrium_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Equation (2.74)"
+  },
+  {
+   "name": "chamber/oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "chamber/propellant_enthalpy_rise_j_kg",
+   "unit": "J/kg",
+   "meaning": "propellant enthalpy rise"
+  },
+  {
+   "name": "chamber/mean_mach_number",
+   "unit": "1",
+   "meaning": "Mach number at the nozzle"
+  },
+  {
+   "name": "curves/*/minimum_interaction_index",
+   "unit": "1",
+   "meaning": "Smallest interaction index that sustains the mode"
+  },
+  {
+   "name": "curves/*/minimum_interaction_index_numerical_error",
+   "unit": "1",
+   "meaning": "Its numerical error from half the planes of heat release"
+  },
+  {
+   "name": "curves/*/critical_time_lag_s",
+   "unit": "s",
+   "meaning": "Time lag that belongs to it"
+  },
+  {
+   "name": "curves/*/critical_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Frequency at the smallest interaction index"
+  },
+  {
+   "name": "curves/*/derivatives/*/interaction_index_per_unit",
+   "unit": "1 per unit of the input",
+   "meaning": "Change of the smallest interaction index, the other inputs held"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "minimum_interaction_index",
+   "kind": "exact_solution",
+   "statement": "(gamma + 1)/(4 gamma) for vanishing Mach number",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_chamber_modes.py"
+  },
+  {
+   "output": "minimum_interaction_index",
+   "kind": "independent_code",
+   "statement": "all roots counted in 220 random chambers: never more than 1.1 % above the smallest index",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_contour_roots.py"
+  },
+  {
+   "output": "minimum_interaction_index",
+   "kind": "independent_code",
+   "statement": "ball arithmetic proves the smallest index of 768 of 777 curves in 200 random chambers and of 13 of 15 curves in five firings; in the other 11 the next mode needs less at the end of the range of the curve",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/certified_modes.json"
+  },
+  {
+   "output": "minimum_interaction_index",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "curves/*/derivatives",
+   "kind": "identity",
+   "statement": "derivatives of the smallest index in random chambers equal differences of the lowest points within 2e-6",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_sensitivity.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-121129-BELL-ZINN-1973",
+   "role": "source of the method"
+  },
+  {
+   "key": "CANTRELL-HART-1964",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "first curve; 1.25 times the change from half the planes of heat release",
+    "form": "difference",
+    "from": "curves/0/minimum_interaction_index_numerical_error"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "compared with firings through the chamber modes only"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "acoustics-chamber-modes"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 3,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 1.2"
+  },
+  {
+   "revision": 4,
+   "release": "0.11.0",
+   "change": "a complete search takes over where the secant method failed; one enthalpy for burned and unburned gas"
+  },
+  {
+   "revision": 5,
+   "release": "0.11.0",
+   "change": "The smallest interaction index is sought between the points of the curve and no longer among them; it falls by up to about 0.3 % and does not depend on the number of points."
+  },
+  {
+   "revision": 6,
+   "release": "0.11.0",
+   "change": "The corrections of acoustics-chamber-modes in layered gas and at absorber slots in a flow. The stated numerical error is 1.25 times as wide."
+  },
+  {
+   "revision": 7,
+   "release": "0.11.0",
+   "change": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same."
+  },
+  {
+   "revision": 8,
+   "release": "0.11.0",
+   "change": "The other solutions of the equations are looked at too. A mode that needs an interaction index above two, because it is strongly damped or has a pressure node in the flame, can be sustained by another solution with less, by 10 to 50 % in three of 777 random cases; the curve is now that of the solution that needs least."
+  }
+ ]
+}

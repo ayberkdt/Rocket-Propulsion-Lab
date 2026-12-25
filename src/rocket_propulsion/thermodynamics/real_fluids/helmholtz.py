@@ -52,9 +52,10 @@ References
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from math import exp, isfinite, log, log1p
-from typing import Literal, Protocol
+from math import exp, fsum, isfinite, log, log1p, nan
+from typing import Literal, NamedTuple, Protocol
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -63,6 +64,8 @@ from rocket_propulsion.core.validation import real
 Phase = Literal["liquid", "vapor", "supercritical"]
 TermKind = Literal["power", "exponential", "gaussian"]
 ResidualDerivatives = tuple[float, float, float, float, float, float]
+#: From ``delta`` to ``(alphar_delta, alphar_delta_delta)`` at one ``tau``.
+AlongDensity = Callable[[float], tuple[float, float]]
 
 _TERM_KINDS = ("power", "exponential", "gaussian")
 _DENSITY_REL_TOL = 1e-14
@@ -151,6 +154,27 @@ class ResidualTerm:
             raise InputError("Gaussian terms need non-negative eta and beta.", field="eta")
 
 
+class _Plan(NamedTuple):
+    """Terms arranged for many densities at one temperature: every power that several of them share stands once."""
+
+    exponents_t: tuple[float, ...]
+    exponents_d: tuple[float, ...]
+    inner: tuple[tuple[float, float], ...]  #: pairs ``(l, c)`` of the exponentials
+    order: tuple[int, ...]  #: of the power of ``tau`` of each term
+    bells: tuple[tuple[int, float, float], ...]  #: Gaussian terms: place, ``beta`` and ``gamma``
+    rows: tuple[tuple[str, float, float, float, float, int, int], ...]  #: the part of each term that depends on the density
+
+    @classmethod
+    def of(cls, terms: tuple[ResidualTerm, ...]) -> _Plan:
+        exponents_t, exponents_d = (tuple(dict.fromkeys(values)) for values in ((term.t for term in terms), (term.d for term in terms)))
+        inner = tuple(dict.fromkeys((term.l, term.c) for term in terms if term.kind == "exponential"))
+        return cls(
+            exponents_t, exponents_d, inner, tuple(exponents_t.index(term.t) for term in terms),
+            tuple((k, term.beta, term.gamma) for k, term in enumerate(terms) if term.kind == "gaussian"),
+            tuple((term.kind, term.n, term.d, term.eta, term.epsilon, exponents_d.index(term.d),
+                   inner.index((term.l, term.c)) if term.kind == "exponential" else 0) for term in terms))
+
+
 @dataclass(frozen=True, slots=True)
 class ResidualHelmholtz:
     """Residual reduced Helmholtz energy as a sum of :class:`ResidualTerm`.
@@ -178,6 +202,7 @@ class ResidualHelmholtz:
     _packed: tuple[tuple[float, ...], ...] = field(
         default=(), init=False, repr=False, compare=False
     )
+    _plan: _Plan = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         terms = tuple(self.terms)
@@ -192,6 +217,61 @@ class ResidualHelmholtz:
             for term in terms
         )
         object.__setattr__(self, "_packed", packed)
+        object.__setattr__(self, "_plan", _Plan.of(terms))
+
+    def along_density(self, tau: float) -> AlongDensity:
+        """Return the two derivatives with respect to the density as a function of ``delta`` alone.
+
+        A search for a density asks for many of them at one temperature. What depends on the temperature, and the
+        powers that several terms share, are calculated once. The operations on the numbers are those of
+        :meth:`derivatives` in the same order, so the results have the same bits.
+
+        Parameters
+        ----------
+        tau : float
+            Inverse reduced temperature, positive.
+
+        Returns
+        -------
+        callable
+            From ``delta`` to ``(alphar_delta, alphar_delta_delta)``.
+        """
+        exponents_t, exponents_d, inner, order, bells, rows = self._plan
+        log_t = log(tau)
+        powers_t = [exp(t * log_t) for t in exponents_t]
+        weights = [powers_t[k] for k in order]
+        for k, beta, gamma in bells:
+            y = tau - gamma
+            weights[k] *= exp(-beta * y * y)
+
+        def at(delta: float) -> tuple[float, float]:
+            inv_d = 1.0 / delta
+            log_d = log(delta)
+            powers = [exp(d * log_d) for d in exponents_d]
+            parts = []
+            for el, c in inner:
+                e = c * exp(el * log_d)
+                parts.append((exp(-e), el * e * inv_d, el * (el - 1.0) * e * inv_d * inv_d))
+            ar_d = ar_dd = 0.0
+            for (kind, n, d, eta, eps, power, part), g in zip(rows, weights):
+                f = powers[power]
+                fa = d * inv_d
+                fb = -d * inv_d * inv_d
+                if kind == "exponential":
+                    decay, first, second = parts[part]
+                    f *= decay
+                    fa -= first
+                    fb -= second
+                elif kind == "gaussian":
+                    x = delta - eps
+                    f *= exp(-eta * x * x)
+                    fa -= 2.0 * eta * x
+                    fb -= 2.0 * eta
+                ar_d += n * (f * fa) * g
+                ar_dd += n * f * (fa * fa + fb) * g
+            return ar_d, ar_dd
+
+        return at
 
     def derivatives(self, tau: float, delta: float) -> ResidualDerivatives:
         """Return ``alphar`` and its derivatives at ``(tau, delta)``.
@@ -274,6 +354,9 @@ class ResidualModel(Protocol):
 
     def derivatives(self, tau: float, delta: float) -> ResidualDerivatives:
         """Return ``alphar`` and its five first and second derivatives."""
+
+    def along_density(self, tau: float) -> AlongDensity:
+        """Return the second and third of them as a function of ``delta``, with the same bits."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -429,7 +512,7 @@ class VaporPressureAncillary:
         """
 
         theta = 1.0 - temperature_k / self.t_c_k
-        total = sum(n * theta ** k for n, k in self.terms)
+        total = fsum(n * theta ** k for n, k in self.terms)
         return self.p_c_pa * exp(self.t_c_k / temperature_k * total)
 
 
@@ -489,7 +572,7 @@ class LiquidDensityAncillary:
         """
 
         theta = 1.0 - temperature_k / self.t_c_k
-        total = sum(n * theta ** k for n, k in self.terms)
+        total = fsum(n * theta ** k for n, k in self.terms)
         ratio = 1.0 + total if self.form == "linear" else exp(total)
         return self.rho_c_mol_m3 * ratio
 
@@ -705,8 +788,9 @@ class RealFluid:
 
     Notes
     -----
-    Saturation solutions are cached per temperature on the instance. The
-    calculator is otherwise stateless.
+    Saturation solutions are cached per temperature on the instance, and so is
+    what the equation of state needs of the last temperature. Neither changes a
+    number.
 
     References
     ----------
@@ -715,13 +799,14 @@ class RealFluid:
            https://srd.nist.gov/jpcrdreprint/1.1349047.pdf
     """
 
-    __slots__ = ("_sat_cache", "model")
+    __slots__ = ("_isotherm", "_sat_cache", "model")
 
     def __init__(self, model: FluidModel) -> None:
         if not isinstance(model, FluidModel):
             raise InputError("model must be a FluidModel.", field="model")
         self.model = model
         self._sat_cache: dict[float, tuple[float, float, float | None, int, float, float]] = {}
+        self._isotherm: tuple[float, AlongDensity] = (nan, model.residual.along_density(1.0))
 
     # ------------------------------------------------------------------ validation
     def _temperature(self, value: object, *, saturation: bool = False) -> float:
@@ -756,8 +841,11 @@ class RealFluid:
 
     def _p_of_delta(self, temperature: float, delta: float) -> tuple[float, float]:
         m = self.model
-        tau = m.t_reduce_k / temperature
-        _ar, ar_d, ar_dd, *_ = m.residual.derivatives(tau, delta)
+        # The searches ask for one temperature after another; what belongs to the last one is kept. It changes no number.
+        last = self._isotherm
+        if last[0] != temperature:
+            last = self._isotherm = (temperature, m.residual.along_density(m.t_reduce_k / temperature))
+        ar_d, ar_dd = last[1](delta)
         rt_rho = m.gas_constant_j_mol_k * temperature * m.rho_reduce_mol_m3
         p = rt_rho * delta * (1.0 + delta * ar_d)
         dp = rt_rho * (1.0 + 2.0 * delta * ar_d + delta * delta * ar_dd)
@@ -1284,6 +1372,86 @@ class RealFluid:
         delta = _positive(density_kg_m3, "density_kg_m3") / m.molar_mass_kg_mol
         return self._p_of_delta(_positive(temperature_k, "temperature_k"),
                                 delta / m.rho_reduce_mol_m3)[0]
+
+
+class StatePath:
+    """States along a path: each density is solved from the one before.
+
+    A calculation that marches through neighbouring states above the critical pressure needs neither the saturation
+    curve nor the search for a bracket at every step. Newton's method starts from the last density, and the root counts
+    only if it is known to be the stable one. At and above the critical temperature the pressure rises with the density all
+    the way, so there is one root. Below it, every other root lies between the saturated densities; a root above the
+    saturated liquid density of this or of a lower temperature is therefore the liquid. Everything else goes to
+    :meth:`RealFluid.state_tp`, with which the results agree to the tolerance of the density, 1e-14.
+
+    The last density belongs to this object. Create one for each calculation: its answers then depend on the inputs of
+    that calculation and not on what ran before.
+
+    Parameters
+    ----------
+    fluid : RealFluid
+        Calculator whose states are wanted.
+    """
+
+    __slots__ = ("_delta", "_liquid", "fluid", "model")
+
+    def __init__(self, fluid: RealFluid) -> None:
+        if not isinstance(fluid, RealFluid):
+            raise InputError("fluid must be a RealFluid.", field="fluid")
+        self.fluid = fluid
+        self.model = fluid.model
+        self._delta: float | None = None
+        self._liquid: tuple[float, float] | None = None  # temperature and saturated liquid density there
+
+    def state_tp(self, temperature_k: float, pressure_pa: float) -> FluidState:
+        """Return the stable single-phase state at ``(T, p)``; see :meth:`RealFluid.state_tp`.
+
+        Parameters
+        ----------
+        temperature_k, pressure_pa : float
+            State inside the validity range.
+
+        Returns
+        -------
+        FluidState
+            Liquid, vapor or supercritical state.
+        """
+        fluid, m = self.fluid, self.model
+        temperature = fluid._temperature(temperature_k)
+        pressure = fluid._pressure_value(pressure_pa)
+        delta = self._near(temperature, pressure) if pressure > m.p_crit_pa else None
+        if delta is not None:
+            self._delta = delta
+            return fluid._build(temperature, delta, "liquid" if temperature < m.t_crit_k else "supercritical")
+        state = fluid.state_tp(temperature, pressure)
+        self._delta = state.molar_density_mol_m3 / m.rho_reduce_mol_m3
+        if temperature < m.t_crit_k:
+            self._liquid = temperature, fluid._saturation_deltas(temperature)[0]
+        return state
+
+    def _near(self, temperature: float, pressure: float) -> float | None:
+        """Root next to the last density, or None if it is not found or not certain."""
+        x = self._delta
+        if x is None:
+            return None
+        lowest = 0.0
+        if temperature < self.model.t_crit_k:
+            if self._liquid is None or temperature < self._liquid[0]:
+                return None
+            lowest = self._liquid[1]
+        for _ in range(12):
+            p, dp = self.fluid._p_of_delta(temperature, x)
+            if not (dp > 0.0 and isfinite(dp)):
+                return None
+            step = (p - pressure) / dp
+            if abs(step) > 0.5 * x:
+                return None
+            if abs(p - pressure) <= 1e-15 * pressure:
+                return x if x >= lowest else None
+            x -= step
+            if abs(step) <= _DENSITY_REL_TOL * x:
+                return x if x >= lowest else None
+        return None
 
 
 def with_reference_state(ideal: IdealHelmholtz, *, gas_constant_j_mol_k: float,

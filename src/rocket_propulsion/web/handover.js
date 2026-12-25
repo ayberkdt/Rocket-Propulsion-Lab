@@ -5,147 +5,60 @@
  * does not know (the surface tension of a propellant, say) empties its field, so that nothing of
  * another fluid stays behind unseen.
  *
- * This file does not calculate. Every value is an input or a result of the source, half of one, the
- * smaller of two, or their sum or ratio. Shared functions come from app.js. */
+ * chain.js says what is handed on; it is written from rocket_propulsion/api/chain.py, which runs the same
+ * chain in Python. This file does not calculate. Every value is an input or a result of the source, half of
+ * one, the smaller of two, or their sum or ratio. Shared functions come from app.js. */
 
 (() => {
-  // Calculators of the chain, each after all that can fill it.
-  const NAMES = {
-    "thrust-chamber-form": "Thrust chamber", "injector-holes-form": "Hole sizing", "plain-orifice-form": "Orifice regimes",
-    "impinging-jets-form": "Impinging jets", "injector-passage-form": "Passage acoustics", "gas-post-form": "Gas posts",
-    "propellant-vaporization-form": "Vaporization", "chamber-modes-form": "Chamber acoustics",
-    "combustion-stability-form": "Chugging", "geometry-form": "Nozzle contour", "limit-cycle-form": "Limit cycle",
-  };
+  // Calculators of the chain, each after all that can fill it, and the steps between them.
+  const { calculators, steps: STEPS } = CHAIN;
+  const NAMES = Object.fromEntries(calculators.map(({ form, title }) => [form, title]));
   // These take independent sources: when one ends, the others still describe the same engine.
   const MERGES = new Set(["chamber-modes-form"]);
-  const ROLES = ["oxidizer", "fuel"];
-  const title = (role) => role[0].toUpperCase() + role.slice(1);
 
-  // Each step: from, to, the text of its button (none: it only completes a longer chain), the propellant
-  // it speaks of, and values(data, inputs, linked) → fields of the target, or null when it does not
-  // apply. linked: another step of the same chain already supplies the fluid and the chamber.
-  const STEPS = [];
-  const step = (from, to, label, values, role) => STEPS.push({ from, to, label, values, role });
+  /* ── values of a step ───────────────────────────────────────────── */
 
-  for (const role of ROLES) {
-    const enters = (data) => data.propellants[role].state;
-    step("thrust-chamber-form", "injector-holes-form", `${title(role)} holes`, (data, inputs) =>
-      (enters(data)?.phase === "gas" ? null : {
-        mass_flow_kg_s: data.propellants[role].mass_flow_kg_s, density_kg_m3: enters(data)?.density_kg_m3,
-        chamber_pressure_pa: inputs.chamber_pressure_pa, split: "count", hole_count: inputs.element_count,
-      }), role);
-    step("thrust-chamber-form", "injector-passage-form", `${title(role)} passages`, (data, inputs) =>
-      (enters(data)?.phase !== "liquid" || enters(data).fluid === "parahydrogen" ? null : {
-        fluid: enters(data).fluid, fluid_temperature_k: enters(data).temperature_k, element_count: inputs.element_count,
-        chamber_pressure_pa: inputs.chamber_pressure_pa, mass_flow_kg_s: data.propellants[role].mass_flow_kg_s,
-        total_mass_flow_kg_s: data.chamber.mass_flow_kg_s,
-      }), role);
-    step("thrust-chamber-form", "gas-post-form", `${title(role)} gas posts`, (data, inputs) =>
-      (enters(data)?.phase !== "gas" ? null : {
-        fluid: enters(data).fluid, fluid_temperature_k: enters(data).temperature_k, post_count: inputs.element_count,
-        chamber_pressure_pa: inputs.chamber_pressure_pa, mass_flow_kg_s: data.propellants[role].mass_flow_kg_s,
-        total_mass_flow_kg_s: data.chamber.mass_flow_kg_s, chamber_radius_m: data.chamber.geometry.chamber_radius_m,
-      }), role);
-    step("thrust-chamber-form", "plain-orifice-form", null, (data) => ({
-      viscosity_pa_s: enters(data)?.viscosity_pa_s, vapor_pressure_pa: enters(data)?.vapor_pressure_pa,
-    }), role);
-    step("thrust-chamber-form", "impinging-jets-form", null, (data) => ({
-      liquid_viscosity_pa_s: enters(data)?.viscosity_pa_s, gas_density_kg_m3: data.gas.density_kg_m3,
-    }), role);
-  }
-  step("thrust-chamber-form", "propellant-vaporization-form", "Vaporization", (data, inputs) =>
-    (inputs.propellant_pair === "LOX_RP1" ? null : {
-      propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa,
-      chamber_length_m: data.chamber.geometry.cylinder_length_m, contraction_ratio: inputs.contraction_ratio,
-    }));
-  step("thrust-chamber-form", "chamber-modes-form", "Chamber acoustics", (data, inputs) => {
-    const state = (role) => data.propellants[role].state;
-    return {
-      propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa,
-      oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio, mass_flow_kg_s: data.chamber.mass_flow_kg_s,
-      chamber_radius_m: data.chamber.geometry.chamber_radius_m, chamber_length_m: data.chamber.geometry.cylinder_length_m,
-      contraction_ratio: inputs.contraction_ratio, convergent_half_angle_deg: inputs.convergent_half_angle_deg,
-      // c* is proportional to the sound speed, so the combustion efficiency is a factor on both.
-      sound_speed_factor: inputs.characteristic_velocity_efficiency,
-      // Liquid methane or hydrogen boils around the oxygen jets before it burns.
-      fuel_state: { gas: "gas", liquid: "vapor" }[state("fuel")?.phase] ?? "liquid",
-      ...(state("fuel")?.phase === "gas" ? { fuel_temperature_k: state("fuel").temperature_k } : {}),
-      oxidizer_state: state("oxidizer")?.phase === "gas" ? "gas" : "liquid",
-      ...(state("oxidizer")?.phase === "gas" ? { oxidizer_temperature_k: state("oxidizer").temperature_k } : {}),
-    };
-  });
-  step("thrust-chamber-form", "combustion-stability-form", "Chugging", (data, inputs) => ({
-    propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa,
-    oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio, contraction_ratio: inputs.contraction_ratio,
-    chamber_radius_m: data.chamber.geometry.chamber_radius_m, chamber_length_m: data.chamber.geometry.cylinder_length_m,
-  }));
-  step("thrust-chamber-form", "geometry-form", "Nozzle contour", (data, inputs) => ({
-    throat_area_m2: data.chamber.geometry.throat_area_m2, area_ratio: inputs.area_ratio, gamma: data.gas.gamma,
-    chamber_radius_ratio: data.chamber.geometry.chamber_radius_m / data.chamber.geometry.throat_radius_m,
-  }));
-
-  step("injector-holes-form", "plain-orifice-form", "Orifice regimes", ({ holes }, inputs, linked) => ({
-    diameter_m: holes.hole_diameter_m, density_kg_m3: inputs.density_kg_m3, chamber_pressure_pa: inputs.chamber_pressure_pa,
-    upstream_pressure_pa: Number(inputs.chamber_pressure_pa) + holes.whole_hole_pressure_drop_pa,
-    ...(linked ? {} : { viscosity_pa_s: null, vapor_pressure_pa: null }),
-  }));
-  step("injector-holes-form", "impinging-jets-form", "Impinging jets", ({ holes }, inputs, linked) => ({
-    jet_diameter_m: holes.hole_diameter_m, jet_velocity_m_s: holes.whole_hole_injection_velocity_m_s,
-    liquid_density_kg_m3: inputs.density_kg_m3, surface_tension_n_m: null,
-    ...(linked ? {} : { liquid_viscosity_pa_s: null, gas_density_kg_m3: null }),
-  }));
-  step("injector-holes-form", "injector-passage-form", "Passage acoustics", ({ holes }, inputs, linked) => ({
-    passage_diameter_m: holes.hole_diameter_m, element_count: holes.whole_hole_count,
-    inlet_pressure_drop_pa: holes.whole_hole_pressure_drop_pa, chamber_pressure_pa: inputs.chamber_pressure_pa,
-    mass_flow_kg_s: inputs.mass_flow_kg_s,
-    ...(linked ? {} : { fluid: "stated", density_kg_m3: inputs.density_kg_m3, sound_speed_m_s: null, total_mass_flow_kg_s: null }),
-  }));
-  step("impinging-jets-form", "propellant-vaporization-form", "Vaporization", (data, inputs) => ({
-    drop_radius_m: 0.5 * data.sheet.drop_diameter_m, injection_velocity_m_s: inputs.jet_velocity_m_s,
-  }));
-  // The propellant that takes longer sets the length of the flame.
-  step("propellant-vaporization-form", "chamber-modes-form", "Chamber acoustics", (data, inputs) => ({
-    propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa,
-    chamber_length_m: inputs.chamber_length_m, contraction_ratio: inputs.contraction_ratio,
-    combustion_distribution: "vaporization",
-    generalized_length_m: Math.min(data.oxidizer_generalized_length_m, data.fuel_generalized_length_m),
-  }));
-  step("injector-passage-form", "chamber-modes-form", "Chamber acoustics", (data, inputs) => ({
-    chamber_pressure_pa: inputs.chamber_pressure_pa, mass_flow_kg_s: inputs.total_mass_flow_kg_s,
-    response_model: "injection", element_count: inputs.element_count,
-    passage_flow_share: inputs.mass_flow_kg_s / inputs.total_mass_flow_kg_s,
-    passage_length_m: inputs.passage_length_m, passage_diameter_m: inputs.passage_diameter_m,
-    passage_density_kg_m3: data.fluid.density_kg_m3, passage_sound_speed_m_s: data.fluid.sound_speed_m_s,
-    passage_drop_fraction: inputs.inlet_pressure_drop_pa / inputs.chamber_pressure_pa,
-    passage_exit_drop_fraction: inputs.exit_pressure_drop_pa / inputs.chamber_pressure_pa,
-  }));
-  step("gas-post-form", "chamber-modes-form", "Chamber acoustics", (data, inputs, linked) => {
-    const role = { methane: "fuel", parahydrogen: "fuel" }[inputs.fluid] ?? "oxidizer";
-    const stated = inputs.fluid === "stated";
-    return {
-      chamber_pressure_pa: inputs.chamber_pressure_pa, chamber_radius_m: inputs.chamber_radius_m,
-      mass_flow_kg_s: inputs.total_mass_flow_kg_s, response_model: "gas_post", post_propellant: role,
-      post_count: inputs.post_count, post_length_m: inputs.post_length_m, post_diameter_m: inputs.post_diameter_m,
-      post_inlet: inputs.post_inlet, ...(inputs.post_inlet === "plenum" ? { post_inlet_loss: inputs.post_inlet_loss } : {}),
-      [`${role}_state`]: stated ? "stated" : "gas",
-      ...(stated ? { [`${role}_density_kg_m3`]: data.fluid.density_kg_m3, [`${role}_sound_speed_m_s`]: data.fluid.sound_speed_m_s }
-        : { [`${role}_temperature_k`]: inputs.fluid_temperature_k }),
-      ...(linked || role === "oxidizer" ? {} : { propellant_pair: inputs.fluid === "methane" ? "LOX_CH4" : "LOX_LH2" }),
-    };
-  });
-  step("chamber-modes-form", "limit-cycle-form", "Limit cycle", (data) => {
-    // 1L, 2L, 3L … without a gap; absorbers that split a mode leave none of that name.
+  // 1L, 2L, 3L … without a gap; absorbers that split a mode leave none of that name.
+  function longitudinal(modes) {
     const series = [];
     for (let n = 1; ; n++) {
-      const mode = data.modes.find((item) => item.name === `${n}L`);
-      if (!mode) break;
+      const mode = modes.find((item) => item.name === `${n}L`);
+      if (!mode) return series;
       series.push(mode);
     }
-    return series.length < 2 ? null : {
-      growth_rates_s: series.map((mode) => Number(mode.growth_rate_s.toPrecision(5))).join(", "),
-      fundamental_frequency_hz: series[0].frequency_hz, gamma: data.chamber.gamma,
-    };
-  });
+  }
+
+  // Conversions with a name; api/chain.py has the same.
+  const CONVERSIONS = {
+    count_longitudinal: (modes) => longitudinal(modes).length,
+    longitudinal_growth_rates: (modes) => longitudinal(modes).map((mode) => Number(mode.growth_rate_s.toPrecision(5))).join(", "),
+    first_longitudinal_frequency: (modes) => longitudinal(modes)[0].frequency_hz,
+  };
+  const OPERATIONS = {
+    half: (a) => 0.5 * a, smaller: (a, b) => Math.min(a, b), sum: (a, b) => a + b, ratio: (a, b) => (b ? a / b : null),
+  };
+
+  // Value of an expression for a finished calculation, null where the source does not know it.
+  function valueOf(from, source) {
+    if ("constant" in from) return from.constant;
+    if ("input" in from) return source.inputs[from.input] ?? null;
+    if ("result" in from) return from.result.split("/").reduce((found, name) => found?.[name], source.data) ?? null;
+    if ("choice" in from) return from.cases[valueOf(from.choice, source)] ?? from.otherwise;
+    if ("convert" in from) return CONVERSIONS[from.convert](valueOf(from.of, source));
+    const [[operation, parts]] = Object.entries(from);
+    const numbers = parts.map((part) => valueOf(part, source));
+    return numbers.includes(null) ? null : OPERATIONS[operation](...numbers.map(Number));
+  }
+
+  const holds = (source) => ({ of, accept, refuse }) => (accept ? accept.includes(valueOf(of, source)) : !refuse.includes(valueOf(of, source)));
+
+  // Fields that a step fills, or null when it does not apply. linked: an earlier step of the same chain
+  // already supplies the fluid and the chamber.
+  function filled(step, source, linked = false) {
+    if (!step.when.every(holds(source))) return null;
+    return Object.fromEntries(step.fields.filter(({ alone, when = [] }) => !(linked && alone) && when.every(holds(source)))
+      .map(({ name, from }) => [name, valueOf(from, source)]));
+  }
 
   /* ── links ──────────────────────────────────────────────────────── */
 
@@ -159,6 +72,7 @@
   const same = (a, b) => a === b || (a !== "" && b !== "" && Number(a) === Number(b));
 
   // The steps that fill the target of this one, farthest source first: what fills its source goes along.
+  // The first one that applies supplies the fluid.
   function chainOf(last) {
     const before = [];
     for (const { item: source } of links.get(last.from)?.applied ?? []) {
@@ -166,12 +80,12 @@
         && (!item.role || !source.role || item.role === source.role));
       if (onward && !before.includes(onward)) before.push(onward);
     }
-    return [...before, last].map((item, index) => ({ item, linked: index > 0 }));
+    return [...before, last].filter((item) => valuesOf({ item })).map((item, index) => ({ item, linked: index > 0 }));
   }
 
   function valuesOf({ item, linked }) {
-    const { data, inputs } = results.get(item.from) ?? {};
-    return data ? item.values(data, inputs, linked) : null;
+    const source = results.get(item.from);
+    return source ? filled(item, source, linked) : null;
   }
 
   // Fields of the target with their source; steps that no longer apply add nothing.
@@ -255,7 +169,7 @@
 
   function carryOn(item) {
     const form = byId(item.to);
-    const chain = chainOf(item).filter(valuesOf);
+    const chain = chainOf(item);
     const fresh = collect(chain);
     // Links from other sources stay while they agree: a flame length beside an injector, but not two injectors.
     const kept = (links.get(form.id)?.applied ?? []).filter((old) => valuesOf(old) && !chain.some(({ item: next }) => next === old.item)
@@ -305,16 +219,17 @@
   }
 
   function showSteps(form) {
-    const { data, inputs } = results.get(form.id);
     for (const button of document.querySelectorAll(`[data-handover-from="${form.id}"]`)) {
-      button.hidden = !STEPS[button.dataset.step].values(data, inputs, false);
+      button.hidden = !filled(STEPS[button.dataset.step], results.get(form.id));
     }
   }
 
   document.addEventListener("calculated", (event) => {
     const form = event.target;
     if (!(form.id in NAMES)) return;
-    results.set(form.id, { data: event.detail, inputs: formPayload(form) });
+    // A field that was left empty counts with the default that the model used.
+    const stated = Object.entries(formPayload(form)).filter(([, value]) => value !== "");
+    results.set(form.id, { data: event.detail, inputs: { ...solvedCalculations.get(form.id)?.record.defaults, ...Object.fromEntries(stated) } });
     showSteps(form);
     follow(form.id);
   });
@@ -351,4 +266,6 @@
     button.addEventListener("click", () => carryOn(item));
     group.lastChild.append(button);
   }
+
+  if (typeof module === "object") module.exports = { filled }; // for tests/test_chain.py
 })();

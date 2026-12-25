@@ -1,8 +1,12 @@
 # KIT instrumented heated-water rig
 
+> A worked example, not a general model: the drawing, the instruments and some constants belong to one test rig. The code is in
+> `rocket_propulsion.examples.kit_water`. The comparison is closed; its [final report](../validation/kit_water/REPORT.md) says where
+> the model agrees with the measurement and where it does not.
+
 The model reconstructs the KIT Alloy 201 nickel test section from the drawing
 and compares its outputs with published steady water experiments. It is
-available from the workbench under **Isı transferi → KIT su düzeneği**, the
+available from the workbench under **Heat transfer → Example: KIT water rig**, the
 Python function `solve_kit_water_rig`, and `POST /api/v1/kit-water-rig`.
 [Drawings, Figs. 3.1 and E.2–E.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Experiment and workbook](https://doi.org/10.35097/1421)
 
@@ -145,7 +149,7 @@ automatic calibration still applies to the published equal half-heating
 settings. The four copper profiles support testing an asymmetric net heat
 input. The nickel rig requires its own sector and contact measurements.
 
-Select **Kaldırma kuvveti düzeltmesi** or set
+Select **Buoyancy correction** or set
 `angular_mixing_model="kit_buoyancy"` to enable a reduced-order directional
 correction for bottom-half heating in the existing calibrated water envelope.
 The local flux Rayleigh number uses the mean inner heat flux over the heated
@@ -582,7 +586,7 @@ revision. Run both benchmark variants with the same axial geometry.
 
 ## Transient replay
 
-**Isı transferi → KIT geçici rejim** runs a heater step and displays the predicted
+**Heat transfer → Example: KIT transient** runs a heater step and displays the predicted
 water outlet and the two PM9 crown thermocouples over time. The Python function
 `solve_kit_water_transient` and `POST /api/v1/kit-water-transient` additionally
 accept a stage array. Each stage starts at `time_s` and supplies an inlet water
@@ -765,7 +769,7 @@ start of any prehistory.
 
 ### Electrical heater input
 
-Choose **Isıtıcının elektrik gücü** in the same workbench panel or set
+Choose **Heater electric power** in the same workbench panel or set
 `heater_input_mode="electrical"` and supply the area-specific contact resistance
 `heater_contact_resistance_m2_k_w`. With a stage array, `heater_powers_w` then
 contains electrical watts. The preset still accepts `heater_flux_w_m2` and
@@ -773,7 +777,7 @@ converts it to watts over the nominal inner area of each energized sector.
 `heater_ambient_conductance_per_sector_w_k` and `heater_capacity_per_sector_j_k`
 can carry separately measured values. The ambient conductance defaults to zero.
 
-Select **Sektöre göre** under **Temas direnci girişi** when contact resistance
+Select **By sector** under **Contact resistance input** when contact resistance
 has been measured by sector. The API accepts six values in
 `heater_contact_resistances_by_sector_m2_k_w` in place of the shared
 `heater_contact_resistance_m2_k_w`. Values use m²·K/W, starting at 0–60°.
@@ -783,7 +787,7 @@ conductances and `contact_power_by_sector_w` for the signed heat rates into
 the nickel at a given output time. The shared conductance result is available
 when all six values agree. [Equal-power contact sensitivity](../verification/kit_water_heater/summary.md#unequal-sector-contact-at-equal-electrical-power)
 
-Set **Komşu sektör iletkenliği** or `heater_separator_conductance_w_k` to
+Set **Neighbor sector conductance** or `heater_separator_conductance_w_k` to
 include heat crossing the 2 mm PEEK separators. The value in W/K applies to
 one interface over both axial pieces. Each piece exchanges heat with the two
 neighbors in its own ring. Positive `separator_heat_flow_by_interface_w`
@@ -795,7 +799,7 @@ a sensitivity case. Use a measured effective value to represent the installed
 overlap, material and contact. [KIT thesis, Figs. 3.2 and E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=57) ·
 [PEEK material data](https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g)
 
-For transient storage, enter **PEEK ısı kapasitesi** or set
+For transient storage, enter **PEEK heat capacity** or set
 `heater_separator_heat_capacity_j_k` with positive separator conductance.
 The input is J/K per interface over both axial pieces. Each piece solves
 eight finite volumes through the plate thickness. At positive capacity,
@@ -828,7 +832,7 @@ power by axial piece, contact power by sector, and separate stored and lost
 energy for the aluminum. The total energy residual
 includes water enthalpy, nickel storage, aluminum storage and both ambient losses.
 
-**Eksenel parça iletkenliği** or `heater_axial_conductance_w_k` adds an
+**Axial segment conductance** or `heater_axial_conductance_w_k` adds an
 effective thermal link, in W/K, between the two bodies of each sector. The
 implicit step solves it together with the nickel contact and PEEK exchange.
 Positive `axial_heat_flow_by_sector_w` means heat moves from the upstream
@@ -836,7 +840,7 @@ body to the downstream body. The link redistributes heat inside the assembly.
 It defaults to zero because the archived drawing does not quantify the
 installed joint conductance.
 
-Set **Isıtıcı parçası başına eksenel hücre** or
+Set **Axial cells per heater section** or
 `heater_axial_cells_per_piece` to 2–8 to resolve aluminum temperature along
 each piece. Finite volumes divide the power, heat capacity, nickel contact
 area and PEEK interfaces by their axial length. Adjacent cells in one piece

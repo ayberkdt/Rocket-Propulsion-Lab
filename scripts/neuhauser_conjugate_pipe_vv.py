@@ -9,13 +9,13 @@ from math import cosh, log1p, sinh
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.annular_wall import annular_wall_frequency_response
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     _cess_pipe_eddy_viscosity_ratio,
     _kays_eddy_diffusivity_ratio,
     _pipe_eddy_viscosity_ratio,
     fully_developed_tube_angular_film,
 )
+from rocket_propulsion.heat_transfer.annular_wall import annular_wall_frequency_response
 from scripts.kit_water_angular_film_vv import _linear_interval
 from scripts.kit_water_pressure_vv import FIXTURES, ROOT
 from scripts.straub_pipe_angular_film_vv import DOI as STRAUB_DOI

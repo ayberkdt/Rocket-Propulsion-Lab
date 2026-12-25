@@ -24,6 +24,7 @@ from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
 from .inventory import validate_tank_coverage
@@ -38,7 +39,6 @@ from .models import (
     IntegrationEvidence,
     PropulsionState,
 )
-from .numeric_outputs import _finite_rational, _fraction
 from .serialization import burn_input_hash, burn_result_hash
 
 
@@ -120,18 +120,18 @@ def _target_duration(
            https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
     """
     target = definition.target
-    mass_flow = _fraction(operating_point.total_tank_flow_kg_s)
-    axial_thrust = _fraction(operating_point.delivered_thrust_n) * _fraction(definition.cant_efficiency)
-    value = _fraction(target.value)
+    mass_flow = exact_fraction(operating_point.total_tank_flow_kg_s)
+    axial_thrust = exact_fraction(operating_point.delivered_thrust_n) * exact_fraction(definition.cant_efficiency)
+    value = exact_fraction(target.value)
     if target.kind is BurnTargetKind.DURATION:
         return value
     if target.kind is BurnTargetKind.PROPELLANT_MASS:
         return value / mass_flow
     if target.kind is BurnTargetKind.TOTAL_IMPULSE:
-        return value / _fraction(operating_point.delivered_thrust_n)
+        return value / exact_fraction(operating_point.delivered_thrust_n)
     if target.kind is BurnTargetKind.IDEAL_DELTA_V:
         exponent = value * mass_flow / axial_thrust
-        return _fraction(definition.initial_mass_kg) * (1 - _negative_exponential(exponent)) / mass_flow
+        return exact_fraction(definition.initial_mass_kg) * (1 - _negative_exponential(exponent)) / mass_flow
     raise DomainError(f"Unsupported burn target: {target.kind}.")
 
 
@@ -188,52 +188,52 @@ def simulate_constant_burn(
 
     validate_tank_coverage(definition.tanks, operating_point)
     requested_duration = _target_duration(definition, operating_point)
-    mass_flow = _fraction(operating_point.total_tank_flow_kg_s)
-    force = _fraction(operating_point.delivered_thrust_n)
-    axial = force * _fraction(definition.cant_efficiency)
-    axial_thrust = _finite_rational(axial, "Axial thrust")
-    initial_mass = _fraction(definition.initial_mass_kg)
+    mass_flow = exact_fraction(operating_point.total_tank_flow_kg_s)
+    force = exact_fraction(operating_point.delivered_thrust_n)
+    axial = force * exact_fraction(definition.cant_efficiency)
+    axial_thrust = finite_rational(axial, "Axial thrust")
+    initial_mass = exact_fraction(definition.initial_mass_kg)
     rates: dict[str, Fraction] = {}
     for stream in operating_point.streams:
         if stream.tank_depleting:
-            rates[stream.tank_id] = rates.get(stream.tank_id, Fraction(0)) + _fraction(stream.mass_flow_kg_s)
+            rates[stream.tank_id] = rates.get(stream.tank_id, Fraction(0)) + exact_fraction(stream.mass_flow_kg_s)
     tank_limits = tuple(
-        ((_fraction(tank.loaded_mass_kg) - _fraction(tank.reserve_mass_kg)) / rates[tank.tank_id],
+        ((exact_fraction(tank.loaded_mass_kg) - exact_fraction(tank.reserve_mass_kg)) / rates[tank.tank_id],
          CutoffReason.TANK_RESERVE, tank.tank_id)
         for tank in definition.tanks if rates.get(tank.tank_id, 0) > 0)
-    dry_mass_limit = (initial_mass - _fraction(definition.protected_dry_mass_kg)) / mass_flow
+    dry_mass_limit = (initial_mass - exact_fraction(definition.protected_dry_mass_kg)) / mass_flow
     if dry_mass_limit < 0:
         raise DomainError("Protected dry mass exceeds initial vehicle mass.", field="Protected dry mass")
     limits = (
         (requested_duration, CutoffReason.TARGET_REACHED, None),
         *tank_limits,
         (dry_mass_limit, CutoffReason.DRY_MASS_FLOOR, "protected_dry_mass_kg"),
-        (_fraction(definition.maximum_duration_s), CutoffReason.MAXIMUM_DURATION, "maximum_duration_s"),
+        (exact_fraction(definition.maximum_duration_s), CutoffReason.MAXIMUM_DURATION, "maximum_duration_s"),
     )
     exact_duration, cutoff_reason, binding_constraint = min(limits, key=lambda item: item[0])
     target_achieved = cutoff_reason is CutoffReason.TARGET_REACHED
-    duration = _finite_rational(exact_duration, "Burn duration")
+    duration = finite_rational(exact_duration, "Burn duration")
     consumption = mass_flow * exact_duration
-    consumed = _finite_rational(consumption, "Consumed propellant")
+    consumed = finite_rational(consumption, "Consumed propellant")
     remaining = initial_mass - consumption
     if remaining <= 0:
         raise DomainError("Burn would produce a non-positive vehicle mass.", field="Final vehicle mass")
-    final_mass = _finite_rational(remaining, "Final vehicle mass")
+    final_mass = finite_rational(remaining, "Final vehicle mass")
     initial_tanks = tuple((tank.tank_id, tank.loaded_mass_kg) for tank in definition.tanks)
     tank_consumption = tuple((tank.tank_id, rates.get(tank.tank_id, Fraction(0)) * exact_duration)
                              for tank in definition.tanks)
-    final_tanks = tuple((tank_id, _finite_rational(_fraction(loaded) - used, f"Tank {tank_id!r} mass"))
+    final_tanks = tuple((tank_id, finite_rational(exact_fraction(loaded) - used, f"Tank {tank_id!r} mass"))
                         for (tank_id, loaded), (_, used) in zip(initial_tanks, tank_consumption))
-    consumed_by_tank = tuple((name, _finite_rational(used, f"Tank {name!r} consumption"))
+    consumed_by_tank = tuple((name, finite_rational(used, f"Tank {name!r} consumption"))
                              for name, used in tank_consumption)
-    delivered_impulse = _finite_rational(force * exact_duration, "Delivered impulse")
-    axial_impulse = _finite_rational(axial * exact_duration, "Axial impulse")
+    delivered_impulse = finite_rational(force * exact_duration, "Delivered impulse")
+    axial_impulse = finite_rational(axial * exact_duration, "Axial impulse")
     mass_ratio_log = _mass_log(initial_mass, remaining)
     velocity = axial / mass_flow * mass_ratio_log
-    ideal_delta_v = _finite_rational(velocity, "Ideal delta-v")
-    gravity = _fraction(STANDARD_GRAVITY_M_S2)
-    system_isp = _finite_rational(force / (gravity * mass_flow), "System equivalent specific impulse")
-    rocket_equivalent_isp = _finite_rational(axial / (gravity * mass_flow), "Rocket equivalent specific impulse")
+    ideal_delta_v = finite_rational(velocity, "Ideal delta-v")
+    gravity = exact_fraction(STANDARD_GRAVITY_M_S2)
+    system_isp = finite_rational(force / (gravity * mass_flow), "System equivalent specific impulse")
+    rocket_equivalent_isp = finite_rational(axial / (gravity * mass_flow), "Rocket equivalent specific impulse")
 
     initial_state = PropulsionState(0.0, definition.initial_mass_kg, initial_tanks)
     final_state = PropulsionState(duration, final_mass, final_tanks)
@@ -276,12 +276,12 @@ def simulate_constant_burn(
         system_equivalent_specific_impulse_s=system_isp,
         ideal_delta_v_m_s=ideal_delta_v,
         rocket_equivalent_specific_impulse_s=rocket_equivalent_isp,
-        thrust_centroid_time_s=_finite_rational(exact_duration / 2, "Thrust centroid time"),
-        mass_closure_error_kg=_finite_rational(abs(consumption - sum(
+        thrust_centroid_time_s=finite_rational(exact_duration / 2, "Thrust centroid time"),
+        mass_closure_error_kg=finite_rational(abs(consumption - sum(
             (used for _, used in tank_consumption), Fraction(0))), "Mass closure error"),
         impulse_closure_error_n_s=0.,
-        delta_v_closure_error_m_s=_finite_rational(abs(velocity - _fraction(
-            operating_point.system_specific_impulse_s) * gravity * _fraction(
+        delta_v_closure_error_m_s=finite_rational(abs(velocity - exact_fraction(
+            operating_point.system_specific_impulse_s) * gravity * exact_fraction(
                 definition.cant_efficiency) * mass_ratio_log), "Delta-v closure error"),
         exact_constant_sidera_export_available=True,
     )

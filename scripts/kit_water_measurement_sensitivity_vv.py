@@ -9,13 +9,13 @@ from statistics import mean
 
 import numpy as np
 
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater, KITHeaterExterior
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater, KITHeaterExterior
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_SOURCE,
     kit_heater_fluxes,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     solve_kit_water_transient,
 )

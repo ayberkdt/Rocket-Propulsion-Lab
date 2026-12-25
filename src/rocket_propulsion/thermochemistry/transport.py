@@ -42,10 +42,11 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
-from math import exp, isfinite, log, sqrt
+from math import exp, fsum, isfinite, log, sqrt
 from pathlib import Path
 from typing import TypedDict, Unpack
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 
@@ -543,30 +544,13 @@ class MixtureTransportProperties:
 
 
 def _solve(matrix: list[list[float]], vector: list[float]) -> list[float]:
-    """Gaussian elimination with partial pivoting; raises on a singular matrix."""
-    size = len(vector)
-    rows = [row[:] + [value] for row, value in zip(matrix, vector, strict=True)]
-    scale = max((abs(value) for row in matrix for value in row), default=0.0)
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda index: abs(rows[index][column]))
-        if abs(rows[pivot][column]) <= 1.0e-13 * max(scale, 1.0e-300):
-            raise DomainError(
-                "Singular reaction matrix in the transport calculation.",
-                code="transport_singular_matrix",
-            )
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        for index in range(column + 1, size):
-            factor = rows[index][column] / rows[column][column]
-            if factor:
-                for k in range(column, size + 1):
-                    rows[index][k] -= factor * rows[column][k]
-    solution = [0.0] * size
-    for index in range(size - 1, -1, -1):
-        total = rows[index][size] - sum(
-            rows[index][k] * solution[k] for k in range(index + 1, size)
-        )
-        solution[index] = total / rows[index][index]
-    return solution
+    """Solution of a reaction system; an empty one has an empty solution."""
+    if not vector:
+        return []
+    factors = linalg.factor(matrix, singular=1.0e-13)
+    if factors is None:
+        raise DomainError("Singular reaction matrix in the transport calculation.", code="transport_singular_matrix")
+    return factors.solve(vector)
 
 
 def independent_reactions(
@@ -737,7 +721,7 @@ def mixture_transport_properties(
                              field="mole_fractions")
         normalized_key = str(key).strip().upper()
         amounts[normalized_key] = amounts.get(normalized_key, 0.0) + value
-    total = sum(amounts.values())
+    total = fsum(amounts.values())
     if total <= 0.0:
         raise InputError("At least one mole fraction must be positive.", field="mole_fractions")
     catalog, _ = _load()
@@ -749,7 +733,7 @@ def mixture_transport_properties(
          and (key not in catalog or key not in thermo_catalog)),
         key=lambda item: -item[1],
     ))
-    omitted_total = sum(value for _, value in omitted)
+    omitted_total = fsum(value for _, value in omitted)
     if omitted_total > maximum_omitted_mole_fraction:
         raise DomainError(
             "Too much of the mixture has no CEA transport data.",
@@ -774,7 +758,7 @@ def mixture_transport_properties(
     )
     if not used:
         raise InputError("No species with transport data remain.", field="mole_fractions")
-    used_total = sum(value for _, value in used)
+    used_total = fsum(value for _, value in used)
     names = [key for key, _ in used]
     x = [value / used_total for _, value in used]
     count = len(names)
@@ -856,8 +840,8 @@ def mixture_transport_properties(
         viscosity += x[i] * eta[i][i] / sum_phi
         frozen_conductivity += x[i] * conductivity[i] / sum_psi
 
-    mean_molar_mass = sum(xi * mi for xi, mi in zip(x, molar_mass, strict=True))
-    frozen_cp = sum(
+    mean_molar_mass = fsum(xi * mi for xi, mi in zip(x, molar_mass, strict=True))
+    frozen_cp = fsum(
         xi * prop.cp_molar_j_mol_k for xi, prop in zip(x, properties, strict=True)
     ) / mean_molar_mass
 
@@ -869,7 +853,7 @@ def mixture_transport_properties(
     if reactions:
         rt = _R * temperature_k
         enthalpy_over_rt = [
-            sum(alpha[k] * properties[k].enthalpy_molar_j_mol for k in range(count)) / rt
+            fsum(alpha[k] * properties[k].enthalpy_molar_j_mol for k in range(count)) / rt
             for alpha in reactions
         ]
         size = len(reactions)
@@ -892,10 +876,10 @@ def mixture_transport_properties(
                         g[i][j] += rt_over_pd * product
         lambda_r = _solve(g, enthalpy_over_rt)
         capital_x = _solve(d, enthalpy_over_rt)
-        reaction_conductivity = _R * sum(
+        reaction_conductivity = _R * fsum(
             h * value for h, value in zip(enthalpy_over_rt, lambda_r, strict=True)
         )
-        reaction_cp = _R * sum(
+        reaction_cp = _R * fsum(
             h * value for h, value in zip(enthalpy_over_rt, capital_x, strict=True)
         ) / mean_molar_mass
 

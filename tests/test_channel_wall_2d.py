@@ -20,6 +20,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
 
@@ -150,6 +151,8 @@ class LimitsAndOracles(unittest.TestCase):
                 self.assertLess(abs(r.mean_coolant_wall_temperature_k - t), 1e-5 * t)
                 self.assertLess(r.peak_hot_wall_temperature_k - r.minimum_hot_wall_temperature_k, 1e-4)
 
+    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "sparse assembly of the test (SciPy)", "shared_dependencies": []})
     def test_independent_discretization_converges_to_the_same_heat(self) -> None:
         p = {**BASE, "pitch_m": 4.0e-3, "channel_width_m": 1.6e-3, "channel_height_m": 4.0e-3,
              "hot_wall_thickness_m": 0.8e-3, "radiative_heat_flux_w_m2": 1.0e6}
@@ -170,6 +173,8 @@ class LimitsAndOracles(unittest.TestCase):
 
 
 class Closeout(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "sparse assembly of the test (SciPy)", "shared_dependencies": []})
     def test_independent_assembly_with_a_closeout(self) -> None:
         p = {**BASE, "pitch_m": 4.0e-3, "channel_width_m": 1.6e-3, "channel_height_m": 4.0e-3,
              "hot_wall_thickness_m": 0.8e-3, "closeout_thickness_m": 1.0e-3}

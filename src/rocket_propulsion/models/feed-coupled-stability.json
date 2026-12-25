@@ -1,0 +1,109 @@
+{
+ "id": "feed-coupled-stability",
+ "revision": 1,
+ "title": "chugging coupled to the feed system",
+ "level": "lumped",
+ "capability": "C-38",
+ "guide": "COMBUSTION_INSTABILITY.md",
+ "reviews": [
+  "NYQUIST_AND_WALL_BOUNDARY_REVIEW.md"
+ ],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.feed_coupled_instability.feed_coupled_stability"
+ ],
+ "equations": [
+  {
+   "statement": "admittance of the feed from tank to injector, component by component",
+   "source": "NASA-SP-194-1972",
+   "locator": "Eq. (5.4.1-2)"
+  },
+  {
+   "statement": "Nyquist count of the characteristic equation",
+   "source": "NASA-SP-194-1972",
+   "locator": "Eq. (5.4.2-1)"
+  }
+ ],
+ "boundary_conditions": [
+  "constant tank pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant wave speed in the line"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "one-or-two-time-lags": "one or two time lags",
+  "uniform-chamber-pressure": "chamber pressure uniform at each instant",
+  "linear-feed": "linear feed line, manifold and orifice"
+ },
+ "range": [
+  {
+   "quantity": "mixture_ratio",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "pumps",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "*_hz": "Hz"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "stability",
+   "kind": "published_table",
+   "statement": "equations and Example 5.5.1.1 of SP-194",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_feed_coupled_instability.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "not compared with a firing"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

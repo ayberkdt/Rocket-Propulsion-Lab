@@ -7,7 +7,7 @@ from cmath import phase, sqrt
 from collections.abc import Iterable
 from math import degrees, pi
 
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     _KIT_CONDUCTIVITY,
     _NICKEL_VOLUMETRIC_HEAT_CAPACITY,
     kit_water_geometry,

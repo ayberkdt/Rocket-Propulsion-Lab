@@ -49,12 +49,12 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from math import acos, atan, cos, isfinite, log, pi, sqrt
+from math import acos, atan, cos, fsum, isfinite, log, pi, sqrt
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.special import bessel_jn
 from rocket_propulsion.core.validation import numeric_range_guard, real
-from rocket_propulsion.heat_transfer.conduction import bessel_jn
 
 __all__ = [
     "AcousticMode",
@@ -72,8 +72,6 @@ __all__ = [
     "response_factor",
     "transverse_eigenvalue",
 ]
-
-_SP194 = "NASA SP-194 (1972)"
 
 #: Printed Table 3.5.1 of SP-194 (p. 143): ``(nu, eta) -> s_nu,eta``. Kept as
 #: printed for the tests; the 1T2R entry is a misprint of 8.5363.
@@ -657,11 +655,11 @@ def response_factor(pressure_fluctuation: Sequence[float],
     if len(p) != len(m) or len(p) < 2:
         raise DomainError("Both series need the same length of at least 2.",
                           field="source_fluctuation")
-    energy = sum(v * v for v in p)
+    energy = fsum(v * v for v in p)
     if energy == 0.0:
         raise DomainError("The pressure fluctuation is identically zero.",
                           field="pressure_fluctuation")
-    return sum(a * b for a, b in zip(p, m)) / energy
+    return fsum(a * b for a, b in zip(p, m)) / energy
 
 
 def quality_factor(resonant_frequency_hz: float, lower_half_power_hz: float,
@@ -721,12 +719,12 @@ def damping_rate_from_decay(times_s: Sequence[float], amplitudes: Sequence[float
     y = [log(_positive(v, "amplitudes")) for v in amplitudes]
     if len(t) != len(y) or len(t) < 2:
         raise DomainError("Need at least two (time, amplitude) pairs.", field="amplitudes")
-    mean_t = sum(t) / len(t)
-    mean_y = sum(y) / len(y)
-    sxx = sum((v - mean_t) ** 2 for v in t)
+    mean_t = fsum(t) / len(t)
+    mean_y = fsum(y) / len(y)
+    sxx = fsum((v - mean_t) ** 2 for v in t)
     if sxx == 0.0:
         raise DomainError("Sample times must differ.", field="times_s")
-    slope = sum((a - mean_t) * (b - mean_y) for a, b in zip(t, y)) / sxx
+    slope = fsum((a - mean_t) * (b - mean_y) for a, b in zip(t, y)) / sxx
     if not isfinite(slope):
         raise DomainError("Decay fit is not finite.", code="non_finite_result")
     return -slope

@@ -1,0 +1,234 @@
+{
+ "id": "design-chamber-geometry",
+ "revision": 1,
+ "title": "cylindrical chamber with conical convergent from L*, contraction ratio and half-angle",
+ "level": "analytical",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/chamber-geometry"
+ ],
+ "implementation": [
+  "rocket_propulsion.design.chamber_geometry.size_cylindrical_conical_chamber"
+ ],
+ "equations": [
+  {
+   "statement": "V_c = L* A_t with the convergent included; frustum volume (L/3)(A_c + sqrt(A_c A_t) + A_t)",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": "Eq. 8-9"
+  }
+ ],
+ "boundary_conditions": [
+  "flat injector face; corner radii neglected"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "flat-injector-face-cylinder-straight-conical": "Flat injector face, cylinder and straight conical frustum; corner radii neglected",
+  "chamber-volume-injector-face-throat-includes": "Chamber volume from injector face to throat includes the convergent; L* = Vc / At",
+  "frustum-volume-l-3-ac-sqrt": "Frustum volume (L/3)(Ac + sqrt(Ac At) + At) from the integral of pi r(z)^2",
+  "l-fixes-volume-only-combustion-completeness": "L* fixes a volume only; combustion completeness and stability are not implied"
+ },
+ "range": [
+  {
+   "quantity": "throat_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "characteristic_length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "convergent_half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "L* too small for the convergent",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "area": "m^2",
+  "length": "m",
+  "radius": "m",
+  "volume": "m^3",
+  "angle": "deg"
+ },
+ "inputs": [
+  {
+   "name": "characteristic_length_m",
+   "unit": "m",
+   "meaning": "L*, above zero"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Ac / At, above one"
+  },
+  {
+   "name": "convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Cone half-angle from the axis, in (0, 90) degrees"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "geometry/throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat"
+  },
+  {
+   "name": "geometry/throat_radius_m",
+   "unit": "m",
+   "meaning": "Throat radius"
+  },
+  {
+   "name": "geometry/characteristic_length_m",
+   "unit": "m",
+   "meaning": "L*, above zero"
+  },
+  {
+   "name": "geometry/contraction_ratio",
+   "unit": "1",
+   "meaning": "Ac / At, above one"
+  },
+  {
+   "name": "geometry/convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Cone half-angle from the axis, in (0, 90) degrees"
+  },
+  {
+   "name": "geometry/chamber_volume_m3",
+   "unit": "m^3",
+   "meaning": "Vc = L* At"
+  },
+  {
+   "name": "geometry/chamber_area_m2",
+   "unit": "m^2",
+   "meaning": "Cylinder cross-section"
+  },
+  {
+   "name": "geometry/chamber_radius_m",
+   "unit": "m",
+   "meaning": "Vortex chamber radius"
+  },
+  {
+   "name": "geometry/convergent_length_m",
+   "unit": "m",
+   "meaning": "Frustum"
+  },
+  {
+   "name": "geometry/convergent_volume_m3",
+   "unit": "m^3",
+   "meaning": "Frustum"
+  },
+  {
+   "name": "geometry/cylinder_length_m",
+   "unit": "m",
+   "meaning": "Cylindrical length"
+  },
+  {
+   "name": "geometry/cylinder_volume_m3",
+   "unit": "m^3",
+   "meaning": "Cylinder"
+  },
+  {
+   "name": "geometry/injector_to_throat_length_m",
+   "unit": "m",
+   "meaning": "Injector to throat"
+  },
+  {
+   "name": "geometry/characteristic_length_closure",
+   "unit": "1",
+   "meaning": "((Ac L_cyl + V_conv) / At) / L* - 1"
+  },
+  {
+   "name": "geometry/contraction_closure",
+   "unit": "1",
+   "meaning": "pi Rc^2 / (eps_c At) - 1"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "volume by separate quadrature",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

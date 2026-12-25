@@ -4,15 +4,16 @@ Continuity and monotonicity are caller preconditions, not proved by samples.
 The residual rule is abs(f(x)-target) <= tol*max(1,abs(target)), evaluated on
 exact normalized binary values. No root/physical qualification is conferred.
 """
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import islice
-from math import isfinite, log, log1p
+from math import copysign, fsum, isfinite, log, log1p, sqrt
+from typing import TypeVar
 
-from .errors import ConvergenceError, DomainError, InputError
-from .validation import _ordered_items, coerce_fields, integer, real, text
+from .errors import ConvergenceError, DomainError, InputError, RocketPropulsionError
+from .validation import coerce_fields, integer, ordered_items, real, text
 
 EVIDENCE_KIND = 'finite_binary_callback_bisection_trace_v1'
 
@@ -152,7 +153,7 @@ class RootResult:
             raise DomainError('Unsupported root evidence or coordinate-bound claim.',field='evidence_kind')
         controls=_controls(self.target,self.initial_lower_bound,self.initial_upper_bound,self.tolerance,self.max_iterations)
         rows=_owned_trace(self.evaluations,self.max_iterations)
-        ratio=tuple(text(x,'residual_ratio') for x in _ordered_items(self.residual_ratio,'residual_ratio',size=2))
+        ratio=tuple(text(x,'residual_ratio') for x in ordered_items(self.residual_ratio,'residual_ratio',size=2))
         index=0
         def evaluate(x):
             nonlocal index
@@ -193,6 +194,16 @@ def bisect_monotonic(function: Callable[[float],float],target: float,lower: floa
                      *,tolerance: float=1e-12,max_iterations: int=200) -> float:
     """Return the sampled-callback solution accepted by solve_bisect_monotonic."""
     return solve_bisect_monotonic(function,target,lower,upper,tolerance=tolerance,max_iterations=max_iterations).value
+
+
+def complex_sum(values: Iterable[complex]) -> complex:
+    """Correctly rounded sum of complex numbers, the same in every Python version."""
+
+    items = list(values)
+    try:
+        return complex(fsum(item.real for item in items), fsum(item.imag for item in items))
+    except (ValueError, OverflowError):  # infinite terms of both signs, or a sum beyond the range
+        return sum(items, 0j)
 
 
 def positive_log_ratio(numerator: float, denominator: float) -> float:
@@ -291,3 +302,128 @@ def solve_bracketed_newton(
             "tolerance": residual_tolerance,
         },
     )
+
+
+def minimize_bounded(function: Callable[[float], float], low: float, high: float,
+                     tolerance: float) -> tuple[float, float]:
+    """Place and value of the minimum of a function with one minimum on ``[low, high]`` (bounded Brent).
+
+    Golden-section steps safeguard successive parabolic interpolation through
+    the three best points [1]_; the search stops when the bracket around the
+    best point is below ``2 (sqrt(eps) |x| + tolerance/3)``. Smooth minima
+    converge superlinearly, in about a third of the evaluations of a pure
+    golden-section search.
+
+    References
+    ----------
+    .. [1] SCIPY-1.14.1-FMINBOUND. SciPy ``optimize.fminbound`` (bounded
+           Brent method), the algorithm transcribed here.
+    """
+    root_eps = sqrt(2.2e-16)  # as in SciPy
+
+    def objective(x: float) -> float:
+        value = function(x)
+        if not isfinite(value):
+            # every comparison with NaN is False and would silently pick a point
+            raise ConvergenceError("The function to be minimised is not finite.", code="non_finite_objective")
+        return value
+
+    golden_mean = 0.5 * (3.0 - sqrt(5.0))
+    a, b = low, high
+    xf = second = third = a + golden_mean * (b - a)
+    fx = objective(xf)
+    f_second = f_third = fx
+    step = previous = 0.0
+    middle = 0.5 * (a + b)
+    tol1 = root_eps * abs(xf) + tolerance / 3.0
+    tol2 = 2.0 * tol1
+    for _ in range(500):
+        if abs(xf - middle) <= tol2 - 0.5 * (b - a):
+            return xf, fx
+        golden = True
+        if abs(previous) > tol1:
+            golden = False
+            r = (xf - second) * (fx - f_third)
+            q = (xf - third) * (fx - f_second)
+            numerator = (xf - third) * q - (xf - second) * r
+            q = 2.0 * (q - r)
+            if q > 0.0:
+                numerator = -numerator
+            q = abs(q)
+            r, previous = previous, step
+            if abs(numerator) < abs(0.5 * q * r) and q * (a - xf) < numerator < q * (b - xf):
+                step = numerator / q
+                trial = xf + step
+                if trial - a < tol2 or b - trial < tol2:
+                    step = copysign(tol1, middle - xf) if middle != xf else tol1
+            else:
+                golden = True
+        if golden:
+            previous = (a - xf) if xf >= middle else (b - xf)
+            step = golden_mean * previous
+        trial = xf + (copysign(1.0, step) if step != 0.0 else 1.0) * max(abs(step), tol1)
+        f_trial = objective(trial)
+        if f_trial <= fx:
+            if trial >= xf:
+                a = xf
+            else:
+                b = xf
+            third, f_third = second, f_second
+            second, f_second = xf, fx
+            xf, fx = trial, f_trial
+        else:
+            if trial < xf:
+                a = trial
+            else:
+                b = trial
+            if f_trial <= f_second or second == xf:
+                third, f_third = second, f_second
+                second, f_second = trial, f_trial
+            elif f_trial <= f_third or third in (xf, second):
+                third, f_third = trial, f_trial
+        middle = 0.5 * (a + b)
+        tol1 = root_eps * abs(xf) + tolerance / 3.0
+        tol2 = 2.0 * tol1
+    raise ConvergenceError("The minimum was not located.", code="minimum_not_converged")
+
+
+_Built = TypeVar("_Built")
+
+
+def difference_rule(build: Callable[[float], _Built], value: float, relative_step: float,
+                    ) -> tuple[tuple[float, _Built], ...]:
+    """What ``build`` makes of values near ``value``, with the weights that give a derivative.
+
+    The weighted sum of a quantity over the results is its derivative, with an error that falls with the
+    square of the step. Where the value stands at an edge of its range, so that ``build`` refuses one
+    side, both steps lie on the other side.
+
+    Parameters
+    ----------
+    build : callable
+        Raises a :class:`.RocketPropulsionError` for a value outside its range.
+    value : float
+        Not zero, because the step is a share of it.
+    relative_step : float
+
+    Returns
+    -------
+    tuple of (float, object)
+    """
+    width = relative_step * abs(value)
+    refused: RocketPropulsionError | None = None
+    sides: list[tuple[float, _Built]] = []
+    for place in (value + width, value - width):
+        try:
+            sides.append((place, build(place)))
+        except RocketPropulsionError as error:
+            refused = error
+    if len(sides) == 2:
+        (above, first), (below, second) = sides
+        return (1.0 / (above - below), first), (-1.0 / (above - below), second)
+    if not sides:
+        assert refused is not None
+        raise refused
+    near, middle = sides[0]
+    far = value + 2.0 * (near - value)
+    return (-1.5 / (near - value), build(value)), (2.0 / (near - value), middle), (-0.5 / (near - value), build(far))

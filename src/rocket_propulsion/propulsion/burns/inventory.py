@@ -26,10 +26,10 @@ from math import inf, nextafter
 from sys import float_info
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import real, records, text
 
 from .models import EngineOperatingPoint, PropellantFlow, PropellantRole, TankDefinition
-from .numeric_outputs import _finite_rational
 
 
 def _role(value, label):
@@ -137,7 +137,7 @@ def flow_by_tank(operating_point: EngineOperatingPoint) -> dict[str, float]:
     .. [1] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
            Elements", 9th ed., Wiley, 2017.
     """
-    return {name: _finite_rational(rate, f"Tank {name!r} flow")
+    return {name: finite_rational(rate, f"Tank {name!r} flow")
             for name, rate in _group_rates(_checked_streams(operating_point)).items()}
 
 
@@ -269,6 +269,6 @@ def tank_masses_at(
         remaining = loaded - rates.get(name, Fraction(0)) * Fraction(time)
         if remaining < reserve:
             raise DomainError(f"Tank {name!r} crossed its protected reserve.", field="Tank inventory")
-        result.append((name, _finite_rational(remaining, f"Tank {name!r} remaining mass")))
+        result.append((name, finite_rational(remaining, f"Tank {name!r} remaining mass")))
     return tuple(result)
 

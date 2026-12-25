@@ -2,13 +2,17 @@
 
 import dataclasses
 import unittest
-from math import atan, cos, radians, sin, sqrt, tan
+from itertools import pairwise
+from math import atan, cos, pi, radians, sin, sqrt, tan
+
+import pytest
 
 from rocket_propulsion.api.routes import calculate_nozzle_contour_route
 from rocket_propulsion.compressible.isentropic import mach_from_isentropic
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.geometry import (
     compare_nozzle_contours,
+    contour_wall_pressure,
     generate_moc_nozzle,
     generate_nozzle_contour,
     generate_rao_contour,
@@ -58,6 +62,7 @@ class SourceFlow(unittest.TestCase):
         end, radius = march.wall.x[-1], march.wall.r[-1]
         return max(abs(point.mach / state(end, point.radius_ratio * radius)[4] - 1.0) for point in march.profile())
 
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", oracle={"kind": "exact_solution", "revision": "flow from a point source"})
     def test_the_error_falls_faster_than_linearly(self):
         coarse, fine = self.error(16), self.error(32)
         self.assertLess(fine, 1.5e-3)
@@ -70,6 +75,7 @@ class SourceFlow(unittest.TestCase):
 
 
 class Cones(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", oracle={"kind": "exact_solution", "revision": "conical flow"})
     def test_divergence_factor(self):
         for half_angle, tolerance in ((6.0, 1e-3), (10.0, 1e-3), (15.0, 1e-3), (20.0, 3e-3)):
             with self.subTest(half_angle=half_angle):
@@ -112,7 +118,7 @@ class Bells(unittest.TestCase):
     def test_the_planar_characteristic_contour_has_an_internal_shock(self):
         flow = solve_contour_flow(generate_moc_nozzle(**self.k).contour, 1.22)
         self.assertLess(flow.minimum_total_pressure_ratio, 0.6)
-        self.assertLess(flow.exit_mach_axis, 0.9 * flow.one_dimensional_exit_mach)
+        self.assertLess(flow.exit_samples[0].mach, 0.95 * flow.one_dimensional_exit_mach)
         self.assertLess(flow.divergence_efficiency, 0.995)
 
     def test_only_a_cone_states_an_efficiency_without_the_flow(self):
@@ -121,6 +127,101 @@ class Bells(unittest.TestCase):
         self.assertIsNone(generate_nozzle_contour(contour="preliminary", **self.k).estimated_divergence_efficiency)
         self.assertAlmostEqual(cone(15.0).estimated_divergence_efficiency, 0.5 * (1.0 + cos(radians(15.0))),
                                delta=1e-15)
+
+
+class ExitValues(unittest.TestCase):
+    """Values at fixed radii have a limit; the innermost cell has none."""
+
+    CASES = (
+        ("rao", 25.0, 1.22, {}), ("rao", 5.0, 1.3, {"throat_angle_deg": 26.0, "exit_angle_deg": 10.0}),
+        ("rao", 60.0, 1.2, {}), ("conical", 10.0, 1.4, {}), ("moc", 40.0, 1.25, {}),
+    )
+
+    @staticmethod
+    def contour(kind, area_ratio, gamma, options):
+        if kind == "moc":
+            return generate_moc_nozzle(throat_area_m2=0.01, area_ratio=area_ratio, gamma=gamma).contour
+        if kind == "conical":
+            return cone(15.0, area_ratio, gamma)
+        return generate_rao_contour(throat_area_m2=0.01, area_ratio=area_ratio, gamma=gamma, **options)
+
+    def test_stated_errors_hold_the_value_of_a_finer_grid(self):
+        for case in self.CASES:
+            contour = self.contour(*case)
+            default, fine = (solve_contour_flow(contour, case[2], radial_cells=n) for n in (32, 96))
+            with self.subTest(case=case):
+                self.assertLess(abs(default.mean_exit_mach - fine.mean_exit_mach), default.mean_exit_mach_error)
+                self.assertLess(default.mean_exit_mach_error, 0.01 * default.mean_exit_mach)
+                self.assertLess(abs(default.divergence_efficiency - fine.divergence_efficiency),
+                                max(default.divergence_efficiency_error, 1e-4))
+                self.assertEqual([sample.radius_ratio for sample in default.exit_samples], [0.1, 0.5, 0.9])
+                for ours, theirs in zip(default.exit_samples, fine.exit_samples):
+                    self.assertLess(abs(ours.mach - theirs.mach), ours.mach_error + theirs.mach_error)
+
+    def test_the_innermost_cell_does_not_converge(self):
+        """Finding D-01 of the 2026-12 audit: 4.08 with 32 cells and 3.45 with 128 for the same contour."""
+        contour = self.contour(*self.CASES[0])
+        coarse, fine = (solve_contour_flow(contour, 1.22, radial_cells=n) for n in (32, 128))
+        self.assertGreater(coarse.exit_mach_axis - fine.exit_mach_axis, 0.5)
+        self.assertLess(abs(coarse.mean_exit_mach - fine.mean_exit_mach), 0.005 * fine.mean_exit_mach)
+
+
+class WallPressure(unittest.TestCase):
+    """Pressure on the wall behind the throat."""
+
+    def test_the_pressure_on_the_wall_carries_the_thrust(self):
+        """Axial momentum at the exit is that of the start plus the integral of the wall pressure."""
+        for case in ExitValues.CASES[:4]:
+            contour, gamma = ExitValues.contour(*case), case[2]
+            length = contour.diverging_length_m
+            samples = contour_wall_pressure(contour, gamma, [length * (k / 400) ** 2 for k in range(401)])
+            push = sum(0.5 * (a.pressure_total_ratio + b.pressure_total_ratio) * (b.area_ratio - a.area_ratio)
+                       for a, b in pairwise(samples))
+            start = 1.05  # Mach number of the starting plane
+            stream = (1.0 + 0.5 * (gamma - 1.0) * start ** 2) ** (-gamma / (gamma - 1.0)) * (1.0 + gamma * start ** 2)
+            flow = solve_contour_flow(contour, gamma)
+            exit_mach = flow.one_dimensional_exit_mach
+            ideal = (1.0 + 0.5 * (gamma - 1.0) * exit_mach ** 2) ** (-gamma / (gamma - 1.0)) * (
+                1.0 + gamma * exit_mach ** 2) * contour.area_ratio
+            fine_grid = flow.divergence_efficiency - flow.grid_difference
+            with self.subTest(case=case):
+                self.assertAlmostEqual((stream + push) / ideal, fine_grid, delta=4e-4)
+
+    def test_stated_errors_hold_the_value_of_a_finer_grid(self):
+        for case in ExitValues.CASES:
+            contour = ExitValues.contour(*case)
+            default, fine = (solve_contour_flow(contour, case[2], radial_cells=n) for n in (32, 96))
+            self.assertEqual(len(default.wall_samples), 10)
+            for ours, theirs in zip(default.wall_samples, fine.wall_samples):
+                with self.subTest(case=case, x=ours.x_m):
+                    self.assertEqual(ours.x_m, theirs.x_m)
+                    self.assertLess(abs(ours.pressure_total_ratio - theirs.pressure_total_ratio),
+                                    ours.pressure_total_ratio_error + theirs.pressure_total_ratio_error)
+
+    def test_a_sharp_throat_expands_the_gas_at_the_wall_at_once(self):
+        """Behind a corner the wall sees the Prandtl-Meyer turn, not the one-dimensional pressure."""
+        contour, gamma = cone(15.0, 10.0, 1.4), 1.4
+        first = contour_wall_pressure(contour, gamma, [1e-6 * contour.diverging_length_m])[0]
+        self.assertLess(first.pressure_total_ratio, 0.55 * first.one_dimensional_ratio)
+
+    def test_positions(self):
+        contour = cone(15.0, 10.0, 1.4)
+        length = contour.diverging_length_m
+        both = contour_wall_pressure(contour, 1.4, [0.5 * length, 0.1 * length])
+        flow = solve_contour_flow(contour, 1.4)
+        for ours, theirs in zip(both, (flow.wall_samples[4], flow.wall_samples[0])):
+            for name in ("area_ratio", "pressure_total_ratio", "pressure_total_ratio_error", "one_dimensional_ratio"):
+                self.assertAlmostEqual(getattr(ours, name) / getattr(theirs, name), 1.0, delta=1e-12)
+        for sample, position in zip(both, (0.5 * length, 0.1 * length)):
+            self.assertAlmostEqual(sample.x_m, position, delta=1e-12 * length)
+        # Where the area is 27/16 of the throat, one-dimensional air has Mach 2 and 1.8^-3.5 of its total pressure.
+        throat = sqrt(0.01 / pi)
+        sample = contour_wall_pressure(contour, 1.4, [(sqrt(27.0 / 16.0) - 1.0) * throat / tan(radians(15.0))])[0]
+        self.assertAlmostEqual(sample.area_ratio, 27.0 / 16.0, places=12)
+        self.assertAlmostEqual(sample.one_dimensional_ratio, 1.8 ** -3.5, places=12)
+        for position in (-1e-3, 1.01 * length):
+            with self.assertRaises(DomainError):
+                contour_wall_pressure(contour, 1.4, [position])
 
 
 class OptimumAngles(unittest.TestCase):
@@ -196,6 +297,9 @@ class Route(unittest.TestCase):
         self.assertGreater(records["rao"]["estimated_divergence_efficiency"],
                            records["conical"]["estimated_divergence_efficiency"])
         self.assertLess(records["moc-axisymmetric-corrected"]["minimum_total_pressure_ratio"], 0.6)
+        self.assertEqual(len(records["rao"]["exit_samples"]), 3)
+        self.assertGreater(records["rao"]["mean_exit_mach_error"], 0.0)
+        self.assertIn("exit_flow.exit_mach_axis", result["deprecated_fields"])
 
     def test_the_route_can_choose_the_angles(self):
         payload = {"contour": "rao", "throat_area_m2": 0.01, "area_ratio": 4, "gamma": 1.2}

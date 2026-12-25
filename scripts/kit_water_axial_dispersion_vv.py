@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import solve_banded
 
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_water_geometry
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.rig import kit_water_geometry
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     _axial_dispersion_links,
     _grid,

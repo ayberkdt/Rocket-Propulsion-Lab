@@ -294,7 +294,7 @@ class LossApiAttacks(unittest.TestCase):
         result = dispatch_calculation('/api/v1/loss-budget', x)
         self.assertEqual(result.get('mass_flow_ratio'), .8)
         self.assertEqual(result.get('operating_basis'), 'fixed-pressure-area')
-        self.assertEqual(calculation_metadata('/api/v1/loss-budget')['version'], '2.0')
+        self.assertEqual(calculation_metadata('/api/v1/loss-budget')['version'], '2')
         json.dumps(result, allow_nan=False)
 
     def test_dispatch_does_not_coerce_invalid_basis_or_hide_invalid_matrix(self):

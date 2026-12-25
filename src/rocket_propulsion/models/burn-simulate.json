@@ -1,0 +1,366 @@
+{
+ "id": "burn-simulate",
+ "revision": 1,
+ "title": "standalone analytic constant/profiled propulsion burn",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [
+  "CONSTANT_BURN_NUMERICS_REVIEW.md",
+  "PROFILE_BURN_NUMERICS_REVIEW.md",
+  "BURN_RECORD_CONTRACT_REVIEW.md",
+  "INVENTORY_CLOSURE_NUMERICS_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/burn/simulate"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.models.BurnDefinition",
+  "rocket_propulsion.propulsion.burns.models.EngineOperatingPoint",
+  "rocket_propulsion.propulsion.burns.models.ThrottleSchedule",
+  "rocket_propulsion.propulsion.burns.profiles.ProfiledPerformanceProvider",
+  "rocket_propulsion.propulsion.burns.serialization.burn_result_to_dict",
+  "rocket_propulsion.propulsion.burns.profile_integration.simulate_profiled_burn",
+  "rocket_propulsion.propulsion.burns.models.BurnTarget",
+  "rocket_propulsion.propulsion.burns.integration.simulate_constant_burn",
+  "rocket_propulsion.propulsion.burns.models.TankDefinition",
+  "rocket_propulsion.propulsion.burns.models.PropellantFlow",
+  "rocket_propulsion.propulsion.burns.models.ThrottleSegment"
+ ],
+ "equations": [
+  {
+   "statement": "m(t) = m0 - mdot t, delta v = (F_ax/mdot) ln(m0/m)",
+   "source": "NASA-GRC-IDEAL-ROCKET-EQUATION",
+   "locator": null
+  },
+  {
+   "statement": "thrust and flow scale with the exposure of a piecewise linear throttle schedule",
+   "source": "NASA-GRC-SPECIFIC-IMPULSE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated thrust, impulse, tanks and cutoff rule"
+ ],
+ "initial_conditions": [
+  "stated vehicle and tank masses"
+ ],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "rated-delivered-thrust-explicit-tank-flows": "rated delivered thrust and explicit tank flows",
+  "optional-piecewise-linear-throttle-scales-thrust": "optional piecewise-linear throttle scales thrust and all streams",
+  "constant-system-specific-impulse-over-l1": "constant system specific impulse over L1 schedules",
+  "one-dimensional-ideal-velocity-increment": "one-dimensional ideal velocity increment",
+  "no-gravity-drag-steering-attitude-orbital": "no gravity, drag, steering, attitude, or orbital propagation"
+ },
+ "range": [
+  {
+   "quantity": "initial_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "protected_dry_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_duration_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "s",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the target needs more propellant than the tanks hold",
+   "behaviour": "refused with the missing mass"
+  }
+ ],
+ "units": {
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_m_s": "m/s",
+  "*_pa": "Pa",
+  "*_s": "s"
+ },
+ "inputs": [
+  {
+   "name": "definition",
+   "unit": "1",
+   "meaning": "Initial mass, tanks, target, cant efficiency and cutoff limits"
+  },
+  {
+   "name": "operating_point",
+   "unit": "1",
+   "meaning": "Constant delivered thrust, tank streams and specific impulse"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "definition/initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage initial mass including the upper stack, kg"
+  },
+  {
+   "name": "definition/protected_dry_mass_kg",
+   "unit": "kg",
+   "meaning": "Positive vehicle mass below which thrust stops, in kg"
+  },
+  {
+   "name": "definition/maximum_duration_s",
+   "unit": "s",
+   "meaning": "Positive upper bound on burn duration, in s"
+  },
+  {
+   "name": "definition/cant_efficiency",
+   "unit": "1",
+   "meaning": "Axial fraction of delivered thrust, in (0, 1]"
+  },
+  {
+   "name": "operating_point/commanded_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "operating_point/realized_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "operating_point/active_engine_count",
+   "unit": "1",
+   "meaning": "Number of firing engines, at least one"
+  },
+  {
+   "name": "operating_point/ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Reference total thrust for the prescribed gas exit state, N; positive"
+  },
+  {
+   "name": "operating_point/delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "operating_point/chamber_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Positive chamber and system specific impulse, in s"
+  },
+  {
+   "name": "operating_point/system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "operating_point/chamber_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant mass flow delivered to the main chamber, kg/s"
+  },
+  {
+   "name": "operating_point/total_tank_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive flow into the chamber and total tank-depleting flow, in kg/s"
+  },
+  {
+   "name": "operating_point/oxidizer_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Non-negative tank-depleting oxidizer and fuel flows, in kg/s"
+  },
+  {
+   "name": "operating_point/fuel_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Non-negative tank-depleting oxidizer and fuel flows, in kg/s"
+  },
+  {
+   "name": "operating_point/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "operating_point/ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  },
+  {
+   "name": "initial_state/time_s",
+   "unit": "s",
+   "meaning": "Sample times n dt, s, starting at zero"
+  },
+  {
+   "name": "initial_state/vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Current vehicle mass, kg"
+  },
+  {
+   "name": "summary/requested_target_value",
+   "unit": "1",
+   "meaning": "requested target value"
+  },
+  {
+   "name": "summary/duration_s",
+   "unit": "s",
+   "meaning": "Sample P05 (m/s)— Sample P95 (m/s)— P05/P95 are sample percentiles, not a confidence interval. Pearson linear correlation screening Δv dispersionSample order .rplab.json workspace file Save results with the inputs used for each completed calculation. Download a workspace to reopen or a printable HTML report. Download study HTML report Open study Duplicate first case No workspace created yet. Transient · feed Feed and blowdown Blowdown thrust decay, regulated pressurization and feed-line damping. Initial tank pressure (Pa)Cutoff pressure (Pa) Propellant mass (kg)Initial ullage volume (m³) Nominal thrust (N) Solve blowdown Polytropic ullage, pressure-dependent thrust and Isp; grid convergence reported. Example: examples/pressure_fed_blowdown.py. Cutoff reason— Burn summary Duration"
+  },
+  {
+   "name": "summary/final_mass_kg",
+   "unit": "kg",
+   "meaning": "Final mass"
+  },
+  {
+   "name": "summary/consumed_propellant_kg",
+   "unit": "kg",
+   "meaning": "Propellant used"
+  },
+  {
+   "name": "summary/delivered_total_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "Total impulse"
+  },
+  {
+   "name": "summary/axial_total_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "axial total impulse"
+  },
+  {
+   "name": "summary/average_delivered_thrust_n",
+   "unit": "N",
+   "meaning": "average delivered thrust"
+  },
+  {
+   "name": "summary/system_equivalent_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System Isp"
+  },
+  {
+   "name": "summary/ideal_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Ideal uniaxial Δv"
+  },
+  {
+   "name": "summary/rocket_equivalent_specific_impulse_s",
+   "unit": "s",
+   "meaning": "rocket equivalent specific impulse"
+  },
+  {
+   "name": "summary/thrust_centroid_time_s",
+   "unit": "s",
+   "meaning": "Thrust centroid time"
+  },
+  {
+   "name": "summary/mass_closure_error_kg",
+   "unit": "kg",
+   "meaning": "Mass closure error"
+  },
+  {
+   "name": "summary/impulse_closure_error_n_s",
+   "unit": "N*s",
+   "meaning": "Absolute difference between tabulated and Simpson impulse, N s"
+  },
+  {
+   "name": "summary/delta_v_closure_error_m_s",
+   "unit": "m/s",
+   "meaning": "delta v closure error"
+  },
+  {
+   "name": "evidence/absolute_tolerance",
+   "unit": "1",
+   "meaning": "Non-negative solver tolerances"
+  },
+  {
+   "name": "evidence/relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "evidence/segment_count",
+   "unit": "1",
+   "meaning": "segment count"
+  },
+  {
+   "name": "evidence/accepted_steps",
+   "unit": "1",
+   "meaning": "Accepted integrator steps of the final subsonic and supersonic marches"
+  },
+  {
+   "name": "evidence/rejected_steps",
+   "unit": "1",
+   "meaning": "Step counts (rejections after the first accepted step, as in rodas.f)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "closed-form inverse cases and exact ledgers",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_constant_numerics.py"
+  },
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "ramp and step integrals of the profile",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_profile_numerics.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-125",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-GRC-IDEAL-ROCKET-EQUATION",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GRC-SPECIFIC-IMPULSE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact arithmetic, rounded once",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-equation"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

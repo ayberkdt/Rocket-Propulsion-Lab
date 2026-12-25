@@ -29,6 +29,7 @@ from math import isfinite
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     name_value_pairs,
     real,
@@ -39,9 +40,8 @@ from rocket_propulsion.core.validation import (
     text,
 )
 
-from .exchange_documents import _read_document, _surface_document
+from .exchange_documents import _surface_document, read_document
 from .interpolation import _MULTILINEAR_POLICY, _multilinear_terms
-from .numeric_outputs import _finite_rational, _fraction
 from .performance_surface import (
     PerformanceAxis,
     PerformanceGridLineSurface,
@@ -479,7 +479,7 @@ class RectilinearStreamPerformanceSurface:
                Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(text, "Stream-performance artifact", cls.from_dict)
+        return read_document(text, "Stream-performance artifact", cls.from_dict)
 
     def validity_surfaces(self) -> tuple[PerformanceValiditySurface, ...]:
         """Return lower and upper validity event surfaces for every axis.
@@ -619,8 +619,8 @@ class RectilinearStreamPerformanceSurface:
             lower = max(0, upper - 1)
             if upper == lower:
                 lower = max(0, upper - 1)
-            width = _fraction(axis.values[upper]) - _fraction(axis.values[lower])
-            brackets.append((lower, upper, (_fraction(value) - _fraction(axis.values[lower])) / width, width))
+            width = exact_fraction(axis.values[upper]) - exact_fraction(axis.values[lower])
+            brackets.append((lower, upper, (exact_fraction(value) - exact_fraction(axis.values[lower])) / width, width))
 
         point_by_coordinate = {point.coordinates: point for point in self.points}
         force_scale = Fraction(0)
@@ -634,8 +634,8 @@ class RectilinearStreamPerformanceSurface:
                 for index, axis in enumerate(self.axes)
             )
             point = point_by_coordinate[coordinate]
-            point_streams = {name: _fraction(value) for name, value in point.stream_flow_scales}
-            point_force = _fraction(point.force_scale)
+            point_streams = {name: exact_fraction(value) for name, value in point.stream_flow_scales}
+            point_force = exact_fraction(point.force_scale)
             force_scale += weight * point_force
             for stream_id in self.stream_ids:
                 stream_scales[stream_id] += weight * point_streams[stream_id]
@@ -648,18 +648,18 @@ class RectilinearStreamPerformanceSurface:
 
         return StreamPerformanceSurfaceEvaluation(
             conditions=tuple((axis.name, normalized[axis.name]) for axis in self.axes),
-            force_scale=_finite_rational(force_scale, "Multilinear force scale"),
-            stream_flow_scales=tuple((name, _finite_rational(value, f"Multilinear stream scale: {name}"))
+            force_scale=finite_rational(force_scale, "Multilinear force scale"),
+            stream_flow_scales=tuple((name, finite_rational(value, f"Multilinear stream scale: {name}"))
                                     for name, value in stream_scales.items()),
             force_scale_gradient=tuple(
-                (axis.name, _finite_rational(force_gradient[index], f"Multilinear force gradient: {axis.name}"))
+                (axis.name, finite_rational(force_gradient[index], f"Multilinear force gradient: {axis.name}"))
                 for index, axis in enumerate(self.axes)
             ),
             stream_flow_scale_gradients=tuple(
                 (
                     stream_id,
                     tuple(
-                        (axis.name, _finite_rational(stream_gradients[stream_id][index],
+                        (axis.name, finite_rational(stream_gradients[stream_id][index],
                          f"Multilinear stream gradient: {stream_id} / {axis.name}"))
                         for index, axis in enumerate(self.axes)
                     ),

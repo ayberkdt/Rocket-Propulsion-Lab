@@ -1,0 +1,283 @@
+{
+ "id": "design-thrust-chamber",
+ "revision": 1,
+ "title": "thrust chamber from thrust, mixture and ideal performance",
+ "level": "lumped",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/thrust-chamber"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.rocket_performance.solve_rocket_performance",
+  "rocket_propulsion.design.thrust_chamber.size_thrust_chamber",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio",
+  "rocket_propulsion.thermochemistry.equilibrium.EquilibriumProblem",
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.warmed_reactant_enthalpy",
+  "rocket_propulsion.injection.injected_state.injected_state"
+ ],
+ "equations": [
+  {
+   "statement": "mdot = F/(g0 eta_c eta_n Isp), A_t = mdot eta_c c*/p_c",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  },
+  {
+   "statement": "chamber from the throat, L*, contraction ratio and convergent angle",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": "Eq. 8-9"
+  }
+ ],
+ "boundary_conditions": [
+  "stated thrust, chamber pressure, mixture ratio, area ratio and efficiencies"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal performance of the equilibrium solver"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-flow-all-propellant-enters-chamber": "Steady flow; all propellant enters the chamber and leaves through the throat",
+  "combustion-nozzle-efficiencies-stated-multiply-ideal": "Combustion and nozzle efficiencies are stated and multiply the ideal values",
+  "chamber-pressure-stagnation-pressure-nozzle-entrance": "Chamber pressure is the stagnation pressure at the nozzle entrance",
+  "l-fixes-volume-only-combustion-completeness": "L* fixes a volume only; combustion completeness and stability are not implied"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "characteristic_velocity_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "thrust_coefficient_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "thrust": "N",
+  "mass_flow": "kg/s",
+  "pressure": "Pa",
+  "velocity": "m/s",
+  "length": "m",
+  "area": "m^2"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Nozzle area ratio Aₑ/A*"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "characteristic_length_m",
+   "unit": "m",
+   "meaning": "Characteristic length L*"
+  },
+  {
+   "name": "characteristic_velocity_efficiency",
+   "unit": "1",
+   "meaning": "c* efficiency"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Convergent half-angle"
+  },
+  {
+   "name": "element_count",
+   "unit": "1",
+   "meaning": "Injector elements"
+  },
+  {
+   "name": "fuel_temperature_k",
+   "unit": "K",
+   "meaning": "Fuel at the injector"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant flow of the chamber; exclusive with vacuum_thrust_n"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F"
+  },
+  {
+   "name": "oxidizer_temperature_k",
+   "unit": "K",
+   "meaning": "Oxidizer at the injector"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "thrust_coefficient_efficiency",
+   "unit": "1",
+   "meaning": "Thrust coefficient efficiency"
+  },
+  {
+   "name": "vacuum_thrust_n",
+   "unit": "N",
+   "meaning": "Vacuum thrust"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber/vacuum_thrust_n",
+   "unit": "N",
+   "meaning": "Exactly one of them"
+  },
+  {
+   "name": "chamber/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Delivered vacuum Isp"
+  },
+  {
+   "name": "chamber/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "chamber/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "chamber/oxidizer_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "oxidizer flow"
+  },
+  {
+   "name": "chamber/fuel_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "fuel flow"
+  },
+  {
+   "name": "gas/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "gas/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "gas/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "gas/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "throat_diameter_m",
+   "kind": "exact_solution",
+   "statement": "every value written out by hand",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "ideal performance against NASA CEA with the same data",
+    "form": "difference",
+    "value": 2e-05,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "the efficiencies are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "vacuum_specific_impulse_s": {
+   "data": {
+    "status": "quantified",
+    "basis": "change of the vacuum impulse with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": -3.35e-05,
+    "upper": 0.000453,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-performance"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

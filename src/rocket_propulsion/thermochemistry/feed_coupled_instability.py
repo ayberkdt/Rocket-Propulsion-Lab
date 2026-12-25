@@ -51,7 +51,7 @@ from __future__ import annotations
 import cmath
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import cos, hypot, pi, sin, sqrt
+from math import cos, fsum, hypot, pi, sin, sqrt
 from typing import TypedDict
 
 from rocket_propulsion.core.errors import DomainError
@@ -628,7 +628,7 @@ def feed_coupled_stability(*, mixture_ratio: float, characteristic_velocity_m_s:
 
     def slope_bound(lower: float, upper: float) -> float:
         denominator = hypot(1, lower * theta)
-        return sum(abs(k) * ((bounds.slope(lower, upper) + (tau_m + lag) * bounds.maximum_magnitude) / denominator
+        return fsum(abs(k) * ((bounds.slope(lower, upper) + (tau_m + lag) * bounds.maximum_magnitude) / denominator
                              + theta * bounds.maximum_magnitude / denominator**2)
                    for k, bounds, lag in ((k_ox, ox_bounds, tau_vox), (k_f, fu_bounds, tau_vf)))
 

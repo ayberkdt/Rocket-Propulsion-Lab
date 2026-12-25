@@ -1,0 +1,288 @@
+{
+ "id": "heat-conduction",
+ "revision": 1,
+ "title": "finite-volume transient conduction (theta method)",
+ "level": "quasi_1d",
+ "capability": "C-22",
+ "guide": "HEAT_CONDUCTION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/heat-conduction"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.conduction.WallLayer",
+  "rocket_propulsion.heat_transfer.conduction.solve_transient_wall",
+  "rocket_propulsion.heat_transfer.conduction.WallGeometry",
+  "rocket_propulsion.heat_transfer.conduction.SurfaceConvection"
+ ],
+ "equations": [
+  {
+   "statement": "d(rho c T)/dt = (1/A) d/dr(k A dT/dr) + q''' in each cell",
+   "source": "AHTT-V6",
+   "locator": null
+  },
+  {
+   "statement": "flux between cells from the Kirchhoff integral of k(T)",
+   "source": "ENCIT-2012-KIRCHHOFF",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "convection, radiation, stated flux or stated temperature on each face; contact resistance between layers"
+ ],
+ "initial_conditions": [
+  "stated temperature field"
+ ],
+ "constitutive_relations": [
+  "conductivity and heat capacity constant or temperature-dependent"
+ ],
+ "numerical_limits": [
+  "second order in space; theta method in time, second order for theta = 1/2"
+ ],
+ "assumptions": {
+  "one-dimensional-plane-wall": "One-dimensional plane wall",
+  "constant-boundary-coefficients-during-run": "Constant boundary coefficients during the run"
+ },
+ "range": [
+  {
+   "quantity": "hot_wall_thickness_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "hot_wall_conductivity_w_m_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "W/(m*K)",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gas_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "initial_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "duration_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "cells",
+   "lower": 4.0,
+   "upper": 2000.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "time step that lets the explicit part oscillate",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "length": "mm",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "coolant_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "coolant heat transfer coefficient"
+  },
+  {
+   "name": "coolant_temperature_k",
+   "unit": "K",
+   "meaning": "Main-gas and coolant slot-exit static temperatures for the range check"
+  },
+  {
+   "name": "duration_s",
+   "unit": "s",
+   "meaning": "Duration"
+  },
+  {
+   "name": "gas_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Gas h"
+  },
+  {
+   "name": "gas_temperature_k",
+   "unit": "K",
+   "meaning": "Gas temperature"
+  },
+  {
+   "name": "hot_wall_conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Wall k"
+  },
+  {
+   "name": "hot_wall_heat_capacity_j_m3_k",
+   "unit": "K",
+   "meaning": "hot wall heat capacity j m3"
+  },
+  {
+   "name": "hot_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Wall thickness"
+  },
+  {
+   "name": "initial_temperature_k",
+   "unit": "K",
+   "meaning": "T_i and T_inf, K"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "final_hot_surface_k",
+   "unit": "K",
+   "meaning": "Final hot surface"
+  },
+  {
+   "name": "final_cold_surface_k",
+   "unit": "K",
+   "meaning": "Final cold surface"
+  },
+  {
+   "name": "stored_energy_change_j_m2",
+   "unit": "m^2",
+   "meaning": "Stored energy"
+  },
+  {
+   "name": "energy_residual_j_m2",
+   "unit": "m^2",
+   "meaning": "Energy residual"
+  },
+  {
+   "name": "numerical_error/final_hot_surface_k",
+   "unit": "K",
+   "meaning": "Numerical error of the final hot surface"
+  },
+  {
+   "name": "numerical_error/final_cold_surface_k",
+   "unit": "K",
+   "meaning": "Numerical error of the final cold surface"
+  },
+  {
+   "name": "numerical_error/largest_surface_k",
+   "unit": "K",
+   "meaning": "Largest numerical error of a surface temperature at any time"
+  },
+  {
+   "name": "numerical_error/stored_energy_change_j_m2",
+   "unit": "J/m^2",
+   "meaning": "Numerical error of the stored energy"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "temperature",
+   "kind": "published_table",
+   "statement": "Tables 5.2 (41 rows, 6e-6) and 5.3 and worked examples of Lienhard",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_heat_conduction.py"
+  },
+  {
+   "output": "temperature",
+   "kind": "refinement",
+   "statement": "observed orders 1.98 to 2.01 in space and 2.000 in time",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_heat_conduction.py"
+  },
+  {
+   "output": "temperature",
+   "kind": "independent_code",
+   "statement": "SciPy method of lines and Bessel solutions",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_conduction.py"
+  },
+  {
+   "output": "final_hot_surface_k",
+   "kind": "refinement",
+   "statement": "stated numerical errors hold in at least 95 % of 200 random walls against four times the cells and steps",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "AHTT-V6",
+   "role": "equations"
+  },
+  {
+   "key": "ENCIT-2012-KIRCHHOFF",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest error of a surface temperature at any time; change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/largest_surface_k"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "final_hot_surface_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/final_hot_surface_k"
+   }
+  },
+  "final_cold_surface_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/final_cold_surface_k"
+   }
+  },
+  "stored_energy_change_j_m2": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/stored_energy_change_j_m2"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

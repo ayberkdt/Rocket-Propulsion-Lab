@@ -269,7 +269,7 @@ class PerformanceAttacks(unittest.TestCase):
     def test_unresolved_log_enclosure_is_not_reported_as_unrepresentability(self):
         from rocket_propulsion.propulsion import performance_numerics as numerics
         with (
-            patch.object(numerics, '_log_interval', return_value=(Decimal(0), Decimal(2))),
+            patch.object(numerics, 'log_interval', return_value=(Decimal(0), Decimal(2))),
             self.assertRaises(ConvergenceError),
         ):
             calculate_rocket_equation(initial_mass_kg=2.,final_mass_kg=1.,effective_exhaust_velocity_m_s=1.)
@@ -279,7 +279,7 @@ class PerformanceAttacks(unittest.TestCase):
         for bounds in ((Decimal(1),Decimal(2)),(Decimal.from_float(MAX),Decimal(2**1024)),
                        (Decimal(0),Decimal.from_float(TINY))):
             with self.subTest(bounds=bounds):
-                try:numerics._positive_enclosed_output(lambda precision, *, bounds=bounds:bounds,'Probe output')
+                try:numerics.positive_enclosed_output(lambda precision, *, bounds=bounds:bounds,'Probe output')
                 except ConvergenceError:pass
                 except DomainError as error:self.fail(f'Unresolved bounds mislabelled as impossible: {error}')
                 else:self.fail('Unresolved bounds were accepted as a proven output.')
@@ -292,7 +292,7 @@ class PerformanceAttacks(unittest.TestCase):
             tiny_bounds=(Decimal(3)/Decimal(2**1076),Decimal(7)/Decimal(2**1077))
         for bounds,expected in ((maximum_bounds,MAX),(tiny_bounds,TINY)):
             with self.subTest(expected=expected):
-                actual=self.valid(numerics._positive_enclosed_output,evaluate=lambda precision, *, bounds=bounds:bounds,label='Probe output')
+                actual=self.valid(numerics.positive_enclosed_output,evaluate=lambda precision, *, bounds=bounds:bounds,label='Probe output')
                 self.assertEqual(actual,expected)
 
 
@@ -317,7 +317,7 @@ class PerformanceApiAttacks(unittest.TestCase):
         for path,inputs in (('/api/v1/rocket-equation',{'initial_mass_kg': 2.,'final_mass_kg': 1.,'specific_impulse_s': 300.}),
                             ('/api/v1/thrust',{'mass_flow_kg_s': 1.,'exit_velocity_m_s': 1.,'exit_area_m2': 1.,'exit_pressure_pa': 1.,'burn_time_s': 2.})):
             with self.subTest(path=path):
-                self.assertEqual(calculation_metadata(path)['version'],'2.0')
+                self.assertEqual(calculation_metadata(path)['version'],'2')
                 result=dispatch_calculation(path,inputs)
                 self.assertIn('numerical_policy',result)
                 if path.endswith('thrust'):self.assertEqual(result['burn_time_s'],2.)

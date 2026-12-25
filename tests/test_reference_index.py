@@ -1,8 +1,4 @@
-"""Route reference labels resolve to docs/REFERENCES.md entries (web/references.json).
-
-The workbench's "About this model" panel shows the full citation and link for each label the
-API returns. Labels that match no entry are listed explicitly below: the list may only shrink.
-"""
+"""The list of sources (docs/references.json), its page and the citations of the workbench."""
 
 from __future__ import annotations
 
@@ -14,11 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "src" / "rocket_propulsion" / "web" / "references.json"
-
-# Labels with no docs/REFERENCES.md entry. Every route label resolves as of 2026-12-06; add an
-# entry or a matching key instead of a label here. This set may only shrink.
-KNOWN_UNRESOLVED: set[str] = set()
-
+SOURCE = ROOT / "docs" / "references.json"
 
 class ReferenceIndexTests(unittest.TestCase):
     def test_index_is_up_to_date(self) -> None:
@@ -31,11 +23,21 @@ class ReferenceIndexTests(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
-    def test_unresolved_labels_only_shrink(self) -> None:
-        unresolved = set(json.loads(INDEX.read_text(encoding="utf-8"))["unresolved"])
-        self.assertLessEqual(
-            unresolved, KNOWN_UNRESOLVED, f"new unresolved: {sorted(unresolved - KNOWN_UNRESOLVED)}"
-        )
+    def test_every_source_states_what_was_read(self) -> None:
+        data = json.loads(SOURCE.read_text(encoding="utf-8"))
+        entries = [entry for section in data["sections"] for entry in section["references"]]
+        self.assertEqual(len({entry["key"] for entry in entries}), len(entries))
+        for entry in entries:
+            with self.subTest(entry["key"]):
+                self.assertRegex(entry["key"], r"^[A-Z0-9][A-Za-z0-9.()/_-]*$")
+                self.assertIn(entry["reading"]["status"], data["reading"])
+                self.assertTrue(entry["reading"]["basis"])
+
+    def test_sources_without_a_reading_note_only_shrink(self) -> None:
+        data = json.loads(SOURCE.read_text(encoding="utf-8"))
+        open_notes = sum(entry["reading"]["status"] == "not_recorded"
+                         for section in data["sections"] for entry in section["references"])
+        self.assertLessEqual(open_notes, 147)
 
     def test_resolved_entries_carry_a_citation(self) -> None:
         references = json.loads(INDEX.read_text(encoding="utf-8"))["references"]

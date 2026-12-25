@@ -23,14 +23,14 @@ from fractions import Fraction
 from functools import lru_cache
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.propulsion.burns.marginal_numerics import (
-    _PRECISIONS,
-    _Intervals,
-    _log_interval,
+from rocket_propulsion.core.exact import (
+    PRECISIONS,
+    Intervals,
+    finite_rational,
+    integer_root,
+    log_interval,
+    positive_enclosed_output,
 )
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
-from rocket_propulsion.propulsion.cycle_numerics import _integer_root
-from rocket_propulsion.propulsion.performance_numerics import _positive_enclosed_output
 
 from .bartz_numerics import _power
 
@@ -73,7 +73,7 @@ def _exact_argument(reynolds,relative_roughness):
            ``frictionFactor`` and base-ten logarithm conversion,
            https://raw.githubusercontent.com/OpenWaterAnalytics/EPANET/v2.2/src/hydcoeffs.c
     """
-    n,d=_integer_root(reynolds.numerator,10),_integer_root(reynolds.denominator,10)
+    n,d=integer_root(reynolds.numerator,10),integer_root(reynolds.denominator,10)
     if n is None or d is None:return None
     return relative_roughness/Fraction(37,10)+Fraction(287,50)*Fraction(d,n)**9
 
@@ -90,7 +90,7 @@ def _decimal_log_integer(value):
 @lru_cache(maxsize=2048)
 def _argument_bounds(reynolds,relative_roughness,precision):
     """Return Decimal bounds of the Swamee-Jain logarithm argument at ``precision``."""
-    math=_Intervals(precision)
+    math=Intervals(precision)
     exact=_exact_argument(reynolds,relative_roughness)
     if exact is not None:return math.rational(exact)
     return math.add(math.rational(relative_roughness/Fraction(37,10)),
@@ -113,7 +113,7 @@ def _friction_basis(reynolds,relative_roughness):
     if exact is not None:
         power=_decimal_log_integer(exact)
         return (None if power is None else Fraction(1,4*power**2)),(-1 if exact<1 else 1)
-    for precision in _PRECISIONS:
+    for precision in PRECISIONS:
         lo,hi=_argument_bounds(reynolds,relative_roughness,precision)
         if hi<1:return None,-1
         if lo>1:return None,1
@@ -137,9 +137,9 @@ def _friction_bounds(reynolds,relative_roughness,precision):
            ``frictionFactor`` and base-ten logarithm conversion,
            https://raw.githubusercontent.com/OpenWaterAnalytics/EPANET/v2.2/src/hydcoeffs.c
     """
-    for p in _PRECISIONS:
+    for p in PRECISIONS:
         if p<precision:continue
-        math=_Intervals(p);lo,hi=_argument_bounds(reynolds,relative_roughness,p)
+        math=Intervals(p);lo,hi=_argument_bounds(reynolds,relative_roughness,p)
         if lo<=0 or lo<=1<=hi:continue
         logarithm=(math.near.next_minus(math.near.ln(lo)),math.near.next_plus(math.near.ln(hi)))
         if logarithm[0]>0:
@@ -147,7 +147,7 @@ def _friction_bounds(reynolds,relative_roughness,precision):
         elif logarithm[1]<0:
             squared=(math.down.multiply(logarithm[1],logarithm[1]),math.up.multiply(logarithm[0],logarithm[0]))
         else:continue
-        log_ten=_log_interval(Fraction(10),p)
+        log_ten=log_interval(Fraction(10),p)
         numerator=math.mul(log_ten,log_ten)
         return math.div(numerator,math.mul(math.rational(Fraction(4)),squared))
     raise ConvergenceError('Swamee-Jain logarithm denominator unresolved.',field='Darcy friction factor')
@@ -155,7 +155,7 @@ def _friction_bounds(reynolds,relative_roughness,precision):
 
 def _optional_output(value,label):
     """Round an optional diagnostic, returning ``None`` when it is unrepresentable."""
-    try:return _finite_rational(value,label)
+    try:return finite_rational(value,label)
     except DomainError:return None
 
 
@@ -180,7 +180,7 @@ def _values(inputs):
            https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-v6-usermanual.pdf
     """
     ledgers=_ledgers(inputs);reynolds=ledgers['reynolds_number'];pressure_scale=ledgers.pop('pressure_scale')
-    result={name:_finite_rational(value,name) for name,value in ledgers.items()}
+    result={name:finite_rational(value,name) for name,value in ledgers.items()}
     regime='laminar' if reynolds<2300 else 'transition' if reynolds<4000 else 'turbulent'
     if regime=='laminar':
         exact_friction=Fraction(inputs.laminar_darcy_poiseuille_number)/reynolds
@@ -189,14 +189,14 @@ def _values(inputs):
         roughness=Fraction(inputs.roughness_m)/Fraction(inputs.hydraulic_diameter_m)
         exact_friction,argument_side=_friction_basis(reynolds,roughness)
     if exact_friction is not None:
-        friction=_finite_rational(exact_friction,'Darcy friction factor')
-        pressure=_finite_rational(exact_friction*pressure_scale,'Pressure drop')
+        friction=finite_rational(exact_friction,'Darcy friction factor')
+        pressure=finite_rational(exact_friction*pressure_scale,'Pressure drop')
     else:
-        friction=_positive_enclosed_output(lambda p:_friction_bounds(reynolds,roughness,p),'Darcy friction factor')
+        friction=positive_enclosed_output(lambda p:_friction_bounds(reynolds,roughness,p),'Darcy friction factor')
         def pressure_bounds(p):
-            math=_Intervals(p)
+            math=Intervals(p)
             return math.mul(math.rational(pressure_scale),_friction_bounds(reynolds,roughness,p))
-        pressure=_positive_enclosed_output(pressure_bounds,'Pressure drop')
+        pressure=positive_enclosed_output(pressure_bounds,'Pressure drop')
     margin=Fraction(inputs.maximum_coolant_temperature_k)-ledgers['outlet_temperature_k']
     display_residual=abs(Fraction(inputs.absorbed_heat_w)-ledgers['coolant_capacity_w_k']*(
         Fraction(result['outlet_temperature_k'])-Fraction(inputs.coolant_inlet_temperature_k)))

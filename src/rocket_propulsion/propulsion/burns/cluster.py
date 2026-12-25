@@ -21,7 +21,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from itertools import pairwise
-from math import isfinite
+from math import fsum, isfinite
 
 from rocket_propulsion.core.errors import DomainError
 
@@ -395,22 +395,22 @@ def build_engine_cluster_profile(
         )
         for engine_id, command in command_map.items()
     }
-    exact_delivered = sum(
+    exact_delivered = fsum(
         enabled_members[engine_id].operating_point.delivered_thrust_n * history.exposure_s
         for engine_id, history in histories.items()
     )
-    exact_axial = sum(
+    exact_axial = fsum(
         enabled_members[engine_id].operating_point.delivered_thrust_n
         * enabled_members[engine_id].cant_efficiency
         * history.exposure_s
         for engine_id, history in histories.items()
     )
-    exact_mass = sum(
+    exact_mass = fsum(
         enabled_members[engine_id].operating_point.total_tank_flow_kg_s
         * history.exposure_s
         for engine_id, history in histories.items()
     )
-    exact_moment = sum(
+    exact_moment = fsum(
         enabled_members[engine_id].operating_point.delivered_thrust_n
         * history.throttle_first_moment_s2
         for engine_id, history in histories.items()

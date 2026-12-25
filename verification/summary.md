@@ -2,9 +2,9 @@
 
 Reference gate passed for the evaluated acceptance cases.
 
-Evidence recorded at `2026-11-28T22:59:10.081944+00:00`.
+Evidence recorded at `2026-12-24T01:21:57.150680+00:00`.
 The acceptance count is **342** (342 passed, 0 failed).
-The observation count is **196**. These cases report discrepancies without an acceptance verdict.
+The observation count is **200**. These cases report discrepancies without an acceptance verdict.
 Skipped cases (0) and calculation errors (0) are listed below when present.
 
 | Dataset | Passed | Failed | Error | Skipped | Observed | Worst error / tolerance |
@@ -45,7 +45,9 @@ Skipped cases (0) and calculation errors (0) are listed below when present.
 | janaf-oh | 10 | 0 | 0 | 0 | 0 | 0.6498 |
 | janaf-oh-characterization | 0 | 0 | 0 | 0 | 5 | - |
 | coesa1976-geopotential | 39 | 0 | 0 | 0 | 0 | 0.9468 |
+| tdk-1985-ssme-ideal | 0 | 0 | 0 | 0 | 2 | - |
+| tdk-1985-manual-ideal | 0 | 0 | 0 | 0 | 2 | - |
 
-The run executed 1533 numerical comparisons.
+The run executed 1553 numerical comparisons.
 
 Largest observational relative discrepancy is 60.70% in `nist-n2-compressed-acoustics-point-12` (`speed_of_sound_m_s`).

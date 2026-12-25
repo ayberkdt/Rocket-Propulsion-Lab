@@ -39,10 +39,11 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from math import exp, isfinite, log, sqrt
+from math import exp, fsum, isfinite, log, sqrt
 from pathlib import Path
 from typing import TypedDict
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -73,7 +74,13 @@ from .rocket_performance import (
     _illinois,
     _maximize_bounded,
 )
-from .species import CondensedReactant, Species, get_reactant, species_catalog
+from .species import (
+    CondensedReactant,
+    Species,
+    get_reactant,
+    species_catalog,
+    thermochemical_data_set,
+)
 
 CONDENSED_DATA_FILE = Path(__file__).parent / "data" / "nasa_cea_condensed.json"
 
@@ -212,8 +219,8 @@ def _formula(record: _PhaseRecord) -> tuple[tuple[str, float], ...]:
     return _owned_formula(tuple(record["formula"].items()))
 
 
-@lru_cache(maxsize=1)
-def _condensed_catalog_tables() -> tuple[Mapping[str, Species], Mapping[str, CondensedSpecies], Mapping[str, CondensedReactant]]:
+@lru_cache(maxsize=2)
+def _condensed_catalog_tables(_data: str) -> tuple[Mapping[str, Species], Mapping[str, CondensedSpecies], Mapping[str, CondensedReactant]]:
     """Load the gas, condensed-product and reactant records once [1]_.
 
     Returns
@@ -302,7 +309,7 @@ def condensed_catalog() -> CondensedCatalog:
     .. [1] NASA-CEA-THERMO. NASA Glenn Research Center, CEA thermodynamic
            database ``data/thermo.inp``. https://github.com/nasa/cea
     """
-    gases, condensed, reactants = _condensed_catalog_tables()
+    gases, condensed, reactants = _condensed_catalog_tables(thermochemical_data_set())
     return CondensedCatalog(gases=dict(gases), condensed=dict(condensed), reactants=dict(reactants))
 
 
@@ -591,31 +598,11 @@ class _Singular(Exception):
 
 
 def _gauss(matrix: list[list[float]], vector: list[float]) -> list[float]:
-    """Solve a small dense system by Gaussian elimination with partial pivoting."""
-    size = len(vector)
-    rows = [row[:] + [value] for row, value in zip(matrix, vector, strict=True)]
-    scale = max((abs(value) for row in matrix for value in row), default=0.0)
-    if scale == 0.0:
+    """Solution of a small dense system, or :class:`_Singular`."""
+    factors = linalg.factor(matrix, singular=1.0e-13)
+    if factors is None:
         raise _Singular
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda index: abs(rows[index][column]))
-        if abs(rows[pivot][column]) <= 1.0e-13 * scale:
-            raise _Singular
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        head = rows[column]
-        inverse = 1.0 / head[column]
-        for index in range(column + 1, size):
-            factor = rows[index][column] * inverse
-            if factor != 0.0:
-                row = rows[index]
-                for entry in range(column, size + 1):
-                    row[entry] -= factor * head[entry]
-    solution = [0.0] * size
-    for index in range(size - 1, -1, -1):
-        row = rows[index]
-        total = row[size] - sum(row[entry] * solution[entry] for entry in range(index + 1, size))
-        solution[index] = total / row[index]
-    return solution
+    return factors.solve(vector)
 
 
 def _regularized(matrix: list[list[float]], vector: list[float], target: list[float]) -> list[float]:
@@ -627,12 +614,12 @@ def _regularized(matrix: list[list[float]], vector: list[float], target: list[fl
     the previous iterate (``target``).
     """
     size = len(vector)
-    norms = [sqrt(sum(matrix[row][column] ** 2 for row in range(size))) or 1.0
+    norms = [sqrt(fsum(matrix[row][column] ** 2 for row in range(size))) or 1.0
              for column in range(size)]
     scaled = [[matrix[row][column] / norms[column] for column in range(size)] for row in range(size)]
-    normal = [[sum(scaled[row][left] * scaled[row][right] for row in range(size))
+    normal = [[fsum(scaled[row][left] * scaled[row][right] for row in range(size))
                for right in range(size)] for left in range(size)]
-    right_side = [sum(scaled[row][column] * vector[row] for row in range(size)) for column in range(size)]
+    right_side = [fsum(scaled[row][column] * vector[row] for row in range(size)) for column in range(size)]
     for column in range(size):
         normal[column][column] += _REGULARIZATION
         right_side[column] += _REGULARIZATION * target[column] * norms[column]
@@ -855,7 +842,7 @@ class CondensedEquilibriumProvider:
         signature = (
             system.elements,
             tuple(item.species for item in problem.reactants),
-            tuple(round(item.moles / sum(r.moles for r in problem.reactants), 12)
+            tuple(round(item.moles / fsum(r.moles for r in problem.reactants), 12)
                   for item in problem.reactants),
             problem.candidate_species,
         )
@@ -1081,9 +1068,9 @@ class CondensedEquilibriumProvider:
             if variable_t:
                 matrix[n_col][t_col] = sum_nh
             rhs[n_col] = total_gas - sum_n + sum_nmu
-            cond_cp = sum(state.condensed_amounts[c] * cond_props[p][0] for p, c in enumerate(active))
+            cond_cp = fsum(state.condensed_amounts[c] * cond_props[p][0] for p, c in enumerate(active))
             if system.mode == "HP":
-                h_total = sum_nh + sum(state.condensed_amounts[c] * cond_props[p][1]
+                h_total = sum_nh + fsum(state.condensed_amounts[c] * cond_props[p][1]
                                        for p, c in enumerate(active))
                 for i in range(elements):
                     matrix[t_col][i] = row_anh[i]
@@ -1093,7 +1080,7 @@ class CondensedEquilibriumProvider:
                 matrix[t_col][t_col] = sum_ncp + cond_cp + sum_nh2
                 rhs[t_col] = system.enthalpy_target() / temperature - h_total + sum_nhmu
             elif system.mode == "SP":
-                s_total = sum_ns + sum(state.condensed_amounts[c] * cond_props[p][2]
+                s_total = sum_ns + fsum(state.condensed_amounts[c] * cond_props[p][2]
                                        for p, c in enumerate(active))
                 for i in range(elements):
                     matrix[t_col][i] = row_ans[i]
@@ -1105,7 +1092,7 @@ class CondensedEquilibriumProvider:
             try:
                 correction = _gauss(matrix, rhs)
             except _Singular:
-                condensed_total = sum(state.condensed_amounts[c] for c in active)
+                condensed_total = fsum(state.condensed_amounts[c] for c in active)
                 if sum_n < _MINIMUM_GAS_FRACTION * (sum_n + condensed_total):
                     raise DomainError(
                         "The equilibrium has no gas phase at this pressure; the ideal-gas "
@@ -1135,7 +1122,7 @@ class CondensedEquilibriumProvider:
                     value += aij * potentials[i]
                 delta.append(value)
             # Convergence tests, eqs. (3.5)-(3.6c), on the corrections of this iterate.
-            total_all = sum_n + sum(state.condensed_amounts[c] for c in active)
+            total_all = sum_n + fsum(state.condensed_amounts[c] for c in active)
             converged = (
                 all(amounts[j] * abs(delta[j]) <= self.composition_tolerance * total_all
                     for j in range(len(delta)))
@@ -1189,7 +1176,7 @@ class CondensedEquilibriumProvider:
             if c in state.active or species.phase_group in groups or not species.covers(temperature):
                 continue
             _, h, s = _reduced(species.intervals, temperature, log_t)
-            values[c] = (h - s) - sum(a * p for a, p in zip(system.condensed_dense[c], potentials,
+            values[c] = (h - s) - fsum(a * p for a, p in zip(system.condensed_dense[c], potentials,
                                                             strict=True))
         return values
 
@@ -1211,8 +1198,8 @@ class CondensedEquilibriumProvider:
             iterations, potentials = self._newton(system, state)
             total_iterations += iterations
             temperature = state.temperature_k
-            gas_total = sum(exp(value) for value in state.log_amounts)
-            condensed_total = sum(state.condensed_amounts[c] for c in state.active)
+            gas_total = fsum(exp(value) for value in state.log_amounts)
+            condensed_total = fsum(state.condensed_amounts[c] for c in state.active)
             if gas_total < _MINIMUM_GAS_FRACTION * (gas_total + max(condensed_total, 0.0)):
                 raise DomainError(
                     "The equilibrium has no gas phase at this pressure; the ideal-gas "
@@ -1295,8 +1282,8 @@ class CondensedEquilibriumProvider:
                        for species, value in zip(system.gases, state.log_amounts, strict=True)}
         condensed_amounts = {system.condensed[c].key: state.condensed_amounts[c] * mass
                              for c in state.active}
-        gas_moles = sum(gas_amounts.values())
-        total_moles = gas_moles + sum(condensed_amounts.values())
+        gas_moles = fsum(gas_amounts.values())
+        total_moles = gas_moles + fsum(condensed_amounts.values())
         enthalpy = 0.0
         entropy = 0.0
         cp_total = 0.0
@@ -1339,8 +1326,8 @@ class CondensedEquilibriumProvider:
                                   details={"species": key, "temperature_k": temperature})
         molar_masses = {species.key: species.molecular_mass_kg_mol for species in system.gases}
         molar_masses.update({key: by_key[key].molecular_mass_kg_mol for key in condensed_amounts})
-        product_mass = sum(amount * molar_masses[key] for key, amount in gas_amounts.items())
-        product_mass += sum(amount * molar_masses[key] for key, amount in condensed_amounts.items())
+        product_mass = fsum(amount * molar_masses[key] for key, amount in gas_amounts.items())
+        product_mass += fsum(amount * molar_masses[key] for key, amount in condensed_amounts.items())
         everything = {**gas_amounts, **condensed_amounts}
         retained = {key: value for key, value in everything.items() if value > 1.0e-14 * total_moles}
         formulas = {species.key: dict(species.formula) for species in system.gases}
@@ -1348,7 +1335,7 @@ class CondensedEquilibriumProvider:
         element_residual = 0.0
         for position, element in enumerate(system.elements):
             target = system.b0[position] * mass
-            calculated = sum(amount * formulas[key].get(element, 0.0) for key, amount in everything.items())
+            calculated = fsum(amount * formulas[key].get(element, 0.0) for key, amount in everything.items())
             element_residual = max(element_residual, abs(calculated - target) / target)
         energy_target = None
         energy_residual = None
@@ -1383,7 +1370,7 @@ class CondensedEquilibriumProvider:
                          "evaluated outside their polynomial range."),
                 severity="info",
             ))
-        mole_sum = sum(item.mole_fraction for item in species_amounts)
+        mole_sum = fsum(item.mole_fraction for item in species_amounts)
         residuals = EquilibriumResiduals(
             maximum_element_relative=element_residual,
             mole_fraction_sum=abs(mole_sum - 1.0),
@@ -1437,7 +1424,7 @@ class CondensedEquilibriumProvider:
             result=result,
             gas_moles=gas_moles,
             condensed=condensed,
-            condensed_mass_fraction=sum(item.mass_fraction for item in condensed),
+            condensed_mass_fraction=fsum(item.mass_fraction for item in condensed),
             mixture_molecular_mass_kg_mol=product_mass / total_moles,
             element_potentials=tuple(zip(system.elements, potentials, strict=True)),
             inclusion_tests=tuple((system.condensed[c].key, value) for c, value in sorted(tests.items())),

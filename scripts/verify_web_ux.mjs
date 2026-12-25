@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { launch, page, sleep } from "./chromium.mjs";
+import { startServer } from "./web_server.mjs";
 
 function instrumentFetch() {
   const original = window.fetch.bind(window);
@@ -32,29 +31,6 @@ function instrumentFetch() {
     finished.add(index);
     return response;
   };
-}
-
-async function startServer() {
-  const source = [
-    "from http.server import ThreadingHTTPServer",
-    "from rocket_propulsion.api.server import RocketPropulsionHandler",
-    "server = ThreadingHTTPServer(('127.0.0.1', 0), RocketPropulsionHandler)",
-    "print(server.server_port, flush=True)",
-    "server.serve_forever()",
-  ].join("\n");
-  const server = spawn(process.env.PYTHON ?? "python", ["-c", source], {
-    stdio: ["ignore", "pipe", "inherit"], windowsHide: true,
-  });
-  try {
-    const lines = createInterface({ input: server.stdout });
-    const { value } = await lines[Symbol.asyncIterator]().next();
-    lines.close();
-    assert.match(value ?? "", /^\d+$/, "local Python server did not start");
-    return { server, base: "http://127.0.0.1:" + value };
-  } catch (error) {
-    server.kill();
-    throw error;
-  }
 }
 
 test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 }, async (suite) => {
@@ -345,6 +321,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await carryOn("thrust-chamber-form", "Fuel holes", "injector-holes-form");
     await P.until("document.querySelector('#injector-holes-form > .form-message').classList.contains('error')");
     assert.match(await text("injector-holes-form"), /^Density/);
+    // A passage of kerosene does not take over the oxygen of the engine before it.
+    await edit("injector-holes-form", "density_kg_m3", "810");
+    await solved("injector-holes-form");
+    await carryOn("injector-holes-form", "Passage acoustics", "injector-passage-form");
+    assert.deepEqual((await fields("injector-passage-form", "fluid", "density_kg_m3", "sound_speed_m_s")).map(([value]) => value), ["stated", "810", ""]);
   });
 
   await suite.test("keyboard selects and calculates only the active sub-calculator", async () => {

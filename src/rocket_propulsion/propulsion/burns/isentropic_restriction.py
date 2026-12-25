@@ -6,8 +6,7 @@ from functools import lru_cache
 from math import exp, expm1, log, log1p, sqrt
 
 from rocket_propulsion.core.errors import DomainError
-
-from .probability_numerics import _sqrt_output
+from rocket_propulsion.core.exact import sqrt_output
 
 _SONIC_PRECISIONS = (80, 160, 320, 640, 1280)
 
@@ -112,4 +111,4 @@ def _restriction_flow(
     flow_squared = area_pressure**2 * shape_squared / (
         Fraction(gas_constant) * Fraction(temperature)
     )
-    return _sqrt_output(flow_squared, label), choked
+    return sqrt_output(flow_squared, label), choked

@@ -1,0 +1,176 @@
+{
+ "id": "burn-export-sidera",
+ "revision": 2,
+ "title": "exact or explicitly reduced constant-burn Sidera adapter",
+ "level": "service",
+ "capability": "C-48",
+ "guide": "SIDERA_PROPULSION_PROVIDER.md",
+ "reviews": [
+  "ADAPTER_DIRECTION_NUMERICS_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/burn/export/sidera"
+ ],
+ "implementation": [
+  "rocket_propulsion.integrations.sidera.export_sidera_artifact",
+  "rocket_propulsion.propulsion.burns.serialization.burn_result_from_dict"
+ ],
+ "equations": [
+  {
+   "statement": "converts a constant burn to the public finite-burn interface of Sidera",
+   "source": "CCSDS-502.0-B-3",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "impulse, propellant and duration are kept"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "source-verified-rocket-propulsion-burn-v1": "source is a verified rocket_propulsion_burn_v1 or v2 result",
+  "delivered-thrust-already-throttle-resolved": "delivered thrust is already throttle-resolved",
+  "system-isp-represents-total-tank-drain": "system Isp represents total tank drain",
+  "equivalent-constant-mode-preserves-duration-impulse": "equivalent_constant mode preserves duration, impulse, and propellant only"
+ },
+ "range": [
+  {
+   "quantity": "cant_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a burn that varies",
+   "behaviour": "refused unless the caller accepts a stated reduction"
+  }
+ ],
+ "units": {
+  "t_start_s": "s",
+  "duration_s": "s",
+  "thrust_n": "N",
+  "isp_s": "s"
+ },
+ "inputs": [
+  {
+   "name": "mode",
+   "unit": "1",
+   "meaning": "\"exact\" requires a burn that is exactly representable as a constant burn"
+  },
+  {
+   "name": "burn_result",
+   "unit": "1",
+   "meaning": "burn result"
+  },
+  {
+   "name": "direction",
+   "unit": "1",
+   "meaning": "Host-resolved thrust direction"
+  },
+  {
+   "name": "frame",
+   "unit": "1",
+   "meaning": "Lunaris frame of dv_mps"
+  },
+  {
+   "name": "t_start_s",
+   "unit": "s",
+   "meaning": "Burn start time in the consumer's time scale, s"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "manifest/source_delivered_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "source delivered impulse"
+  },
+  {
+   "name": "manifest/source_axial_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "source axial impulse"
+  },
+  {
+   "name": "manifest/source_total_tank_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "source total tank flow"
+  },
+  {
+   "name": "manifest/source_commanded_throttle",
+   "unit": "1",
+   "meaning": "source commanded throttle"
+  },
+  {
+   "name": "manifest/source_realized_throttle",
+   "unit": "1",
+   "meaning": "source realized throttle"
+  },
+  {
+   "name": "manifest/target_throttle",
+   "unit": "1",
+   "meaning": "target throttle"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "force, impulse and mass of the exported burn",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_sidera_integration.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-ISP",
+   "role": "source of the method"
+  },
+  {
+   "key": "CCSDS-502.0-B-3",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact identities",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input of its own"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [
+  "burn-simulate"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 1.1"
+  }
+ ]
+}

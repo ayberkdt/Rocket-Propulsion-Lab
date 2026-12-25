@@ -5,8 +5,8 @@ from math import cosh, log1p, pi, tanh
 
 import pytest
 
+from rocket_propulsion.examples.kit_water.rig import KITNickelDimensions, kit_water_geometry
 from rocket_propulsion.heat_transfer.annular_wall import annular_wall_frequency_response
-from rocket_propulsion.heat_transfer.kit_water_rig import KITNickelDimensions, kit_water_geometry
 
 
 def test_steady_conduction_limits_are_exact_in_log_radius():

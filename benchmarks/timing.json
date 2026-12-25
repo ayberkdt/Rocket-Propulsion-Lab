@@ -1,0 +1,101 @@
+{
+ "schema": 1,
+ "library": "0.11.0",
+ "python": "3.12.3",
+ "system": "Linux",
+ "machine": "x86_64",
+ "processors": 2,
+ "statement": "Each run starts with empty caches. A virtual machine that shares its processor: times vary by tens of per cent.",
+ "cases": {
+  "equilibrium of three mixtures": {
+   "median_s": 0.0925,
+   "fastest_s": 0.0917,
+   "slowest_s": 0.1201
+  },
+  "rocket performance": {
+   "median_s": 0.3808,
+   "fastest_s": 0.378,
+   "slowest_s": 0.4117
+  },
+  "combustion losses": {
+   "median_s": 2.6598,
+   "fastest_s": 2.6056,
+   "slowest_s": 2.7028
+  },
+  "cooling march": {
+   "median_s": 0.6656,
+   "fastest_s": 0.661,
+   "slowest_s": 0.6897
+  },
+  "cooling march, two-dimensional wall": {
+   "median_s": 3.3043,
+   "fastest_s": 3.2474,
+   "slowest_s": 3.8315
+  },
+  "contour with marched flow": {
+   "median_s": 0.078,
+   "fastest_s": 0.0753,
+   "slowest_s": 0.0828
+  },
+  "chamber modes, uniform gas": {
+   "median_s": 0.1021,
+   "fastest_s": 0.0988,
+   "slowest_s": 0.1295
+  },
+  "chamber modes, layered gas": {
+   "median_s": 0.2626,
+   "fastest_s": 0.261,
+   "slowest_s": 0.2921
+  },
+  "chamber modes with absorbers": {
+   "median_s": 2.3456,
+   "fastest_s": 2.3014,
+   "slowest_s": 2.3747
+  },
+  "neutral curve": {
+   "median_s": 0.0866,
+   "fastest_s": 0.0851,
+   "slowest_s": 0.1145
+  },
+  "vaporising spray": {
+   "median_s": 0.91,
+   "fastest_s": 0.886,
+   "slowest_s": 0.9246
+  },
+  "sweep of the mixture ratio": {
+   "median_s": 0.3677,
+   "fastest_s": 0.3665,
+   "slowest_s": 0.3692
+  },
+  "nozzle with finite reaction rates": {
+   "median_s": 0.7534,
+   "fastest_s": 0.7089,
+   "slowest_s": 0.7931
+  },
+  "states of real fluids": {
+   "median_s": 0.0356,
+   "fastest_s": 0.0355,
+   "slowest_s": 0.0359
+  },
+  "saturation curve": {
+   "median_s": 0.0225,
+   "fastest_s": 0.0222,
+   "slowest_s": 0.0229
+  },
+  "blowdown of a tank": {
+   "median_s": 0.3497,
+   "fastest_s": 0.3395,
+   "slowest_s": 0.3844
+  },
+  "entry into an atmosphere": {
+   "median_s": 0.0335,
+   "fastest_s": 0.0333,
+   "slowest_s": 0.0335
+  },
+  "limit cycle": {
+   "median_s": 0.0621,
+   "fastest_s": 0.0613,
+   "slowest_s": 0.0899
+  }
+ }
+}

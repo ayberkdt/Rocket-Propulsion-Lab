@@ -51,14 +51,15 @@ import itertools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from math import exp, inf, isfinite, log, log10, sqrt
+from math import exp, fsum, inf, isfinite, log, log10, sqrt
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 
 from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _THERMO_R
-from .species import Species, get_species
+from .species import Species, get_species, thermochemical_data_set
 
 CALORIE_TH_J = 4.184
 """Thermochemical calorie in J, exact (NIST SP 811, Appendix B.8 [1]_).
@@ -476,7 +477,7 @@ class _Compiled:
         log_scale = log(REFERENCE_PRESSURE_PA / (_THERMO_R * temperature_k))
         values = []
         for net, delta in zip(self.net, self.delta_moles, strict=True):
-            exponent = -sum(change * (h_rt[i] - s_r[i]) for i, change in net) + delta * log_scale
+            exponent = -fsum(change * (h_rt[i] - s_r[i]) for i, change in net) + delta * log_scale
             values.append(exp(min(exponent, 700.0)))
         return values
 
@@ -489,7 +490,7 @@ class _Compiled:
         for j, reaction in enumerate(self.reactions):
             efficiencies = self.efficiencies[j]
             third = (None if efficiencies is None
-                     else sum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
+                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
             k_forward = _forward_constant(reaction, temperature_k, third)[0] * multiplier
             rate_forward = k_forward
             rate_reverse = k_forward / constants[j]
@@ -516,7 +517,7 @@ class _Compiled:
         for j, reaction in enumerate(self.reactions):
             efficiencies = self.efficiencies[j]
             third = (None if efficiencies is None
-                     else sum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
+                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
             k_forward, dk_dm = _forward_constant(reaction, temperature_k, third)
             k_forward *= multiplier
             dk_dm *= multiplier
@@ -544,8 +545,13 @@ class _Compiled:
         return jacobian
 
 
-@lru_cache(maxsize=16)
 def _compile(mechanism: Mechanism) -> _Compiled:
+    return _compiled(mechanism, thermochemical_data_set())
+
+
+@lru_cache(maxsize=16)
+def _compiled(mechanism: Mechanism, _data: str) -> _Compiled:
+    """The mechanism with the species data in force, which the second argument names for the cache."""
     return _Compiled(mechanism)
 
 
@@ -798,45 +804,6 @@ def concentrations_from_mole_fractions(mechanism: Mechanism, temperature_k: floa
 # ---------------------------------------------------------------------------
 # Dense linear algebra (LU with partial pivoting)
 # ---------------------------------------------------------------------------
-
-
-def _lu_factor(matrix: list[list[float]]) -> tuple[list[list[float]], list[int]] | None:
-    """Return the in-place LU factors and pivots, or ``None`` if singular."""
-    size = len(matrix)
-    lu = [row[:] for row in matrix]
-    pivots = list(range(size))
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda row: abs(lu[row][column]))
-        if lu[pivot][column] == 0.0 or not isfinite(lu[pivot][column]):
-            return None
-        if pivot != column:
-            lu[column], lu[pivot] = lu[pivot], lu[column]
-            pivots[column], pivots[pivot] = pivots[pivot], pivots[column]
-        diagonal = lu[column][column]
-        row_c = lu[column]
-        for row in range(column + 1, size):
-            row_r = lu[row]
-            factor = row_r[column] / diagonal
-            if factor != 0.0:
-                row_r[column] = factor
-                for k in range(column + 1, size):
-                    row_r[k] -= factor * row_c[k]
-            else:
-                row_r[column] = 0.0
-    return lu, pivots
-
-
-def _lu_solve(factors: tuple[list[list[float]], list[int]], rhs: Sequence[float]) -> list[float]:
-    lu, pivots = factors
-    size = len(lu)
-    y = [rhs[pivots[i]] for i in range(size)]
-    for i in range(size):
-        row = lu[i]
-        y[i] -= sum(row[k] * y[k] for k in range(i))
-    for i in range(size - 1, -1, -1):
-        row = lu[i]
-        y[i] = (y[i] - sum(row[k] * y[k] for k in range(i + 1, size))) / row[i]
-    return y
 
 
 # ---------------------------------------------------------------------------
@@ -1154,7 +1121,7 @@ def _rodas_step(call, t, y, h, f0, jac, ft, counters):
     matrix = [[-value for value in row] for row in jac]
     for i in range(size):
         matrix[i][i] += inverse
-    factors = _lu_factor(matrix)
+    factors = linalg.factor(matrix, singular=0.0)
     counters["dec"] += 1
     if factors is None:
         return None
@@ -1165,7 +1132,7 @@ def _rodas_step(call, t, y, h, f0, jac, ft, counters):
             out = [out[i] + hd * ft[i] for i in range(size)]
         if combination is not None:
             out = [out[i] + combination[i] for i in range(size)]
-        return _lu_solve(factors, out)
+        return factors.solve(out, summed=True)
 
     try:
         k1 = rhs(f0, h * _D1, None)

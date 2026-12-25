@@ -1,0 +1,93 @@
+{
+ "schema": 1,
+ "id": "kit_water",
+ "title": "Pressure drop, outlet and wall temperature of an electrically heated water tube",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "KIT-WATER-ARCHIVE",
+   "locator": "steady runs, rows 5 to 63 of the workbook"
+  },
+  {
+   "key": "KIT-LAUBE-THESIS",
+   "locator": "chapter 3.4, reduction of the pressures"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/thermal_experiment/kit_water.json",
+  "../../tests/reference_data/thermal_experiment/nist_water_properties.json"
+ ],
+ "transcription": "Imported from the published archive by a script.",
+ "models": [
+  {
+   "id": "heat-convection",
+   "role": "friction factor of Filonenko, Nusselt number of Gnielinski, both with the correction for the viscosity at the wall"
+  }
+ ],
+ "inputs": {
+  "cells": 96,
+  "statement": "Prescribed heat flux on the inner wall of a smooth tube with the printed bore."
+ },
+ "quantities": [
+  {
+   "name": "pressure drop",
+   "unit": "Pa",
+   "points": "59 steady runs",
+   "model": [
+    "heat-convection"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "Expanded uncertainty of every run with a factor of 2.",
+    "locator": "workbook of the archive"
+   }
+  },
+  {
+   "name": "outlet temperature",
+   "unit": "K",
+   "points": "59 steady runs",
+   "model": [
+    "heat-convection"
+   ],
+   "scale": "Differences are related to the rise of the temperature along the tube.",
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "Expanded uncertainty of every run with a factor of 2.",
+    "locator": "workbook of the archive"
+   }
+  },
+  {
+   "name": "wall temperature",
+   "unit": "K",
+   "points": "59 steady runs, mean around the circumference 1.12 m behind the start of heating",
+   "model": [
+    "heat-convection"
+   ],
+   "scale": "Differences are related to the measured excess of the wall over the water.",
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The archive gives an uncertainty of the dimensionless temperature around the circumference and none for the absolute temperature of the wall.",
+    "locator": "workbook of the archive"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "heat that reaches the water",
+   "treatment": "band between the nominal heating power and the power that the measured outlet temperature implies; the archive states no uncertainty of the power. For the outlet temperature only the nominal power is used, because the other one is that measurement."
+  }
+ ],
+ "numerical_error": "None carried: twice the cells change the pressure drop by less than 0.001 Pa.",
+ "judgement": "Outcome of each value by validation/protocol.py.",
+ "known_before": [
+  "For nominal power 26 of 59 pressure drops were known to lie inside the stated uncertainty, and the mean differences of all three quantities were known (verification/thermal_experiment/summary.md). Recomputed in the common form with a band of the heat, not blind."
+ ]
+}

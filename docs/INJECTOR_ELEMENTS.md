@@ -261,10 +261,10 @@ chamber: c = 1277 m/s, M = 0.202, 41.6 kg/s, rigid 1T 3742 Hz
 inlet hole: 3.77 mm, attached, Cd = 0.81
 post: 25.6 m/s, r = 0.057; a non-resonant inlet would need 12.3 MPa
 post length  resonance   worst mode without absorbers   with absorbers
-      70 mm    6179 Hz     3753 Hz    -463 1/s             3855 Hz    -269 1/s
+      70 mm    6179 Hz     3753 Hz    -463 1/s             3854 Hz    -286 1/s
       90 mm    4806 Hz     4853 Hz     -80 1/s             4858 Hz    -106 1/s
-     118 mm    3666 Hz     3673 Hz    +560 1/s             3667 Hz     -95 1/s
-     140 mm    3090 Hz     3124 Hz     +95 1/s             3105 Hz    +265 1/s
+     118 mm    3666 Hz     3673 Hz    +560 1/s             3665 Hz     -57 1/s
+     140 mm    3090 Hz     3124 Hz     +95 1/s             3104 Hz    +258 1/s
 ```
 
 The post that resonates at 1T makes the chamber unstable for the least favourable

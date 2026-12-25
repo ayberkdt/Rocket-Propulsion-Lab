@@ -31,7 +31,7 @@ girdilerin reddedilmesi değildir: ayrı ayrı temsil edilemeyen terimler aynı
 tankta temsil edilebilir bir toplam oluşturabilir veya tam sıfıra iptal
 olabilir. Testler bu durumların başarılı kalmasını da ister.
 
-`numeric_outputs.py` aynı çıktı dönüşümünü çift yakıtlı oran çekirdeğiyle
+`core/exact.py` aynı çıktı dönüşümünü çift yakıtlı oran çekirdeğiyle
 paylaşır. Tamlık, verilen binary girdilere göredir; ölçümde kaybolmuş bilgiyi
 geri getirmez. Manifest `mass_flow_numerics` politikasını içerir; model hash'i
 bu nedenle değişir. Kaynak kodu hash'leri ayrıca tutulur.

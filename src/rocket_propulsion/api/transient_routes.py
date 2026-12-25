@@ -30,11 +30,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import asdict
-from math import ceil
+from math import ceil, fsum
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.propulsion.burns import (
     BlowdownTankModel,
     CalibrationScope,
@@ -1501,7 +1500,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
 
         parameters : list of object
             Uncertain inputs ``{name, lower, upper, distribution,
-            uncertainty_class, standard_deviation?, source, rationale,
+            uncertainty_class, standard_deviation?, degrees_of_freedom?, source, rationale,
             nominal?}``; ``nominal`` defaults to the resolved model input.
             Default: initial pressure 1.9-2.1 MPa truncated normal
             (sigma 40 kPa, aleatory) and rated thrust 97-103 N triangular
@@ -1605,6 +1604,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
                 "distribution",
                 "uncertainty_class",
                 "standard_deviation",
+                "degrees_of_freedom",
                 "source",
                 "rationale",
             },
@@ -1636,6 +1636,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
                 source=_text(item, "source", default=""),
                 rationale=_text(item, "rationale", default=""),
                 standard_deviation=_optional_number_or(item, "standard_deviation", None),
+                degrees_of_freedom=item.get("degrees_of_freedom"),
             )
         )
     result = simulate_blowdown_uncertainty(
@@ -2184,13 +2185,10 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         )
         history["time_s"].append(time)
         history["axial_thrust_n"].append(
-            sum(
-                (
-                    burn_evaluation.axial_thrust_n
-                    for _, burn_evaluation in evaluation.burn_evaluations
-                    if burn_evaluation.active
-                ),
-                0.0,
+            fsum(
+                burn_evaluation.axial_thrust_n
+                for _, burn_evaluation in evaluation.burn_evaluations
+                if burn_evaluation.active
             )
         )
         history["mass_flow_kg_s"].append(0.0 - evaluation.mass_derivative_kg_s)
@@ -2205,8 +2203,8 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         }
         for burn in timeline.burns
     ]
-    total_propellant = sum(row["consumed_propellant_kg"] for row in burn_rows)
-    total_jettison = sum(jettison.mass_kg for jettison in timeline.jettisons)
+    total_propellant = fsum(row["consumed_propellant_kg"] for row in burn_rows)
+    total_jettison = fsum(jettison.mass_kg for jettison in timeline.jettisons)
     return {
         "model": "multi-burn propulsion timeline with discrete mass jettison",
         "inputs": {
@@ -2217,7 +2215,7 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         "summary": {
             "burn_count": len(timeline.burns),
             "jettison_count": len(timeline.jettisons),
-            "total_delivered_impulse_n_s": sum(row["delivered_impulse_n_s"] for row in burn_rows),
+            "total_delivered_impulse_n_s": fsum(row["delivered_impulse_n_s"] for row in burn_rows),
             "total_consumed_propellant_kg": total_propellant,
             "total_jettisoned_mass_kg": total_jettison,
             "final_vehicle_mass_kg": values["initial_vehicle_mass_kg"]
@@ -2289,17 +2287,24 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         relative_tolerance : float, default 1e-10
         maximum_iterations : int, default 200
             Mandel-Paule solver controls (iterations 1 to 1000).
-        coverage_factor : float, default 3.0
-            Truncation half-width of the residual parameters.
+        coverage : float, default 0.95
+            Probability of the intervals in ``prediction``, from 0.5 to 0.999.
+        coverage_factor : float, optional
+            Half-width at which the residual parameters are cut, in units of
+            their scale; by default where 0.1 % of the probability lies beyond.
 
     Returns
     -------
     dict
         ``summary`` (consensus scale and uncertainty, variance components
         and fractions, calibration hash), ``evidence`` (solver record),
-        ``residual_parameters`` (population and same-engine truncated-normal
-        scales), ``engines`` (per-engine summaries), ``series.engines`` (mean,
-        minimum and maximum scale per engine) and ``series.measurements``.
+        ``prediction`` (intervals for a new engine and for another burn of each
+        engine), ``residual_parameters`` (population and same-engine factors with
+        Student's distribution), ``engines`` (per-engine summaries),
+        ``series.engines`` (mean, minimum and maximum scale per engine) and
+        ``series.measurements``. After two engines there is no interval for a
+        third one and no population factor: both are null, and
+        ``prediction.new_engine_refused`` gives the reason.
 
     Raises
     ------
@@ -2336,6 +2341,7 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
             "rationale",
             "relative_tolerance",
             "maximum_iterations",
+            "coverage",
             "coverage_factor",
         },
     )
@@ -2349,7 +2355,8 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         "maximum_iterations": _bounded_integer(
             payload, "maximum_iterations", default=200, minimum=1, maximum=1000
         ),
-        "coverage_factor": _number(payload, "coverage_factor", default=3.0),
+        "coverage": _number(payload, "coverage", default=0.95),
+        "coverage_factor": _optional_number_or(payload, "coverage_factor", None),
     }
     measurements = []
     for index, item in enumerate(_items(payload, "measurements", default=_CALIBRATION_MEASUREMENTS)):
@@ -2377,17 +2384,41 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         relative_tolerance=values["relative_tolerance"],
         maximum_iterations=values["maximum_iterations"],
     )
-    residuals = {}
+    refused = None
+    try:
+        new_engine = asdict(result.predict(coverage=values["coverage"]))
+    except DomainError as error:
+        if error.code != "too_few_groups":
+            raise
+        new_engine, refused = None, str(error)
+    prediction = {
+        "coverage": values["coverage"],
+        "new_engine": new_engine,
+        "new_engine_refused": refused,
+        "another_burn": {
+            item.engine_id: asdict(result.predict(
+                scope=CalibrationScope.SAME_ENGINE, coverage=values["coverage"], engine_id=item.engine_id))
+            for item in result.engine_summaries
+        },
+    }
+    residuals: dict[str, dict[str, Any] | None] = {}
     for scope in (CalibrationScope.POPULATION, CalibrationScope.SAME_ENGINE):
-        parameter = result.residual_uncertain_parameter(
-            scope=scope, coverage_factor=values["coverage_factor"]
-        )
+        try:
+            parameter = result.residual_uncertain_parameter(
+                scope=scope, coverage_factor=values["coverage_factor"]
+            )
+        except DomainError as error:
+            if error.code != "too_few_groups":
+                raise
+            residuals[scope.value] = None
+            continue
         residuals[scope.value] = {
             "name": parameter.name,
             "nominal": parameter.nominal,
             "lower": parameter.lower,
             "upper": parameter.upper,
             "standard_deviation": parameter.standard_deviation,
+            "degrees_of_freedom": parameter.degrees_of_freedom,
             "distribution": parameter.distribution.value,
             "uncertainty_class": parameter.uncertainty_class.value,
         }
@@ -2420,6 +2451,7 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
             "calibration_hash": result.calibration_hash,
         },
         "evidence": asdict(result.evidence),
+        "prediction": prediction,
         "residual_parameters": residuals,
         "engines": engines,
         "series": {
@@ -2822,138 +2854,4 @@ TRANSIENT_ROUTES = {
     "/api/v1/transient/timeline": evaluate_timeline_route,
     "/api/v1/transient/calibration": calibrate_hot_fire_route,
     "/api/v1/sass/mission": size_sass_mission_route,
-}
-
-_HISTORY_UNITS = {
-    "*_s": "s",
-    "*_n": "N",
-    "*_n_s": "N s",
-    "*_kg": "kg",
-    "*_kg_s": "kg/s",
-    "*_pa": "Pa",
-    "*_m3": "m3",
-}
-
-TRANSIENT_ROUTE_METADATA = {
-    "/api/v1/transient/blowdown": ModelMetadata(
-        model="pressure-fed blowdown with mesh-converged tabulation",
-        version="1.0",
-        assumptions=(
-            "rigid tank with user-declared polytropic ullage",
-            "pressure-power-law thrust, Isp and chamber pressure; no extrapolation",
-            "no regulator, vapor pressure, dissolved gas or line thermal state",
-            "synthetic example inputs; not a qualification dataset",
-        ),
-        units={**_HISTORY_UNITS, "ullage_volume_m3": "m3"},
-        references=("NASA-SP-8112", "NASA-CR-131400", "NASA-CR-122347"),
-    ),
-    "/api/v1/transient/regulated-feed": ModelMetadata(
-        model="regulated single-node feed coupled to a pressure-dependent engine",
-        version="1.0",
-        assumptions=(
-            "ideal pressurant, rigid tank and bottle, first-order regulator",
-            "quadratic feed-line loss; compressible regulator flow with choking",
-            "state evaluation and sweeps only; no time integration",
-            "fixed synthetic performance grid and 500 N profile from the example",
-        ),
-        units={**_HISTORY_UNITS, "*_k": "K", "*_w": "W", "regulator_command": "1"},
-        references=("NASA-SP-8112", "NASA-SP-8080", "NASA-20240003493"),
-    ),
-    "/api/v1/transient/feed-line": ModelMetadata(
-        model="lumped inertance/compliance feed line with regulated feed and engine",
-        version="1.0",
-        assumptions=(
-            "first inertance/compliance mode only; not a water-hammer solver",
-            "coefficients require calibration against plumbing or a nodal model",
-            "state evaluation and sweeps only; no time integration",
-            "fixed synthetic performance grid and 500 N profile from the example",
-        ),
-        units={
-            **_HISTORY_UNITS,
-            "*_kg_s2": "kg/s2",
-            "*_pa_s": "Pa/s",
-            "*_rad_s": "rad/s",
-            "damping_ratio": "1",
-        },
-        references=("NASA-19740028545", "NASA-20220006583", "NASA-20240003493"),
-    ),
-    "/api/v1/transient/electric": ModelMetadata(
-        model="power-limited electric propulsion with a discrete throttle path",
-        version="1.0",
-        assumptions=(
-            "caller-supplied throttle table; not validated against hardware",
-            "highest level whose input power fits, with up-switch hysteresis",
-            "duty cycle averages on/off firing",
-        ),
-        units={"*_w": "W", "*_n": "N", "*_kg_s": "kg/s", "*_s": "s", "total_efficiency": "1"},
-        references=("NASA-20090004685", "OREKIT-13.1.5-PROPULSION-MODEL"),
-    ),
-    "/api/v1/transient/pulse-mode": ModelMetadata(
-        model="pulse-mode thruster impulse-bit table with minimum-impulse-bit quantization",
-        version="1.0",
-        assumptions=(
-            "caller-supplied impulse-bit and propellant tables with PCHIP interpolation",
-            "identical pulses; free-space ideal rocket equation per train",
-            "rectangular on-time pulses in the train artifact",
-        ),
-        units={**_HISTORY_UNITS, "*_m_s": "m/s"},
-        references=("NASA-20070032005", "NASA-CR-122347"),
-    ),
-    "/api/v1/transient/uncertainty": ModelMetadata(
-        model="seeded pressure-fed blowdown uncertainty ensemble",
-        version="1.0",
-        assumptions=(
-            "declared bounded marginals classified aleatory or epistemic",
-            "every realization is a converged blowdown; failures abort the study",
-            "empirical statistics; mean interval without established coverage",
-            "Pearson screening sensitivity; default mesh tolerance relaxed to 1e-3",
-        ),
-        units={**_HISTORY_UNITS, "*_m3": "m3"},
-        references=("NASA-STD-7009B", "NASA-SP-2011-3421", "MCKAY-1979"),
-    ),
-    "/api/v1/transient/scenarios": ModelMetadata(
-        model="probability-weighted discrete engine-cluster scenarios",
-        version="1.0",
-        assumptions=(
-            "exhaustive mutually exclusive analyst-declared scenarios",
-            "no failure rates or independence are inferred",
-            "illustrative example probabilities, not reliability data",
-        ),
-        units={**_HISTORY_UNITS, "probability": "1"},
-        references=("NASA-SP-2011-3421", "NASA-20050207429", "NASA-20160007073"),
-    ),
-    "/api/v1/transient/timeline": ModelMetadata(
-        model="multi-burn propulsion timeline with discrete mass jettison",
-        version="1.0",
-        assumptions=(
-            "constant-thrust tabulated burns on one clock",
-            "instantaneous jettison mass drops",
-            "no orbit; mass and velocity integration belong to the consumer",
-        ),
-        units=_HISTORY_UNITS,
-        references=("OREKIT-13.1.5-PROPULSION-MODEL", "SUTTON-BIBLARZ-2017", "NASA-20040000363"),
-    ),
-    "/api/v1/transient/calibration": ModelMetadata(
-        model="one-way random-effects hot-fire scale calibration",
-        version="1.0",
-        assumptions=(
-            "engine effect, run-to-run process and declared measurement error kept separate",
-            "Mandel-Paule heteroscedastic consensus mean",
-            "excludes variance-component sampling uncertainty and model-form discrepancy",
-        ),
-        units={"*_scale": "1", "*_variance": "1", "*_fraction": "1", "standard_uncertainty": "1"},
-        references=("NIST-SEMATECH-7.4.4", "NIST-TN-1297", "PAULE-MANDEL-1982"),
-    ),
-    "/api/v1/sass/mission": ModelMetadata(
-        model="cited preliminary spacecraft propulsion sizing and weighted trade",
-        version="1.0",
-        assumptions=(
-            "inverse ideal rocket equation per ordered budget item",
-            "published nominal catalogue points; no extrapolation",
-            "hard requirement screens then affine weighted utilities",
-            "preliminary design screening only; no qualification evidence",
-        ),
-        units={"*_kg": "kg", "*_s": "s", "*_m_s": "m/s", "score": "1"},
-        references=("NASA-ROCKET", "NASA-ISP", "NASA-SE-6", "NASA-SE-APP"),
-    ),
 }

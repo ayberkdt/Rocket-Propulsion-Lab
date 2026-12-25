@@ -1,0 +1,193 @@
+{
+ "id": "design-propellant-budget",
+ "revision": 1,
+ "title": "propellant budget of one branch with explicit unresolved terms",
+ "level": "lumped",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/propellant-budget"
+ ],
+ "implementation": [
+  "rocket_propulsion.design.propellant_masses.ResidualStatement",
+  "rocket_propulsion.design.propellant_masses.propellant_budget",
+  "rocket_propulsion.design._checks.StatedTerm"
+ ],
+ "equations": [
+  {
+   "statement": "m_loaded = (mdot t + allowances + reserve)/eta + boil-off",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "one propellant branch over one burn"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "usable-mass-steady-flow-times-burn": "Usable mass is the steady flow times the burn time",
+  "expulsion-efficiency-applies-propellant-present-start": "Expulsion efficiency applies to the propellant present at the start of the burn",
+  "boil-off-loaded-but-not-present": "Boil-off is loaded but not present for expulsion",
+  "unresolved-term-leaves-every-total-that": "An unresolved term leaves every total that needs it unresolved, never zero"
+ },
+ "range": [
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "burn_time_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "expulsion_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a term that nobody stated",
+   "behaviour": "listed as unresolved, not set to zero"
+  }
+ ],
+ "units": {
+  "mass": "kg",
+  "mass_flow": "kg/s",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "allowances",
+   "unit": "1",
+   "meaning": "Other propellant expelled outside the steady burn, kg"
+  },
+  {
+   "name": "boiloff",
+   "unit": "1",
+   "meaning": "Propellant lost before the burn, kg"
+  },
+  {
+   "name": "burn_time_s",
+   "unit": "s",
+   "meaning": "Burn time, above zero"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Exactly one of them"
+  },
+  {
+   "name": "reserve",
+   "unit": "1",
+   "meaning": "Reserve propellant, kg"
+  },
+  {
+   "name": "residual",
+   "unit": "1",
+   "meaning": "How the unavailable propellant is stated"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "budget/usable_kg",
+   "unit": "kg",
+   "meaning": "mdot t"
+  },
+  {
+   "name": "budget/reserve_kg",
+   "unit": "kg",
+   "meaning": "Reserve and the sum of the allowances"
+  },
+  {
+   "name": "budget/minimum_known_available_kg",
+   "unit": "kg",
+   "meaning": "The same sum over the resolved terms"
+  },
+  {
+   "name": "budget/expulsion_efficiency",
+   "unit": "1",
+   "meaning": "eta in (0, 1]; present exactly in expulsion_efficiency mode"
+  },
+  {
+   "name": "budget/boiloff_kg",
+   "unit": "kg",
+   "meaning": "Lost before the burn"
+  },
+  {
+   "name": "budget/minimum_known_loaded_kg",
+   "unit": "kg",
+   "meaning": "The load is at least this"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "sum of the terms",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "allowances are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

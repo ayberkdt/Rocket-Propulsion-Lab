@@ -13,9 +13,9 @@ from math import cos, exp, log, log10, pi, sin, sqrt
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
-from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer, _ThermalOutletMixer
-from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater
+from rocket_propulsion.examples.kit_water.outlet_mixer import KITOutletMixer, _ThermalOutletMixer
+from rocket_propulsion.examples.kit_water.pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
     KITPressureSensorResponse,
@@ -24,7 +24,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
-from rocket_propulsion.heat_transfer.kit_water_replay import (
+from rocket_propulsion.examples.kit_water.replay import (
     DRIVER_CHANNELS,
     MIXED_OUTLET_CHANNEL,
     PIECE_POWER_CHANNELS,
@@ -33,13 +33,13 @@ from rocket_propulsion.heat_transfer.kit_water_replay import (
     read_kit_telemetry_csv,
     replay_kit_water,
 )
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITPressureAdapter,
     KITPressureTaps,
     kit_heater_fluxes_from_power,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     _first_order_response_step,
     _OutletParcel,
@@ -67,6 +67,14 @@ class ReplayAdmissionTests(unittest.TestCase):
                 electrical_heater=_ASSEMBLY, maximum_calorimetry_gap_s=0.0,
             )
         self.assertEqual(raised.exception.field, "maximum_calorimetry_gap_s")
+
+    def test_the_grid_has_limits(self) -> None:
+        controls = {"duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5, "samples": [asdict(row) for row in _inputs()]}
+        for field, below, above in (("axial_cells", 7, 145), ("radial_cells", 1, 13), ("harmonics", 7, 73)):
+            for value in (below, above):
+                with self.subTest(field=field, value=value), self.assertRaises(InputError) as raised:
+                    dispatch_calculation(_ENDPOINT, controls | {field: value})
+                self.assertEqual(raised.exception.field, field)
 
     def test_exterior_probe_requires_valid_physical_location_and_boundary(self) -> None:
         channel = "heater.exterior.skin.temperature_k"

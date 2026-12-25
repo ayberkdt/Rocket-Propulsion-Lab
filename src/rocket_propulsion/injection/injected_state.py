@@ -18,6 +18,11 @@ vapour. :func:`vapor_state` gives that gas: saturated vapour, or above the
 critical pressure, where nothing boils, the fluid at 1.1 times its critical
 temperature.
 
+The enthalpy of a propellant at the injector exceeds that of the stored liquid
+from which an equilibrium calculation starts. :func:`enthalpy_above_storage`
+gives the difference, so that the burned gas and the gas that has not burned yet
+can start from the same state.
+
 References
 ----------
 .. [1] STEWART-1991-O2. Stewart, Jacobsen and Wagner, J. Phys. Chem. Ref.
@@ -47,7 +52,8 @@ from rocket_propulsion.thermodynamics.real_fluids import (
 from ._checks import positive
 from .nitrous_oxide import nitrous_oxide
 
-__all__ = ["INJECTED_FLUIDS", "PROPELLANT_FLUIDS", "InjectedState", "injected_state", "vapor_state"]
+__all__ = ["INJECTED_FLUIDS", "PROPELLANT_FLUIDS", "InjectedState", "enthalpy_above_storage", "injected_state",
+           "vapor_state"]
 
 INJECTED_FLUIDS: tuple[str, ...] = (*REFERENCE_FLUID_KEYS, "nitrous_oxide")
 """Fluids with an equation of state."""
@@ -82,6 +88,8 @@ class InjectedState:
         None where no correlation covers the state.
     vapor_pressure_pa : float or None
         Of a liquid; None for a gas.
+    enthalpy_j_kg : float or None
+        On the scale of the equation of state; only differences have a meaning.
     """
 
     fluid: str
@@ -94,6 +102,7 @@ class InjectedState:
     model: Literal["equation_of_state", "ideal_gas"]
     viscosity_pa_s: float | None = None
     vapor_pressure_pa: float | None = None
+    enthalpy_j_kg: float | None = None
 
     @property
     def gamma(self) -> float:
@@ -145,16 +154,19 @@ def injected_state(fluid: str, *, temperature_k: float, pressure_pa: float) -> I
     equation = _equation(fluid)
     temperature, pressure = positive(temperature_k, "temperature_k"), positive(pressure_pa, "pressure_pa")
     if fluid in _IDEAL and temperature > equation.model.t_max_k:
-        species = Mixture.from_fractions({_IDEAL[fluid]: 1.0}).properties(temperature, pressure_pa=pressure)
+        gas, limit = Mixture.from_fractions({_IDEAL[fluid]: 1.0}), equation.model.t_max_k
+        species = gas.properties(temperature, pressure_pa=pressure)
         thermal = species.gas_constant_j_kg_k * temperature
+        heating = species.enthalpy_j_kg - gas.properties(limit, pressure_pa=pressure).enthalpy_j_kg
         return InjectedState(fluid, temperature, pressure, "gas", pressure / thermal, sqrt(species.gamma * thermal),
-                             species.gamma - 1.0, "ideal_gas")
+                             species.gamma - 1.0, "ideal_gas",
+                             enthalpy_j_kg=equation.state_tp(limit, pressure).enthalpy_j_kg + heating)
     state = equation.state_tp(temperature, pressure)
     liquid = state.phase == "liquid"
     return InjectedState(fluid, temperature, pressure, "liquid" if liquid else "gas", state.density_kg_m3,
                          state.speed_of_sound_m_s, _gruneisen(state), "equation_of_state",
                          _viscosity(fluid, state.density_kg_m3, temperature),
-                         equation.saturation_t(temperature).pressure_pa if liquid else None)
+                         equation.saturation_t(temperature).pressure_pa if liquid else None, state.enthalpy_j_kg)
 
 
 def vapor_state(fluid: str, *, pressure_pa: float) -> InjectedState:
@@ -183,4 +195,36 @@ def vapor_state(fluid: str, *, pressure_pa: float) -> InjectedState:
     state = equation.saturation_p(pressure).vapor
     return InjectedState(fluid, state.temperature_k, pressure, "gas", state.density_kg_m3, state.speed_of_sound_m_s,
                          _gruneisen(state), "equation_of_state",
-                         _viscosity(fluid, state.density_kg_m3, state.temperature_k))
+                         _viscosity(fluid, state.density_kg_m3, state.temperature_k),
+                         enthalpy_j_kg=state.enthalpy_j_kg)
+
+
+def enthalpy_above_storage(state: InjectedState, *, storage_temperature_k: float) -> float:
+    """Specific enthalpy of a propellant at the injector above its saturated liquid in the tank.
+
+    Parameters
+    ----------
+    state : InjectedState
+    storage_temperature_k : float
+        Temperature of the saturated liquid, for the reactants of NASA CEA the
+        normal boiling point (90.17 K for oxygen, 111.643 K for methane,
+        20.27 K for hydrogen).
+
+    Returns
+    -------
+    float
+        J/kg. Heat of evaporation and warming included, the kinetic energy of
+        the jet not. Oxygen above 300 K continues with the heat capacity of the
+        ideal gas.
+
+    Raises
+    ------
+    InputError
+        If the state carries no enthalpy.
+    DomainError
+        If the storage temperature is outside the saturation curve.
+    """
+    if not isinstance(state, InjectedState) or state.enthalpy_j_kg is None:
+        raise InputError("The state must come from injected_state or vapor_state.", field="state")
+    stored = _equation(state.fluid).saturation_t(positive(storage_temperature_k, "storage_temperature_k")).liquid
+    return state.enthalpy_j_kg - stored.enthalpy_j_kg

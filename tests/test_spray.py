@@ -72,6 +72,11 @@ class CombustionDistribution(unittest.TestCase):
             here = percent_vaporized(reach * plane.position_m / length) / percent_vaporized(reach)
             self.assertAlmostEqual(here, (k + 0.5) / 10.0, places=11)
 
+    def test_a_single_plane_stands_where_half_has_vaporized(self) -> None:
+        (plane,) = vaporization_planes(chamber_length_m=0.25, generalized_length_m=0.20, planes=1).planes
+        self.assertEqual(plane.fraction, 1.0)
+        self.assertAlmostEqual(percent_vaporized(0.20 * plane.position_m / 0.25), 0.5 * percent_vaporized(0.20), places=10)
+
     def test_station_inverts_the_curve(self) -> None:
         length, reach = 0.25, 0.20
         shares = [0.0, 0.1, 0.45, 0.9, 1.0]

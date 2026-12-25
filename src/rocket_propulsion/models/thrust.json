@@ -1,0 +1,244 @@
+{
+ "id": "thrust",
+ "revision": 2,
+ "title": "steady rocket thrust equation",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [
+  "PERFORMANCE_ARITHMETIC_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/thrust"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.performance.calculate_thrust"
+ ],
+ "equations": [
+  {
+   "statement": "F = mdot V_e + A_e (p_e - p_a)",
+   "source": "NASA-GRC-ROCKET-THRUST",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated exit state and ambient pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-one-dimensional-exit-plane": "steady one-dimensional exit plane",
+  "uniform-exit-properties": "uniform exit properties",
+  "exact-binary-input-pressure-momentum-ledger": "exact binary-input pressure/momentum ledger; retained impulse duration"
+ },
+ "range": [
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "exit_velocity_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "exit_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "exit_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "ambient_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "thrust that is not positive",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_kg_s": "kg/s",
+  "*_m_s": "m/s",
+  "*_m2": "m2",
+  "*_pa": "Pa",
+  "*_n": "N",
+  "specific_impulse_s": "s",
+  "burn_time_s": "s",
+  "total_impulse_n_s": "N s"
+ },
+ "inputs": [
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, pₐ"
+  },
+  {
+   "name": "burn_time_s",
+   "unit": "s",
+   "meaning": "Combustion time"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Exit area, Aₑ"
+  },
+  {
+   "name": "exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit pressure, pₑ"
+  },
+  {
+   "name": "exit_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Exit velocity, Vₑ"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow rate, ṁ"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "exit_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Exit-plane velocity, m/s"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Nozzle exit area, m^2"
+  },
+  {
+   "name": "exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit-plane static pressure, Pa"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  },
+  {
+   "name": "momentum_thrust_n",
+   "unit": "N",
+   "meaning": "Coolant exit T (K)— Coolant Δp (Pa)— Energy difference of temperature representation (W)— Hot wall T at peak flux (K)— Material limit (K)— Correlation warnings are shown here. Coolant temperature limit and flow model information are shown here. Heat flux Adiabatic wall T Mission & system Tsiolkovsky & thrust Ideal Δv from mass ratio, or the final mass for a target Δv; thrust split into momentum and pressure terms. Initial mass, m₀ (kg) Final mass, mₓ (kg) Target Δv (m/s) — for inverse solution Isp (s) or vₑ,eff (m/s) Solve rocket equation Enter either final mass or target Δv. Δv—m/s Mass ratio—m₀ / mₓ Propellant mass—kg Propellant fraction—— Effective exhaust velocity—m/s Δv – mass ratio Mass flow rate, ṁ (kg/s) Exit velocity, Vₑ (m/s) Exit area, Aₑ (m²) Combustion time (s) Exit pressure, pₑ (Pa) Ambient pressure, pₐ (Pa) Calculate thrust Total thrust (N)— Momentum thrust"
+  },
+  {
+   "name": "pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Pressure thrust"
+  },
+  {
+   "name": "total_thrust_n",
+   "unit": "N",
+   "meaning": "Total thrust"
+  },
+  {
+   "name": "effective_exhaust_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Effective exhaust velocity c = g0 * Isp, m/s"
+  },
+  {
+   "name": "specific_impulse_s",
+   "unit": "s",
+   "meaning": "Constant stage specific impulse, s"
+  },
+  {
+   "name": "total_impulse_n_s",
+   "unit": "N*s",
+   "meaning": "Total impulse"
+  },
+  {
+   "name": "burn_time_s",
+   "unit": "s",
+   "meaning": "Retained burn duration, s"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "exact ledger of the inputs",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_performance_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-STEADY-ROCKET-THRUST",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-ISP",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-GRC-ROCKET-THRUST",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "rounded once from exact arithmetic",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.0"
+  }
+ ]
+}

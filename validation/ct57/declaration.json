@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "id": "ct57",
+ "title": "Impedance of a ceramic liner of narrow tubes without mean flow",
+ "revision": 2,
+ "declared_on": "2026-12-24",
+ "source": [
+  {"key": "JONES-WATSON-PARROTT-2005", "locator": "p. 6; Table 9, p. 18; Fig. 7, p. 9; pp. 8-9 on the scatter"},
+  {"key": "RONCEN-2020", "locator": "p. 5, other dimensions of the same liner"}
+ ],
+ "data": ["data/impedance.json"],
+ "transcription": "Read twice by eye on the page image of Table 9. The owner of the repository has not confirmed the values yet.",
+ "models": [
+  {"id": "wall-absorbers", "role": "impedance of a closed tube with viscous and thermal losses at its wall"}
+ ],
+ "inputs": {
+  "air": {"N2": 0.7905, "O2": 0.2095},
+  "pressure_pa": 101325,
+  "temperature_k": {"nominal": 293.15, "range": [285.0, 305.0], "steps": 8},
+  "statement": "Diameter, depth and open area of the tubes are printed (p. 6). The temperature of the air is not; the range covers a laboratory. The jet loss at the mouth is zero: the source calls the liner nearly linear in the sound level (p. 6).",
+  "end_correction": {
+   "nominal": "orifice_effective_length of the library for a tube as wide as its mouth: 0.255 of the diameter",
+   "range_over_diameter": [0.0, 0.4244],
+   "statement": "From nothing to 8/(3 pi) of the radius. The whole range is 0.3 % of the depth."
+  }
+ },
+ "quantities": [
+  {
+   "name": "resistance",
+   "unit": "1 (over rho c)",
+   "points": "six frequencies, both codes of the authors",
+   "model": ["wall-absorbers"],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error is given. The two codes of the authors differ by up to 0.55 at 500 Hz and by at most 0.13 elsewhere; a change of 0.02 in the impedance of the termination moves the result at 500 Hz by up to 0.5 (p. 9), and the authors call the values near the antiresonance at about 2100 Hz sensitive (p. 8).",
+    "locator": "pp. 8-9 and Table 9"
+   }
+  },
+  {
+   "name": "reactance",
+   "unit": "1 (over rho c)",
+   "points": "six frequencies, both codes of the authors",
+   "model": ["wall-absorbers"],
+   "scale": "A difference is related to the modulus of the measured impedance, because the reactance passes through zero.",
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "As for the resistance; the two codes differ by 0.39 at 500 Hz and by at most 0.15 elsewhere.",
+    "locator": "pp. 8-9 and Table 9"
+   }
+  }
+ ],
+ "splits": [
+  {"name": "dimensions of 2005", "fitted": "nothing", "predicted": "everything"},
+  {"name": "dimensions printed later", "fitted": "nothing", "predicted": "everything"},
+  {"name": "depth from 1000 Hz", "fitted": "depth of the tubes from the reactance at 1000 Hz, separately for each code of the authors and each variant of the band", "predicted": "everything else"}
+ ],
+ "changes": [
+  {"revision": 2, "statement": "Added after the result of revision 1 was known: the two last splits. Revision 1 had shown the computed resonance 13 % below the measured one. The first split is revision 1 without a change. The others ask whether another depth alone explains the difference; they are an explanation and no prediction."}
+ ],
+ "unknown_inputs": [
+  {"name": "temperature of the air", "treatment": "293.15 K with a band from 285 to 305 K"},
+  {"name": "end correction of the tubes", "treatment": "nominal value and range above"}
+ ],
+ "numerical_error": "None: the impedance is a closed formula.",
+ "judgement": "Outcome of each value by validation/protocol.py. The source states no error, so no value can show an error of the model; the relative differences and the distances from the band are reported beside the difference between the two codes of the authors.",
+ "report": {
+  "statement": "Near the resonance at about 1000 Hz the reactance is zero and the resistance comes from the wall losses alone, so this frequency tests the loss model most directly."
+ },
+ "data_checks": {
+  "statement": "Set with the values in view; judges the transcription.",
+  "quarter_wave": 0.05
+ },
+ "known_before": [
+  "The lossless reactance at 500 Hz was estimated by hand as about -1.8, close to the measured -1.7 of one code.",
+  "Models of this kind are known to describe this liner well; no such comparison had been looked up, and no impedance of this liner had been calculated with the library when this declaration was committed."
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "case": "nasa_heat_sink",
+ "declaration": {
+  "revision": 1,
+  "sha256": "9c0fa92bb0a0f2742d6cc6b67ee13e29bcb52b4c89f26e6c0ad4481fa9e822b2",
+  "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+ },
+ "data": {
+  "../../tests/reference_data/hotfire_tn_d6396.json": "da4132f5925ada15e8525813d7ab9983bea9e3dce4ba08d4ff80f3664ff395a8"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "regen-chamber": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [
+  {
+   "name": "mixture ratio against the printed share of fuel",
+   "passed": true,
+   "found": "largest difference 0.01 %"
+  }
+ ],
+ "summary": [
+  {
+   "quantity": "film coefficient",
+   "group": "chamber",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.07322770518,
+    "median": 0.1751855744,
+    "largest": 0.2996502871
+   }
+  },
+  {
+   "quantity": "adiabatic wall temperature",
+   "group": "chamber",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.01511442427,
+    "median": -0.002016262065,
+    "largest": 0.02128913448
+   }
+  },
+  {
+   "quantity": "film coefficient",
+   "group": "throat",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.1295825577,
+    "median": 0.3905156925,
+    "largest": 0.6138243225
+   }
+  },
+  {
+   "quantity": "adiabatic wall temperature",
+   "group": "throat",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.01037343458,
+    "median": 0.01134188424,
+    "largest": 0.03276797989
+   }
+  }
+ ],
+ "extra": {
+  "spread_of_the_plugs": {
+   "chamber, reading 24": [
+    -0.1378673861,
+    0.2501774812
+   ],
+   "throat, reading 24": [
+    -0.1041185931,
+    0.1832738969
+   ],
+   "chamber, reading 27": [
+    -0.1308687373,
+    0.1669840436
+   ],
+   "throat, reading 27": [
+    -0.07526925504,
+    0.0953844901
+   ],
+   "chamber, reading 30": [
+    -0.08373205742,
+    0.1116427432
+   ],
+   "throat, reading 30": [
+    -0.1161217146,
+    0.1862484355
+   ],
+   "chamber, reading 34": [
+    -0.1102860887,
+    0.1775496833
+   ],
+   "throat, reading 34": [
+    -0.1131976264,
+    0.1062870878
+   ],
+   "chamber, reading 37": [
+    -0.1186206897,
+    0.2670344828
+   ],
+   "throat, reading 37": [
+    -0.082849805,
+    0.09849709883
+   ]
+  }
+ },
+ "rows": [
+  {"quantity": "film coefficient", "condition": {"reading": 24, "group": "chamber"}, "measured": 2.347666667, "computed": 2.758944, "band": [2.727459152, 2.776771117], "relative_difference": 0.1751855744, "beyond_band": 0.1617744507, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 24, "group": "chamber"}, "measured": 3340.1, "computed": 3333.132892, "relative_difference": -0.002085898077, "beyond_band": 0.002085898077, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 24, "group": "throat"}, "measured": 7.1505, "computed": 9.942882459, "band": [9.776402076, 10.0407881], "relative_difference": 0.3905156925, "beyond_band": 0.367233351, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 24, "group": "throat"}, "measured": 3263.0, "computed": 3296.848517, "relative_difference": 0.01037343458, "beyond_band": 0.01037343458, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 27, "group": "chamber"}, "measured": 2.538166667, "computed": 2.724030787, "band": [2.702364321, 2.741996267], "relative_difference": 0.07322770518, "beyond_band": 0.06469143904, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 27, "group": "chamber"}, "measured": 3355.2, "computed": 3348.435038, "relative_difference": -0.002016262065, "beyond_band": 0.002016262065, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 27, "group": "throat"}, "measured": 8.186166667, "computed": 9.706294024, "band": [9.607710243, 9.784038636], "relative_difference": 0.1856946504, "beyond_band": 0.1736519221, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 27, "group": "throat"}, "measured": 3277.2, "computed": 3312.423824, "relative_difference": 0.01074814591, "beyond_band": 0.01074814591, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 30, "group": "chamber"}, "measured": 2.508, "computed": 2.714539926, "band": [2.699484409, 2.724952114], "relative_difference": 0.08235244278, "beyond_band": 0.07634944557, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 30, "group": "chamber"}, "measured": 3396.3, "computed": 3344.966881, "relative_difference": -0.01511442427, "beyond_band": 0.01511442427, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 30, "group": "throat"}, "measured": 8.522666667, "computed": 9.627055612, "band": [9.45820857, 9.742740695], "relative_difference": 0.1295825577, "beyond_band": 0.1097710306, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 30, "group": "throat"}, "measured": 3262.5, "computed": 3308.912877, "relative_difference": 0.01422616926, "beyond_band": 0.01422616926, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 34, "group": "chamber"}, "measured": 2.2895, "computed": 2.767620473, "band": [2.747089781, 2.779755963], "relative_difference": 0.2088318291, "beyond_band": 0.1998645037, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 34, "group": "chamber"}, "measured": 3266.5, "computed": 3336.040958, "relative_difference": 0.02128913448, "beyond_band": 0.02128913448, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 34, "group": "throat"}, "measured": 6.6565, "computed": 10.04695415, "band": [9.951650251, 10.14666208], "relative_difference": 0.5093448737, "beyond_band": 0.4950274545, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 34, "group": "throat"}, "measured": 3195.1, "computed": 3299.796973, "relative_difference": 0.03276797989, "beyond_band": 0.03276797989, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 37, "group": "chamber"}, "measured": 2.416666667, "computed": 3.140821527, "band": [3.102273206, 3.159016015], "relative_difference": 0.2996502871, "beyond_band": 0.2836992576, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 37, "group": "chamber"}, "measured": 2978.6, "computed": 2994.058723, "relative_difference": 0.005189929265, "beyond_band": 0.005189929265, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"reading": 37, "group": "throat"}, "measured": 7.008666667, "computed": 11.31075674, "band": [11.20661387, 11.40278954], "relative_difference": 0.6138243225, "beyond_band": 0.5989651679, "outcome": "not_decidable"},
+  {"quantity": "adiabatic wall temperature", "condition": {"reading": 37, "group": "throat"}, "measured": 2921.5, "computed": 2954.635315, "relative_difference": 0.01134188424, "beyond_band": 0.01134188424, "outcome": "not_decidable"}
+ ]
+}

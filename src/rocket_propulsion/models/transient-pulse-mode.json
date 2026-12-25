@@ -1,0 +1,265 @@
+{
+ "id": "transient-pulse-mode",
+ "revision": 1,
+ "title": "pulse-mode thruster impulse-bit table with minimum-impulse-bit quantization",
+ "level": "lumped",
+ "capability": "C-52",
+ "guide": "PULSE_MODE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transient/pulse-mode"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.pulse_mode.PulseModeThruster",
+  "rocket_propulsion.propulsion.burns.burn_metrics.free_space_burn_metrics"
+ ],
+ "equations": [
+  {
+   "statement": "impulse bit and propellant over the electrical on-time from a table",
+   "source": "NASA-20070032005",
+   "locator": null
+  },
+  {
+   "statement": "fewest pulses that reach a velocity increment",
+   "source": "NASA-CR-122347",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "constant duty between pulses"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "table of the user, interpolated without overshoot"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "caller-supplied-impulse-bit-propellant-tables": "caller-supplied impulse-bit and propellant tables with PCHIP interpolation",
+  "identical-pulses-free-space-ideal-rocket": "identical pulses; free-space ideal rocket equation per train",
+  "rectangular-time-pulses-train-artifact": "rectangular on-time pulses in the train artifact"
+ },
+ "range": [
+  {
+   "quantity": "initial_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "target below the minimum impulse bit",
+   "behaviour": "the smallest pulse and its error are returned"
+  }
+ ],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3",
+  "*_m_s": "m/s"
+ },
+ "inputs": [
+  {
+   "name": "delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Target Δv"
+  },
+  {
+   "name": "impulse_bits_n_s",
+   "unit": "N*s",
+   "meaning": "Positive, strictly increasing impulse bit per node, N s"
+  },
+  {
+   "name": "initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Vehicle mass"
+  },
+  {
+   "name": "max_points",
+   "unit": "1",
+   "meaning": "max points"
+  },
+  {
+   "name": "maximum_on_time_s",
+   "unit": "s",
+   "meaning": "Longest permitted pulse, s, not shorter than the last node"
+  },
+  {
+   "name": "minimum_off_time_s",
+   "unit": "s",
+   "meaning": "Shortest permitted cooldown between consecutive pulses, in s"
+  },
+  {
+   "name": "on_times_s",
+   "unit": "s",
+   "meaning": "Positive, strictly increasing electrical pulse widths, s"
+  },
+  {
+   "name": "propellant_budget_kg",
+   "unit": "kg",
+   "meaning": "Propellant available to the train, kg, in (0, initial_mass_kg)"
+  },
+  {
+   "name": "propellant_per_pulse_kg",
+   "unit": "kg",
+   "meaning": "Positive, non-decreasing propellant per pulse per node, kg"
+  },
+  {
+   "name": "pulse_off_time_s",
+   "unit": "s",
+   "meaning": "Pulse interval"
+  },
+  {
+   "name": "quantization",
+   "unit": "1",
+   "meaning": "Quantization"
+  },
+  {
+   "name": "quantization_requests_m_s",
+   "unit": "m/s",
+   "meaning": "quantization requests"
+  },
+  {
+   "name": "source_id",
+   "unit": "1",
+   "meaning": "Non-blank identifier of the data source"
+  },
+  {
+   "name": "source_sha256",
+   "unit": "1",
+   "meaning": "SHA-256 hex digest of the source data"
+  },
+  {
+   "name": "steady_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive steady-state mass flow, kg/s"
+  },
+  {
+   "name": "steady_thrust_n",
+   "unit": "N",
+   "meaning": "Positive steady-state thrust, N"
+  },
+  {
+   "name": "sweep_points",
+   "unit": "1",
+   "meaning": "sweep points"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/steady_thrust_n",
+   "unit": "N",
+   "meaning": "Positive steady-state thrust, N"
+  },
+  {
+   "name": "inputs/steady_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive steady-state mass flow, kg/s"
+  },
+  {
+   "name": "inputs/minimum_off_time_s",
+   "unit": "s",
+   "meaning": "Shortest permitted cooldown between consecutive pulses, in s"
+  },
+  {
+   "name": "inputs/maximum_on_time_s",
+   "unit": "s",
+   "meaning": "Longest permitted pulse, s, not shorter than the last node"
+  },
+  {
+   "name": "inputs/initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage initial mass including the upper stack, kg"
+  },
+  {
+   "name": "inputs/propellant_budget_kg",
+   "unit": "kg",
+   "meaning": "Propellant available to the train, kg, in (0, initial_mass_kg)"
+  },
+  {
+   "name": "inputs/delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Delta-v allocated to this stage, m/s"
+  },
+  {
+   "name": "inputs/pulse_off_time_s",
+   "unit": "s",
+   "meaning": "pulse off time"
+  },
+  {
+   "name": "summary/minimum_impulse_bit_n_s",
+   "unit": "N*s",
+   "meaning": "Smallest impulse bit"
+  },
+  {
+   "name": "summary/minimum_on_time_s",
+   "unit": "s",
+   "meaning": "Shortest on-time"
+  },
+  {
+   "name": "summary/longest_on_time_s",
+   "unit": "s",
+   "meaning": "longest on time"
+  },
+  {
+   "name": "summary/specific_impulse_at_minimum_bit_s",
+   "unit": "s",
+   "meaning": "Isp at smallest bit"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "plan",
+   "kind": "exact_solution",
+   "statement": "exhaustive search over small plans",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_pulse_mode.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-20070032005",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-122347",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "delivered_m_s": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "difference between the wanted increment and the one the pulses give",
+    "form": "difference",
+    "from": "summary/plan/residual_m_s"
+   }
+  },
+  "*": {
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the table carries no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

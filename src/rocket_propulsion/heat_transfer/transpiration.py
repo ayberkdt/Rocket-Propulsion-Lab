@@ -76,7 +76,6 @@ __all__ = [
 ]
 
 _MICKLEY = "Mickley et al., NACA TN 3208 (1954)"
-_PWA = "Pratt & Whitney, NASA CR-107268 (1969)"
 _ECKERT = "Eckert & Livingood, NACA Report 1182 (1954)"
 _KELLEY = "Kelley & L'Ecuyer, NASA CR-76367 (1966)"
 

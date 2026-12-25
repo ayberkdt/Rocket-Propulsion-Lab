@@ -15,7 +15,7 @@ from rocket_propulsion.api.numeric_contracts import (
     NUMERIC_FIELDS,
 )
 from rocket_propulsion.api.routes import _number
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.errors import DomainError, InputError
 from tests.api_numeric_contract_tools import numeric_payload_fields
 
 BAD_NUMBERS = {'nan': float('nan'), 'inf': float('inf'), '-inf': -float('inf'),
@@ -79,8 +79,12 @@ class NumericRequestAdmission(unittest.TestCase):
                                 api.dispatch_calculation(path, payload)
                             except InputError as error:
                                 self.fail(f'Type-valid numeric form refused: {error}')
-                            self.assertIs(body.call_args.args[0], payload)
-                            self.assertIs(payload[field], value)
+                            except DomainError as error:
+                                # The declared range of the model judges the size of the number.
+                                self.assertEqual((error.code, error.field), ('outside_declared_range', field))
+                                continue
+                            self.assertEqual(dict(body.call_args.args[0]), payload)
+                            self.assertIs(body.call_args.args[0][field], value)
 
     def test_exact_integer_fields_keep_large_integer_and_form_text_semantics(self):
         large = 1 << 4096  # Reproducible seeds are not restricted to binary64.
@@ -95,8 +99,11 @@ class NumericRequestAdmission(unittest.TestCase):
                                 api.dispatch_calculation(path, payload)
                             except InputError as error:
                                 self.fail(f'Type-valid exact integer refused: {error}')
-                            self.assertIs(body.call_args.args[0], payload)
-                            self.assertIs(payload[field], value)
+                            except DomainError as error:
+                                self.assertEqual((error.code, error.field), ('outside_declared_range', field))
+                                continue
+                            self.assertEqual(dict(body.call_args.args[0]), payload)
+                            self.assertIs(body.call_args.args[0][field], value)
 
     def test_numeric_overflow_and_fractional_integer_controls_never_run_the_body(self):
         for path, fields in NUMBER_FIELDS.items():

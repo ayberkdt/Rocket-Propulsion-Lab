@@ -1,0 +1,212 @@
+{
+ "id": "transient-scenarios",
+ "revision": 1,
+ "title": "probability-weighted discrete engine-cluster scenarios",
+ "level": "statistical",
+ "capability": "C-52",
+ "guide": "PROPULSION_SCENARIOS.md",
+ "reviews": [
+  "PROBABILITY_NUMERICS_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/transient/scenarios"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.models.ThrottleSchedule",
+  "rocket_propulsion.propulsion.burns.scenarios.build_propulsion_scenario_ensemble",
+  "rocket_propulsion.propulsion.burns.scenarios.PropulsionScenarioSet",
+  "rocket_propulsion.propulsion.burns.operating_point.ConstantPerformanceProvider",
+  "rocket_propulsion.propulsion.burns.cluster.EngineClusterMember",
+  "rocket_propulsion.propulsion.burns.models.ThrottleSegment",
+  "rocket_propulsion.propulsion.burns.cluster.EngineTransientCommand",
+  "rocket_propulsion.propulsion.burns.scenarios.PropulsionScenario",
+  "rocket_propulsion.propulsion.burns.scenarios.ScenarioEvent"
+ ],
+ "equations": [
+  {
+   "statement": "weighted mean and percentiles over exclusive outcomes with stated probabilities",
+   "source": "NASA-SP-2011-3421",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "probabilities sum to one"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "exhaustive-mutually-exclusive-analyst-declared-scenarios": "exhaustive mutually exclusive analyst-declared scenarios",
+  "no-failure-rates-independence-inferred": "no failure rates or independence are inferred",
+  "illustrative-example-probabilities-not-reliability-data": "illustrative example probabilities, not reliability data"
+ },
+ "range": [
+  {
+   "quantity": "probability",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition; all probabilities sum to one",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "probabilities that do not sum to one",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3",
+  "probability": "1"
+ },
+ "inputs": [
+  {
+   "name": "burn_duration_s",
+   "unit": "s",
+   "meaning": "Burn time"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Nominal thrust"
+  },
+  {
+   "name": "max_points",
+   "unit": "1",
+   "meaning": "max points"
+  },
+  {
+   "name": "maximum_step_s",
+   "unit": "s",
+   "meaning": "Maximum sampling step of each cluster profile, in s"
+  },
+  {
+   "name": "objective",
+   "unit": "1",
+   "meaning": "Non-empty statement of the analysis objective"
+  },
+  {
+   "name": "system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "throttle",
+   "unit": "1",
+   "meaning": "Constant commanded throttle in (0, 1]"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "inputs/system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "inputs/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "inputs/burn_duration_s",
+   "unit": "s",
+   "meaning": "burn duration"
+  },
+  {
+   "name": "inputs/throttle",
+   "unit": "1",
+   "meaning": "Constant commanded throttle in (0, 1]"
+  },
+  {
+   "name": "inputs/maximum_step_s",
+   "unit": "s",
+   "meaning": "Maximum sampling step of each cluster profile, in s"
+  },
+  {
+   "name": "summary/scenario_count",
+   "unit": "1",
+   "meaning": "Scenario count"
+  },
+  {
+   "name": "summary/zero_thrust_probability",
+   "unit": "1",
+   "meaning": "Zero-thrust probability"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "completeness of the probabilities and single outcomes",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_scenarios.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-2011-3421",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-20050207429",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-20160007073",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact weights",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "the probabilities are inputs of the analyst"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "engine-operating-point"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

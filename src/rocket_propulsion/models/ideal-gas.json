@@ -1,0 +1,216 @@
+{
+ "id": "ideal-gas",
+ "revision": 1,
+ "title": "calorically perfect ideal gas",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "THERMODYNAMIC_RECORD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/ideal-gas"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.ideal_gas.complete_ideal_gas_state"
+ ],
+ "equations": [
+  {
+   "statement": "p = rho R T",
+   "source": "NASA-GAS",
+   "locator": null
+  },
+  {
+   "statement": "cp - cv = R, gamma = cp/cv, a = sqrt(gamma R T)",
+   "source": "NASA-GRC-SPECIFIC-HEATS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant heat capacities; enthalpy counted from 0 K"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas-equation-state": "ideal-gas equation of state",
+  "constant-cp-cv": "constant cp and cv"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gas_constant_j_kg_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "J/(kg*K)",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the three stated properties contradict each other",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "pressure_pa": "Pa",
+  "temperature_k": "K",
+  "density_kg_m3": "kg/m3",
+  "*_j_kg_k": "J/kg/K",
+  "speed_of_sound_m_s": "m/s"
+ },
+ "inputs": [
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density, ρ"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio, γ"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Gas constant, R"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure, p"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature, T"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R, J/(kg K)"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant-pressure and constant-volume specific heats, J/(kg K)"
+  },
+  {
+   "name": "cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant-pressure and constant-volume specific heats, J/(kg K)"
+  },
+  {
+   "name": "enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Sensible internal energy cv T referenced to 0 K, J/kg"
+  },
+  {
+   "name": "speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "each property recovered from the two others",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_ideal_gas.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-GAS",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GRC-SPECIFIC-HEATS",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "real-gas effects are not estimated; the real-fluid model gives them for six fluids"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

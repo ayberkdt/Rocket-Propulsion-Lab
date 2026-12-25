@@ -373,6 +373,8 @@
       ], { xLabel: "x (mm, throat = 0)", yLabel: "T (K)" });
       line("regen-flux-chart", [[stations, "x_mm", "heat_flux_w_m2", 4]], { xLabel: "x (mm)", yLabel: "q (W/m²)" });
       line("regen-pressure-chart", [[stations, "x_mm", "coolant_pressure_pa", 5]], { xLabel: "x (mm)", yLabel: "p (Pa)" });
+      renderEffects("regen-effects", data.derivatives, [["maximum_hot_wall_temperature_k_per_unit"], ["total_heat_load_w_per_unit", 1e-3],
+        ["coolant_outlet_temperature_k_per_unit"], ["coolant_pressure_drop_pa_per_unit", 1e-3]]);
       warn("regen-warning", data.warnings || []);
     }],
 

@@ -15,8 +15,8 @@ from pathlib import Path
 from statistics import mean
 from typing import Any, NamedTuple
 
-from rocket_propulsion.heat_transfer.kit_heater import _cylindrical_insulation_grid
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.heater import _cylindrical_insulation_grid
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     _advect_water,
     _axial_dispersion_links,

@@ -22,7 +22,8 @@ from importlib import import_module
 from itertools import pairwise
 from math import hypot, isfinite, nextafter
 
-from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import real, real_mapping, vector3
 from rocket_propulsion.propulsion.burns.feed_system import (
     CoupledFeedPropulsionEvaluation,
@@ -31,7 +32,6 @@ from rocket_propulsion.propulsion.burns.feed_system import (
     RegulatedFeedSystem,
     evaluate_coupled_feed_propulsion,
 )
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational, _fraction
 from rocket_propulsion.propulsion.burns.propagator import PropagatorPropulsionBridge
 from rocket_propulsion.propulsion.burns.tabulated import TabulatedBurnSegment
 
@@ -265,9 +265,9 @@ def propagate_regulated_feed(
         dop853 = integrators.DOP853
         brentq = import_module("scipy.optimize").brentq
     except ImportError as error:
-        raise DomainError("Reference feed trajectory requires SciPy; install the dev extra.") from error
+        raise FeatureUnavailableError("Reference feed trajectory requires SciPy; install the dev extra.") from error
 
-    nonliquid_mass = _fraction(initial_vehicle_mass_kg) - _fraction(
+    nonliquid_mass = exact_fraction(initial_vehicle_mass_kg) - exact_fraction(
         initial_feed_state.propellant_mass_kg)
     config = feed_system.configuration
     surfaces = feed_system.event_surfaces()
@@ -283,10 +283,10 @@ def propagate_regulated_feed(
         ids.append("burn:dry-mass")
 
     def mass(liquid: float) -> float:
-        return _finite_rational(nonliquid_mass + _fraction(liquid), "Vehicle mass")
+        return finite_rational(nonliquid_mass + exact_fraction(liquid), "Vehicle mass")
 
     def dry_margin(liquid: float, limit: float) -> float:
-        return _finite_rational(nonliquid_mass + _fraction(liquid) - _fraction(limit),
+        return finite_rational(nonliquid_mass + exact_fraction(liquid) - exact_fraction(limit),
                                 "Dry-mass margin")
 
     def feed_state(values: Sequence[float], *, trial: bool = False) -> RegulatedFeedState:
@@ -308,10 +308,10 @@ def propagate_regulated_feed(
         radius = hypot(x, y, z)
         if not isfinite(radius) or radius == 0.0:
             raise DomainError("Central gravity requires a finite, nonzero radius.")
-        scale = -_fraction(mu_m3_s2) / _fraction(radius)**3
-        return (_finite_rational(scale * _fraction(x), "Gravity x"),
-                _finite_rational(scale * _fraction(y), "Gravity y"),
-                _finite_rational(scale * _fraction(z), "Gravity z"))
+        scale = -exact_fraction(mu_m3_s2) / exact_fraction(radius)**3
+        return (finite_rational(scale * exact_fraction(x), "Gravity x"),
+                finite_rational(scale * exact_fraction(y), "Gravity y"),
+                finite_rational(scale * exact_fraction(z), "Gravity z"))
 
     def coast_rhs(time: float, values: Sequence[float]) -> tuple[float, ...]:
         gas = feed_system.evaluate(feed_state(values), 0.0)
@@ -353,8 +353,8 @@ def propagate_regulated_feed(
     for segment in bridge.artifact.segments:
         end = min(segment.end_time_s, duration_s)
         reference_slope = (
-            (_fraction(segment.end_total_mass_flow_kg_s) - _fraction(segment.start_total_mass_flow_kg_s))
-            / (_fraction(segment.end_time_s) - _fraction(segment.start_time_s))
+            (exact_fraction(segment.end_total_mass_flow_kg_s) - exact_fraction(segment.start_total_mass_flow_kg_s))
+            / (exact_fraction(segment.end_time_s) - exact_fraction(segment.start_time_s))
         )
 
         @lru_cache(maxsize=1)
@@ -394,33 +394,33 @@ def propagate_regulated_feed(
             evaluation = coupled(epoch, values)
             state = feed_state(values, trial=True)
             derivative = evaluation.feed.derivative
-            liquid_rate = _fraction(derivative.propellant_mass_kg_s)
-            gas_rate = _fraction(derivative.tank_pressurant_mass_kg_s)
-            temperature_rate = _fraction(derivative.tank_gas_temperature_k_s)
+            liquid_rate = exact_fraction(derivative.propellant_mass_kg_s)
+            gas_rate = exact_fraction(derivative.tank_pressurant_mass_kg_s)
+            temperature_rate = exact_fraction(derivative.tank_gas_temperature_k_s)
             partials = dict(evaluation.feed.pressure_partials.injector_pressure_wrt_state)
             tank_rate = (
-                _fraction(partials["propellant_mass_kg"]) * (liquid_rate if values[6] > 0.0 else 0)
-                + _fraction(partials["tank_pressurant_mass_kg"]) * gas_rate
-                + _fraction(partials["tank_gas_temperature_k"]) * temperature_rate
+                exact_fraction(partials["propellant_mass_kg"]) * (liquid_rate if values[6] > 0.0 else 0)
+                + exact_fraction(partials["tank_pressurant_mass_kg"]) * gas_rate
+                + exact_fraction(partials["tank_gas_temperature_k"]) * temperature_rate
             )
             bottle_rate = (
-                _fraction(config.gas.specific_gas_constant_j_kg_k)
-                / _fraction(config.bottle_volume_m3)
-                * (_fraction(state.bottle_gas_temperature_k) * _fraction(derivative.bottle_pressurant_mass_kg_s)
-                   + _fraction(state.bottle_pressurant_mass_kg)
-                   * _fraction(derivative.bottle_gas_temperature_k_s))
+                exact_fraction(config.gas.specific_gas_constant_j_kg_k)
+                / exact_fraction(config.bottle_volume_m3)
+                * (exact_fraction(state.bottle_gas_temperature_k) * exact_fraction(derivative.bottle_pressurant_mass_kg_s)
+                   + exact_fraction(state.bottle_pressurant_mass_kg)
+                   * exact_fraction(derivative.bottle_gas_temperature_k_s))
             )
             # q = q_profile(t) * scale(p). Hold p fixed for the explicit
             # time term, then close dp/dt through the same algebraic loop.
-            line_term = _fraction(0.0)
+            line_term = exact_fraction(0.0)
             if liquid_rate and flow_slope:
                 reference = active_segment.state_at(epoch)["total_mass_flow_kg_s"]
                 if reference == 0.0:
                     raise DomainError("Nonzero feed flow requires a positive profile flow.")
-                line_term = (_fraction(evaluation.feed.pressure_partials.injector_pressure_wrt_propellant_flow)
-                             * flow_slope * (-liquid_rate / _fraction(reference)))
+                line_term = (exact_fraction(evaluation.feed.pressure_partials.injector_pressure_wrt_propellant_flow)
+                             * flow_slope * (-liquid_rate / exact_fraction(reference)))
             injector_rate = ((tank_rate + line_term)
-                             / _fraction(evaluation.partials.algebraic_denominator))
+                             / exact_fraction(evaluation.partials.algebraic_denominator))
             by_kind = {
                 FeedEventKind.PROPELLANT_RESERVE: liquid_rate,
                 FeedEventKind.INJECTOR_PRESSURE: injector_rate,
@@ -431,7 +431,7 @@ def propagate_regulated_feed(
             rates.extend((injector_rate, -injector_rate))
             if dry_mass is not None:
                 rates.append(liquid_rate)
-            return result, tuple(_finite_rational(rate, "Feed cutoff margin rate") for rate in rates)
+            return result, tuple(finite_rational(rate, "Feed cutoff margin rate") for rate in rates)
 
         # Check inventory and gas-only margins before requesting any liquid.
         if current[6] <= config.minimum_propellant_mass_kg:
@@ -466,7 +466,7 @@ def propagate_regulated_feed(
                 current = (*current[:6], config.minimum_propellant_mass_kg, *current[7:])
             elif cutoff_id == "burn:dry-mass":
                 assert dry_mass is not None
-                liquid = _finite_rational(_fraction(dry_mass) - nonliquid_mass,
+                liquid = finite_rational(exact_fraction(dry_mass) - nonliquid_mass,
                                           "Dry-mass liquid boundary")
                 current = (*current[:6], liquid, *current[7:])
             break

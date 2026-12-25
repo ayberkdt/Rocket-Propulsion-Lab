@@ -1,0 +1,223 @@
+{
+ "id": "variable-wall-layer",
+ "revision": 1,
+ "title": "coupled variable-property laminar wall layer",
+ "level": "quasi_1d",
+ "capability": "C-18",
+ "guide": "WALL_TRANSPORT.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/variable-wall-layer"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.wall_layer.catalog_laminar_wall_layer"
+ ],
+ "equations": [
+  {
+   "statement": "similarity equations of the laminar layer with property ratios at the wall",
+   "source": "NACA-TM-1275",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "no slip and stated temperature at the wall; free stream outside"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "properties from the NIST tables on one isobar"
+ ],
+ "numerical_limits": [
+  "collocation with an error estimate of the solver"
+ ],
+ "assumptions": {
+  "isothermal-flat-wall": "Isothermal flat wall",
+  "steady-laminar-forced-flow-zero-pressure": "Steady laminar forced flow with zero pressure gradient",
+  "mach-0-2": "Mach <= 0.2"
+ },
+ "range": [
+  {
+   "quantity": "reynolds_x",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "property table left by the solution",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "wall_shear": "Pa",
+  "heat_flux": "W/m^2"
+ },
+ "inputs": [
+  {
+   "name": "distance_along_wall_m",
+   "unit": "m",
+   "meaning": "distance along wall"
+  },
+  {
+   "name": "edge_temperature_k",
+   "unit": "K",
+   "meaning": "Boundary-layer edge static temperature in K"
+  },
+  {
+   "name": "edge_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "edge velocity"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Fluid class"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "samples",
+   "unit": "1",
+   "meaning": "Samples at every accepted step, ending at the termination event"
+  },
+  {
+   "name": "similarity_extent",
+   "unit": "1",
+   "meaning": "Outer end of the similarity coordinate, 6 to 200; empty: chosen by the solver"
+  },
+  {
+   "name": "tolerance",
+   "unit": "1",
+   "meaning": "Stop when |A_n| exp(-lambda_n^2 Fo) falls below this"
+  },
+  {
+   "name": "viscous_dissipation",
+   "unit": "1",
+   "meaning": "viscous dissipation"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Solution of the energy balance"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "wall_shear_pa",
+   "unit": "Pa",
+   "meaning": "tau_w = cf* rho* u_e^2 / 2 at x"
+  },
+  {
+   "name": "heat_flux_into_fluid_w_m2",
+   "unit": "W/m^2",
+   "meaning": "heat flux into fluid"
+  },
+  {
+   "name": "heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Convective coefficient h from the hot gas to the wall"
+  },
+  {
+   "name": "skin_friction_coefficient",
+   "unit": "1",
+   "meaning": "skin friction coefficient"
+  },
+  {
+   "name": "reynolds_x",
+   "unit": "1",
+   "meaning": "Reynolds number on x (or L) and Prandtl number"
+  },
+  {
+   "name": "prandtl_edge",
+   "unit": "1",
+   "meaning": "prandtl edge"
+  },
+  {
+   "name": "velocity_layer_thickness_m",
+   "unit": "m",
+   "meaning": "velocity layer thickness"
+  },
+  {
+   "name": "thermal_layer_thickness_m",
+   "unit": "m",
+   "meaning": "thermal layer thickness"
+  },
+  {
+   "name": "mach_max",
+   "unit": "1",
+   "meaning": "mach max"
+  },
+  {
+   "name": "richardson_scale",
+   "unit": "1",
+   "meaning": "richardson scale"
+  },
+  {
+   "name": "collocation_nodes",
+   "unit": "1",
+   "meaning": "collocation nodes"
+  },
+  {
+   "name": "max_rms_residual",
+   "unit": "1",
+   "meaning": "max rms residual"
+  },
+  {
+   "name": "similarity_extent",
+   "unit": "1",
+   "meaning": "similarity extent"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "constant-property limit and published profiles",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_wall_transport_models.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TM-1275",
+   "role": "equations"
+  },
+  {
+   "key": "NIST-WEBBOOK-FLUID",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the collocation",
+    "form": "difference",
+    "value": 1e-06,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "wall-transport"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

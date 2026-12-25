@@ -1,0 +1,2596 @@
+{
+ "case": "cvrc",
+ "declaration": {
+  "revision": 1,
+  "sha256": "2799305b00ef2c18aba70dafbb979c10950fae7faed708889557d8705f8b281f",
+  "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+ },
+ "data": {
+  "../../tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "acoustics-chamber-modes": 5,
+   "injection-gas-post": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [
+  {
+   "reason": "The solver of chamber modes was corrected in layered gas and at absorber slots in a flow (revision 5).",
+   "changed": [
+    "computed values"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "2799305b00ef2c18aba70dafbb979c10950fae7faed708889557d8705f8b281f",
+    "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+   },
+   "calculated": {
+    "on": "2026-12-24",
+    "library": "0.11.0",
+    "models": {
+     "acoustics-chamber-modes": 4,
+     "injection-gas-post": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.03592945054,
+      "median": -0.03592945054,
+      "largest": -0.03592945054
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.02837444659,
+      "median": -0.01680747571,
+      "largest": -0.005240504841
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.06020746434,
+      "median": -0.02700746434,
+      "largest": 0.006192535662
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.03454837731,
+      "median": -0.02340855089,
+      "largest": -0.01226872447
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.08541806307,
+      "median": -0.03861806307,
+      "largest": 0.008181936929
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.0303808205,
+      "median": -0.01622579598,
+      "largest": -0.002070771461
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.7145021088,
+      "median": -0.4353021088,
+      "largest": -0.1561021088
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.01685993731,
+      "median": 0.01685993731,
+      "largest": 0.01685993731
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 139.7 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.01830780661,
+      "median": 0.01830780661,
+      "largest": 0.01830780661
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.03817871157,
+      "median": -0.03817871157,
+      "largest": -0.03817871157
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.03103505491,
+      "median": -0.01949975795,
+      "largest": -0.007964460982
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.0743282684,
+      "median": -0.0411282684,
+      "largest": -0.007928268401
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.03761861486,
+      "median": -0.02651421427,
+      "largest": -0.01540981367
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.1017256893,
+      "median": -0.05492568932,
+      "largest": -0.008125689321
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.03449193795,
+      "median": -0.02039692975,
+      "largest": -0.006301921542
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.7248750503,
+      "median": -0.4456750503,
+      "largest": -0.1664750503
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.01219902834,
+      "median": 0.01219902834,
+      "largest": 0.01219902834
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.01455079609,
+      "median": 0.01455079609,
+      "largest": 0.01455079609
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.00691985169,
+      "median": -0.00691985169,
+      "largest": -0.00691985169
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.002431904006,
+      "median": 0.00944390666,
+      "largest": 0.02131971733
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.1442360802,
+      "median": -0.1110360802,
+      "largest": -0.07783608023
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01292668857,
+      "median": -0.001537381129,
+      "largest": 0.00985192631
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.04941216592,
+      "median": -0.002612165917,
+      "largest": 0.04418783408
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01291706227,
+      "median": 0.001492907624,
+      "largest": 0.01590287752
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.2777225679,
+      "median": 0.00147743205,
+      "largest": 0.2806774321
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.0354263287,
+      "median": 0.0354263287,
+      "largest": 0.0354263287
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 139.7 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.5664156464,
+      "median": 0.5664156464,
+      "largest": 0.5664156464
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.01560452987,
+      "median": -0.01560452987,
+      "largest": -0.01560452987
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.009731075749,
+      "median": 0.002057840016,
+      "largest": 0.01384675578
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02910238405,
+      "median": 0.00409761595,
+      "largest": 0.03729761595
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.01821904639,
+      "median": -0.006890804614,
+      "largest": 0.004437437158
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 0.04788205039,
+      "median": 0.09468205039,
+      "largest": 0.1414820504
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01541639703,
+      "median": -0.00104291378,
+      "largest": 0.01333056948
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.2809975291,
+      "median": -0.00179752912,
+      "largest": 0.2774024709
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.03320473362,
+      "median": 0.03320473362,
+      "largest": 0.03320473362
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.5329651302,
+      "median": 0.5329651302,
+      "largest": 0.5329651302
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.02022810738,
+      "median": -0.02022810738,
+      "largest": -0.02022810738
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.009636470458,
+      "median": 0.002153571561,
+      "largest": 0.01394361358
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02717957252,
+      "median": 0.006020427485,
+      "largest": 0.03922042748
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01291362166,
+      "median": -0.001524163446,
+      "largest": 0.009865294766
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.05136681803,
+      "median": -0.004566818026,
+      "largest": 0.04223318197
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.001488063837,
+      "median": 0.01308875275,
+      "largest": 0.02766556934
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.7407479229,
+      "median": -0.4615479229,
+      "largest": -0.1823479229
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.04967610732,
+      "median": 0.04967610732,
+      "largest": 0.04967610732
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.05506242764,
+      "median": -0.05506242764,
+      "largest": -0.05506242764
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.02883533756,
+      "median": -0.02883533756,
+      "largest": -0.02883533756
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.0215142266,
+      "median": -0.009865586444,
+      "largest": 0.001783053715
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.02250591341,
+      "median": 0.01069408659,
+      "largest": 0.04389408659
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02806308016,
+      "median": -0.0168484234,
+      "largest": -0.00563376663
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01112797648,
+      "median": 0.03567202352,
+      "largest": 0.08247202352
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02351638746,
+      "median": -0.009261152244,
+      "largest": 0.004994082976
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.5432225328,
+      "median": -0.2640225328,
+      "largest": 0.01517746723
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.02453341026,
+      "median": 0.02453341026,
+      "largest": 0.02453341026
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 139.7 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.2138930944,
+      "median": 0.2138930944,
+      "largest": 0.2138930944
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.03112604353,
+      "median": -0.03112604353,
+      "largest": -0.03112604353
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02375126211,
+      "median": -0.01212925333,
+      "largest": -0.0005072445436
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.003947344954,
+      "median": 0.02925265505,
+      "largest": 0.06245265505
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.03013665056,
+      "median": -0.01894591961,
+      "largest": -0.007755188654
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 0.005005458252,
+      "median": 0.05180545825,
+      "largest": 0.09860545825
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02548873647,
+      "median": -0.01126229466,
+      "largest": 0.00296414714
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.5378229585,
+      "median": -0.2586229585,
+      "largest": 0.02057704153
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.02242596019,
+      "median": 0.02242596019,
+      "largest": 0.02242596019
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.2175374143,
+      "median": 0.2175374143,
+      "largest": 0.2175374143
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.03250986535,
+      "median": -0.03250986535,
+      "largest": -0.03250986535
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02468679753,
+      "median": -0.01307592607,
+      "largest": -0.001465054615
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.06040983324,
+      "median": -0.02720983324,
+      "largest": 0.005990166756
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.03066966081,
+      "median": -0.01948507997,
+      "largest": -0.008300499138
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.08102522592,
+      "median": -0.03422522592,
+      "largest": 0.01257477408
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.02576292691,
+      "median": -0.01154048788,
+      "largest": 0.002681951141
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": -0.7036084292,
+      "median": -0.4244084292,
+      "largest": -0.1452084292
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.02201541529,
+      "median": 0.02201541529,
+      "largest": 0.02201541529
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 139.7, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.02652320599,
+      "median": 0.02652320599,
+      "largest": 0.02652320599
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.01232600098,
+      "median": -0.01232600098,
+      "largest": -0.01232600098
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.00686936182,
+      "median": 0.004953621968,
+      "largest": 0.01677660576
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.07489865303,
+      "median": -0.04169865303,
+      "largest": -0.008498653026
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01600591123,
+      "median": -0.00465213328,
+      "largest": 0.006701644667
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": 0.006216426038,
+      "median": 0.05301642604,
+      "largest": 0.09981642604
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.01411025667,
+      "median": 0.0002822943226,
+      "largest": 0.01467484532
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.2936199383,
+      "median": -0.01441993827,
+      "largest": 0.2647800617
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.0344434623,
+      "median": 0.0344434623,
+      "largest": 0.0344434623
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 0.5287572011,
+      "median": 0.5287572011,
+      "largest": 0.5287572011
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "190.5 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": -0.02668823422,
+      "median": -0.02668823422,
+      "largest": -0.02668823422
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.0194451878,
+      "median": -0.007771916227,
+      "largest": 0.003901355346
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "165.1 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.03729680575,
+      "median": -0.004096805755,
+      "largest": 0.02910319425
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02617244314,
+      "median": -0.01493597133,
+      "largest": -0.003699499516
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "139.7 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02237085158,
+      "median": 0.02442914842,
+      "largest": 0.07122914842
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.02175363305,
+      "median": -0.007472664194,
+      "largest": 0.006808304667
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "101.6 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 2,
+     "fitted": 2,
+     "relative_difference": {
+      "smallest": -0.5407229152,
+      "median": -0.2615229152,
+      "largest": 0.01767708477
+     }
+    },
+    {
+     "quantity": "frequency of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.02641692336,
+      "median": 0.02641692336,
+      "largest": 0.02641692336
+     }
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "group": "95.3 mm",
+     "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+     "points": 1,
+     "fitted": 1,
+     "relative_difference": {
+      "smallest": 0.2193047872,
+      "median": 0.2193047872,
+      "largest": 0.2193047872
+     }
+    }
+   ]
+  }
+ ],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.03724395805,
+    "median": -0.03724395805,
+    "largest": -0.03724395805
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.02945644135,
+    "median": -0.01790235137,
+    "largest": -0.006348261381
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.06789472332,
+    "median": -0.03469472332,
+    "largest": -0.001494723319
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.03524273424,
+    "median": -0.02411091963,
+    "largest": -0.01297910503
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.08642200369,
+    "median": -0.03962200369,
+    "largest": 0.007177996312
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.03017681712,
+    "median": -0.01601881445,
+    "largest": -0.001860811783
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.7125836109,
+    "median": -0.4333836109,
+    "largest": -0.1541836109
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.01731751687,
+    "median": 0.01731751687,
+    "largest": 0.01731751687
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 139.7 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.01907683584,
+    "median": 0.01907683584,
+    "largest": 0.01907683584
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.03964392438,
+    "median": -0.03964392438,
+    "largest": -0.03964392438
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.03220146253,
+    "median": -0.02068005137,
+    "largest": -0.009158640206
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.07650313504,
+    "median": -0.04330313504,
+    "largest": -0.01010313504
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.03830699886,
+    "median": -0.02721054115,
+    "largest": -0.01611408344
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.09742740364,
+    "median": -0.05062740364,
+    "largest": -0.003827403641
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.03411761784,
+    "median": -0.02001714511,
+    "largest": -0.005916672378
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.7211130324,
+    "median": -0.4419130324,
+    "largest": -0.1627130324
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.01287354081,
+    "median": 0.01287354081,
+    "largest": 0.01287354081
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.01565096008,
+    "median": 0.01565096008,
+    "largest": 0.01565096008
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.008109628101,
+    "median": -0.008109628101,
+    "largest": -0.008109628101
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.00336460326,
+    "median": 0.008500103844,
+    "largest": 0.02036481095
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.1525158869,
+    "median": -0.1193158869,
+    "largest": -0.08611588693
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01344983046,
+    "median": -0.002066559274,
+    "largest": 0.009316711913
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.05023567084,
+    "median": -0.003435670838,
+    "largest": 0.04336432916
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01251918761,
+    "median": 0.00189659067,
+    "largest": 0.01631236895
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.2772339972,
+    "median": 0.001966002845,
+    "largest": 0.2811660028
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.03606831726,
+    "median": 0.03606831726,
+    "largest": 0.03606831726
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 139.7 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.5649262283,
+    "median": 0.5649262283,
+    "largest": 0.5649262283
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.01694141633,
+    "median": -0.01694141633,
+    "largest": -0.01694141633
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01071151768,
+    "median": 0.001065726157,
+    "largest": 0.01284296999
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.03123012087,
+    "median": 0.001969879128,
+    "largest": 0.03516987913
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.01867497285,
+    "median": -0.007351991768,
+    "largest": 0.003970989314
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.05192599959,
+    "median": 0.09872599959,
+    "largest": 0.1455259996
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.0147767519,
+    "median": -0.0003939307596,
+    "largest": 0.01398889038
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.2800779712,
+    "median": -0.0008779711668,
+    "largest": 0.2783220288
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.03414473513,
+    "median": 0.03414473513,
+    "largest": 0.03414473513
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.5305061994,
+    "median": 0.5305061994,
+    "largest": 0.5305061994
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.02131026994,
+    "median": -0.02131026994,
+    "largest": -0.02131026994
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01008115936,
+    "median": 0.001703588745,
+    "largest": 0.01348833685
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02853666458,
+    "median": 0.004663335422,
+    "largest": 0.03786333542
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.0125453392,
+    "median": -0.001151631574,
+    "largest": 0.01024207605
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.05035588684,
+    "median": -0.003555886844,
+    "largest": 0.04324411316
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.0006254532936,
+    "median": 0.01523312414,
+    "largest": 0.029840795
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.7525427499,
+    "median": -0.4733427499,
+    "largest": -0.1941427499
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.05238886153,
+    "median": 0.05238886153,
+    "largest": 0.05238886153
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.07374046601,
+    "median": -0.07374046601,
+    "largest": -0.07374046601
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.03016993695,
+    "median": -0.03016993695,
+    "largest": -0.03016993695
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.02262557228,
+    "median": -0.01099016243,
+    "largest": 0.0006452474226
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.03100707567,
+    "median": 0.002192924325,
+    "largest": 0.03539292433
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02880200732,
+    "median": -0.01759587664,
+    "largest": -0.006389745951
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01302368248,
+    "median": 0.03377631752,
+    "largest": 0.08057631752
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02340808507,
+    "median": -0.009151268797,
+    "largest": 0.005105547479
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.5421298336,
+    "median": -0.2629298336,
+    "largest": 0.01627016637
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.02486893339,
+    "median": 0.02486893339,
+    "largest": 0.02486893339
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 139.7 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.2140614058,
+    "median": 0.2140614058,
+    "largest": 0.2140614058
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.03265599245,
+    "median": -0.03265599245,
+    "largest": -0.03265599245
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02499536056,
+    "median": -0.01338816247,
+    "largest": -0.00178096438
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.00762165797,
+    "median": 0.02557834203,
+    "largest": 0.05877834203
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.0309269884,
+    "median": -0.01974537673,
+    "largest": -0.008563765054
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.007354913283,
+    "median": 0.05415491328,
+    "largest": 0.1009549133
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02530085718,
+    "median": -0.01107167262,
+    "largest": 0.003157511948
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.5358881641,
+    "median": -0.2566881641,
+    "largest": 0.02251183593
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.02287354995,
+    "median": 0.02287354995,
+    "largest": 0.02287354995
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.2173458661,
+    "median": 0.2173458661,
+    "largest": 0.2173458661
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.03377645916,
+    "median": -0.03377645916,
+    "largest": -0.03377645916
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02565649177,
+    "median": -0.01405716429,
+    "largest": -0.002457836813
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.06489592017,
+    "median": -0.03169592017,
+    "largest": 0.001504079827
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.03118007098,
+    "median": -0.0200013795,
+    "largest": -0.008822688007
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.07896815425,
+    "median": -0.03216815425,
+    "largest": 0.01463184575
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.02523062348,
+    "median": -0.0110004136,
+    "largest": 0.003229796277
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.7004976747,
+    "median": -0.4212976747,
+    "largest": -0.1420976747
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.02285883372,
+    "median": 0.02285883372,
+    "largest": 0.02285883372
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 139.7, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.02759693473,
+    "median": 0.02759693473,
+    "largest": 0.02759693473
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.01349373432,
+    "median": -0.01349373432,
+    "largest": -0.01349373432
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.007690166784,
+    "median": 0.004123045516,
+    "largest": 0.01593625782
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.07896079456,
+    "median": -0.04576079456,
+    "largest": -0.01256079456
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01631890928,
+    "median": -0.004968742849,
+    "largest": 0.006381423583
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": 0.00871771987,
+    "median": 0.05551771987,
+    "largest": 0.1023177199
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.01333890528,
+    "median": 0.001064906322,
+    "largest": 0.01546871792
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.2933542876,
+    "median": -0.01415428757,
+    "largest": 0.2650457124
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.03552138682,
+    "median": 0.03552138682,
+    "largest": 0.03552138682
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 0.5257473259,
+    "median": 0.5257473259,
+    "largest": 0.5257473259
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "190.5 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": -0.02805057097,
+    "median": -0.02805057097,
+    "largest": -0.02805057097
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02052442479,
+    "median": -0.008864001278,
+    "largest": 0.002796422237
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "165.1 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.04243676047,
+    "median": -0.009236760471,
+    "largest": 0.02396323953
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.0268077332,
+    "median": -0.01557859166,
+    "largest": -0.004349450124
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "139.7 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02110453202,
+    "median": 0.02569546798,
+    "largest": 0.07249546798
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.02140717965,
+    "median": -0.007121153077,
+    "largest": 0.007164873497
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "101.6 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 2,
+   "fitted": 2,
+   "relative_difference": {
+    "smallest": -0.5388757669,
+    "median": -0.2596757669,
+    "largest": 0.01952423308
+   }
+  },
+  {
+   "quantity": "frequency of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.02703632215,
+    "median": 0.02703632215,
+    "largest": 0.02703632215
+   }
+  },
+  {
+   "quantity": "growth rate of 1L",
+   "group": "95.3 mm",
+   "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm",
+   "points": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": 0.219184613,
+    "median": 0.219184613,
+    "largest": 0.219184613
+   }
+  }
+ ],
+ "extra": {
+  "calibrations": {
+   "fitted to 95.3, 101.6 mm": {
+    "parameters": {
+     "interaction_index": 13.04722726,
+     "lag_s": 0.000259555776,
+     "temperature_k": 1283.169846
+    },
+    "misfit": 1.251647,
+    "singular_values": [
+     455.5959816,
+     60.04965482,
+     3.255828559
+    ],
+    "condition": 139.9324238,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.301274399,
+     "lag_s": 0.0222361421,
+     "temperature_k": 0.05794234274
+    },
+    "identified": false,
+    "problem": "temperature_k is at the edge of its range"
+   },
+   "fitted to 95.3, 139.7 mm": {
+    "parameters": {
+     "interaction_index": 2.255956004,
+     "lag_s": 0.000279484145,
+     "temperature_k": 2045.323981
+    },
+    "misfit": 1.349301,
+    "singular_values": [
+     165.2844151,
+     42.4104765,
+     17.86248685
+    ],
+    "condition": 9.253158113,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.05185791856,
+     "lag_s": 0.02493702038,
+     "temperature_k": 0.02038633849
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 29.38946653
+   },
+   "fitted to 95.3, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.250150757,
+     "lag_s": 0.0002825755394,
+     "temperature_k": 2038.570711
+    },
+    "misfit": 1.098196,
+    "singular_values": [
+     158.6094449,
+     41.08443774,
+     21.20797241
+    ],
+    "condition": 7.478765148,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.0438926213,
+     "lag_s": 0.02518625013,
+     "temperature_k": 0.01716394197
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 28.3614701
+   },
+   "fitted to 101.6, 139.7 mm": {
+    "parameters": {
+     "interaction_index": 2.097150909,
+     "lag_s": 0.0002818778137,
+     "temperature_k": 2219.233844
+    },
+    "misfit": 0.126517,
+    "singular_values": [
+     122.6313931,
+     39.75154621,
+     19.13417954
+    ],
+    "condition": 6.409022811,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.04510260656,
+     "lag_s": 0.03010190275,
+     "temperature_k": 0.02214344646
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": -10.6506623
+   },
+   "fitted to 101.6, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.23147137,
+     "lag_s": 0.0002786895301,
+     "temperature_k": 2161.071665
+    },
+    "misfit": 0.050095,
+    "singular_values": [
+     124.0227596,
+     38.46074492,
+     21.98896859
+    ],
+    "condition": 5.64022633,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.03997121854,
+     "lag_s": 0.02968565367,
+     "temperature_k": 0.01817397536
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 20.13065523
+   },
+   "fitted to 139.7, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.327921565,
+     "lag_s": 0.0002533567133,
+     "temperature_k": 2076.544392
+    },
+    "misfit": 0.094461,
+    "singular_values": [
+     72.99719667,
+     34.82390178,
+     6.464121198
+    ],
+    "condition": 11.29267141,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.1051557769,
+     "lag_s": 0.1049073198,
+     "temperature_k": 0.05367586731
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 34.63249445
+   },
+   "fitted to 95.3, 101.6, 139.7 mm": {
+    "parameters": {
+     "interaction_index": 2.27115674,
+     "lag_s": 0.0002777411173,
+     "temperature_k": 2082.021187
+    },
+    "misfit": 2.097216,
+    "singular_values": [
+     205.501703,
+     52.83242038,
+     18.28014918
+    ],
+    "condition": 11.24179573,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.0503148333,
+     "lag_s": 0.02149960401,
+     "temperature_k": 0.01951072351
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 31.40416627
+   },
+   "fitted to 95.3, 101.6, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.302344716,
+     "lag_s": 0.0002784943232,
+     "temperature_k": 2069.38039
+    },
+    "misfit": 2.020434,
+    "singular_values": [
+     202.4362411,
+     51.7847878,
+     21.5230186
+    ],
+    "condition": 9.405569211,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.04287730324,
+     "lag_s": 0.02117694785,
+     "temperature_k": 0.01640381329
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 37.42652655
+   },
+   "fitted to 95.3, 139.7, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.253906093,
+     "lag_s": 0.0002759299291,
+     "temperature_k": 2057.151893
+    },
+    "misfit": 1.245159,
+    "singular_values": [
+     168.7280277,
+     47.24227809,
+     26.48703682
+    ],
+    "condition": 6.370211543,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.03446243428,
+     "lag_s": 0.02260398042,
+     "temperature_k": 0.01449058883
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 28.70559296
+   },
+   "fitted to 101.6, 139.7, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.177027981,
+     "lag_s": 0.0002790744864,
+     "temperature_k": 2181.881116
+    },
+    "misfit": 0.439858,
+    "singular_values": [
+     131.6896476,
+     45.57557319,
+     27.55895655
+    ],
+    "condition": 4.778470019,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.0305982159,
+     "lag_s": 0.0259929318,
+     "temperature_k": 0.01561649585
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 8.378254518
+   },
+   "fitted to 95.3, 101.6, 139.7, 165.1 mm": {
+    "parameters": {
+     "interaction_index": 2.254385498,
+     "lag_s": 0.0002767337122,
+     "temperature_k": 2091.947293
+    },
+    "misfit": 1.840869,
+    "singular_values": [
+     207.0264998,
+     56.91663184,
+     27.67168048
+    ],
+    "condition": 7.481529715,
+    "relative_error_for_unit_residuals": {
+     "interaction_index": 0.03291376279,
+     "lag_s": 0.01925703104,
+     "temperature_k": 0.01355836486
+    },
+    "identified": true,
+    "growth_rate_where_none_was_seen_1_s": 28.0121197
+   }
+  }
+ },
+ "rows": [
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1232.327734, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.03724395805, "beyond_band": 0.03724395805, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1252.001191, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.006348261381, "beyond_band": 0.006348261381, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 147.8263192, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": -0.06789472332, "beyond_band": 0.06789472332, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1252.001191, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.02945644135, "beyond_band": 0.02945644135, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 147.8263192, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": -0.001494723319, "beyond_band": 0.001494723319, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1283.127163, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.01297910503, "beyond_band": 0.01297910503, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 248.3944991, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": -0.08642200369, "beyond_band": 0.08642200369, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1283.127163, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.03524273424, "beyond_band": 0.03524273424, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 248.3944991, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": 0.007177996312, "beyond_band": 0.007177996312, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1367.450688, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.001860811783, "beyond_band": 0.001860811783, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 140.1540973, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": -0.7125836109, "beyond_band": 0.7125836109, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1367.450688, "split": "fitted to 95.3, 139.7 mm", "relative_difference": -0.03017681712, "beyond_band": 0.03017681712, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 140.1540973, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": -0.1541836109, "beyond_band": 0.1541836109, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1383.551823, "split": "fitted to 95.3, 139.7 mm", "relative_difference": 0.01731751687, "beyond_band": 0.01731751687, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 41.36920896, "split": "fitted to 95.3, 139.7 mm", "scale": 250.0, "relative_difference": 0.01907683584, "beyond_band": 0.01907683584, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1229.255777, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.03964392438, "beyond_band": 0.03964392438, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1248.460113, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.009158640206, "beyond_band": 0.009158640206, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 145.6742162, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.07650313504, "beyond_band": 0.07650313504, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1248.460113, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.03220146253, "beyond_band": 0.03220146253, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 145.6742162, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.01010313504, "beyond_band": 0.01010313504, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1279.051692, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.01611408344, "beyond_band": 0.01611408344, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 245.6431491, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.09742740364, "beyond_band": 0.09742740364, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1279.051692, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.03830699886, "beyond_band": 0.03830699886, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 245.6431491, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.003827403641, "beyond_band": 0.003827403641, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1361.894159, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.005916672378, "beyond_band": 0.005916672378, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 138.0217419, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.7211130324, "beyond_band": 0.7211130324, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1361.894159, "split": "fitted to 95.3, 165.1 mm", "relative_difference": -0.03411761784, "beyond_band": 0.03411761784, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 138.0217419, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": -0.1627130324, "beyond_band": 0.1627130324, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1377.508016, "split": "fitted to 95.3, 165.1 mm", "relative_difference": 0.01287354081, "beyond_band": 0.01287354081, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 40.51274002, "split": "fitted to 95.3, 165.1 mm", "scale": 250.0, "relative_difference": 0.01565096008, "beyond_band": 0.01565096008, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1269.619676, "split": "fitted to 101.6, 139.7 mm", "relative_difference": -0.008109628101, "beyond_band": 0.008109628101, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1285.659662, "split": "fitted to 101.6, 139.7 mm", "relative_difference": 0.02036481095, "beyond_band": 0.02036481095, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 126.6710283, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.1525158869, "beyond_band": 0.1525158869, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1285.659662, "split": "fitted to 101.6, 139.7 mm", "relative_difference": -0.00336460326, "beyond_band": 0.00336460326, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 126.6710283, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.08611588693, "beyond_band": 0.08611588693, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1312.111725, "split": "fitted to 101.6, 139.7 mm", "relative_difference": 0.009316711913, "beyond_band": 0.009316711913, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 257.4410823, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.05023567084, "beyond_band": 0.05023567084, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1312.111725, "split": "fitted to 101.6, 139.7 mm", "relative_difference": -0.01344983046, "beyond_band": 0.01344983046, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 257.4410823, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.04336432916, "beyond_band": 0.04336432916, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1392.347945, "split": "fitted to 101.6, 139.7 mm", "relative_difference": 0.01631236895, "beyond_band": 0.01631236895, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 248.9915007, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.2772339972, "beyond_band": 0.2772339972, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1392.347945, "split": "fitted to 101.6, 139.7 mm", "relative_difference": -0.01251918761, "beyond_band": 0.01251918761, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 248.9915007, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.2811660028, "beyond_band": 0.2811660028, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1409.052911, "split": "fitted to 101.6, 139.7 mm", "relative_difference": 0.03606831726, "beyond_band": 0.03606831726, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 177.8315571, "split": "fitted to 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.5649262283, "beyond_band": 0.5649262283, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1258.314987, "split": "fitted to 101.6, 165.1 mm", "relative_difference": -0.01694141633, "beyond_band": 0.01694141633, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1276.182142, "split": "fitted to 101.6, 165.1 mm", "relative_difference": 0.01284296999, "beyond_band": 0.01284296999, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 156.9924698, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": -0.03123012087, "beyond_band": 0.03123012087, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1276.182142, "split": "fitted to 101.6, 165.1 mm", "relative_difference": -0.01071151768, "beyond_band": 0.01071151768, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 156.9924698, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.03516987913, "beyond_band": 0.03516987913, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1305.162286, "split": "fitted to 101.6, 165.1 mm", "relative_difference": 0.003970989314, "beyond_band": 0.003970989314, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 282.9814999, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.05192599959, "beyond_band": 0.05192599959, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1305.162286, "split": "fitted to 101.6, 165.1 mm", "relative_difference": -0.01867497285, "beyond_band": 0.01867497285, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 282.9814999, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.1455259996, "beyond_band": 0.1455259996, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1389.16478, "split": "fitted to 101.6, 165.1 mm", "relative_difference": 0.01398889038, "beyond_band": 0.01398889038, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 248.2805072, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": -0.2800779712, "beyond_band": 0.2800779712, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1389.16478, "split": "fitted to 101.6, 165.1 mm", "relative_difference": -0.0147767519, "beyond_band": 0.0147767519, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 248.2805072, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.2783220288, "beyond_band": 0.2783220288, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1406.43684, "split": "fitted to 101.6, 165.1 mm", "relative_difference": 0.03414473513, "beyond_band": 0.03414473513, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 169.2265499, "split": "fitted to 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.5305061994, "beyond_band": 0.5305061994, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1252.722854, "split": "fitted to 139.7, 165.1 mm", "relative_difference": -0.02131026994, "beyond_band": 0.02131026994, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1276.995304, "split": "fitted to 139.7, 165.1 mm", "relative_difference": 0.01348833685, "beyond_band": 0.01348833685, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 157.6658339, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.02853666458, "beyond_band": 0.02853666458, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1276.995304, "split": "fitted to 139.7, 165.1 mm", "relative_difference": -0.01008115936, "beyond_band": 0.01008115936, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 157.6658339, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.03786333542, "beyond_band": 0.03786333542, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1313.314699, "split": "fitted to 139.7, 165.1 mm", "relative_difference": 0.01024207605, "beyond_band": 0.01024207605, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 257.4110283, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.05035588684, "beyond_band": 0.05035588684, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1313.314699, "split": "fitted to 139.7, 165.1 mm", "relative_difference": -0.0125453392, "beyond_band": 0.0125453392, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 257.4110283, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.04324411316, "beyond_band": 0.04324411316, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1410.881889, "split": "fitted to 139.7, 165.1 mm", "relative_difference": 0.029840795, "beyond_band": 0.029840795, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 130.1643125, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.7525427499, "beyond_band": 0.7525427499, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1410.881889, "split": "fitted to 139.7, 165.1 mm", "relative_difference": 0.0006254532936, "beyond_band": 0.0006254532936, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 130.1643125, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.1941427499, "beyond_band": 0.1941427499, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1431.248852, "split": "fitted to 139.7, 165.1 mm", "relative_difference": 0.05238886153, "beyond_band": 0.05238886153, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 18.1648835, "split": "fitted to 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.07374046601, "beyond_band": 0.07374046601, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1241.382481, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": -0.03016993695, "beyond_band": 0.03016993695, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1260.813012, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": 0.0006452474226, "beyond_band": 0.0006452474226, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 157.0482311, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.03100707567, "beyond_band": 0.03100707567, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1260.813012, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": -0.02262557228, "beyond_band": 0.02262557228, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 157.0482311, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.03539292433, "beyond_band": 0.03539292433, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1291.69333, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": -0.006389745951, "beyond_band": 0.006389745951, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 266.7440794, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.01302368248, "beyond_band": 0.01302368248, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1291.69333, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": -0.02880200732, "beyond_band": 0.02880200732, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 266.7440794, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.08057631752, "beyond_band": 0.08057631752, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1376.9946, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": 0.005105547479, "beyond_band": 0.005105547479, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 182.7675416, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": -0.5421298336, "beyond_band": 0.5421298336, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1376.9946, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": -0.02340808507, "beyond_band": 0.02340808507, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 182.7675416, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.01627016637, "beyond_band": 0.01627016637, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1393.821749, "split": "fitted to 95.3, 101.6, 139.7 mm", "relative_difference": 0.02486893339, "beyond_band": 0.02486893339, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 90.11535146, "split": "fitted to 95.3, 101.6, 139.7 mm", "scale": 250.0, "relative_difference": 0.2140614058, "beyond_band": 0.2140614058, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1238.20033, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.03265599245, "beyond_band": 0.03265599245, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1257.755985, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.00178096438, "beyond_band": 0.00178096438, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 162.8945855, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": -0.00762165797, "beyond_band": 0.00762165797, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1257.755985, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.02499536056, "beyond_band": 0.02499536056, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 162.8945855, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.05877834203, "beyond_band": 0.05877834203, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1288.867105, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.008563765054, "beyond_band": 0.008563765054, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 271.8387283, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.007354913283, "beyond_band": 0.007354913283, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1288.867105, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.0309269884, "beyond_band": 0.0309269884, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 271.8387283, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.1009549133, "beyond_band": 0.1009549133, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1374.325791, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": 0.003157511948, "beyond_band": 0.003157511948, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 184.327959, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": -0.5358881641, "beyond_band": 0.5358881641, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1374.325791, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": -0.02530085718, "beyond_band": 0.02530085718, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 184.327959, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.02251183593, "beyond_band": 0.02251183593, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1391.108028, "split": "fitted to 95.3, 101.6, 165.1 mm", "relative_difference": 0.02287354995, "beyond_band": 0.02287354995, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 90.93646651, "split": "fitted to 95.3, 101.6, 165.1 mm", "scale": 250.0, "relative_difference": 0.2173458661, "beyond_band": 0.2173458661, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1236.766132, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.03377645916, "beyond_band": 0.03377645916, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1256.903126, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.002457836813, "beyond_band": 0.002457836813, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 148.57602, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.06489592017, "beyond_band": 0.06489592017, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1256.903126, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.02565649177, "beyond_band": 0.02565649177, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 148.57602, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.001504079827, "beyond_band": 0.001504079827, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1288.530506, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.008822688007, "beyond_band": 0.008822688007, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 250.2579614, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.07896815425, "beyond_band": 0.07896815425, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1288.530506, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.03118007098, "beyond_band": 0.03118007098, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 250.2579614, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.01463184575, "beyond_band": 0.01463184575, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1374.424821, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": 0.003229796277, "beyond_band": 0.003229796277, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 143.1755813, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.7004976747, "beyond_band": 0.7004976747, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1374.424821, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": -0.02523062348, "beyond_band": 0.02523062348, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 143.1755813, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.1420976747, "beyond_band": 0.1420976747, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1391.088014, "split": "fitted to 95.3, 139.7, 165.1 mm", "relative_difference": 0.02285883372, "beyond_band": 0.02285883372, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 43.49923368, "split": "fitted to 95.3, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.02759693473, "beyond_band": 0.02759693473, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1262.72802, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": -0.01349373432, "beyond_band": 0.01349373432, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1280.079685, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": 0.01593625782, "beyond_band": 0.01593625782, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 145.0598014, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.07896079456, "beyond_band": 0.07896079456, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1280.079685, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": -0.007690166784, "beyond_band": 0.007690166784, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 145.0598014, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.01256079456, "beyond_band": 0.01256079456, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1308.295851, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": 0.006381423583, "beyond_band": 0.006381423583, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 272.17943, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.00871771987, "beyond_band": 0.00871771987, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1308.295851, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": -0.01631890928, "beyond_band": 0.01631890928, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 272.17943, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.1023177199, "beyond_band": 0.1023177199, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1391.192144, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": 0.01546871792, "beyond_band": 0.01546871792, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 244.9614281, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.2933542876, "beyond_band": 0.2933542876, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1391.192144, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": -0.01333890528, "beyond_band": 0.01333890528, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 244.9614281, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.2650457124, "beyond_band": 0.2650457124, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1408.309086, "split": "fitted to 101.6, 139.7, 165.1 mm", "relative_difference": 0.03552138682, "beyond_band": 0.03552138682, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 168.0368315, "split": "fitted to 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.5257473259, "beyond_band": 0.5257473259, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 190.5, "test": 1, "group": "190.5 mm"}, "measured": 1280.0, "computed": 1244.095269, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": -0.02805057097, "beyond_band": 0.02805057097, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 1260.0, "computed": 1263.523492, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": 0.002796422237, "beyond_band": 0.002796422237, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 1, "group": "165.1 mm"}, "measured": 164.8, "computed": 154.1908099, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.04243676047, "beyond_band": 0.04243676047, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 1290.0, "computed": 1263.523492, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": -0.02052442479, "beyond_band": 0.02052442479, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 165.1, "test": 2, "group": "165.1 mm"}, "measured": 148.2, "computed": 154.1908099, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.02396323953, "beyond_band": 0.02396323953, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 1300.0, "computed": 1294.345715, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": -0.004349450124, "beyond_band": 0.004349450124, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 1, "group": "139.7 mm"}, "measured": 270.0, "computed": 264.723867, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.02110453202, "beyond_band": 0.02110453202, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 1330.0, "computed": 1294.345715, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": -0.0268077332, "beyond_band": 0.0268077332, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 139.7, "test": 2, "group": "139.7 mm"}, "measured": 246.6, "computed": 264.723867, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.07249546798, "beyond_band": 0.07249546798, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 1370.0, "computed": 1379.815877, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": 0.007164873497, "beyond_band": 0.007164873497, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 1, "group": "101.6 mm"}, "measured": 318.3, "computed": 183.5810583, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": -0.5388757669, "beyond_band": 0.5388757669, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 1410.0, "computed": 1379.815877, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": -0.02140717965, "beyond_band": 0.02140717965, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 101.6, "test": 2, "group": "101.6 mm"}, "measured": 178.7, "computed": 183.5810583, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.01952423308, "beyond_band": 0.01952423308, "outcome": "fitted"},
+  {"quantity": "frequency of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 1360.0, "computed": 1396.769398, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "relative_difference": 0.02703632215, "beyond_band": 0.02703632215, "outcome": "fitted"},
+  {"quantity": "growth rate of 1L", "condition": {"post_length_mm": 95.3, "test": 1, "group": "95.3 mm"}, "measured": 36.6, "computed": 91.39615326, "split": "fitted to 95.3, 101.6, 139.7, 165.1 mm", "scale": 250.0, "relative_difference": 0.219184613, "beyond_band": 0.219184613, "outcome": "fitted"}
+ ]
+}

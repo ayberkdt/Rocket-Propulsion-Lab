@@ -22,6 +22,8 @@ import math
 import unittest
 from typing import Any, ClassVar
 
+import pytest
+
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.thermochemistry.rocket_equilibrium import (
     get_propellant_pair,
@@ -54,6 +56,7 @@ class PerformanceIdentities(unittest.TestCase):
             with self.subTest(case=label):
                 yield label, result
 
+    @pytest.mark.ykn_claim("rpl.rocket_performance#identities", oracle={"kind": "hand_derivation", "revision": "first and second law"})
     def test_ideal_gas_energy_and_entropy_at_every_station(self) -> None:
         for _, r in self.each():
             chamber = r.chamber
@@ -73,6 +76,7 @@ class PerformanceIdentities(unittest.TestCase):
                 self.assertLess(abs(throat_flux / mass_flux(e.station) - e.area_ratio), 1e-6 * e.area_ratio)
                 self.assertGreater(throat_flux, mass_flux(e.station))
 
+    @pytest.mark.ykn_claim("rpl.rocket_performance#identities", oracle={"kind": "hand_derivation", "revision": "definitions"})
     def test_characteristic_velocity_thrust_coefficient_and_impulse(self) -> None:
         for _, r in self.each():
             throat_flux = mass_flux(r.throat)

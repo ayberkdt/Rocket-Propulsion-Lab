@@ -216,8 +216,8 @@ class OxidizerFuelSweepPoint:
         Frozen-expansion vacuum performance.
     equilibrium_thrust_coefficient, equilibrium_vacuum_specific_impulse_s : float
         Equilibrium-expansion vacuum performance.
-    maximum_element_relative_residual : float
-        Chamber element-conservation residual.
+    maximum_element_relative_residual : float or None
+        Chamber element-conservation residual; NASA CEA reports none.
 
     References
     ----------
@@ -237,7 +237,7 @@ class OxidizerFuelSweepPoint:
     frozen_vacuum_specific_impulse_s: float
     equilibrium_thrust_coefficient: float
     equilibrium_vacuum_specific_impulse_s: float
-    maximum_element_relative_residual: float
+    maximum_element_relative_residual: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,6 +336,50 @@ def reactants_for_mass_ratio(pair: PropellantPair, ratio: float) -> dict[str, fl
     oxidizer = get_reactant(pair.oxidizer_reactant)
     oxidizer_moles = ratio * fuel.molecular_mass_kg_mol / oxidizer.molecular_mass_kg_mol
     return {fuel.key: 1.0, oxidizer.key: oxidizer_moles}
+
+
+def warmed_reactant_enthalpy(reactants: Mapping[str, float], rise_j_kg: float) -> float:
+    """Return the enthalpy of stored liquids after every kilogram took up ``rise_j_kg``.
+
+    A propellant that is warmed or evaporated before it is injected brings
+    this enthalpy into the chamber. As the target of
+    :meth:`EquilibriumProblem.hp` it replaces the assigned enthalpy of the
+    storage state [1]_.
+
+    Parameters
+    ----------
+    reactants : mapping of str to float
+        Amounts in mol, all of them condensed reactants such as ``"CH4(L)"``.
+    rise_j_kg : float
+        Mean enthalpy rise per kilogram of all reactants together, J/kg.
+
+    Returns
+    -------
+    float
+        Enthalpy of the stated amounts on the NASA scale, J.
+
+    Raises
+    ------
+    InputError
+        If a reactant has no storage state.
+    DomainError
+        If ``rise_j_kg`` is not finite.
+
+    References
+    ----------
+    .. [1] NASA-CEA-THERMO. NASA Glenn Research Center, CEA thermodynamic
+           database ``data/thermo.inp``. https://github.com/nasa/cea
+    """
+
+    if not isfinite(rise_j_kg):
+        raise DomainError("The enthalpy rise must be finite.", field="rise_j_kg")
+    total = 0.0
+    for key, moles in reactants.items():
+        reactant = get_reactant(key)
+        if not isinstance(reactant, CondensedReactant):
+            raise InputError(f"{key} is not a stored liquid.", field="reactants")
+        total += moles * (reactant.enthalpy_j_mol + rise_j_kg * reactant.molecular_mass_kg_mol)
+    return total
 
 
 def _isentropic_equilibrium_exit(
@@ -539,6 +583,18 @@ def compare_nozzle_chemistry(
     )
 
 
+def sweep_ratios(pair: PropellantPair, minimum_ratio: float | None, maximum_ratio: float | None, point_count: int) -> list[float]:
+    """Evenly spaced mixture ratios between two limits, or over the range of the preset."""
+    low = pair.minimum_oxidizer_fuel_ratio if minimum_ratio is None else minimum_ratio
+    high = pair.maximum_oxidizer_fuel_ratio if maximum_ratio is None else maximum_ratio
+    if not isfinite(low) or not isfinite(high) or low <= 0.0 or high <= low:
+        raise DomainError("O/F sweep limits must be positive and increasing.")
+    if not 3 <= point_count <= 41:
+        raise DomainError("O/F sweep point count must be between 3 and 41.")
+    step = (high - low) / (point_count - 1)
+    return [low + index * step for index in range(point_count)]
+
+
 def generate_oxidizer_fuel_sweep(
     *,
     propellant_pair: str,
@@ -598,17 +654,9 @@ def generate_oxidizer_fuel_sweep(
     """
 
     pair = get_propellant_pair(propellant_pair)
-    low = pair.minimum_oxidizer_fuel_ratio if minimum_ratio is None else minimum_ratio
-    high = pair.maximum_oxidizer_fuel_ratio if maximum_ratio is None else maximum_ratio
-    if not isfinite(low) or not isfinite(high) or low <= 0.0 or high <= low:
-        raise DomainError("O/F sweep limits must be positive and increasing.")
-    if not 3 <= point_count <= 41:
-        raise DomainError("O/F sweep point count must be between 3 and 41.")
     active_provider = provider or LocalEquilibriumProvider()
-    step = (high - low) / (point_count - 1)
     points: list[OxidizerFuelSweepPoint] = []
-    for index in range(point_count):
-        ratio = low + index * step
+    for ratio in sweep_ratios(pair, minimum_ratio, maximum_ratio, point_count):
         comparison = compare_nozzle_chemistry(
             reactants=reactants_for_mass_ratio(pair, ratio),
             chamber_pressure_pa=chamber_pressure_pa,

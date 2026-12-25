@@ -1,0 +1,330 @@
+{
+ "id": "loss-budget",
+ "revision": 2,
+ "title": "declared operating-basis factor ratios and first-order covariance proxy",
+ "level": "lumped",
+ "capability": "C-51",
+ "guide": "COMBUSTION_EFFICIENCY.md",
+ "reviews": [
+  "LOSS_FACTOR_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/loss-budget"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.losses.calculate_loss_budget"
+ ],
+ "equations": [
+  {
+   "statement": "product of discharge, divergence, boundary-layer and c* factors on thrust and impulse",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  },
+  {
+   "statement": "first-order covariance of the factors",
+   "source": "NIST-TN1297-COVARIANCE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "fixed mass flow, or fixed chamber pressure and throat area"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "stated factors"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "default-fixed-mass-flow-lumped-mode": "default fixed-mass-flow-lumped mode retains legacy multipliers; discharge is not a mass-flow coefficient",
+  "fixed-pressure-area-mode-separates-intrinsic": "fixed-pressure-area mode separates intrinsic cstar, mass-flow Cd and net thrust-coefficient factors",
+  "factor-correlation-matrix-order-combustion-discharge": "factor correlation matrix order: combustion, discharge, boundary_layer, divergence",
+  "first-order-signed-covariance-propagation-ideal": "first-order signed covariance propagation; ideal reference fixed; no qualified coverage",
+  "sequential-attribution-does-not-prove-nonoverlapping": "sequential attribution does not prove nonoverlapping physical losses; no coupled gas/nozzle closure"
+ },
+ "range": [
+  {
+   "quantity": "discharge_coefficient",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "divergence_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "boundary_layer_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "combustion_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "relative_uncertainty",
+   "lower": 0.0,
+   "upper": 0.25,
+   "unit": "1",
+   "basis": "first-order propagation",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "factors that describe the same loss twice",
+   "behaviour": "not detected"
+  }
+ ],
+ "units": {
+  "*_n": "N",
+  "*_s": "s",
+  "*_efficiency": "1",
+  "*_residual_*": "varies"
+ },
+ "inputs": [
+  {
+   "name": "boundary_layer_efficiency",
+   "unit": "1",
+   "meaning": "Boundary layer efficiency"
+  },
+  {
+   "name": "combustion_efficiency",
+   "unit": "1",
+   "meaning": "Combustion efficiency"
+  },
+  {
+   "name": "correlation_matrix",
+   "unit": "JSON",
+   "meaning": "Correlation matrix (JSON): combustion, discharge, boundary layer, divergence order"
+  },
+  {
+   "name": "discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "divergence_efficiency",
+   "unit": "1",
+   "meaning": "Divergence efficiency"
+  },
+  {
+   "name": "enable_boundary_layer_loss",
+   "unit": "1",
+   "meaning": "Switches"
+  },
+  {
+   "name": "enable_combustion_loss",
+   "unit": "1",
+   "meaning": "Switches"
+  },
+  {
+   "name": "enable_discharge_loss",
+   "unit": "1",
+   "meaning": "Switches"
+  },
+  {
+   "name": "enable_divergence_loss",
+   "unit": "1",
+   "meaning": "Switches"
+  },
+  {
+   "name": "operating_basis",
+   "unit": "1",
+   "meaning": "Calculation basis"
+  },
+  {
+   "name": "relative_uncertainty",
+   "unit": "1",
+   "meaning": "Relative standard uncertainty per effective coefficient"
+  },
+  {
+   "name": "ideal_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Ideal Isp"
+  },
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Ideal thrust"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Reference total thrust for the prescribed gas exit state, N; positive"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "ideal_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Reference specific impulse, s"
+  },
+  {
+   "name": "delivered_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Reference and factored Isp, s"
+  },
+  {
+   "name": "total_efficiency",
+   "unit": "1",
+   "meaning": "Delivered/ideal thrust ratio"
+  },
+  {
+   "name": "total_thrust_loss_n",
+   "unit": "N",
+   "meaning": "Ideal minus delivered thrust (N) and Isp (s)"
+  },
+  {
+   "name": "total_specific_impulse_loss_s",
+   "unit": "s",
+   "meaning": "Ideal minus delivered thrust (N) and Isp (s)"
+  },
+  {
+   "name": "thrust_balance_residual_n",
+   "unit": "N",
+   "meaning": "Zero by construction"
+  },
+  {
+   "name": "specific_impulse_balance_residual_s",
+   "unit": "s",
+   "meaning": "Zero by construction"
+  },
+  {
+   "name": "one_sigma_relative",
+   "unit": "1",
+   "meaning": "First-order relative standard uncertainty of thrust"
+  },
+  {
+   "name": "inputs/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "inputs/divergence_efficiency",
+   "unit": "1",
+   "meaning": "Nozzle divergence factor of the thrust coefficient, in (0, 1]"
+  },
+  {
+   "name": "inputs/boundary_layer_efficiency",
+   "unit": "1",
+   "meaning": "Viscous (boundary-layer) factor of the thrust coefficient, in (0, 1]"
+  },
+  {
+   "name": "inputs/combustion_efficiency",
+   "unit": "1",
+   "meaning": "Combustion (c*) efficiency, in (0, 1]"
+  },
+  {
+   "name": "inputs/relative_uncertainty",
+   "unit": "1",
+   "meaning": "Common relative standard uncertainty of each enabled factor, in [0, 0.25]"
+  },
+  {
+   "name": "specific_impulse_ratio",
+   "unit": "1",
+   "meaning": "Delivered/ideal Isp and mass-flow ratios"
+  },
+  {
+   "name": "mass_flow_ratio",
+   "unit": "1",
+   "meaning": "Delivered/ideal Isp and mass-flow ratios"
+  },
+  {
+   "name": "specific_impulse_one_sigma_relative",
+   "unit": "1",
+   "meaning": "First-order relative standard uncertainties of Isp and mass flow"
+  },
+  {
+   "name": "mass_flow_one_sigma_relative",
+   "unit": "1",
+   "meaning": "First-order relative standard uncertainties of Isp and mass flow"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "exact ledger of the attribution",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_loss_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP8120-DISCHARGE",
+   "role": "source of the method"
+  },
+  {
+   "key": "ROCKETISP-CSTAR-CD-CONVENTION",
+   "role": "source of the method"
+  },
+  {
+   "key": "NIST-TN1297-COVARIANCE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "rounded once from exact arithmetic",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the factors are taken as independent of the operating point"
+   }
+  },
+  "delivered_thrust_n": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "first-order sum of the uncertainties that the user states for the factors",
+    "form": "standard_uncertainty",
+    "from": "one_sigma_relative",
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.0"
+  }
+ ]
+}

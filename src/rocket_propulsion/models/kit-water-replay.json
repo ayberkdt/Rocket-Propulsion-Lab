@@ -1,0 +1,541 @@
+{
+ "id": "kit-water-replay",
+ "revision": 16,
+ "title": "Worked example: replay of KIT water and electrical heater records, aligned by timestamp",
+ "level": "quasi_1d",
+ "capability": "C-27",
+ "guide": "KIT_WATER_REPLAY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/kit-water-replay"
+ ],
+ "implementation": [
+  "rocket_propulsion.examples.kit_water.replay.replay_kit_water",
+  "rocket_propulsion.examples.kit_water.replay.read_kit_telemetry_csv",
+  "rocket_propulsion.examples.kit_water.replay.KITTemperatureSensorResponse",
+  "rocket_propulsion.examples.kit_water.pressure_sensor.KITPressureSensorResponse",
+  "rocket_propulsion.examples.kit_water.outlet_mixer.KITOutletMixer",
+  "rocket_propulsion.examples.kit_water.heater.KITHeaterExteriorProbe",
+  "rocket_propulsion.examples.kit_water.pressure_sensor.KITPressureImpulseLinePair",
+  "rocket_propulsion.examples.kit_water.pressure_sensor.KITPressureWallCreepTerm",
+  "rocket_propulsion.examples.kit_water.pressure_sensor.KITPressureImpulseLine",
+  "rocket_propulsion.examples.kit_water.pressure_sensor.KITPressureLineSection",
+  "rocket_propulsion.examples.kit_water.heater.KITElectricalHeater",
+  "rocket_propulsion.examples.kit_water.heater.KITHeaterExterior",
+  "rocket_propulsion.examples.kit_water.rig.KITNickelDimensions",
+  "rocket_propulsion.examples.kit_water.transient.KITInitialTemperatureProfiles",
+  "rocket_propulsion.examples.kit_water.replay.KITTelemetrySample",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureTaps",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureAdapter"
+ ],
+ "equations": [
+  {
+   "statement": "transient model driven by recorded power and inlet temperature, compared channel by channel",
+   "source": "KIT-LAUBE-THESIS",
+   "locator": null
+  },
+  {
+   "statement": "first-order response of the sensors",
+   "source": "NAKAMURA-2018-THERMOCOUPLE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "recorded time series"
+ ],
+ "initial_conditions": [
+  "steady state before the record, or stated profiles"
+ ],
+ "constitutive_relations": [
+  "as in the transient model"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "recorded-commands-held-between-samples": "Recorded commands held between samples",
+  "explicit-clock-corrections": "Explicit clock corrections",
+  "optional-recorded-prehistory-initializes-comparison-state": "Optional recorded prehistory initializes the comparison state",
+  "optional-adiabatic-post-mixer-transport-uses": "Optional adiabatic post-mixer transport uses the installed liquid volume",
+  "optional-recorded-calorimetry-uses-bracketed-outlet": "Optional recorded calorimetry uses bracketed outlet measurements and held driver values",
+  "calorimetry-ranges-propagate-reported-measurement-bands": "Calorimetry ranges propagate reported measurement bands without a coverage probability",
+  "optional-first-order-temperature-sensor-response": "Optional first-order temperature sensor response with a supplied time constant and mount coupling",
+  "optional-local-buoyancy-screen-using-computed": "Optional local buoyancy screen using computed aluminum-to-nickel contact heat",
+  "shared-sector-specific-heater-contact-resistance": "Shared or sector-specific heater contact resistance",
+  "optional-intersector-heat-conduction-storage-through": "Optional intersector heat conduction and storage through the heater separators",
+  "optional-fixed-angular-mixing-ratio-supplied": "Optional fixed angular mixing ratio supplied by the caller",
+  "optional-aligned-contact-power-buoyancy-screen": "Optional aligned contact-power and buoyancy-screen diagnostics",
+  "optional-linear-flow-traces-lumped-inertial": "Optional linear flow traces and lumped inertial pressure comparison",
+  "optional-calibrated-second-order-response-transport": "Optional calibrated second-order response and transport delay for differential pressure",
+  "quasi-steady-pressure-taps": "Quasi-steady pressure taps"
+ },
+ "range": [
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 280.0,
+   "upper": 370.0,
+   "unit": "K",
+   "basis": "range of the water properties in the rig model",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "missing or unsorted time stamps",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "mass_flow": "kg/s",
+  "pressure": "Pa",
+  "power": "W",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "advection_scheme",
+   "unit": "1",
+   "meaning": "advection scheme"
+  },
+  {
+   "name": "ambient_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "ambient heat transfer coefficient"
+  },
+  {
+   "name": "ambient_temperature_k",
+   "unit": "K",
+   "meaning": "T_i and T_inf, K"
+  },
+  {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Exchange of heat around the annulus over that through the film, per square of the angular order"
+  },
+  {
+   "name": "angular_mixing_model",
+   "unit": "1",
+   "meaning": "angular mixing model"
+  },
+  {
+   "name": "axial_cells",
+   "unit": "1",
+   "meaning": "axial cells"
+  },
+  {
+   "name": "axial_dispersion_model",
+   "unit": "1",
+   "meaning": "axial dispersion model"
+  },
+  {
+   "name": "axial_thermal_diffusivity_m2_s",
+   "unit": "s",
+   "meaning": "axial thermal diffusivity m2"
+  },
+  {
+   "name": "duration_s",
+   "unit": "s",
+   "meaning": "Positive final time after ignition, s"
+  },
+  {
+   "name": "film_flow_time_constant_s",
+   "unit": "s",
+   "meaning": "film flow time constant"
+  },
+  {
+   "name": "harmonics",
+   "unit": "1",
+   "meaning": "harmonics"
+  },
+  {
+   "name": "heater_aluminum_conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "heater aluminum conductivity"
+  },
+  {
+   "name": "heater_ambient_conductance_per_sector_w_k",
+   "unit": "K",
+   "meaning": "heater ambient conductance per sector w"
+  },
+  {
+   "name": "heater_axial_cells_per_piece",
+   "unit": "1",
+   "meaning": "heater axial cells per piece"
+  },
+  {
+   "name": "heater_axial_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater axial conductance w"
+  },
+  {
+   "name": "heater_capacity_per_sector_j_k",
+   "unit": "J/K",
+   "meaning": "Heat capacity of the heater per sector; empty: from its drawing"
+  },
+  {
+   "name": "heater_contact_resistance_m2_k_w",
+   "unit": "m^2*K/W",
+   "meaning": "Contact resistance between heater and tube"
+  },
+  {
+   "name": "heater_contact_resistances_by_sector_m2_k_w",
+   "unit": "W",
+   "meaning": "heater contact resistances by sector m2 k"
+  },
+  {
+   "name": "heater_radial_model",
+   "unit": "1",
+   "meaning": "heater radial model"
+  },
+  {
+   "name": "heater_separator_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater separator conductance w"
+  },
+  {
+   "name": "heater_separator_heat_capacity_j_k",
+   "unit": "K",
+   "meaning": "heater separator heat capacity j"
+  },
+  {
+   "name": "include_diagnostics",
+   "unit": "1",
+   "meaning": "include diagnostics"
+  },
+  {
+   "name": "initial_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the rig at the start; empty: from the record"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet state of the heated passage"
+  },
+  {
+   "name": "mass_flow_interpolation",
+   "unit": "1",
+   "meaning": "mass flow interpolation"
+  },
+  {
+   "name": "maximum_calorimetry_gap_s",
+   "unit": "s",
+   "meaning": "maximum calorimetry gap"
+  },
+  {
+   "name": "maximum_input_hold_s",
+   "unit": "s",
+   "meaning": "Longest time for which the last value of a recorded input is held"
+  },
+  {
+   "name": "nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "nickel absolute roughness"
+  },
+  {
+   "name": "nickel_wall_profile",
+   "unit": "1",
+   "meaning": "nickel wall profile"
+  },
+  {
+   "name": "outlet_hold_up_volume_m3",
+   "unit": "m^3",
+   "meaning": "Water volume between the outlet of the tube and the outlet sensor"
+  },
+  {
+   "name": "outlet_temperature_model",
+   "unit": "1",
+   "meaning": "outlet temperature model"
+  },
+  {
+   "name": "prehistory_duration_s",
+   "unit": "s",
+   "meaning": "prehistory duration"
+  },
+  {
+   "name": "pressure_friction_model",
+   "unit": "1",
+   "meaning": "pressure friction model"
+  },
+  {
+   "name": "pressure_observation_model",
+   "unit": "1",
+   "meaning": "pressure observation model"
+  },
+  {
+   "name": "radial_cells",
+   "unit": "1",
+   "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "source",
+   "unit": "1",
+   "meaning": "Source key and locator"
+  },
+  {
+   "name": "telemetry_csv",
+   "unit": "1",
+   "meaning": "telemetry csv"
+  },
+  {
+   "name": "time_origin_s",
+   "unit": "s",
+   "meaning": "time origin"
+  },
+  {
+   "name": "time_step_s",
+   "unit": "s",
+   "meaning": "Step size and theta"
+  },
+  {
+   "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "unheated ambient heat transfer coefficients"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "duration_s",
+   "unit": "s",
+   "meaning": "Sample P05 (m/s)— Sample P95 (m/s)— P05/P95 are sample percentiles, not a confidence interval. Pearson linear correlation screening Δv dispersionSample order .rplab.json workspace file Save results with the inputs used for each completed calculation. Download a workspace to reopen or a printable HTML report. Download study HTML report Open study Duplicate first case No workspace created yet. Transient · feed Feed and blowdown Blowdown thrust decay, regulated pressurization and feed-line damping. Initial tank pressure (Pa)Cutoff pressure (Pa) Propellant mass (kg)Initial ullage volume (m³) Nominal thrust (N) Solve blowdown Polytropic ullage, pressure-dependent thrust and Isp; grid convergence reported. Example: examples/pressure_fed_blowdown.py. Cutoff reason— Burn summary Duration"
+  },
+  {
+   "name": "time_origin_s",
+   "unit": "s",
+   "meaning": "time origin"
+  },
+  {
+   "name": "observation_count",
+   "unit": "1",
+   "meaning": "Compared measurements"
+  },
+  {
+   "name": "observations_outside_window",
+   "unit": "1",
+   "meaning": "Outside the time range"
+  },
+  {
+   "name": "driver_stage_count",
+   "unit": "1",
+   "meaning": "Stages including input changes"
+  },
+  {
+   "name": "maximum_driver_age_s/water.inlet_temperature_k",
+   "unit": "K",
+   "meaning": "water.inlet temperature"
+  },
+  {
+   "name": "maximum_driver_age_s/water.mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "water.mass flow"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.1.power_w",
+   "unit": "W",
+   "meaning": "heater.1.power"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.2.power_w",
+   "unit": "W",
+   "meaning": "heater.2.power"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.3.power_w",
+   "unit": "W",
+   "meaning": "heater.3.power"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.4.power_w",
+   "unit": "W",
+   "meaning": "heater.4.power"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.5.power_w",
+   "unit": "W",
+   "meaning": "heater.5.power"
+  },
+  {
+   "name": "maximum_driver_age_s/heater.6.power_w",
+   "unit": "W",
+   "meaning": "heater.6.power"
+  },
+  {
+   "name": "integration_steps",
+   "unit": "1",
+   "meaning": "integration steps"
+  },
+  {
+   "name": "largest_energy_residual_j",
+   "unit": "J",
+   "meaning": "largest energy residual"
+  },
+  {
+   "name": "settings/initial_temperature_k",
+   "unit": "K",
+   "meaning": "T_i and T_inf, K"
+  },
+  {
+   "name": "settings/inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet state of the heated passage"
+  },
+  {
+   "name": "settings/time_step_s",
+   "unit": "s",
+   "meaning": "Step size and theta"
+  },
+  {
+   "name": "settings/axial_cells",
+   "unit": "1",
+   "meaning": "axial cells"
+  },
+  {
+   "name": "settings/radial_cells",
+   "unit": "1",
+   "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "settings/harmonics",
+   "unit": "1",
+   "meaning": "harmonics"
+  },
+  {
+   "name": "settings/effective_heater_capacity_per_sector_j_k",
+   "unit": "K",
+   "meaning": "effective heater capacity per sector j"
+  },
+  {
+   "name": "settings/heater_ambient_conductance_per_sector_w_k",
+   "unit": "K",
+   "meaning": "heater ambient conductance per sector w"
+  },
+  {
+   "name": "settings/ambient_temperature_k",
+   "unit": "K",
+   "meaning": "T_i and T_inf, K"
+  },
+  {
+   "name": "settings/ambient_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "ambient heat transfer coefficient"
+  },
+  {
+   "name": "settings/heater_separator_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater separator conductance w"
+  },
+  {
+   "name": "settings/heater_separator_heat_capacity_j_k",
+   "unit": "K",
+   "meaning": "heater separator heat capacity j"
+  },
+  {
+   "name": "settings/film_flow_time_constant_s",
+   "unit": "s",
+   "meaning": "film flow time constant"
+  },
+  {
+   "name": "settings/nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "nickel absolute roughness"
+  },
+  {
+   "name": "settings/axial_thermal_diffusivity_m2_s",
+   "unit": "s",
+   "meaning": "axial thermal diffusivity m2"
+  },
+  {
+   "name": "settings/heater_axial_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater axial conductance w"
+  },
+  {
+   "name": "settings/heater_axial_cells_per_piece",
+   "unit": "1",
+   "meaning": "heater axial cells per piece"
+  },
+  {
+   "name": "prehistory_duration_s",
+   "unit": "s",
+   "meaning": "Operating time before record"
+  },
+  {
+   "name": "comparison_start_state/outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk temperatures of the balance, K, used for the warnings"
+  },
+  {
+   "name": "comparison_start_state/stored_water_energy_j",
+   "unit": "J",
+   "meaning": "stored water energy"
+  },
+  {
+   "name": "comparison_start_state/stored_nickel_energy_j",
+   "unit": "J",
+   "meaning": "stored nickel energy"
+  },
+  {
+   "name": "comparison_start_state/stored_heater_energy_j",
+   "unit": "J",
+   "meaning": "Energy stored in aluminum at start of record"
+  },
+  {
+   "name": "comparison_start_state/stored_separator_energy_j",
+   "unit": "J",
+   "meaning": "Energy stored in PEEK at start of record"
+  },
+  {
+   "name": "comparison_start_state/stored_insulation_energy_j",
+   "unit": "J",
+   "meaning": "stored insulation energy"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "experiment",
+   "statement": "comparison of each channel with the archive",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_replay.py"
+  },
+  {
+   "output": "heater_power",
+   "kind": "conservation",
+   "statement": "the recorded power is kept when it is distributed over the heater pieces; the outlet mixer delays by the displaced mass",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_replay.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "KIT-LAUBE-THESIS",
+   "role": "equations"
+  },
+  {
+   "key": "NAKAMURA-2018-THERMOCOUPLE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the answer comes from one grid"
+   },
+   "measurement": {
+    "status": "not_stated_by_source",
+    "basis": "the archive states bands for its own runs"
+   }
+  }
+ },
+ "depends_on": [
+  "kit-water-transient"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 16,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 1.15"
+  }
+ ]
+}

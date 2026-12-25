@@ -1,5 +1,198 @@
 # Release notes
 
+## 0.11.0 — engineering preview
+
+This version adds no physical model. It repairs outputs that could mislead and makes every
+result say what it is, what it rests on and how large its known errors are.
+
+**Changed results.**
+
+| Output | 0.10.0 | Now | Reason |
+|---|---|---|---|
+| First tangential mode of the BKD with layered gas, LP1 / LP4 / 77.6 bar | 10798 / 10517 / 10687 Hz | 10861 / 10555 / 10735 Hz | The burned gas started from the propellants in the tank, the unburned fuel from its state at the injector. Both now start from the injector. |
+| The same, natural gas, test C / test A | 5155 / 5497 Hz | 5228 / 5552 Hz | the same |
+| Decay rate of the first tangential mode at LP1 | 1816 1/s | 1990 1/s | the same, and an error in the balance of two gases that differ in `rho c^2` (below) |
+| Growth rates with absorbers in a flow | – | up to 2 % different in the default chamber, up to a third of the damping in random ones | The flow over the slot was taken at its centre only and left out of its near field (below). |
+| Exit Mach number of a nozzle contour on the axis | one value | `exit_samples` at 10, 50 and 90 % of the radius and `mean_exit_mach`, each with its grid error | The value of the innermost cell did not converge where an internal shock meets the axis. `exit_mach_axis` stays for one release and is listed in `deprecated_fields`. |
+| Nozzle admittance and chamber modes for short waves, `abs(s) L_nozzle/c` above 10 | about 30 steps at every frequency | steps in proportion to the frequency | Between 30 and 100 the error of the admittance had reached 7 %. The first three tangential modes of an ordinary chamber stay below 8 and keep their numbers. |
+| Stations of the finite-rate nozzle | wherever the integrator stopped | 41 fixed area ratios | The positions moved by up to 7e-4 between Python versions. |
+
+The first change moves all five frequencies away from the measured values. It is a correction, not
+an improvement of the fit. `propellant_enthalpy="storage"` returns to the old starting point, and requests
+with uniform gas use it by default.
+
+**Two errors of the chamber acoustics, found by a second program.** The folder [`verification/euler_modes`](../verification/euler_modes/REPORT.md) solves the complete linearised
+Euler equations from the injector face to the throat, with no code of the library. In layered gas one term of the balance at a combustion plane was wrong, and at an absorber slot
+the flow over the slot was not averaged. Growth rates were off by up to 17 % and 31 % of the damping, frequencies hardly at all. After the correction both programs find the same number of
+modes in 50 random chambers, and the energy budget closes to rounding with absorbers too. What still differs is stated: gas that is more than seven times as dense as the
+burned gas, and terms with the squared Mach number.
+
+**Lists of modes that are proven.** `certify_modes` shows in ball arithmetic that a window holds exactly the listed modes, and encloses each one in a disc. The lists of 200 random chambers
+and of five firings are proven, most of them in about a second. `certify_interaction_index` proves that no time lag with a smaller interaction index than that of a neutral curve sustains an oscillation
+in its range. Both need the optional package `python-flint` (extra `certificates`).
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
+
+**A pole that hides a mode is noticed.** The search for modes counts zeros less poles, so a pole that nobody thought of would leave one mode out without a trace.
+The same contour also gives the sum of the modes, and it is now compared with the modes found. A list that does not fit is refused (`contour_pole`), unless the pole is closer to the hidden mode than 1 % of
+the window. In 4500 functions with known zeros this never refused a right answer. From Python each mode also states its distance from the exact zero (`root_error_s`), which is at the level of rounding.
+
+**One chain for the workbench and Python.** What **Carry on with** hands from one calculator to the next is declared once, in `api/chain.py`. The browser evaluates a copy, and `run_chain` runs an engine
+from a thrust to its limit cycle in one call. Units are checked, unknown values are asked for by name, and assumptions that do not fit together are reported. On 51 recorded inputs
+the old and the new hand-over fill the same fields. One case is corrected: a passage for kerosene kept the oxygen of the engine before it.
+[DESIGN_CHAIN.md](DESIGN_CHAIN.md#the-same-chain-from-python)
+
+**Repeat a result.** `python -m scripts.replay` takes the record of an earlier answer, finds the commit with the same source files, and calculates again. [RESULT_RECORDS.md](RESULT_RECORDS.md#repeating-a-calculation)
+
+**Where a number comes from.** The records of an answer or a workspace can be written as one document in the terms of W3C PROV, which other programs read:
+`python -m scripts.replay answer.json --provenance origin.jsonld`. A release holds this document for the examples of all routes. YKN receives every model of the registry as a method
+in its own format, with ranges, limits and what was read of the sources. [RESULT_RECORDS.md](RESULT_RECORDS.md#where-a-number-comes-from)
+
+**Tests that say what they prove.** <!-- evidence:claim-count -->37<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
+it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
+
+**Five questions with an open outcome.** The folder [`research/`](../research/README.md) holds studies whose question and rule were fixed before the calculation. No feature comes from them.
+
+| Question | Outcome |
+|---|---|
+| [Does a calibrated stability model carry to another length of the post?](../research/r1_transfer/REPORT.md) | The hypothesis is refuted, by a test that turned out to be nearly blind. The model beats rules without physics. The published firings do not determine the time lag. |
+| [Do cold streams and hot gas move together?](../research/r2_common_motion/NOTE.md) | A slip with one time constant is dropped: it needs twice the measured damping. |
+| [How should absorbers be tuned?](../research/r3_absorber_tuning/REPORT.md) | The hypothesis is refuted by two engines of a hundred. With cold gas at the injector, tubes 14 % above the first tangential mode are better than tubes at the mode in every engine. |
+| [How often do searches miss modes?](../research/r4_mode_searches/REPORT.md) | A contour integral with its default settings misses <!-- evidence:r4-decision -->1429 of 2250 modes, 63.5 % (60.3 to 66.6 %)<!-- /evidence --> of networks that are hard to search. The search of this library misses none. |
+| [How fast do printed numbers age?](../research/r5_ageing/REPORT.md) | Pilot: <!-- evidence:r5-hold -->131 of 252 printed numbers<!-- /evidence --> in the documentation of ten packages still come out. |
+
+**One rig, one place.** The code for the water rig of KIT left `heat_transfer` for `rocket_propulsion.examples.kit_water`, and its three calculators are marked as a worked example.
+Addresses and answers of the routes are the same bit for bit. Python imports change: `heat_transfer.kit_water_rig`, `kit_water_transient`, `kit_water_replay`, `kit_heater`, `kit_outlet_mixer`,
+`kit_pressure_sensor` are now `examples.kit_water.rig`, `transient`, `replay`, `heater`, `outlet_mixer`, `pressure_sensor`; the five modules `tube_*` keep their names. The comparison with this rig is
+[closed](../validation/kit_water/REPORT.md).
+
+**Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
+error. A complete search now takes over where the secant method fails.
+
+**Some modes need less than the neutral curve said.** A flame over several planes has several solutions at each frequency, and only one was followed. For 3 of 777 modes of random chambers another
+one sustains the same mode with 10 to 50 % less. All three need an interaction index above two, because they are strongly damped or have a pressure node in the flame. The certificates found this. The curve now
+looks for the other solutions and takes the one that needs least.
+
+**Error labels.** `growth_rate_error_s` contains the scatter of a flame table and nothing else; the
+answer and the workbench say so.
+
+**The same numbers on every machine.** Sums of floating-point numbers use `math.fsum`. The builtin
+`sum` adds in another way from Python 3.12 on and changed last digits, and with them the digest of a
+hot-fire calibration. All 93 routes now give the same bits on Python 3.11 to 3.14, except one zero
+that carries a minus sign on 3.14. Python 3.13 and 3.14 are supported. The pipeline tests Linux, Windows and
+macOS every night and compares the answers of all routes. [NUMERICAL_POLICY.md](NUMERICAL_POLICY.md)
+defines four classes of equality, and `core.equality` contains them as code.
+
+**Results that identify themselves.** Every answer now carries a [record](RESULT_RECORDS.md): model and revision, digests of the source
+files and data sets, inputs with all defaults that were used, warnings, and for each output what is known about five sources of
+error. A misspelt input name gives a warning; until now the model silently used its default. Workspace files (schema version 3) keep the
+record of every case, and the workbench can save every solved form in place of four. Files of versions 1 and 2 still open.
+
+**One description for each model.** The 93 routes and the models without a route are described in <!-- evidence:model-count -->106<!-- /evidence --> JSON files: equations with
+sources, boundary conditions, ranges with their basis, failure modes and evidence. `meta.version` is now the revision of the model, a whole
+number that continues the old one: version 2.0 became 2 and version 1.3, the fourth state of its model, became 4. And `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
+code `outside_declared_range` before the calculation starts. See [MODEL_REGISTRY.md](MODEL_REGISTRY.md).
+
+**A comparison whose rules were fixed first.** The folder [`validation/`](../validation/README.md) holds comparisons with measurements. Each one has a
+declaration that is committed before the calculation, and a test finds a declaration, a measured value or a result that was changed afterwards.
+The first case are 44 tests of a cooled nozzle with heated air. The film coefficient of the cooling model is too high: the heat load is
+19 to 75 % above the measurement in turbulent flow, 36 % in the median, and about twice the measurement at low Reynolds numbers. The cooling model and the
+nozzle profile state this with every result. The marched flow gives the wall pressure behind the throat within 7 %; one-dimensional flow is up
+to 36 % off. [Report](../validation/jpl_nozzle/REPORT.md)
+
+**Absorbers without a flame.** Two cold experiments follow the same rules. For a ring of 42 tubes on a cylinder the frequencies of 1T and 2T are
+right within about 1 %, and the decay that the tubes add is 0.9 to 1.5 times the computed one in the median, up to twice where the mode sits in the
+tubes. For a liner of tubes of 0.6 mm the computed resonance lies 13 % below the measured one with the printed depth. One fitted depth explains
+all other values, and the reason for the difference is open.
+Reports: [ring](../validation/cold_absorber/REPORT.md), [liner](../validation/ct57/REPORT.md)
+
+**Six earlier comparisons under the same rules.** Two combustors that oscillated, two chambers with hydrogen, a heated water tube and the flow of nitrous
+oxide are now declared cases with ranges in place of single values. The length of a flame is not known before a firing, so the layered model
+predicts the first tangential mode of the combustor BKD from 4 % below to 8 % above the measurement with hydrogen and 0 to 29 % above with natural gas. One firing
+that sets the length predicts the others within about 3 %. For the combustor CVRC every choice of the fitted lengths is run: ten of eleven determine the three
+parameters, and none gives the growth at both of the shortest posts. No table shows the default of the workbench as a prediction any more.
+[All cases](../validation/README.md)
+
+**Faster, with the same numbers.** Species records are computed with 50-digit numbers and an error radius before the exact evaluation is needed; a
+million random states gave the same bits. The cooling march starts each density of the coolant from the last one and takes a quarter of the
+time; its results move by less than 1e-14 of the density. A search for a density in a real fluid now needs half the time for each step, with the same bits. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
+of eighteen calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
+
+**One numerical kernel.** Seven separate eliminations are one, in `core.linalg`, with an estimate of the condition number; the answers of all routes kept
+their bits. The derivatives of an equilibrium composition now state how well their system was conditioned (`system_condition`). Exact arithmetic and Bessel
+functions moved into `core`, no package imports a private name of another one any more, and the packages stand in one order with a single
+named exception. Two modules were hidden by functions of the same name and are called `design.propellant_masses` and
+`thermochemistry.composition_derivatives` now. The burn command line lives in `api.burn_cli`. [ARCHITECTURE.md](ARCHITECTURE.md)
+
+**A numerical error with every result from a grid.** Two of six kinds of results had one. Now the two-dimensional wall section, the cooling march, the
+modes and neutral curves of a long flame, the finite-rate nozzle and the transient wall state it as well, each from a second, coarser
+solution. The factors were set with random cases against grids four times finer, and the stated error holds in at least 95 % of 200 cases for each kind. Four
+solvers were checked with chosen solutions; thirteen faults of one line were put into them, and every one was found. The smallest interaction index of
+a neutral curve is now sought between its points. [NUMERICAL_ERRORS.md](NUMERICAL_ERRORS.md)
+
+**Honest intervals for a new engine.** The interval of the hot-fire calibration was meant to hold 95 % of new engines and held 72 to 95 % of them, fewest for few engines.
+It is now averaged over all variances that the measurements allow, and holds 94.5 to 99.8 % of the new engines of invented campaigns, also where the measurements are more uncertain than the engines
+differ. After three engines it is two to four times as wide as with known variances. Two engines give a reason in place of an interval. The factor that the ensemble layer receives, and the one for the
+discrepancy of a model (93.4 to 98.5 % of new cases), have the same distribution (`truncated-student-t`). [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md)
+
+**Errors that a whole flame table shares.** A wrong gain, phase or delay of the instrument shifts all rows. State its standard uncertainty, and every growth rate carries
+its share. With invented tables of known error 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; without the statement it was
+19 to 39 % and 36 to 62 %. [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md)
+
+**A second set of species data.** `thermodynamic_data = "nasa-tm-4513"` repeats any calculation with burned gas with the coefficients that NASA published in 1993. The flame
+temperature rises by 2 to 6 K, the vacuum impulse changes by up to 0.05 %. [UNCERTAINTY_OF_RESULTS.md](UNCERTAINTY_OF_RESULTS.md) shows for the six main results what is known
+about numerical, parameter, measurement, data and model error, and how dependent inputs are handled with the package Uncertis.
+
+**What an input does.** `derivatives=true` returns the change of a chamber mode, of the smallest interaction index or of the main results of a cooling calculation per unit of
+each numerical input. The derivatives come from the equations at the solution, so nothing is searched again: with ten to thirteen inputs a request takes two to three times as long
+in place of twenty times. They agree with differences of complete solutions within 1e-6 (modes) and 1.5e-6 (cooling). The answer names a second mode that lies close, and an input at whose
+value the mode jumps. The workbench shows them as a table of what 1 % more of each input does.
+
+**What an input does to the chamber gas.** `cea_chamber_derivatives` gives temperature and molecular mass of the chamber with their derivatives with respect to mixture ratio, pressure and
+enthalpy of the propellants, from one solution of NASA CEA. Differences of the local solver, another program, agree within 1e-5. [TRANSPORT_AND_DERIVATIVES.md](TRANSPORT_AND_DERIVATIVES.md#derivatives-of-the-chamber-gas)
+
+**Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
+answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
+
+**Tests with inputs that nobody chose.** Three kinds of tests are new. Hypothesis draws inputs for statements that hold for every input, such as conservation and round trips, and
+reduces a failing one to its simplest form. Pairs of similar problems must have similar answers in every number: 35 relations over 32 calculators hold within 1e-9. And two inputs at a time take extreme
+values; eight of about 31,000 such requests had ended in a bare error or an infinite number and are now refused by name. The nightly run draws new inputs, and a weekly run repeats the
+random comparisons with new cases. [ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md)
+
+**Faults in the code for sound and cooling.** Small faults were put into the code to see whether the tests notice them. Many went unnoticed at first, most of them in the correlations of convection, where the
+examples of a textbook test one point of a formula. Every gap has a test now, and every correlation is held against a second transcription. No correlation was wrong.
+[ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-the-code-for-sound-and-for-cooling) The same was then done with everything that changed in this release, and the pipeline does
+it every night with what is new. [ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-what-changed)
+
+**The error of a flame table, tested with measured flames.** Five tables that other projects published were cut into halves that share no point, with rules that were fixed first. The chamber modes of
+two halves agree within the errors that the library states for them. [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md)
+
+**NASA CEA for a sweep of the mixture ratio.** The calculator offers it as a second solver, with a flow of finite speed in the chamber and a shifting or frozen expansion. Five points take
+milliseconds instead of up to four seconds.
+
+**Two models, one quantity.** `compare_answers` puts the values of several models side by side with their stated errors, ranges, evidence and assumptions. If they differ by more than those errors, it reports the
+spread as an error of the models. It names no winner. [MODEL_REGISTRY.md](MODEL_REGISTRY.md)
+
+**The finite-rate nozzle solved twice.** The same flow with other unknowns, the rates and the equilibrium of Cantera and another integrator gives the same vacuum impulse within 1e-7 and the same traces of
+radicals within 1.2e-5. [FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md)
+
+**The lifting line and a figure that disagrees.** A second solution of Prandtl's equation gives the induced drag of this library within 1e-4. The curves in Anderson's textbook lie 22 to 47 % higher; all of them come out with a
+section slope of 5.0 per rad in place of 2 pi. [AERODYNAMICS_SUBSONIC.md](AERODYNAMICS_SUBSONIC.md)
+
+**Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
+answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
+[NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).
+
+**Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
+file with thousands of nested levels did as well. Without SciPy, three calculators called the request wrong (HTTP 400); they now
+name the missing package (HTTP 501), as all others do. The search for the temperature of the largest heat capacity refused pressures up to 3 %
+above the critical one and now answers there. The function `bessel_jn` was wrong for orders above 28 at small arguments; no calculator uses it there.
+
+**Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
+guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every
+capability stands in [CAPABILITIES.md](CAPABILITIES.md) in place of three tables that disagreed in places. The
+reference catalogue was run again (542 rows; the run of 2026-11-28 is kept), and all forms of the workbench were
+solved in a browser by `scripts/verify_web_forms.mjs`. The assurance page and the development plan are in English.
+
 ## 0.10.0 — engineering preview
 
 **Transverse modes were too fast and looked too stable.** The chamber acoustics filled the

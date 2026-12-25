@@ -5,15 +5,15 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
-from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer
-from rocket_propulsion.heat_transfer.kit_water_replay import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater
+from rocket_propulsion.examples.kit_water.outlet_mixer import KITOutletMixer
+from rocket_propulsion.examples.kit_water.replay import (
     DRIVER_CHANNELS,
     MIXED_OUTLET_CHANNEL,
     KITTelemetrySample,
     replay_kit_water,
 )
-from rocket_propulsion.heat_transfer.kit_water_rig import KIT_SOURCE
+from rocket_propulsion.examples.kit_water.rig import KIT_SOURCE
 from scripts.kit_water_pressure_vv import FIXTURES, ROOT
 
 OUTPUT = ROOT / "verification/kit_water_outlet_mixer"

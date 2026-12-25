@@ -1,0 +1,145 @@
+{
+ "id": "water-volume-energy",
+ "revision": 1,
+ "title": "IAPWS-95 ordinary-water volume–energy state",
+ "level": "analytical",
+ "capability": "C-19",
+ "guide": "WATER_EQUILIBRIUM.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/water-volume-energy"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.water_equilibrium.water_state_from_volume_energy"
+ ],
+ "equations": [
+  {
+   "statement": "state with stated specific volume and internal energy, single-phase or in coexistence",
+   "source": "IAPWS-R6-95-2018",
+   "locator": null
+  },
+  {
+   "statement": "melting line as a limit",
+   "source": "IAPWS-R14-08-2011",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "IAPWS-95 formulation"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ordinary-pure-water-fixed-specific-volume": "ordinary pure water at a fixed specific volume and specific internal energy",
+  "stable-fluid-states-above-melting-boundary": "stable fluid states above the melting boundary",
+  "liquid-vapor-coexist-common-temperature-pressure": "liquid and vapor coexist at a common temperature, pressure and Gibbs energy"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 273.16,
+   "upper": 1273.0,
+   "unit": "K",
+   "basis": "IAPWS-R6-95-2018",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "IAPWS-R6-95-2018",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no stable fluid state",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "density_kg_m3": "kg/m³",
+  "specific_volume_m3_kg": "m³/kg",
+  "*_j_kg": "J/kg",
+  "*_j_kg_k": "J/(kg·K)",
+  "vapor_mass_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "specific_internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "specific internal energy"
+  },
+  {
+   "name": "specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "R T / p, m^3/kg"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "single_phase/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "single_phase/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "check values of the release and round trips",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_water_equilibrium.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "IAPWS-R6-95-2018",
+   "role": "equations"
+  },
+  {
+   "key": "IAPWS-R14-08-2011",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "residuals of volume and energy",
+    "form": "difference",
+    "value": 2e-09,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the release states uncertainties by region; they are not carried into the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "water-equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

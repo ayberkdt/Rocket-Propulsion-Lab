@@ -77,6 +77,9 @@ NUMBER_FIELDS = MappingProxyType(
                 "sensitive_time_lag_s",
                 "sound_speed_factor",
                 "table_accepted_error",
+                "table_common_delay_error_s",
+                "table_common_gain_error",
+                "table_common_phase_error_deg",
                 "throat_curvature_ratio",
                 "vapor_pressure_ratio",
                 "vaporization_half_life_s",
@@ -597,6 +600,7 @@ NUMBER_FIELDS = MappingProxyType(
                 "coolant_mass_flow_kg_s",
                 "hot_wall_thickness_m",
                 "roughness_m",
+                "station_count",
                 "throat_area_m2",
             }
         ),
@@ -675,7 +679,7 @@ NUMBER_FIELDS = MappingProxyType(
             }
         ),
         "/api/v1/transient/calibration": frozenset(
-            {"coverage_factor", "maximum_iterations", "relative_tolerance"}
+            {"coverage", "coverage_factor", "maximum_iterations", "relative_tolerance"}
         ),
         "/api/v1/transient/electric": frozenset(
             {

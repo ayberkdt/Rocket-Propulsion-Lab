@@ -29,13 +29,13 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import cos, pi, sin, sqrt
+from math import cos, fsum, pi, sin, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real, records, text, vector3
 
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .serialization import canonical_sha256
 
 THRUST_VECTORING_SCHEMA = "rocket_propulsion_thrust_vectoring_v1"
@@ -54,7 +54,7 @@ def _vector3(value: tuple[float, float, float], label: str) -> Vector3:
 
 def _dot(left: Vector3, right: Vector3) -> float:
     """Return the Euclidean dot product."""
-    return sum(a * b for a, b in zip(left, right, strict=True))
+    return fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _cross(left: Vector3, right: Vector3) -> Vector3:
@@ -710,7 +710,7 @@ class MountedEngineCluster:
                Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(document, "Mounted engine cluster", cls.from_dict)
+        return read_document(document, "Mounted engine cluster", cls.from_dict)
 
     def evaluate(
         self,

@@ -226,7 +226,8 @@ class HttpContractTests(unittest.TestCase):
         self.assertEqual(body["data"]["regime"], "internal_normal_shock")
         self.assertAlmostEqual(body["data"]["exit"]["pressure_pa"], 145_000.0, places=5)
         self.assertLess(body["data"]["shock"]["momentum_relative_residual"], 2.0e-9)
-        self.assertIn("NASA/TP-2002-211556", body["meta"]["references"])
+        self.assertIn("NASA-TP-2002-211556", body["meta"]["references"])
+        self.assertEqual(body["record"]["model"]["id"], "nozzle-flow")
 
     def test_frozen_state_inverse_over_http(self) -> None:
         gas = {"composition": {"N2": 0.75, "CO2": 0.25}}

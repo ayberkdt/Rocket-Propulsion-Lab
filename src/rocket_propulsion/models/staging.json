@@ -1,0 +1,199 @@
+{
+ "id": "staging",
+ "revision": 2,
+ "title": "conditional finite-grid multi-stage initial-mass optimizer",
+ "level": "analytical",
+ "capability": "C-51",
+ "guide": "CYCLE_COMPONENT_REVIEW.md",
+ "reviews": [
+  "STAGING_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/staging"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.staging.optimize_staging",
+  "rocket_propulsion.propulsion.staging.StageDefinition"
+ ],
+ "equations": [
+  {
+   "statement": "m_i = m_u (1 - eps)/(exp(-x) - eps) with x = delta v/(g0 Isp)",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated total velocity increment and payload"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant structural fraction and impulse of every stage"
+ ],
+ "numerical_limits": [
+  "search on a finite grid of velocity shares"
+ ],
+ "assumptions": {
+  "tsiolkovsky-equation-per-stage": "Tsiolkovsky equation per stage",
+  "constant-stage-isp-structural-fraction": "constant stage Isp and structural fraction",
+  "instantaneous-staging-without-gravity-drag-loss": "instantaneous staging without gravity or drag loss",
+  "global-optimum-declared-grid-exact-grid": "global optimum on the declared grid; exact grid increments and certified cost comparisons",
+  "two-grid-mass-difference-diagnostic-no": "two-grid mass difference is diagnostic; no continuous-optimum or physical qualification"
+ },
+ "range": [
+  {
+   "quantity": "target_delta_v_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "payload_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "resolution",
+   "lower": 40.0,
+   "upper": 800.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a stage whose exp(-x) does not exceed eps",
+   "behaviour": "not feasible"
+  }
+ ],
+ "units": {
+  "*_m_s": "m/s",
+  "*_kg": "kg",
+  "*_s": "s",
+  "*_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "payload_mass_kg",
+   "unit": "kg",
+   "meaning": "Payload"
+  },
+  {
+   "name": "resolution",
+   "unit": "1",
+   "meaning": "Number of increments"
+  },
+  {
+   "name": "stages",
+   "unit": "1",
+   "meaning": "Ordered stages"
+  },
+  {
+   "name": "target_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Target Δv"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "target_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Total ideal delta-v to allocate, m/s"
+  },
+  {
+   "name": "achieved_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Plan: achieved Δv"
+  },
+  {
+   "name": "payload_mass_kg",
+   "unit": "kg",
+   "meaning": "Payload carried by the uppermost stage, kg"
+  },
+  {
+   "name": "initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage initial mass including the upper stack, kg"
+  },
+  {
+   "name": "payload_fraction",
+   "unit": "1",
+   "meaning": "payload_mass_kg / initial_mass_kg"
+  },
+  {
+   "name": "discretization_step_m_s",
+   "unit": "m/s",
+   "meaning": "target_delta_v_m_s / resolution, m/s"
+  },
+  {
+   "name": "convergence_delta_initial_mass_relative",
+   "unit": "1",
+   "meaning": "relative"
+  },
+  {
+   "name": "inputs/resolution",
+   "unit": "1",
+   "meaning": "Number of increments"
+  },
+  {
+   "name": "refined_resolution",
+   "unit": "1",
+   "meaning": "min(800, 2 * resolution)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "initial_mass_kg",
+   "kind": "exact_solution",
+   "statement": "two equal stages and exact ledgers",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_staging_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-ROCKET",
+   "role": "source of the method"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "initial_mass_kg": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the grid of the search is an input; the answer names its step"
+   }
+  },
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-equation"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.0"
+  }
+ ]
+}

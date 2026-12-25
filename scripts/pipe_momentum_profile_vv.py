@@ -6,7 +6,7 @@ import json
 from math import log, sqrt
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     _cess_pipe_eddy_viscosity_ratio,
     _pipe_eddy_viscosity_ratio,
     fully_developed_tube_angular_film,

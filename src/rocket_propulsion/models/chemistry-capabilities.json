@@ -1,0 +1,89 @@
+{
+ "id": "chemistry-capabilities",
+ "revision": 1,
+ "title": "chemistry provider capability registry",
+ "level": "service",
+ "capability": "C-66",
+ "guide": "API.md",
+ "reviews": [
+  "HTTP_CAPABILITY_PROBE.md"
+ ],
+ "routes": [
+  "/api/v1/chemistry-capabilities"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.cea_library.cea_library_info",
+  "rocket_propulsion.thermochemistry.cea.CeaSubprocessAdapter",
+  "rocket_propulsion.thermochemistry.finite_rate.finite_rate_available"
+ ],
+ "equations": [
+  {
+   "statement": "which chemistry programs are installed",
+   "source": "NASA-RP-1311-PART-2",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "cea-availability-reflects-executable-configured-library": "CEA availability reflects executable and configured library paths"
+ },
+ "range": [],
+ "failure_modes": [],
+ "units": {},
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "states for present, absent and broken installations",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_api_chemistry.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-2",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route reports an installation"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [
+  "cea",
+  "cantera"
+ ],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

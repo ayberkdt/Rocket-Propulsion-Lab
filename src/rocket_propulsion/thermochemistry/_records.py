@@ -10,7 +10,7 @@ from types import MappingProxyType
 from typing import TypeVar
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.validation import _ordered_items, real, text
+from rocket_propulsion.core.validation import ordered_items, real, text
 
 _T = TypeVar('_T')
 
@@ -18,8 +18,8 @@ _T = TypeVar('_T')
 def _owned_formula(value: object) -> tuple[tuple[str, float], ...]:
     formula = []
     seen = set()
-    for entry in _ordered_items(value, 'formula'):
-        symbol, amount = _ordered_items(entry, 'formula entry', size=2)
+    for entry in ordered_items(value, 'formula'):
+        symbol, amount = ordered_items(entry, 'formula entry', size=2)
         symbol = text(symbol, 'element').strip().capitalize()
         amount = real(amount, 'atom count')
         # E is the signed electron inventory used for ionic formulae.

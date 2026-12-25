@@ -108,7 +108,13 @@ class HotFireCalibrationTests(unittest.TestCase):
             scope=CalibrationScope.SAME_ENGINE
         )
         self.assertEqual(population.nominal, 1.0)
-        self.assertEqual(population.distribution, DistributionKind.TRUNCATED_NORMAL)
+        self.assertEqual(population.distribution, DistributionKind.TRUNCATED_STUDENT_T)
+        # Six engines leave five degrees of freedom, and fifteen burns nine, of which the measurement errors take one.
+        self.assertEqual(population.degrees_of_freedom, 5)
+        self.assertEqual(same_engine.degrees_of_freedom, 8)
+        self.assertAlmostEqual(
+            population.standard_deviation * result.consensus_scale
+            / math.sqrt(result.population_process_variance + result.consensus_standard_uncertainty**2), 1.0, delta=0.02)
         self.assertEqual(population.uncertainty_class, UncertaintyClass.ALEATORY)
         self.assertGreater(
             population.standard_deviation,
@@ -141,8 +147,19 @@ class HotFireCalibrationTests(unittest.TestCase):
         )
         self.assertEqual(result.within_engine_process_variance, 0.0)
         self.assertEqual(result.between_engine_process_variance, 0.0)
-        with self.assertRaisesRegex(DomainError, "zero"):
+        with self.assertRaisesRegex(DomainError, "Two engines"):
             result.residual_uncertain_parameter()
+        # An estimate of zero does not mean that the variance is zero: other values of it agree with the data as well.
+        again = result.residual_uncertain_parameter(scope=CalibrationScope.SAME_ENGINE)
+        self.assertGreater(again.standard_deviation, 0.5 * standard_uncertainty)
+
+    def test_values_without_any_scatter_give_no_distribution(self) -> None:
+        result = calibrate_hot_fire_scale(
+            "thrust_scale", tuple(measurement(engine, run, 1.0) for engine in "ABC" for run in range(2)),
+            source="fixture", rationale="nothing varies")
+        for scope in CalibrationScope:
+            with self.assertRaisesRegex(DomainError, "zero"):
+                result.residual_uncertain_parameter(scope=scope)
 
     def test_mixed_conditions_duplicate_runs_and_provenance_changes_fail_or_hash(self) -> None:
         observations = (

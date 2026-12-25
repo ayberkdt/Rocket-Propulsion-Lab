@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from math import isfinite, pi
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.numerics import complex_sum
 from rocket_propulsion.core.validation import records
 
 from ._checks import counting, finite_complex, nonnegative, positive
@@ -218,13 +219,13 @@ class InjectionCoupledResponse:
     def at_stations(self, s: complex, positions_m: Sequence[float]) -> tuple[complex, ...]:
         """Relative burning rate at each station over the relative pressure at the injector face."""
         admittances = [stream.interaction_index * stream.admittance(s) for stream in self.streams]
-        return tuple(-sum((value * cmath.exp(-s * stream.lag_at(position))
-                           for value, stream in zip(admittances, self.streams)), 0j) for position in positions_m)
+        return tuple(-complex_sum(value * cmath.exp(-s * stream.lag_at(position))
+                                  for value, stream in zip(admittances, self.streams)) for position in positions_m)
 
     def direct_volume(self, s: complex) -> complex:
         """Volume flow of the injected gas over that of all burned gas, per relative pressure at the face."""
-        return -sum(((stream.volume_admittance or stream.admittance)(s) / stream.gas_density_ratio
-                     for stream in self.streams if stream.gas_density_ratio is not None), 0j)
+        return -complex_sum((stream.volume_admittance or stream.admittance)(s) / stream.gas_density_ratio
+                            for stream in self.streams if stream.gas_density_ratio is not None)
 
     def __call__(self, s: complex) -> complex:
         return self.at_stations(s, (0.0,))[0]
@@ -254,7 +255,7 @@ class CombinedResponse:
         return tuple(item for part in self.parts for item in getattr(part, "denominators", ()))
 
     def __call__(self, s: complex) -> complex:
-        return sum((part(s) for part in self.parts), 0j)
+        return complex_sum(part(s) for part in self.parts)
 
 
 def split_response(response: CombustionResponse | None) -> tuple[

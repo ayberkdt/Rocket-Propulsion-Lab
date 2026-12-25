@@ -1184,7 +1184,7 @@ def calculate_off_design_nozzle(
 # pressures that its hydrostatic equations give from the sea-level pressure
 # USSA1976_SEA_LEVEL_PRESSURE_PA with R* and M0, as tabulated in the 1976
 # report.  Source: https://ntrs.nasa.gov/citations/19770009539
-_ATMOSPHERE_LAYERS = (
+ATMOSPHERE_LAYERS = (
     (0.0, USSA1976_SEA_LEVEL_TEMPERATURE_K, USSA1976_SEA_LEVEL_PRESSURE_PA, -0.0065),
     (11_000.0, 216.65, 22_632.06, 0.0),
     (20_000.0, 216.65, 5_474.889, 0.0010),
@@ -1240,8 +1240,8 @@ def standard_atmosphere_pressure_pa(altitude_m: float) -> float:
     gravity = STANDARD_GRAVITY_M_S2
     molar_mass = USSA1976_MOLAR_MASS_KG_MOL
     universal_gas_constant = USSA1976_GAS_CONSTANT_J_MOL_K
-    layer = _ATMOSPHERE_LAYERS[0]
-    for candidate in _ATMOSPHERE_LAYERS:
+    layer = ATMOSPHERE_LAYERS[0]
+    for candidate in ATMOSPHERE_LAYERS:
         if candidate[0] <= altitude_m:
             layer = candidate
         else:

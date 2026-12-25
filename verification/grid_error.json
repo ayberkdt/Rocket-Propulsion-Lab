@@ -1,0 +1,262 @@
+{
+ "contour": {
+  "cases": 200,
+  "refused": 2,
+  "seed": 101,
+  "reference": "128 cells over the radius",
+  "quantities": {
+   "divergence_efficiency": {
+    "values": 200,
+    "median_error": 7.75e-05,
+    "error_95_percent": 0.000353,
+    "largest_error": 0.000726,
+    "median_stated_error": 0.00104,
+    "held_by_stated_error": 0.97
+   },
+   "mean_exit_mach": {
+    "values": 200,
+    "median_error": 0.00019,
+    "error_95_percent": 0.000772,
+    "largest_error": 0.00112,
+    "median_stated_error": 0.00229,
+    "held_by_stated_error": 1.0
+   },
+   "local_mach": {
+    "values": 600,
+    "median_error": 0.005,
+    "error_95_percent": 0.0256,
+    "largest_error": 0.118,
+    "median_stated_error": 0.0199,
+    "held_by_stated_error": 0.9517
+   },
+   "wall_pressure": {
+    "values": 2000,
+    "median_error": 0.00546,
+    "error_95_percent": 0.0127,
+    "largest_error": 0.0367,
+    "median_stated_error": 0.0141,
+    "held_by_stated_error": 0.968
+   }
+  }
+ },
+ "wall_section": {
+  "cases": 200,
+  "refused": 0,
+  "seed": 101,
+  "reference": "four times the cells in each direction",
+  "quantities": {
+   "peak_hot_wall_temperature_k": {
+    "values": 200,
+    "median_error": 0.00117,
+    "error_95_percent": 0.00377,
+    "largest_error": 0.00514,
+    "median_stated_error": 0.00172,
+    "held_by_stated_error": 0.98,
+    "factor": 0.7,
+    "factor_for_95_percent": 0.601
+   },
+   "mean_hot_wall_temperature_k": {
+    "values": 200,
+    "median_error": 0.00106,
+    "error_95_percent": 0.00366,
+    "largest_error": 0.00497,
+    "median_stated_error": 0.00156,
+    "held_by_stated_error": 0.98,
+    "factor": 0.7,
+    "factor_for_95_percent": 0.615
+   },
+   "mean_coolant_wall_temperature_k": {
+    "values": 200,
+    "median_error": 0.000131,
+    "error_95_percent": 0.000852,
+    "largest_error": 0.00151,
+    "median_stated_error": 0.000193,
+    "held_by_stated_error": 0.98,
+    "factor": 0.7,
+    "factor_for_95_percent": 0.615
+   },
+   "mean_heat_flux_w_m2": {
+    "values": 200,
+    "median_error": 0.000384,
+    "error_95_percent": 0.00192,
+    "largest_error": 0.00478,
+    "median_stated_error": 0.000564,
+    "held_by_stated_error": 0.98,
+    "factor": 0.7,
+    "factor_for_95_percent": 0.614
+   }
+  }
+ },
+ "cooling_march": {
+  "cases": 200,
+  "refused": 289,
+  "seed": 101,
+  "reference": "161 stations",
+  "quantities": {
+   "maximum_hot_wall_temperature_k": {
+    "values": 200,
+    "median_error": 0.00153,
+    "error_95_percent": 0.00523,
+    "largest_error": 0.0102,
+    "median_stated_error": 0.005,
+    "held_by_stated_error": 0.955,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.974
+   },
+   "total_heat_load_w": {
+    "values": 200,
+    "median_error": 0.00848,
+    "error_95_percent": 0.0131,
+    "largest_error": 0.0142,
+    "median_stated_error": 0.0116,
+    "held_by_stated_error": 0.985,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.758
+   },
+   "coolant_outlet_temperature_k": {
+    "values": 200,
+    "median_error": 0.00615,
+    "error_95_percent": 0.011,
+    "largest_error": 0.0125,
+    "median_stated_error": 0.00828,
+    "held_by_stated_error": 0.985,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.76
+   },
+   "coolant_pressure_drop_pa": {
+    "values": 200,
+    "median_error": 0.00735,
+    "error_95_percent": 0.0162,
+    "largest_error": 0.0286,
+    "median_stated_error": 0.00961,
+    "held_by_stated_error": 0.985,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.887
+   }
+  }
+ },
+ "combustion_planes": {
+  "cases": 200,
+  "refused": 8,
+  "seed": 101,
+  "reference": "80 planes of heat release",
+  "quantities": {
+   "minimum_interaction_index": {
+    "values": 257,
+    "median_error": 0.000719,
+    "error_95_percent": 0.0027,
+    "largest_error": 0.00595,
+    "median_stated_error": 0.00151,
+    "held_by_stated_error": 0.9572,
+    "factor": 1.25,
+    "factor_for_95_percent": 1.21
+   },
+   "frequency": {
+    "values": 890,
+    "median_error": 3.34e-05,
+    "error_95_percent": 0.000354,
+    "largest_error": 0.0017,
+    "median_stated_error": 0.0001,
+    "held_by_stated_error": 0.9798,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.734
+   },
+   "growth_rate_over_angular_frequency": {
+    "values": 890,
+    "median_error": 1.72e-05,
+    "error_95_percent": 0.000322,
+    "largest_error": 0.0014,
+    "median_stated_error": 4.38e-05,
+    "held_by_stated_error": 0.9742,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.773
+   }
+  }
+ },
+ "nozzle_kinetics": {
+  "cases": 200,
+  "refused": 13,
+  "seed": 101,
+  "reference": "a tenth of the tolerance",
+  "quantities": {
+   "vacuum_specific_impulse_s": {
+    "values": 200,
+    "median_error": 5.22e-10,
+    "error_95_percent": 9.01e-09,
+    "largest_error": 2.24e-08,
+    "median_stated_error": 1e-08,
+    "held_by_stated_error": 0.995,
+    "factor": 0.5,
+    "factor_for_95_percent": 0.1
+   },
+   "exit_temperature_k": {
+    "values": 200,
+    "median_error": 1.59e-09,
+    "error_95_percent": 4.95e-08,
+    "largest_error": 1.9e-07,
+    "median_stated_error": 1.65e-08,
+    "held_by_stated_error": 0.99,
+    "factor": 0.5,
+    "factor_for_95_percent": 0.101
+   },
+   "mole_fraction": {
+    "values": 200,
+    "median_error": 2.34e-09,
+    "error_95_percent": 1.79e-07,
+    "largest_error": 2.66e-07,
+    "median_stated_error": 3.74e-08,
+    "held_by_stated_error": 1.0,
+    "factor": 0.5,
+    "factor_for_95_percent": 0.117
+   }
+  }
+ },
+ "transient_conduction": {
+  "cases": 200,
+  "refused": 0,
+  "seed": 101,
+  "reference": "four times the cells and the steps",
+  "quantities": {
+   "final_outer_surface": {
+    "values": 200,
+    "median_error": 7.01e-05,
+    "error_95_percent": 0.000513,
+    "largest_error": 0.00108,
+    "median_stated_error": 0.00022,
+    "held_by_stated_error": 0.975,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.75
+   },
+   "final_inner_surface": {
+    "values": 200,
+    "median_error": 2.67e-05,
+    "error_95_percent": 0.000175,
+    "largest_error": 0.000197,
+    "median_stated_error": 8.53e-05,
+    "held_by_stated_error": 1.0,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.313
+   },
+   "largest_surface": {
+    "values": 200,
+    "median_error": 0.0165,
+    "error_95_percent": 0.0355,
+    "largest_error": 0.342,
+    "median_stated_error": 0.0225,
+    "held_by_stated_error": 0.995,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.837
+   },
+   "stored_energy": {
+    "values": 200,
+    "median_error": 1.35e-05,
+    "error_95_percent": 0.000116,
+    "largest_error": 0.000479,
+    "median_stated_error": 4.34e-05,
+    "held_by_stated_error": 1.0,
+    "factor": 1.0,
+    "factor_for_95_percent": 0.313
+   }
+  }
+ }
+}

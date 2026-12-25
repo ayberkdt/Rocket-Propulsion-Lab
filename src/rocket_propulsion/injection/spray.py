@@ -241,7 +241,7 @@ def vaporization_planes(*, chamber_length_m: float, generalized_length_m: float,
         ``L_gen`` of the propellant that vaporizes last, for that length, from
         :func:`rocket_propulsion.thermochemistry.vaporization.generalized_vaporization_length`.
     planes : int
-        Number of planes, 1 to 50.
+        Number of planes, 1 to 200.
 
     Returns
     -------
@@ -256,7 +256,7 @@ def vaporization_planes(*, chamber_length_m: float, generalized_length_m: float,
     """
     length = positive(chamber_length_m, "chamber_length_m")
     reach = positive(generalized_length_m, "generalized_length_m")
-    count = counting(planes, "planes", 1, 50)
+    count = counting(planes, "planes", 1, 200)
     total = percent_vaporized(reach)
     stations = [length * _generalized_length_at(total * (k + 0.5) / count) / reach for k in range(count)]
     return VaporizationDistribution(

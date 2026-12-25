@@ -22,6 +22,7 @@ from enum import Enum
 from math import isfinite
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     coerce_fields,
     name_value_pairs,
@@ -30,8 +31,6 @@ from rocket_propulsion.core.validation import (
     strings,
     text,
 )
-
-from .numeric_outputs import _finite_rational, _fraction
 
 
 class PropellantRole(str, Enum):
@@ -356,26 +355,26 @@ class EngineOperatingPoint:
             (self.ambient_pressure_pa, "Ambient pressure"),
         ):
             _finite_nonnegative(value, label)
-        if _fraction(self.delivered_thrust_n) > _fraction(self.ideal_thrust_n) * _fraction(1.0 + 1e-12):
+        if exact_fraction(self.delivered_thrust_n) > exact_fraction(self.ideal_thrust_n) * exact_fraction(1.0 + 1e-12):
             raise DomainError("Delivered thrust cannot exceed ideal thrust.", field='delivered_thrust_n')
         if not self.streams:
             raise DomainError("At least one propellant stream is required.", field='streams')
 
-        tank_flow = sum((_fraction(flow.mass_flow_kg_s) for flow in self.streams if flow.tank_depleting), _fraction(0.))
+        tank_flow = sum((exact_fraction(flow.mass_flow_kg_s) for flow in self.streams if flow.tank_depleting), exact_fraction(0.))
         chamber_flow = sum(
-            (_fraction(flow.mass_flow_kg_s)
+            (exact_fraction(flow.mass_flow_kg_s)
             for flow in self.streams
-            if flow.destination is FlowDestination.CHAMBER), _fraction(0.)
+            if flow.destination is FlowDestination.CHAMBER), exact_fraction(0.)
         )
         oxidizer_flow = sum(
-            (_fraction(flow.mass_flow_kg_s)
+            (exact_fraction(flow.mass_flow_kg_s)
             for flow in self.streams
-            if flow.tank_depleting and flow.role is PropellantRole.OXIDIZER), _fraction(0.)
+            if flow.tank_depleting and flow.role is PropellantRole.OXIDIZER), exact_fraction(0.)
         )
         fuel_flow = sum(
-            (_fraction(flow.mass_flow_kg_s)
+            (exact_fraction(flow.mass_flow_kg_s)
             for flow in self.streams
-            if flow.tank_depleting and flow.role is PropellantRole.FUEL), _fraction(0.)
+            if flow.tank_depleting and flow.role is PropellantRole.FUEL), exact_fraction(0.)
         )
         for actual, declared, label in (
             (tank_flow, self.total_tank_flow_kg_s, "Total tank flow"),
@@ -383,12 +382,12 @@ class EngineOperatingPoint:
             (oxidizer_flow, self.oxidizer_mass_flow_kg_s, "Oxidizer mass flow"),
             (fuel_flow, self.fuel_mass_flow_kg_s, "Fuel mass flow"),
         ):
-            tolerance = max(_fraction(1e-12), abs(_fraction(declared)) * _fraction(1e-10))
-            if abs(actual - _fraction(declared)) > tolerance:
+            tolerance = max(exact_fraction(1e-12), abs(exact_fraction(declared)) * exact_fraction(1e-10))
+            if abs(actual - exact_fraction(declared)) > tolerance:
                 raise DomainError(f"{label} does not close against explicit streams.", field=label)
 
-        expected_isp = _fraction(self.delivered_thrust_n) / (_fraction(STANDARD_GRAVITY_M_S2) * _fraction(self.total_tank_flow_kg_s))
-        if abs(expected_isp - _fraction(self.system_specific_impulse_s)) > max(_fraction(1e-10), expected_isp * _fraction(1e-10)):
+        expected_isp = exact_fraction(self.delivered_thrust_n) / (exact_fraction(STANDARD_GRAVITY_M_S2) * exact_fraction(self.total_tank_flow_kg_s))
+        if abs(expected_isp - exact_fraction(self.system_specific_impulse_s)) > max(exact_fraction(1e-10), expected_isp * exact_fraction(1e-10)):
             raise DomainError(
                 "System specific impulse must use delivered thrust and total tank flow.", field='system_specific_impulse_s'
             )
@@ -396,8 +395,8 @@ class EngineOperatingPoint:
             _finite_positive(self.mixture_ratio, "Mixture ratio")
             if self.fuel_mass_flow_kg_s <= 0.0:
                 raise DomainError("Mixture ratio requires a positive fuel flow.", field='mixture_ratio')
-            expected_ratio = _fraction(self.oxidizer_mass_flow_kg_s) / _fraction(self.fuel_mass_flow_kg_s)
-            if abs(expected_ratio - _fraction(self.mixture_ratio)) > max(_fraction(1e-10), expected_ratio * _fraction(1e-10)):
+            expected_ratio = exact_fraction(self.oxidizer_mass_flow_kg_s) / exact_fraction(self.fuel_mass_flow_kg_s)
+            if abs(expected_ratio - exact_fraction(self.mixture_ratio)) > max(exact_fraction(1e-10), expected_ratio * exact_fraction(1e-10)):
                 raise DomainError("Mixture ratio does not close against oxidizer and fuel flow.", field='mixture_ratio')
 
 
@@ -535,8 +534,8 @@ class BurnDefinition:
         tank_ids = [tank.tank_id for tank in self.tanks]
         if len(tank_ids) != len(set(tank_ids)):
             raise DomainError("Tank identifiers must be unique.", field='tanks')
-        if _fraction(self.protected_dry_mass_kg) + sum((_fraction(t.loaded_mass_kg) for t in self.tanks), _fraction(0.)) > (
-            _fraction(self.initial_mass_kg) * _fraction(1.0 + 1e-12)
+        if exact_fraction(self.protected_dry_mass_kg) + sum((exact_fraction(t.loaded_mass_kg) for t in self.tanks), exact_fraction(0.)) > (
+            exact_fraction(self.initial_mass_kg) * exact_fraction(1.0 + 1e-12)
         ):
             raise DomainError("Protected dry mass plus tank loads exceeds initial mass.", field='initial_mass_kg')
 
@@ -661,9 +660,9 @@ class ThrottleSegment:
         binary inputs and rounded once on export.
         """
 
-        return _finite_rational(
-            (_fraction(self.start_throttle) + _fraction(self.end_throttle))
-            * _fraction(self.duration_s)
+        return finite_rational(
+            (exact_fraction(self.start_throttle) + exact_fraction(self.end_throttle))
+            * exact_fraction(self.duration_s)
             / 2,
             "Throttle segment exposure",
         )
@@ -703,8 +702,8 @@ class ThrottleSchedule:
     def total_duration_s(self) -> float:
         """Command time from the start of the first segment to the schedule end, in s."""
 
-        return _finite_rational(
-            sum((_fraction(segment.duration_s) for segment in self.segments), _fraction(0.0)),
+        return finite_rational(
+            sum((exact_fraction(segment.duration_s) for segment in self.segments), exact_fraction(0.0)),
             "Schedule duration",
         )
 
@@ -712,15 +711,15 @@ class ThrottleSchedule:
     def total_exposure_s(self) -> float:
         """Full-throttle exposure ``integral(throttle dt)`` over the schedule, in s."""
 
-        return _finite_rational(
+        return finite_rational(
             sum(
                 (
-                    (_fraction(segment.start_throttle) + _fraction(segment.end_throttle))
-                    * _fraction(segment.duration_s)
+                    (exact_fraction(segment.start_throttle) + exact_fraction(segment.end_throttle))
+                    * exact_fraction(segment.duration_s)
                     / 2
                     for segment in self.segments
                 ),
-                _fraction(0.0),
+                exact_fraction(0.0),
             ),
             "Schedule exposure",
         )

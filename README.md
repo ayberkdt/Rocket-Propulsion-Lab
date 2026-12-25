@@ -99,10 +99,29 @@ states and case-defined gas species. [CEA setup and input formats](docs/API.md#g
 
 ## Verification
 
-The recorded reference run includes **538 cases** and **1,533 numerical
-comparisons**. It contains 342 cases assessed against acceptance limits
-and 196 observations that characterize discrepancies.
-[Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
+The last stored run of the reference catalogue holds
+<!-- evidence:catalogue-rows -->542<!-- /evidence --> rows with
+<!-- evidence:catalogue-comparisons -->1,553<!-- /evidence --> numerical comparisons.
+<!-- evidence:catalogue-accepted -->342<!-- /evidence --> of the rows have an acceptance limit and
+<!-- evidence:catalogue-failed -->0<!-- /evidence --> of these miss it. The other
+<!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
+difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
+
+Each of the <!-- evidence:capability-count -->74<!-- /evidence --> capabilities stands in one class. The
+[table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
+for every one.
+
+<!-- evidence:capability-classes -->
+| Class | Meaning | Capabilities |
+|---|---|---|
+| 1 | implemented and independently verified | 44 |
+| 2 | implemented and experimentally validated within a declared domain | 1 |
+| 3 | implemented with only internal consistency checks | 19 |
+| 4 | partially implemented | 3 |
+| 5 | theoretically documented but not implemented | 0 |
+| 6 | missing | 6 |
+| 7 | outside the intended scope | 1 |
+<!-- /evidence -->
 
 | Evidence | What it checks |
 | --- | --- |
@@ -110,30 +129,41 @@ and 196 observations that characterize discrepancies.
 | **Independent solvers** | NASA CEA and Cantera comparisons assess numerical agreement for the stated inputs and assumptions. |
 | **Laboratory measurements** | Acoustic measurements, the KIT water-loop replay, and heat-transfer observations from published firings. Each comparison applies to its reported observable and configuration. |
 
-### Combustion stability against firings
+### Comparisons with measurements
 
-The chamber acoustics are compared with two research combustors that were fired and
-oscillated: the BKD of DLR Lampoldshausen and the CVRC of Purdue University. For the BKD every
-setting is the default of the workbench. For the CVRC three numbers were set on two post
-lengths, and the other three lengths are predicted.
+Nine experiments are compared by [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
+predicted and how large the errors of the source are, before anything is calculated. An input that nobody knows, such as the
+length of a flame before a firing, is varied over a range, and the range of the result is the prediction.
 
-| Fired combustor | Quantity | Measured | Computed | Difference |
-|---|---|---|---|---|
-| BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.80, 10.52, 10.69 kHz | +0, +3, +3 % |
-| BKD, LOX/natural gas | first tangential mode, two tests | 4.70, 5.00 kHz | 5.15, 5.50 kHz | +10, +10 % |
-| BKD, LOX/H₂ | frequency ratios 2T/1T, 3T/2T, 4T/3T | 1.618, 1.362, 1.249 | 1.535, 1.305, 1.217 | -5, -4, -3 % |
-| BKD, LOX/H₂ | decay rate of the first tangential mode | 2124–2287 1/s | 1816 1/s | -18 % |
-| CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s |
-| CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s |
-| CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s |
+<!-- evidence:validation-summary -->
+| Measured quantity | Values | Varied because nobody knows it | Computed against measured, %, median (range) | Error of the source stated | Outcome |
+|---|---|---|---|---|---|
+| First tangential mode of a combustor with LOX and hydrogen, three firings [↗](validation/bkd/REPORT.md) | 3 | length of the flame | +2.9 (-4.4 … +8.5) | no | not decidable |
+| The same with natural gas, two firings [↗](validation/bkd/REPORT.md) | 2 | length of the flame | +11 (+0.3 … +29) | no | not decidable |
+| The same five firings, length of the flame from one other firing [↗](validation/bkd/REPORT.md) | 5 | – | +0.0 (-3.3 … +2.8) | no | not decidable |
+| Ratios of its higher tangential modes [↗](validation/bkd/REPORT.md) | 3 | length of the flame | -4.2 (-5.7 … -2.4) | no | not decidable |
+| Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.5 (-4.0 … +5.2) | no | not decidable |
+| Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
+| Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
+| Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
+| Heat load of a nozzle with heated air, turbulent flow [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
+| Pressure on its wall behind the throat, marched flow [↗](validation/jpl_nozzle/REPORT.md) | 55 | – | -1.2 (-7.0 … +4.4) | no | not decidable |
+| Film coefficient in a chamber with LOX and hydrogen, cylinder [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
+| The same at the throat [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +39 (+11 … +63) | no | not decidable |
+| Heat load of a dump-cooled engine with LOX and hydrogen [↗](validation/nasa_dump_cooled/REPORT.md) | 3 | wall temperature | +14 (-16 … +56) | no | not decidable |
+| Pressure drop of a heated water tube [↗](validation/kit_water/REPORT.md) | 59 | heating power | +1.3 (-17 … +25) | yes | 26 consistent, 33 model error |
+| Its wall temperature, related to the excess over the water [↗](validation/kit_water/REPORT.md) | 59 | heating power | +3.6 (-6.0 … +14) | no | not decidable |
+| Critical flow of nitrous oxide, equilibrium model [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -4.3 (-11 … +2.2) | yes | consistent |
+| Its critical pressure drop [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -28 (-30 … -26) | yes | model error |
+<!-- /evidence -->
 
-With uniform hot gas instead of cold fuel near the injector, the first row is 13 to 16 % too
-high and the second 84 to 87 %. Not everything agrees: the higher tangential modes lie too close
-together, and the growth rate at 101.6 mm is half the measured one.
-[Full table, sources and limits](docs/ACOUSTIC_STABILITY.md#combustors-that-were-fired)
+*Not decidable* means that the source states no error, so a difference cannot be called an error of the model. Four
+weaknesses are visible all the same. The film coefficient of Bartz is too high in every experiment. The higher tangential modes lie too close
+together. The growth rate of the oscillation cannot be right at both of the shortest posts. And the flow of flashing nitrous oxide
+chokes later than computed.
 
 <p align="center">
-  <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas lies 0 to 3 percent above the measured frequency with LOX and hydrogen and 10 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">
+  <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas with flames of 0.3 to 0.7 chamber lengths lies between 4 percent below and 8 percent above the measured frequency with LOX and hydrogen and 0 to 29 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">
 </p>
 
 The intended use is preliminary engineering analysis. Model confidence is
@@ -152,9 +182,10 @@ Add `--require-external` to require an active NASA CEA command-line installation
 | If you want to… | Read |
 | --- | --- |
 | Use the workbench or call the models | [User guide](docs/USER_GUIDE.md) · [API reference](docs/API.md) · [Python examples](examples/) |
-| Trace equations or review model limits | [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) |
+| Trace equations or review model limits | [Capabilities](docs/CAPABILITIES.md) · [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) · [When two results are equal](docs/NUMERICAL_POLICY.md) |
 | Connect a trajectory or estimation tool | [Propagator bridge](docs/PROPAGATOR_PROPULSION_BRIDGE.md) · [Sidera provider](docs/SIDERA_PROPULSION_PROVIDER.md) |
-| Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
+| Contribute, cite a version or repeat its numbers | [Contributing](CONTRIBUTING.md) · [Citation file](CITATION.cff) · [Comparisons with measurements](validation/README.md) · [Benchmarks](benchmarks/README.md) |
+| Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Research questions](research/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
 
 ## Licence
 

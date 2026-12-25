@@ -15,7 +15,7 @@ from math import hypot, ulp
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.validation import vector3
-from rocket_propulsion.propulsion.burns.direction import _direction_geometry
+from rocket_propulsion.propulsion.burns.direction import direction_geometry
 
 _ADAPTER_DIRECTION_POLICY = "scaled_hypot_exact_binary_projection_v1"
 
@@ -46,7 +46,7 @@ def _directed_vector(direction, magnitude, *, label):
         finite float.
     """
     vector = vector3(direction, label)
-    return _direction_geometry(vector).project(magnitude, label=label)
+    return direction_geometry(vector).project(magnitude, label=label)
 
 
 def _stored_unit_direction(direction, *, label):

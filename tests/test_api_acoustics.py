@@ -7,10 +7,12 @@ import json
 import math
 import random
 import unittest
+from pathlib import Path
 
 from rocket_propulsion.api.routes import ROUTE_METADATA, dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, RocketPropulsionError
 
+ROOT = Path(__file__).resolve().parents[1]
 MODES = "/api/v1/acoustics/chamber-modes"
 NEUTRAL = "/api/v1/acoustics/neutral-curve"
 NOZZLE = "/api/v1/acoustics/nozzle-admittance"
@@ -157,7 +159,7 @@ class LayeredGas(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.uniform = dispatch_calculation(MODES, {"combustion_distribution": "uniform"})
+        cls.uniform = dispatch_calculation(MODES, {"combustion_distribution": "uniform", "propellant_enthalpy": "injected"})
         cls.layered = dispatch_calculation(MODES, {"gas_profile": "layered"})
 
     def test_the_cold_layer_lowers_the_transverse_modes(self) -> None:
@@ -203,12 +205,35 @@ class LayeredGas(unittest.TestCase):
         self.assertEqual(table["gas_profile"][-1]["density_kg_m3"], table["chamber"]["density_kg_m3"])
 
     def test_a_stated_gas_equals_its_equation_of_state(self) -> None:
+        """Apart from its enthalpy, which density and sound speed do not give."""
         first = self.layered["gas_profile"][0]
         stated = dispatch_calculation(MODES, {
             "gas_profile": "layered", "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
             "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
-        for a, b in zip(self.layered["modes"], stated["modes"], strict=True):
+        stored = dispatch_calculation(MODES, {"gas_profile": "layered", "propellant_enthalpy": "storage"})
+        for a, b in zip(stored["modes"], stated["modes"], strict=True):
             self.assertAlmostEqual(b["frequency_hz"] / a["frequency_hz"], 1.0, places=9)
+        self.assertIn("stated_gas_enthalpy", codes(stated))
+        self.assertNotIn("stated_gas_enthalpy", codes(stored))
+
+    def test_burned_and_unburned_gas_start_from_one_state(self) -> None:
+        """Finding D-16 of the 2026-12 audit: the burned gas used the stored liquids, the cold gas its own temperature."""
+        for pair, temperature, warmer in (("LOX_LH2", 95.0, (15.0, 45.0)), ("LOX_CH4", 250.0, (18.0, 26.0))):
+            fields = {"gas_profile": "layered", "propellant_pair": pair, "fuel_temperature_k": temperature}
+            injected, stored = (dispatch_calculation(MODES, {**fields, "propellant_enthalpy": basis})["chamber"]
+                                for basis in ("injected", "storage"))
+            with self.subTest(pair=pair):
+                self.assertEqual(dispatch_calculation(MODES, fields)["chamber"], injected)
+                self.assertEqual(stored["propellant_enthalpy_rise_j_kg"], 0.0)
+                self.assertGreater(injected["propellant_enthalpy_rise_j_kg"], 1e5)
+                self.assertTrue(warmer[0] < injected["temperature_k"] - stored["temperature_k"] < warmer[1])
+                self.assertTrue(1.003 < injected["sound_speed_m_s"] / stored["sound_speed_m_s"] < 1.011)
+        # Requests for uniform gas keep the numbers of earlier versions.
+        plain = dispatch_calculation(MODES, {})
+        self.assertEqual(plain["chamber"], dispatch_calculation(MODES, {"propellant_enthalpy": "storage"})["chamber"])
+        # A liquid fuel counts as stored.
+        self.assertEqual(dispatch_calculation(MODES, {"gas_profile": "layered", "propellant_pair": "LOX_RP1"})[
+            "chamber"]["propellant_enthalpy_rise_j_kg"], 0.0)
 
     def test_a_liquid_fuel_that_boils_fills_the_chamber_with_its_vapor(self) -> None:
         fields = {"gas_profile": "layered", "maximum_tangential_order": 1}
@@ -216,7 +241,8 @@ class LayeredGas(unittest.TestCase):
         first = vapor["gas_profile"][0]
         gas = dispatch_calculation(MODES, {**fields, "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
                                            "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
-        self.assertEqual(vapor["modes"], gas["modes"])
+        stored = dispatch_calculation(MODES, {**fields, "fuel_state": "vapor", "propellant_enthalpy": "storage"})
+        self.assertEqual(stored["modes"], gas["modes"])
         liquid = dispatch_calculation(MODES, {**fields, "fuel_state": "liquid"})
         lowest = [min(mode["frequency_hz"] for mode in result["modes"] if mode["name"] == "1T") for result in (vapor, liquid)]
         self.assertLess(lowest[0], 0.9 * lowest[1])
@@ -321,6 +347,39 @@ class Responses(unittest.TestCase):
                     self.assertGreater(mode["growth_rate_error_s"], 2.0)
                     self.assertLess(abs(mode["growth_rate_s"] - true["growth_rate_s"]), 3.0 * mode["growth_rate_error_s"])
 
+    def test_common_errors_are_what_a_changed_table_does(self) -> None:
+        """A gain, an angle or a delay that is wrong in every line moves the growth rates by the stated errors.
+
+        The changed table is fitted again, and the fit of a turned table differs a little from the turned fit. The comparison is therefore
+        with the largest effect that a change of this size can have, not with the part of it that reaches the growth rate.
+        """
+        def rows(gain: float = 0.0, phase: float = 0.0, delay: float = 0.0) -> list[list[float]]:
+            found = []
+            for frequency in range(500, 6001, 50):
+                turn = 2j * math.pi * frequency
+                value = 0.45 * (1.0 - cmath.exp(-turn * 1.2e-4)) * (1.0 + gain) * cmath.exp(1j * phase - turn * delay)
+                found.append([frequency, abs(value), math.degrees(cmath.phase(value))])
+            return found
+
+        def modes(table: list[list[float]], **errors: float) -> list[dict[str, object]]:
+            return dispatch_calculation(MODES, {"response_model": "table", "response_table": table, **errors})["modes"]
+
+        sizes = {"gain": 0.02, "phase": math.radians(1.0), "delay": 2.0e-6}
+        stated = modes(rows(), table_common_gain_error=0.02, table_common_phase_error_deg=1.0, table_common_delay_error_s=2.0e-6)
+        for name, size in sizes.items():
+            more, less = (modes(rows(**{name: sign * size})) for sign in (1.0, -1.0))
+            for mode, up, down in zip(stated, more, less, strict=True):
+                errors = mode["growth_rate_common_errors_s"]
+                largest = math.hypot(errors["gain"] / sizes["gain"], errors["phase"] / sizes["phase"]) * size
+                if name == "delay":
+                    largest *= 2.0 * math.pi * mode["frequency_hz"]
+                with self.subTest(name, mode=mode["name"]):
+                    self.assertAlmostEqual(errors[name], 0.5 * abs(up["growth_rate_s"] - down["growth_rate_s"]), delta=0.04 * largest)
+        self.assertGreater(max(mode["growth_rate_common_errors_s"]["delay"] for mode in stated), 10.0)
+        for mode in stated:
+            parts = [mode["growth_rate_error_s"], *mode["growth_rate_common_errors_s"].values()]
+            self.assertAlmostEqual(mode["growth_rate_total_error_s"], math.hypot(*parts), places=9)
+
     def test_gas_posts(self) -> None:
         chamber = {"gas_profile": "layered", "oxidizer_state": "gas", "response_model": "gas_post",
                    "post_diameter_m": 0.02}
@@ -362,7 +421,13 @@ class NeutralCurve(unittest.TestCase):
         bare = dispatch_calculation(NEUTRAL, {})["curves"]
         self.assertEqual([curve["mode"] for curve in bare], ["1T"])
         smallest = min(point["interaction_index"] for point in bare[0]["points"])
-        self.assertEqual(bare[0]["minimum_interaction_index"], smallest)
+        self.assertLess(bare[0]["minimum_interaction_index"], smallest)
+        self.assertTrue(bare[0]["minimum_inside_range"])
+        # The smallest index is sought between the points, so that their number does not matter.
+        many = dispatch_calculation(NEUTRAL, {"points": 201})["curves"][0]
+        self.assertAlmostEqual(bare[0]["minimum_interaction_index"] / many["minimum_interaction_index"], 1.0, places=6)
+        self.assertAlmostEqual(min(point["interaction_index"] for point in many["points"])
+                               / many["minimum_interaction_index"], 1.0, places=3)
         both = dispatch_calculation(NEUTRAL, {"absorber_type": "helmholtz"})["curves"]
         self.assertEqual([curve["chamber"] for curve in both], ["bare", "absorbers"])
         self.assertGreater(both[1]["minimum_interaction_index"], both[0]["minimum_interaction_index"])
@@ -371,6 +436,14 @@ class NeutralCurve(unittest.TestCase):
         uniform = dispatch_calculation(NEUTRAL, {})["curves"][0]["minimum_interaction_index"]
         layered = dispatch_calculation(NEUTRAL, {"gas_profile": "layered"})["curves"][0]["minimum_interaction_index"]
         self.assertLess(layered, 0.95 * uniform)
+
+    def test_the_guide_quotes_these_indices(self) -> None:
+        guide = " ".join((ROOT / "docs" / "ACOUSTIC_STABILITY.md").read_text("utf-8").split())
+        for text, request in (("`n > {:.3f}` in uniform hot gas", {}), ("`n > {:.3f}` with cold methane", {"gas_profile": "layered"}),
+                              ("uniform chamber needs `n > {:.3f}`", {"absorber_type": "helmholtz"})):
+            with self.subTest(request=request):
+                curves = dispatch_calculation("/api/v1/acoustics/neutral-curve", request)["curves"]
+                self.assertIn(text.format(curves[-1]["minimum_interaction_index"]), guide)
 
     def test_neutral_point_is_neutral_in_the_mode_route(self) -> None:
         curve = dispatch_calculation(NEUTRAL, {})["curves"][0]

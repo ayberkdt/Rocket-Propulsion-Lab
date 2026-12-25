@@ -1,0 +1,233 @@
+{
+ "id": "injection-gas-post",
+ "revision": 1,
+ "title": "acoustics of gas posts with mean flow",
+ "level": "quasi_1d",
+ "capability": "C-36",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/gas-post"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.gas_post.GasPost",
+  "rocket_propulsion.injection.gas_post.gas_post_stream",
+  "rocket_propulsion.injection.injected_state.injected_state",
+  "rocket_propulsion.injection.gas_post.gas_post_modes"
+ ],
+ "equations": [
+  {
+   "statement": "plane waves with mean flow and the entropy wave in a post with a choked or a subsonic inlet",
+   "source": "NASA-SP-194-1972",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "choked slot or stated pressure drop at the inlet; chamber pressure at the outlet"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "linear-plane-waves-straight-frictionless-tube": "Linear plane waves in a straight frictionless tube with a uniform subsonic flow",
+  "choked-inlet-slot-plenum-constant-stagnation": "Choked inlet slot, or a plenum at constant stagnation pressure",
+  "entropy-waves-inlet-drift-exit-without": "Entropy waves from the inlet drift to the exit without dispersion",
+  "jets-spread-over-chamber-section-within": "The jets spread over the chamber section within a short distance and burn later"
+ },
+ "range": [
+  {
+   "quantity": "post_mach_number",
+   "lower": 0.0,
+   "upper": 0.7,
+   "unit": "1",
+   "basis": "plane waves without friction; tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "post_diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "post_length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "post_inlet_loss",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "post Mach number above 0.7",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "length": "m",
+  "area": "m^2",
+  "frequency": "Hz",
+  "admittance": "1"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Chamber radius"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Gas"
+  },
+  {
+   "name": "fluid_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow of these posts"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Highest frequency of the curve and of the search for resonances"
+  },
+  {
+   "name": "post_count",
+   "unit": "1",
+   "meaning": "Posts"
+  },
+  {
+   "name": "post_diameter_m",
+   "unit": "m",
+   "meaning": "Post bore"
+  },
+  {
+   "name": "post_inlet",
+   "unit": "1",
+   "meaning": "Inlet"
+  },
+  {
+   "name": "post_inlet_loss",
+   "unit": "1",
+   "meaning": "Inlet loss"
+  },
+  {
+   "name": "post_length_m",
+   "unit": "m",
+   "meaning": "Post length"
+  },
+  {
+   "name": "sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "total_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Total propellant flow"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "fluid/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "fluid/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "mach_number",
+   "unit": "1",
+   "meaning": "Mach number"
+  },
+  {
+   "name": "inlet_reflection",
+   "unit": "1",
+   "meaning": "Pressure reflection of the inlet"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "admittance",
+   "kind": "independent_code",
+   "statement": "marched linearised Euler equations to 1e-7",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_gas_post.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  },
+  {
+   "key": "YU-2011-CVRC",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "roots of a closed form",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no friction, no flame inside the post"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -60,7 +60,7 @@ from dataclasses import dataclass
 from math import pi, sqrt
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 
 from ._checks import counting, laplace, nonnegative, positive
@@ -75,17 +75,7 @@ __all__ = [
     "bessel_ratio",
 ]
 
-ABSORBER_METADATA = ModelMetadata(
-    model="Helmholtz and quarter-wave absorber impedance", version="1.0",
-    assumptions=(
-        "Circular aperture or tube; plane waves along it (low reduced frequency solution)",
-        "Cavity of a Helmholtz resonator compresses isentropically and uniformly",
-        "Jet loss K rho |u| u / 2 replaced by its fundamental, 4 K rho u/(3 pi)",
-        "No steady flow through the aperture",
-    ),
-    units={"impedance": "Pa s/m", "frequency": "Hz", "velocity": "m/s"},
-    references=("NASA-SP-194-1972", "ZWIKKER-KOSTEN-1949", "ZINN-1970"),
-)
+ABSORBER_METADATA = model_metadata("wall-absorbers")
 
 
 def bessel_ratio(z: complex) -> complex:

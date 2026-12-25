@@ -1,0 +1,251 @@
+{
+ "id": "design-feed-network",
+ "revision": 1,
+ "title": "steady series liquid feed line closed against the injector pressure ledger",
+ "level": "quasi_1d",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/feed-network"
+ ],
+ "implementation": [
+  "rocket_propulsion.design._checks.StatedTerm",
+  "rocket_propulsion.design.feed_network.solve_feed_line",
+  "rocket_propulsion.design.feed_network.close_feed_pressure",
+  "rocket_propulsion.design.feed_network.FeedComponent"
+ ],
+ "equations": [
+  {
+   "statement": "dp = f (L/D) rho v^2/2 with 64/Re or Colebrook; dp = K rho v^2/2 for fittings",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "one flow through all components; tank pressure closes the ledger"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "incompressible liquid with constant viscosity"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-incompressible-single-phase-liquid-one": "Steady incompressible single-phase liquid; one mass flow through every component",
+  "darcy-factor-64-re-re-2300": "Darcy factor 64/Re to Re 2300; Colebrook for 3000 <= Re <= 1e8; none in between",
+  "local-losses-k-rho-v-2": "Local losses K rho v^2 / 2 with K at the stated diameter; no Cv or Kv",
+  "feed-line-losses-only-network-dynamic": "Feed-line losses only in the network; a dynamic-head term and a velocity-head component are never both counted",
+  "unresolved-component-ledger-term-leaves-totals": "An unresolved component or ledger term leaves the totals unresolved, never zero"
+ },
+ "range": [
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "relative_roughness",
+   "lower": 0.0,
+   "upper": 0.05,
+   "unit": "1",
+   "basis": "LIENHARD-AHTT-6.00",
+   "enforced": true
+  },
+  {
+   "quantity": "loss_coefficient",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "Reynolds number between 2300 and 3000",
+   "behaviour": "both limits are reported"
+  }
+ ],
+ "units": {
+  "mass_flow": "kg/s",
+  "density": "kg/m^3",
+  "viscosity": "Pa s",
+  "pressure": "Pa",
+  "length": "m",
+  "velocity": "m/s",
+  "acceleration": "m/s^2"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "components",
+   "unit": "1",
+   "meaning": "Per-component results in flow order"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "injector_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "ledger",
+   "unit": "1",
+   "meaning": "Stated terms downstream of the injector inlet, Pa"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Exactly one of them"
+  },
+  {
+   "name": "tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure available at the tank outlet, to compare with the required one"
+  },
+  {
+   "name": "viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity of the liquid; empty: unknown, and the friction of pipes stays unresolved"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "feed/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "feed/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "feed/resolved_sum_pa",
+   "unit": "Pa",
+   "meaning": "Sum of the resolved drops"
+  },
+  {
+   "name": "feed/total_drop_pa",
+   "unit": "Pa",
+   "meaning": "Line total, only when no component is unresolved"
+  },
+  {
+   "name": "feed/max_continuity_closure",
+   "unit": "1",
+   "meaning": "Largest absolute continuity closure"
+  },
+  {
+   "name": "closure/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "closure/injector_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "closure/injector_inlet_known_pa",
+   "unit": "Pa",
+   "meaning": "p_c + dp_inj + the resolved ledger terms"
+  },
+  {
+   "name": "closure/injector_inlet_required_pa",
+   "unit": "Pa",
+   "meaning": "The same sum, only when no ledger term is unresolved"
+  },
+  {
+   "name": "closure/feed_resolved_sum_pa",
+   "unit": "Pa",
+   "meaning": ":attr:`FeedLine.resolved_sum_pa`"
+  },
+  {
+   "name": "closure/feed_total_drop_pa",
+   "unit": "Pa",
+   "meaning": ":attr:`FeedLine.total_drop_pa`"
+  },
+  {
+   "name": "closure/tank_outlet_resolved_sum_pa",
+   "unit": "Pa",
+   "meaning": "injector_inlet_known_pa + feed_resolved_sum_pa"
+  },
+  {
+   "name": "closure/tank_outlet_required_pa",
+   "unit": "Pa",
+   "meaning": "Required tank-outlet static pressure, only when nothing is unresolved"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "pressure_drop_pa",
+   "kind": "exact_solution",
+   "statement": "every value written out by hand",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "source of the method"
+  },
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "source of the method"
+  },
+  {
+   "key": "LIENHARD-AHTT-6.00",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "iteration of the friction factor",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "loss coefficients are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

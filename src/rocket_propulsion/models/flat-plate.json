@@ -1,0 +1,293 @@
+{
+ "id": "flat-plate",
+ "revision": 1,
+ "title": "reference-temperature and Van Driest II flat plate",
+ "level": "correlation",
+ "capability": "C-62",
+ "guide": "AEROTHERMODYNAMICS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/flat-plate"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.off_design_nozzle.standard_atmosphere_pressure_pa",
+  "rocket_propulsion.aerodynamics.entry.ussa1976_density",
+  "rocket_propulsion.aerodynamics.entry.ussa1976_geopotential_altitude",
+  "rocket_propulsion.aerodynamics.boundary_layer.compressible_flat_plate_reference_temperature",
+  "rocket_propulsion.aerodynamics.boundary_layer.van_driest_ii",
+  "rocket_propulsion.aerodynamics.boundary_layer.SutherlandViscosity"
+ ],
+ "equations": [
+  {
+   "statement": "skin friction and heat flux with properties at the reference temperature",
+   "source": "ANDERSON-FOA-2017",
+   "locator": "Eq. (18.53)"
+  },
+  {
+   "statement": "transformation of Van Driest (II) for turbulent flow",
+   "source": "HOPKINS-1972-TND6945",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "flat plate without pressure gradient; stated wall temperature"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "air with Sutherland viscosity; stated transition Reynolds number"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "zero-pressure-gradient": "Zero pressure gradient",
+  "transition-not-predicted-laminar-turbulent-shown": "Transition not predicted; laminar and turbulent shown"
+ },
+ "range": [
+  {
+   "quantity": "mach",
+   "lower": 0.0,
+   "upper": 10.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "HOPKINS-1972-TND6945",
+   "enforced": true
+  },
+  {
+   "quantity": "altitude_m",
+   "lower": 0.0,
+   "upper": 86000.0,
+   "unit": "m",
+   "basis": "USSA-1976",
+   "enforced": true
+  },
+  {
+   "quantity": "length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the transition point",
+   "behaviour": "an input, not predicted"
+  }
+ ],
+ "units": {
+  "skin_friction": "1",
+  "heat_flux": "W/m^2"
+ },
+ "inputs": [
+  {
+   "name": "altitude_m",
+   "unit": "m",
+   "meaning": "Altitude"
+  },
+  {
+   "name": "length_m",
+   "unit": "m",
+   "meaning": "Plate length"
+  },
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "atmosphere/geometric_altitude_m",
+   "unit": "m",
+   "meaning": "Geometric altitude Z in m, non-negative"
+  },
+  {
+   "name": "atmosphere/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "atmosphere/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "atmosphere/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "atmosphere/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "reynolds_length",
+   "unit": "1",
+   "meaning": "reynolds length"
+  },
+  {
+   "name": "laminar/mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "laminar/recovery_factor",
+   "unit": "1",
+   "meaning": "Recovery factor r in (0, 1.5]"
+  },
+  {
+   "name": "laminar/adiabatic_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Taw = Te + Pr ue^2/(2 cp), Eq"
+  },
+  {
+   "name": "laminar/wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  },
+  {
+   "name": "laminar/reference_temperature_k",
+   "unit": "K",
+   "meaning": "T0 (a reference temperature, not the total temperature)"
+  },
+  {
+   "name": "laminar/reference_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "rho* = p/(R T*) and mu* from the viscosity law"
+  },
+  {
+   "name": "laminar/reference_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "mu0 at reference_temperature_k"
+  },
+  {
+   "name": "laminar/reference_reynolds",
+   "unit": "1",
+   "meaning": "Re*_x = rho* u_e x / mu*"
+  },
+  {
+   "name": "laminar/local_skin_friction",
+   "unit": "1",
+   "meaning": "cf = 2 f''(0) / sqrt(Re_x) (Anderson Eq"
+  },
+  {
+   "name": "laminar/average_skin_friction",
+   "unit": "1",
+   "meaning": "Cf = 4 f''(0) / sqrt(Re_x) for a plate of length x (Anderson Eq"
+  },
+  {
+   "name": "laminar/wall_shear_pa",
+   "unit": "Pa",
+   "meaning": "tau_w = cf* rho* u_e^2 / 2 at x"
+  },
+  {
+   "name": "laminar/friction_drag_per_area_pa",
+   "unit": "Pa",
+   "meaning": "Cf* rho* u_e^2 / 2: mean shear over [0, x] (one side)"
+  },
+  {
+   "name": "laminar/reference_stanton",
+   "unit": "1",
+   "meaning": "CH* from Reynolds analogy, Eq"
+  },
+  {
+   "name": "laminar/wall_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "CH* rho* u_e cp (Taw - Tw); positive into the wall"
+  },
+  {
+   "name": "van_driest_ii/edge_temperature_k",
+   "unit": "K",
+   "meaning": "Ambient T"
+  },
+  {
+   "name": "van_driest_ii/reynolds_x",
+   "unit": "1",
+   "meaning": "Local Reynolds number rho V x / mu"
+  },
+  {
+   "name": "van_driest_ii/f_c",
+   "unit": "1",
+   "meaning": "f c"
+  },
+  {
+   "name": "van_driest_ii/f_theta",
+   "unit": "1",
+   "meaning": "f theta"
+  },
+  {
+   "name": "van_driest_ii/f_x",
+   "unit": "1",
+   "meaning": "f x"
+  },
+  {
+   "name": "van_driest_ii/momentum_reynolds",
+   "unit": "1",
+   "meaning": "Re_theta = CF Re_x / 2 (Eq"
+  },
+  {
+   "name": "van_driest_ii/incompressible_average_skin_friction",
+   "unit": "1",
+   "meaning": "CF_bar from the Karman-Schoenherr law at Re_x_bar = F_x Re_x"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "skin_friction_coefficient",
+   "kind": "published_table",
+   "statement": "Blasius solution, worked examples and data of NASA TN D-6945",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_aero_viscous_aerothermal.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "ANDERSON-FOA-2017",
+   "role": "equations"
+  },
+  {
+   "key": "HOPKINS-1972-TND6945",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form and shooting solution",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "scatter of the correlations not carried into the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -6,7 +6,7 @@ import json
 from itertools import product
 from statistics import mean, median
 
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_heater_fluxes, solve_kit_water_rig
+from rocket_propulsion.examples.kit_water.rig import kit_heater_fluxes, solve_kit_water_rig
 from scripts.kit_water_pressure_vv import FIXTURES, INLET_PRESSURE_PA, ROOT
 from scripts.kit_water_unheated_exterior_vv import _reference_pm9, _wall_metrics
 

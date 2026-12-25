@@ -9,8 +9,8 @@ vaporized against a "generalized length".
 
 Tests: `tests/test_vaporization.py` (9 tests). HTTP route:
 `POST /api/v1/propellant-vaporization` (LOX/CH₄ and LOX/LH₂, with T_c, H_v and
-M from the reference equations of state); workbench: **Yanma → Ürünler ve
-verim → Buharlaşma**.
+M from the reference equations of state); workbench: **Combustion → Products and
+efficiency → Vaporization**.
 
 ## Public API
 
@@ -52,6 +52,8 @@ term with the property and contraction-ratio factors.
   program's English-unit form is used.
 - Only the cylindrical chamber length counts; CR-168066's eq. (1) adds a
   convergent-section term that its program leaves out.
+- The source joins the 35 points of the curve by straight lines and states no error for them. A smooth
+  curve through the same points differs by up to 0.5 percentage points, most near half the mass.
 - One average curve; the spray spread it belongs to is not stated (Priem's
   reports use a geometric standard deviation of 2.3).
 - The mass-median drop radius is an input; no atomization correlation is

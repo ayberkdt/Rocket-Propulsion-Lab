@@ -8,6 +8,7 @@ from math import log
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from rocket_propulsion.api.burn_cli import main as burn_cli_main
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.integrations import export_sidera_artifact
 from rocket_propulsion.propulsion.burns import (
@@ -30,7 +31,6 @@ from rocket_propulsion.propulsion.burns import (
     simulate_burn,
     time_for_integrated_throttle,
 )
-from rocket_propulsion.propulsion.burns.cli import main as burn_cli_main
 from rocket_propulsion.studies import (
     StudyCase,
     create_workspace,

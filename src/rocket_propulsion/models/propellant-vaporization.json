@@ -1,0 +1,222 @@
+{
+ "id": "propellant-vaporization",
+ "revision": 1,
+ "title": "Priem-Heidmann generalized length and TN 4219 c* efficiency",
+ "level": "correlation",
+ "capability": "C-42",
+ "guide": "PROPELLANT_VAPORIZATION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/propellant-vaporization"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.combustion_efficiency.cea_characteristic_velocity_function",
+  "rocket_propulsion.thermochemistry.vaporization.vaporization_cstar_efficiency",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid_model",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid",
+  "rocket_propulsion.thermochemistry.vaporization.generalized_vaporization_length",
+  "rocket_propulsion.thermochemistry.vaporization.percent_vaporized"
+ ],
+ "equations": [
+  {
+   "statement": "generalized length from drop size, contraction ratio, pressure, temperature and velocity",
+   "source": "NASA-CR-168066-AEROJET-1983",
+   "locator": null
+  },
+  {
+   "statement": "percent vaporized over the generalized length, average curve of 35 points",
+   "source": "NACA-TN-3883-PRIEM-1958",
+   "locator": null
+  },
+  {
+   "statement": "c* efficiency of the vaporized mass",
+   "source": "NACA-TN4219",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "spray of one propellant with a log-normal drop size"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "average curve of several propellants"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "tr-r-67-curve-as-tabulated": "TR R-67 curve as tabulated in NASA CR-168066",
+  "saturated-liquid-1-atm": "Saturated liquid at 1 atm",
+  "vaporized-propellant-burns-once": "Vaporized propellant burns at once"
+ },
+ "range": [
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "generalized_length",
+   "lower": 0.01,
+   "upper": 100.0,
+   "unit": "in",
+   "basis": "NASA-CR-168066-AEROJET-1983",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "generalized length beyond the tabulated curve",
+   "behaviour": "the end of the curve is used and named"
+  }
+ ],
+ "units": {
+  "length": "m",
+  "percent": "%"
+ },
+ "inputs": [
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylindrical chamber length"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "drop_radius_m",
+   "unit": "m",
+   "meaning": "Droplet radius"
+  },
+  {
+   "name": "injection_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Injection velocity"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "oxidizer_generalized_length_m",
+   "unit": "m",
+   "meaning": "Oxidizer Lgen"
+  },
+  {
+   "name": "fuel_generalized_length_m",
+   "unit": "m",
+   "meaning": "Fuel Lgen"
+  },
+  {
+   "name": "result/oxidizer_percent_vaporized",
+   "unit": "1",
+   "meaning": "Oxidizer"
+  },
+  {
+   "name": "result/fuel_percent_vaporized",
+   "unit": "1",
+   "meaning": "From :func:`percent_vaporized`"
+  },
+  {
+   "name": "result/cstar_efficiency",
+   "unit": "1",
+   "meaning": "Evaporation-limited c* efficiency"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "percent_vaporized",
+   "kind": "published_table",
+   "statement": "nodes of the curve in NASA CR-168066",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_vaporization.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-CR-168066-AEROJET-1983",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TN-3883-PRIEM-1958",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TN4219",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "linear interpolation as in the source",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the report on which the length rests (NASA TR R-67) was not read"
+   },
+   "measurement": {
+    "status": "not_stated_by_source",
+    "basis": "the drop size is an input"
+   }
+  },
+  "oxidizer_percent_vaporized": {
+   "data": {
+    "status": "quantified",
+    "basis": "the source joins 35 points by straight lines; a smooth monotone curve through them differs by up to 0.5 percentage points, most near half the mass; it states no error of the points",
+    "form": "difference",
+    "value": 0.5,
+    "relative": false,
+    "unit": "percentage points",
+    "evidence": [
+     "tests/test_vaporization.py"
+    ]
+   }
+  },
+  "fuel_percent_vaporized": {
+   "data": {
+    "status": "quantified",
+    "basis": "the source joins 35 points by straight lines; a smooth monotone curve through them differs by up to 0.5 percentage points, most near half the mass; it states no error of the points",
+    "form": "difference",
+    "value": 0.5,
+    "relative": false,
+    "unit": "percentage points",
+    "evidence": [
+     "tests/test_vaporization.py"
+    ]
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

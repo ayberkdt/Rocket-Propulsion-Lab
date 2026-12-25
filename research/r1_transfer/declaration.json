@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "id": "r1_transfer",
+ "title": "How far does a calibrated low-order stability model carry? One combustor, five lengths of its oxidizer post",
+ "revision": 2,
+ "declared_on": "2026-12-24",
+ "question": "If a low-order model is calibrated on part of a combustor's data, does its prediction, with an honest error band, hold for the rest? Which of its parameters can the published data determine?",
+ "hypothesis": "Leaving out one length of the post at a time, the calibrated model without a term for its own error covers the measured growth rate with its 95 % interval in at most three of five cases, with the term in at least four of five.",
+ "decision": "Supported if both halves hold, refuted otherwise. The scatter of the tests is not stated by the source; the calibration infers it. That is the version that decides.",
+ "data": {
+  "file": "tests/reference_data/injector_chamber_acoustics.json, entry cvrc_2011",
+  "source": "YU-2011-CVRC, Table 1",
+  "content": "Eight tests at five lengths: 190.5 (one test, no growth seen), 165.1, 139.7, 101.6 (two tests each) and 95.3 mm (one test). Each gives a frequency, seven give a growth rate.",
+  "measurement_uncertainty": "Not stated. Two tests at one length differ by 30 to 40 Hz and by 17, 23 and 140 1/s."
+ },
+ "model": {
+  "id": "acoustics-chamber-modes",
+  "set_up": "validation/cvrc: flows, temperatures and dimensions as printed, heat released evenly over 70 mm, fixed flame temperature of the gas that burns, 14 planes of heat release",
+  "mode": "the least damped one between 900 and 1750 Hz",
+  "unknown": {
+   "interaction_index": [0.1, 7.0],
+   "lag_s": [2.5e-05, 0.001],
+   "temperature_k": [1300.0, 3200.0]
+  },
+  "prior": "even over the ranges, which are those of validation/cvrc",
+  "grid": [70, 196, 39],
+  "numerics": "Modes at the grid points from the dispersion function of the library, cubic interpolation between. The posterior is summed over every second grid point, then over 60 x 90 x 40 points of the box that holds all but 1e-4 of it for each parameter; twice without the error term, once with it."
+ },
+ "statistics": {
+  "test": "model(theta) + error(L) + scatter. Scatter normal, of one size for all tests of a quantity, prior 1/s.",
+  "without": "error = 0",
+  "with": "error a Gaussian process with Matern's covariance of order 3/2; its size over the scatter follows half of Cauchy's law with width one, its length is even in the logarithm from 6.3 to 95.2 mm, the smallest and the largest distance between two lengths. Frequency and growth rate have errors of their own.",
+  "left_out": "frequency and growth rate of all tests at the length",
+  "interval": "central 95 % interval of one new test",
+  "covered": "every test at the length lies in the interval. At 190.5 mm, where no growth was seen, the interval has to reach zero.",
+  "no_growth": "enters a calibration as the probability of a rate at or below zero"
+ },
+ "rivals": {
+  "mean": "mean growth rate of the other lengths: an unknown constant with independent errors of the lengths",
+  "interpolation": "an unknown constant with the Gaussian process of the model error, that is, a smooth curve through the other lengths",
+  "line": "straight line through the two nearest lengths; no interval, absolute error only"
+ },
+ "comparison": "Continuous ranked probability score of the growth rate, averaged over the tests of a length and then over the five lengths. A lower score is better. If the model does not beat the interpolation, that is the result. Five lengths allow no test of significance.",
+ "secondary": [
+  "The same decision with a scatter of the growth rate that is given: 5, 10, 15, 20, 30, 40, 60, 80, 100 and 150 1/s. It shows how well the scatter must be known to decide.",
+  "Which parameters the data determine: 95 % intervals of the posterior and of the profile likelihood, for all lengths and for each choice without one.",
+  "Prior of the ratio of error and scatter with a width of 3 instead of 1.",
+  "Half the points in each direction of the box. The ends of an interval may move by 3 % of its width."
+ ],
+ "synthetic": {
+  "combustors": "100 for each case, built from the same model with index 1 to 4, lag 0.15 to 0.45 ms and gas at 1700 to 2700 K, with the tests of the experiment. Used are parameters for which the true growth rate exceeds twice the scatter at four lengths or more. A length whose tests are all at or below zero counts as one without growth, if it is the only one.",
+  "cases": [
+   {"name": "large scatter", "scatter_1_s": 58.0, "error_1_s": 0.0},
+   {"name": "small scatter", "scatter_1_s": 15.0, "error_1_s": 0.0},
+   {"name": "large scatter, wrong model", "scatter_1_s": 58.0, "error_1_s": 100.0},
+   {"name": "small scatter, wrong model", "scatter_1_s": 15.0, "error_1_s": 100.0}
+  ],
+  "other_sizes": "scatter of the frequency 24 Hz, error of the frequency 0 or 30 Hz, correlation length of the error 30 mm",
+  "requirement": "Without an error of the model the 95 % interval of each parameter holds the true value in at least 88 of 100 combustors. Otherwise the method is wrong and the study stops.",
+  "numerics": "40 x 60 x 30 points; 8 cells for the ratio and 3 for the correlation length instead of 12 and 6",
+  "reported": "how often the rule of the hypothesis says 'supported' in each case: false alarms and power of the test"
+ },
+ "third_combustor": {
+  "added": "2026-12-24, before any calculation of the study: the first version left it out because the dimensions had not been found",
+  "source": "HULKA-JONES-LOXCH4, pp. 11-21, read through an extraction tool. Injectors with 28 and 40 swirl coaxial elements for liquid oxygen and liquid methane, chamber of 5.66 in diameter, 20 to 25 in from the injector to the throat. 40 elements: first tangential mode near 4500 Hz, about 90 % of the value for the sound speed of equilibrium. 28 elements: 5080 Hz, which the authors call possibly this mode, next to a computed 5015 Hz.",
+  "not_stated": "chamber pressure and mixture ratio of the tests with 40 elements, contraction ratio, temperature of the methane",
+  "question": "Does the length of the flame that is calibrated on the natural-gas test C of the BKD carry over to another combustor?",
+  "calculation": "First tangential mode with the flame of test C carried over in three ways: as a share of the chamber length, in millimetres, and in chamber radii (at most the whole chamber). Mixture ratio 2.6, 3.0 and 3.4, chamber pressure 2, 4 and 7 MPa, contraction ratio 2.5 and 4, 21 and 25 in from injector to throat. Next to it the mode in uniform burned gas.",
+  "rule": "The length carries over in one of the three ways if 4500 Hz lies inside the band of that way."
+ },
+ "known_before": [
+  "validation/cvrc had run eleven choices of fitted lengths. A fit without 95.3 mm predicts 169 to 178 1/s there, where 37 were measured; one without 101.6 mm predicts 133 to 142 1/s, where 179 and 318 were measured. The misses of the best fits were therefore known, not the intervals.",
+  "The library was corrected on the day of this declaration (revision 5 of the model). The numbers above are those before the correction, which changes growth rates of this combustor.",
+  "The scatter of 58 1/s in the synthetic cases is the pooled value of the three pairs, 15 1/s about that of the two pairs that agree."
+ ]
+}

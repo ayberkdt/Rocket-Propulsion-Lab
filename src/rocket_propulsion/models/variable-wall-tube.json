@@ -1,0 +1,190 @@
+{
+ "id": "variable-wall-tube",
+ "revision": 1,
+ "title": "smooth-tube momentum and energy march with local wall properties",
+ "level": "quasi_1d",
+ "capability": "C-18",
+ "guide": "WALL_TRANSPORT.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/variable-wall-tube"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.wall_tube.solve_wall_tube",
+  "rocket_propulsion.heat_transfer.wall_tube.TubeHeatFlux",
+  "rocket_propulsion.heat_transfer.wall_tube.TubeWallTemperature",
+  "rocket_propulsion.heat_transfer.wall_tube.TubeWallResistance"
+ ],
+ "equations": [
+  {
+   "statement": "dh/dx = q'' pi D/mdot; dp/dx = -f rho u^2/(2 D) - d(rho u^2)/dx",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "inlet state; stated heat flux, wall temperature or outer resistance"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "Gnielinski correlation with a property correction; NIST tables"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "straight-horizontal-smooth-circular-tube": "Straight horizontal smooth circular tube",
+  "single-phase-fully-developed-turbulent-closures": "Single-phase fully developed turbulent closures",
+  "mach-0-2": "Mach <= 0.2"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "bulk or wall state outside the table",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "pressure": "Pa",
+  "heat_flux": "W/m^2"
+ },
+ "inputs": [
+  {
+   "name": "boundary",
+   "unit": "1",
+   "meaning": "\"centerline\", \"wall\" or \"interior\""
+  },
+  {
+   "name": "cells",
+   "unit": "1",
+   "meaning": "cells"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Fluid class"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet state of the heated passage"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet state of the heated passage"
+  },
+  {
+   "name": "inner_diameter_m",
+   "unit": "m",
+   "meaning": "Positive inner diameter D, m"
+  },
+  {
+   "name": "length_m",
+   "unit": "m",
+   "meaning": "Axial length"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Total coolant mass flow over all channels"
+  },
+  {
+   "name": "sample_positions_m",
+   "unit": "m",
+   "meaning": "sample positions"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inlet/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "inlet/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "inlet/velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Stated drop of a filter or explicit loss"
+  },
+  {
+   "name": "friction_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Friction loss"
+  },
+  {
+   "name": "acceleration_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "acceleration pressure drop"
+  },
+  {
+   "name": "heat_input_w",
+   "unit": "W",
+   "meaning": "heat input"
+  },
+  {
+   "name": "energy_residual_w",
+   "unit": "W",
+   "meaning": "sum_i Q_i; zero for a closed enclosure up to round-off"
+  },
+  {
+   "name": "momentum_residual_pa",
+   "unit": "Pa",
+   "meaning": "momentum residual"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "energy and momentum balance along the tube",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_wall_transport_models.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "AHTT-V6",
+   "role": "source of the method"
+  },
+  {
+   "key": "NIST-WEBBOOK-FLUID",
+   "role": "source of the method"
+  },
+  {
+   "key": "LIENHARD-AHTT-6.00",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the march uses one grid"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "wall-transport"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

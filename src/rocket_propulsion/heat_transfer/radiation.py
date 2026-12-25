@@ -56,9 +56,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from math import asin, atan, exp, expm1, factorial, inf, log, pi, sin, sqrt
+from math import asin, atan, exp, expm1, factorial, fsum, inf, log, pi, sin, sqrt
 from types import MappingProxyType
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import (
     BOLTZMANN_CONSTANT_J_K,
     PLANCK_CONSTANT_J_S,
@@ -161,8 +162,6 @@ WIEN_DISPLACEMENT_CONSTANT_M_K = SECOND_RADIATION_CONSTANT_M_K / _wien_root()
 
 _ATM_PA = USSA1976_SEA_LEVEL_PRESSURE_PA
 """1 atm = 101325 Pa, the total pressure of the WSGG fits."""
-
-_TOL = 1e-12
 
 
 def _positive(value: object, label: str) -> float:
@@ -275,7 +274,7 @@ def _upper_planck_integral(z: float) -> float:
 
 def _lower_planck_integral(z: float) -> float:
     # int_0^z x^2 [x/(e^x - 1)] dx with x/(e^x - 1) = sum B_k x^k / k! (DLMF 24.2.1, |x| < 2 pi).
-    return sum(b * z ** (k + 3) / ((k + 3) * factorial(k)) for k, b in _BERNOULLI.items())
+    return fsum(b * z ** (k + 3) / ((k + 3) * factorial(k)) for k, b in _BERNOULLI.items())
 
 
 def blackbody_fraction(wavelength_temperature_m_k: float) -> float:
@@ -741,7 +740,7 @@ def _enclosure_geometry(areas_m2: Sequence[float], view_factors: Sequence[Sequen
 
 def _residuals(areas: tuple[float, ...], matrix: tuple[tuple[float, ...], ...]) -> tuple[float, float]:
     n = len(areas)
-    summation = max(abs(sum(row) - 1.0) for row in matrix)
+    summation = max(abs(fsum(row) - 1.0) for row in matrix)
     reciprocity = max((abs(areas[i] * matrix[i][j] - areas[j] * matrix[j][i]) / max(areas[i], areas[j])
                        for i in range(n) for j in range(n)), default=0.0)
     return summation, reciprocity
@@ -988,7 +987,7 @@ def shielded_heat_rate(*, inner_temperature_k: float, outer_temperature_k: float
         segments.append(("surface", (1.0 - e2) / (e2 * a2)))
     else:
         _emissivity(outer_emissivity, "outer_emissivity")
-    total = sum(value for _, value in segments)
+    total = fsum(value for _, value in segments)
     q = STEFAN_BOLTZMANN_W_M2_K4 * (t1**4 - t2**4) / total
     potential = STEFAN_BOLTZMANN_W_M2_K4 * t1**4
     temperatures = []
@@ -1061,24 +1060,11 @@ class EnclosureSolution:
 
 
 def _solve_linear(matrix: list[list[float]], rhs: list[float]) -> list[float]:
-    n = len(rhs)
-    a = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    scale = max(abs(v) for row in matrix for v in row)
-    for col in range(n):
-        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
-        if abs(a[pivot][col]) <= 1e-13 * scale:
-            raise DomainError("The enclosure equations are singular; prescribe at least one temperature "
-                              "and check the view factors.", field="surfaces")
-        a[col], a[pivot] = a[pivot], a[col]
-        for row in range(col + 1, n):
-            factor = a[row][col] / a[col][col]
-            if factor:
-                for k in range(col, n + 1):
-                    a[row][k] -= factor * a[col][k]
-    x = [0.0] * n
-    for row in range(n - 1, -1, -1):
-        x[row] = (a[row][n] - sum(a[row][k] * x[k] for k in range(row + 1, n))) / a[row][row]
-    return x
+    factors = linalg.factor(matrix, singular=1e-13)
+    if factors is None:
+        raise DomainError("The enclosure equations are singular; prescribe at least one temperature "
+                          "and check the view factors.", field="surfaces")
+    return factors.solve(rhs)
 
 
 def solve_gray_enclosure(surfaces: Sequence[GraySurface], view_factors: Sequence[Sequence[float]], *,
@@ -1146,7 +1132,7 @@ def solve_gray_enclosure(surfaces: Sequence[GraySurface], view_factors: Sequence
     if not any_temperature:
         raise InputError("Prescribe the temperature of at least one surface.", field="surfaces")
     radiosity = _solve_linear(system, rhs)
-    irradiation = [sum(matrix[i][j] * radiosity[j] for j in range(n)) for i in range(n)]
+    irradiation = [fsum(matrix[i][j] * radiosity[j] for j in range(n)) for i in range(n)]
     flux = [radiosity[i] - irradiation[i] for i in range(n)]
     temperatures = []
     for i, surface in enumerate(items):
@@ -1163,7 +1149,7 @@ def solve_gray_enclosure(surfaces: Sequence[GraySurface], view_factors: Sequence
         flux[i] = q
     rates = [areas[i] * flux[i] for i in range(n)]
     return EnclosureSolution(tuple(s.name for s in items), tuple(radiosity), tuple(irradiation), tuple(flux),
-                             tuple(rates), tuple(temperatures), sum(rates), summation, reciprocity)
+                             tuple(rates), tuple(temperatures), fsum(rates), summation, reciprocity)
 
 
 def frustum_interior_transfer_factors(*, small_radius_m: float, large_radius_m: float, length_m: float,
@@ -1298,7 +1284,7 @@ def radiative_equilibrium_wall_temperature(*, sinks: Sequence[RadiativeSink],
         factor = _fraction(sink.transfer_factor, f"sinks[{index}].transfer_factor")
         temperature = _nonnegative(sink.temperature_k, f"sinks[{index}].temperature_k")
         factors.append((factor, temperature))
-    total = sum(f for f, _ in factors)
+    total = fsum(f for f, _ in factors)
     if total <= 0.0:
         raise DomainError("At least one sink needs a positive transfer factor.", field="sinks")
     h = _nonnegative(heat_transfer_coefficient_w_m2_k, "heat_transfer_coefficient_w_m2_k")
@@ -1309,7 +1295,7 @@ def radiative_equilibrium_wall_temperature(*, sinks: Sequence[RadiativeSink],
                                                                   "recovery_temperature_k")
 
     def radiated(t: float) -> float:
-        return STEFAN_BOLTZMANN_W_M2_K4 * sum(f * (t**4 - ts**4) for f, ts in factors)
+        return STEFAN_BOLTZMANN_W_M2_K4 * fsum(f * (t**4 - ts**4) for f, ts in factors)
 
     def balance(t: float) -> float:
         return q_imp + h * (t_r - t) - radiated(t)
@@ -1499,14 +1485,14 @@ def wsgg_weights(species: WsggSpecies, temperature_k: float) -> tuple[float, ...
     tr = t / species.reference_temperature_k
     weights = []
     for row in species.weight_polynomials:
-        value = sum(b * tr**n for n, b in enumerate(row))
+        value = fsum(b * tr**n for n, b in enumerate(row))
         if species.clip_negative_weights:
             value = max(value, 0.0)
         elif value < 0.0:
             raise DomainError(f"{species.name} WSGG weight is negative at {t:g} K.", field="temperature_k")
         weights.append(value)
     if species.transparent_window:
-        clear = 1.0 - sum(weights)
+        clear = 1.0 - fsum(weights)
         if clear < -1e-12:
             raise DomainError(f"{species.name} WSGG weights exceed one at {t:g} K.", field="temperature_k")
         return (max(clear, 0.0), *weights)
@@ -1558,7 +1544,7 @@ def wsgg_species_emissivity(species: WsggSpecies, temperature_k: float, path: fl
     _path_check(species, value, allow_path_extrapolation, warnings)
     weights = wsgg_weights(species, temperature_k)
     kappas = ((0.0,) if species.transparent_window else ()) + species.absorption_coefficients
-    emissivity = sum(a * -expm1(-k * value) for a, k in zip(weights, kappas, strict=True))
+    emissivity = fsum(a * -expm1(-k * value) for a, k in zip(weights, kappas, strict=True))
     return GasRadiation(emissivity, kappas, weights, tuple(warnings))
 
 
@@ -1621,13 +1607,13 @@ def _mixture(temperature_k: float, path_length_m: float, total_pressure_pa: floa
         warnings.append(WarningMessage(
             "wsgg_soot_path_unstated",
             "The f_v L range of the soot WSGG fit is not stated in the source; its weights sum to "
-            f"{sum(weights):.4f} (not exactly one) at {t:g} K.", "info", "soot_volume_fraction"))
+            f"{fsum(weights):.4f} (not exactly one) at {t:g} K.", "info", "soot_volume_fraction"))
     kappa_mix: list[float] = [0.0]
     weight_mix: list[float] = [1.0]
     for kappas, weights in components:
         kappa_mix = [km + k for km in kappa_mix for k in kappas]
         weight_mix = [wm * w for wm in weight_mix for w in weights]
-    value = sum(w * -expm1(-k * length) for k, w in zip(kappa_mix, weight_mix, strict=True))
+    value = fsum(w * -expm1(-k * length) for k, w in zip(kappa_mix, weight_mix, strict=True))
     return GasRadiation(value, tuple(kappa_mix), tuple(weight_mix), tuple(warnings))
 
 

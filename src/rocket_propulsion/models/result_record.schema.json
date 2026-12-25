@@ -1,0 +1,341 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rpl-result-record/1",
+ "title": "Record of one result",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "record_key",
+  "model",
+  "inputs",
+  "defaults",
+  "unread_inputs",
+  "input_digest",
+  "data",
+  "upstream",
+  "output_digest",
+  "uncertainty",
+  "warnings",
+  "assumptions",
+  "environment"
+ ],
+ "properties": {
+  "schema": {
+   "const": "rpl-result-record/1"
+  },
+  "record_key": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "revision",
+    "source_digest",
+    "package_version",
+    "modified"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "revision": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "source_digest": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "package_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "modified": {
+     "type": "boolean",
+     "description": "a source file differs from the one the revision was decided for"
+    }
+   }
+  },
+  "inputs": {
+   "type": "object"
+  },
+  "defaults": {
+   "type": "object"
+  },
+  "unread_inputs": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "input_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "data": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "sha256"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "upstream": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   }
+  },
+  "output_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "valid together with the environment only"
+  },
+  "uncertainty": {
+   "type": "object",
+   "description": "per output, one entry for every source; * stands for all outputs without an entry",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "array",
+    "minItems": 5,
+    "maxItems": 5,
+    "prefixItems": [
+     {
+      "properties": {
+       "source": {
+        "const": "numerical"
+       }
+      }
+     },
+     {
+      "properties": {
+       "source": {
+        "const": "parameter"
+       }
+      }
+     },
+     {
+      "properties": {
+       "source": {
+        "const": "measurement"
+       }
+      }
+     },
+     {
+      "properties": {
+       "source": {
+        "const": "data"
+       }
+      }
+     },
+     {
+      "properties": {
+       "source": {
+        "const": "model"
+       }
+      }
+     }
+    ],
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "source",
+      "status",
+      "basis"
+     ],
+     "properties": {
+      "source": {
+       "enum": [
+        "numerical",
+        "parameter",
+        "measurement",
+        "data",
+        "model"
+       ]
+      },
+      "status": {
+       "enum": [
+        "quantified",
+        "unknown",
+        "not_applicable",
+        "not_stated_by_source"
+       ]
+      },
+      "basis": {
+       "type": "string",
+       "minLength": 1
+      },
+      "form": {
+       "enum": [
+        "interval",
+        "standard_uncertainty",
+        "difference"
+       ]
+      },
+      "lower": {
+       "type": "number"
+      },
+      "upper": {
+       "type": "number"
+      },
+      "value": {
+       "type": "number"
+      },
+      "relative": {
+       "type": "boolean"
+      },
+      "coverage": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "evidence": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "unit": {
+       "type": "string",
+       "minLength": 1
+      },
+      "see": {
+       "type": "string",
+       "minLength": 1,
+       "description": "place of the numbers in the answer, names joined by a slash"
+      }
+     },
+     "if": {
+      "properties": {
+       "status": {
+        "const": "quantified"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "form"
+      ],
+      "anyOf": [
+       {
+        "required": [
+         "value"
+        ]
+       },
+       {
+        "required": [
+         "lower",
+         "upper"
+        ]
+       },
+       {
+        "required": [
+         "see"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "code",
+     "origin",
+     "level"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "origin": {
+      "type": "string",
+      "minLength": 1
+     },
+     "level": {
+      "enum": [
+       "info",
+       "warning",
+       "critical"
+      ]
+     },
+     "message": {
+      "type": "string"
+     },
+     "field": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "assumptions": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "environment": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "python",
+    "system",
+    "machine",
+    "packages"
+   ],
+   "properties": {
+    "python": {
+     "type": "string",
+     "minLength": 1
+    },
+    "system": {
+     "type": "string",
+     "minLength": 1
+    },
+    "machine": {
+     "type": "string"
+    },
+    "packages": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

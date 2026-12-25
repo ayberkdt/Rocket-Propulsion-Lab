@@ -27,9 +27,9 @@ from fractions import Fraction
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import coerce_fields, real
 
-from .burns.numeric_outputs import _finite_rational
 from .performance_numerics import _PERFORMANCE_POLICY, _inverse_mass_outputs, _scaled_log
 
 
@@ -249,9 +249,9 @@ def _performance_values(value, kind):
     if kind == 'specific_impulse_s':
         isp = _positive(value, 'Specific impulse')
         velocity = Fraction(isp)*gravity
-        return isp, _finite_rational(velocity, 'Effective exhaust velocity'), velocity
+        return isp, finite_rational(velocity, 'Effective exhaust velocity'), velocity
     velocity = _positive(value, 'Effective exhaust velocity')
-    return _finite_rational(Fraction(velocity)/gravity, 'Specific impulse'), velocity, Fraction(velocity)
+    return finite_rational(Fraction(velocity)/gravity, 'Specific impulse'), velocity, Fraction(velocity)
 
 
 def _rocket_values(initial, final, delta, performance, performance_input, mode):
@@ -299,10 +299,10 @@ def _rocket_values(initial, final, delta, performance, performance_input, mode):
             raise DomainError('Final mass must be smaller than initial mass.', field='Final mass')
         final_exact = Fraction(final)
         ratio_exact = initial_exact/final_exact
-        ratio = _finite_rational(ratio_exact, 'Mass ratio')
+        ratio = finite_rational(ratio_exact, 'Mass ratio')
         consumed_exact = initial_exact-final_exact
-        consumed = _finite_rational(consumed_exact, 'Propellant mass')
-        fraction = _finite_rational(consumed_exact/initial_exact, 'Propellant mass fraction')
+        consumed = finite_rational(consumed_exact, 'Propellant mass')
+        fraction = finite_rational(consumed_exact/initial_exact, 'Propellant mass fraction')
         delta = _scaled_log(exact_velocity, ratio_exact, 'Delta-v')
     else:
         delta = _positive(delta, 'Delta-v')
@@ -432,12 +432,12 @@ def _thrust_values(flow, velocity, area, exit_pressure, ambient_pressure, durati
         raise DomainError('The specified state produces non-positive total thrust.', field='Total thrust')
     return {'mass_flow_kg_s': flow, 'exit_velocity_m_s': velocity, 'exit_area_m2': area,
                 'exit_pressure_pa': exit_pressure, 'ambient_pressure_pa': ambient_pressure,
-                'momentum_thrust_n': _finite_rational(momentum, 'Momentum thrust'),
-                'pressure_thrust_n': _finite_rational(pressure, 'Pressure thrust'),
-                'total_thrust_n': _finite_rational(total, 'Total thrust'),
-                'effective_exhaust_velocity_m_s': _finite_rational(total/flow_exact, 'Effective exhaust velocity'),
-                'specific_impulse_s': _finite_rational(total/(flow_exact*Fraction(STANDARD_GRAVITY_M_S2)), 'Specific impulse'),
-                'total_impulse_n_s': None if duration is None else _finite_rational(total*Fraction(duration), 'Total impulse'),
+                'momentum_thrust_n': finite_rational(momentum, 'Momentum thrust'),
+                'pressure_thrust_n': finite_rational(pressure, 'Pressure thrust'),
+                'total_thrust_n': finite_rational(total, 'Total thrust'),
+                'effective_exhaust_velocity_m_s': finite_rational(total/flow_exact, 'Effective exhaust velocity'),
+                'specific_impulse_s': finite_rational(total/(flow_exact*Fraction(STANDARD_GRAVITY_M_S2)), 'Specific impulse'),
+                'total_impulse_n_s': None if duration is None else finite_rational(total*Fraction(duration), 'Total impulse'),
                 'burn_time_s': duration}
 
 

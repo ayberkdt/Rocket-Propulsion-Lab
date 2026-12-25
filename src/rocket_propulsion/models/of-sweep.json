@@ -1,0 +1,181 @@
+{
+ "id": "of-sweep",
+ "revision": 2,
+ "title": "experimental equilibrium chamber with frozen/equilibrium nozzle comparison",
+ "level": "quasi_1d",
+ "capability": "C-14",
+ "guide": "TOLERANCES.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/of-sweep"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.generate_oxidizer_fuel_sweep",
+  "rocket_propulsion.thermochemistry.cea_library.generate_cea_oxidizer_fuel_sweep"
+ ],
+ "equations": [
+  {
+   "statement": "chamber equilibrium at each mixture ratio, then a frozen and a shifting expansion",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "infinite-area combustor; vacuum at the exit"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "mixture of ideal gases from NASA-9 species data"
+ ],
+ "numerical_limits": [
+  "the local expansion is the fast hybrid one; the provider cea-library and rocket-performance give each chemistry its own throat"
+ ],
+ "assumptions": {
+  "gas-reactants-298-15-k-local": "gas reactants at 298.15 K for local provider",
+  "ideal-gas-equilibrium-chamber": "ideal-gas equilibrium chamber",
+  "frozen-chamber-property-throat-mass-flux": "frozen chamber-property throat mass flux",
+  "one-dimensional-inviscid-nozzle": "one-dimensional inviscid nozzle"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "chamber_pressure_pa": "Pa",
+  "adiabatic_flame_temperature_k": "K",
+  "characteristic_velocity_m_s": "m/s",
+  "*_specific_impulse_s": "s"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio, Ae/A*"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, pc"
+  },
+  {
+   "name": "maximum_ratio",
+   "unit": "1",
+   "meaning": "Maximum O/F"
+  },
+  {
+   "name": "minimum_ratio",
+   "unit": "1",
+   "meaning": "Minimum O/F"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of evenly spaced O/F points, between 3 and 41"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "provider",
+   "unit": "1",
+   "meaning": "local solver, or NASA CEA through its Python package (cea-library)"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pair/minimum_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Default sweep range of the oxidizer-to-fuel mass ratio"
+  },
+  {
+   "name": "pair/maximum_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Default sweep range of the oxidizer-to-fuel mass ratio"
+  },
+  {
+   "name": "pair/reference_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Reference mass ratio of the preset"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "chamber states agree with NASA CEA 3.3.4 within 2e-5",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_cea_gate.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the hybrid expansion has no stated error"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "chamber_temperature_k": {
+   "data": {
+    "status": "quantified",
+    "basis": "change of the flame temperature with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 1.64,
+    "upper": 6.36,
+    "unit": "K"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [
+  "cea"
+ ],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 0.2-experimental"
+  }
+ ]
+}

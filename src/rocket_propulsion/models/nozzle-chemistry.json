@@ -1,0 +1,312 @@
+{
+ "id": "nozzle-chemistry",
+ "revision": 1,
+ "title": "chemistry-calibrated off-design nozzle",
+ "level": "quasi_1d",
+ "capability": "C-04",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/nozzle-chemistry"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.chemistry_nozzle.solve_chemistry_coupled_nozzle"
+ ],
+ "equations": [
+  {
+   "statement": "equivalent perfect gas that repeats the shifting-equilibrium mass flow and exit pressure at the design area ratio",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  },
+  {
+   "statement": "regimes of the off-design nozzle with this gas",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "equilibrium state in the chamber; back pressure at the exit"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant gamma between chamber and exit, fitted at one area ratio"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "perfect-gas-calibrated-shifting-equilibrium-design": "Perfect gas calibrated to the shifting-equilibrium design point",
+  "mass-flow-design-exit-pressure-match": "Mass flow and design exit pressure match equilibrium; other stations approximate",
+  "summerfield-separation-screen-external-waves-not": "Summerfield separation screen; external waves not resolved"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "ambient_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "area ratio far from the design value",
+   "behaviour": "the remaining difference in vacuum impulse is reported"
+  }
+ ],
+ "units": {
+  "pressure": "Pa",
+  "temperature": "K",
+  "thrust": "N",
+  "specific_impulse": "s"
+ },
+ "inputs": [
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure, pb"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio, Aₑ/A*"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, pc"
+  },
+  {
+   "name": "maximum_altitude_m",
+   "unit": "m",
+   "meaning": "Maximum altitude"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of evenly spaced O/F points, between 3 and 41"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area in m^2"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area in m^2"
+  },
+  {
+   "name": "equilibrium/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "equivalent_gas/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "equivalent_gas/gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "equivalent_gas/chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "equivalent_gas/design_area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio of the calibration"
+  },
+  {
+   "name": "equivalent_gas/equilibrium_vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Shifting equilibrium to the exit over the mechanism species"
+  },
+  {
+   "name": "equivalent_gas/equivalent_vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Perfect-gas vacuum Isp with the calibrated properties"
+  },
+  {
+   "name": "equivalent_gas/vacuum_isp_relative_residual",
+   "unit": "1",
+   "meaning": "I_eq_gas / I_equilibrium - 1"
+  },
+  {
+   "name": "off_design/ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure in Pa"
+  },
+  {
+   "name": "off_design/exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "off_design/throat_mach",
+   "unit": "1",
+   "meaning": "Mach numbers at throat and exit"
+  },
+  {
+   "name": "off_design/exit_mach",
+   "unit": "1",
+   "meaning": "Mach numbers at throat and exit"
+  },
+  {
+   "name": "off_design/exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit-plane static pressure, Pa"
+  },
+  {
+   "name": "off_design/exit_temperature_k",
+   "unit": "K",
+   "meaning": "exit temperature"
+  },
+  {
+   "name": "off_design/exit_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "sqrt(2 (h_c - h_e))"
+  },
+  {
+   "name": "off_design/exit_total_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit stagnation pressure, reduced by any normal shock"
+  },
+  {
+   "name": "off_design/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "off_design/exit_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow recomputed at the exit plane"
+  },
+  {
+   "name": "off_design/mass_flow_relative_residual",
+   "unit": "1",
+   "meaning": "ṁ residual"
+  },
+  {
+   "name": "off_design/momentum_thrust_n",
+   "unit": "N",
+   "meaning": "Coolant exit T (K)— Coolant Δp (Pa)— Energy difference of temperature representation (W)— Hot wall T at peak flux (K)— Material limit (K)— Correlation warnings are shown here. Coolant temperature limit and flow model information are shown here. Heat flux Adiabatic wall T Mission & system Tsiolkovsky & thrust Ideal Δv from mass ratio, or the final mass for a target Δv; thrust split into momentum and pressure terms. Initial mass, m₀ (kg) Final mass, mₓ (kg) Target Δv (m/s) — for inverse solution Isp (s) or vₑ,eff (m/s) Solve rocket equation Enter either final mass or target Δv. Δv—m/s Mass ratio—m₀ / mₓ Propellant mass—kg Propellant fraction—— Effective exhaust velocity—m/s Δv – mass ratio Mass flow rate, ṁ (kg/s) Exit velocity, Vₑ (m/s) Exit area, Aₑ (m²) Combustion time (s) Exit pressure, pₑ (Pa) Ambient pressure, pₐ (Pa) Calculate thrust Total thrust (N)— Momentum thrust"
+  },
+  {
+   "name": "off_design/pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Pressure thrust"
+  },
+  {
+   "name": "off_design/thrust_n",
+   "unit": "N",
+   "meaning": "Thrust"
+  },
+  {
+   "name": "off_design/specific_impulse_s",
+   "unit": "s",
+   "meaning": "F / (mdot g0)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "mass_flow_kg_s",
+   "kind": "conservation",
+   "statement": "own equilibrium mass flow and design exit pressure within 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_chemistry_nozzle.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP8120-SEPARATION",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "calibration and regime tolerance",
+    "form": "difference",
+    "value": 1e-07,
+    "relative": true
+   }
+  },
+  "vacuum_specific_impulse_s": {
+   "model": {
+    "status": "quantified",
+    "basis": "difference to the shifting-equilibrium impulse at nine reference points",
+    "form": "interval",
+    "lower": 0.004,
+    "upper": 0.013,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle-off-design",
+  "rocket-performance"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

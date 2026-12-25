@@ -1,0 +1,388 @@
+{
+ "id": "transient-uncertainty",
+ "revision": 1,
+ "title": "seeded pressure-fed blowdown uncertainty ensemble",
+ "level": "statistical",
+ "capability": "C-55",
+ "guide": "PROPULSION_UNCERTAINTY.md",
+ "reviews": [
+  "MARGINAL_AND_SAMPLER_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/transient/uncertainty"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.blowdown.BlowdownTankModel",
+  "rocket_propulsion.propulsion.burns.blowdown.PressurePerformanceLaw",
+  "rocket_propulsion.propulsion.burns.operating_point.ConstantPerformanceProvider",
+  "rocket_propulsion.propulsion.burns.uncertainty.simulate_blowdown_uncertainty",
+  "rocket_propulsion.studies.global_sensitivity.rank_sensitivity",
+  "rocket_propulsion.propulsion.burns.uncertainty.UncertainParameter"
+ ],
+ "equations": [
+  {
+   "statement": "blowdown histories for a Latin hypercube sample of bounded inputs",
+   "source": "MCKAY-1979",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "as for the blowdown"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "marginals stated by the user; Gaussian copula for correlation"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "declared-bounded-marginals-classified-aleatory-epistemic": "declared bounded marginals classified aleatory or epistemic",
+  "every-realization-converged-blowdown-failures-abort": "every realization is a converged blowdown; failures abort the study",
+  "empirical-statistics-mean-interval-without-established": "empirical statistics; mean interval without established coverage",
+  "pearson-screening-sensitivity-default-mesh-tolerance": "Pearson screening sensitivity; default mesh tolerance relaxed to 1e-3"
+ },
+ "range": [
+  {
+   "quantity": "sample_count",
+   "lower": 4.0,
+   "upper": 256.0,
+   "unit": "1",
+   "basis": "cost",
+   "enforced": true
+  },
+  {
+   "quantity": "polytropic_exponent",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3"
+ },
+ "inputs": [
+  {
+   "name": "cant_efficiency",
+   "unit": "1",
+   "meaning": "Axial fraction of delivered thrust, in (0, 1]"
+  },
+  {
+   "name": "chamber_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative chamber-pressure exponent c"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "convergence_tolerance",
+   "unit": "1",
+   "meaning": "Positive tolerance of the half/full stability diagnostic"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "histogram_bins",
+   "unit": "1",
+   "meaning": "histogram bins"
+  },
+  {
+   "name": "initial_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Initial ullage pressure p0, Pa"
+  },
+  {
+   "name": "initial_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Initial liquid propellant mass, kg"
+  },
+  {
+   "name": "initial_ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Initial ullage volume V0, m^3"
+  },
+  {
+   "name": "integration_relative_tolerance",
+   "unit": "1",
+   "meaning": "Positive relative tolerance of the blowdown integration"
+  },
+  {
+   "name": "maximum_mass_step_kg",
+   "unit": "kg",
+   "meaning": "Initial upper bound on the expelled-mass step, kg"
+  },
+  {
+   "name": "maximum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper end of the range of the pressure law; empty: the reference pressure"
+  },
+  {
+   "name": "method",
+   "unit": "1",
+   "meaning": "Method"
+  },
+  {
+   "name": "minimum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inclusive lower validity limit of the model, Pa"
+  },
+  {
+   "name": "polytropic_exponent",
+   "unit": "1",
+   "meaning": "Declared ullage polytropic exponent n"
+  },
+  {
+   "name": "propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "reference_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply pressure p_ref of the rated operating point, Pa"
+  },
+  {
+   "name": "reserve_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant mass left unburned, kg"
+  },
+  {
+   "name": "sample_count",
+   "unit": "1",
+   "meaning": "Sample count"
+  },
+  {
+   "name": "seed",
+   "unit": "1",
+   "meaning": "Seed"
+  },
+  {
+   "name": "specific_impulse_pressure_exponent",
+   "unit": "1",
+   "meaning": "Finite specific-impulse exponent b"
+  },
+  {
+   "name": "system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "thrust_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative thrust exponent a"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "inputs/system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "inputs/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "inputs/initial_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Initial ullage pressure p0, Pa"
+  },
+  {
+   "name": "inputs/initial_ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Initial ullage volume V0, m^3"
+  },
+  {
+   "name": "inputs/initial_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Initial liquid propellant mass, kg"
+  },
+  {
+   "name": "inputs/propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "inputs/polytropic_exponent",
+   "unit": "1",
+   "meaning": "Declared ullage polytropic exponent n"
+  },
+  {
+   "name": "inputs/reference_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply pressure p_ref of the rated operating point, Pa"
+  },
+  {
+   "name": "inputs/minimum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inclusive lower validity limit of the model, Pa"
+  },
+  {
+   "name": "inputs/maximum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inclusive upper validity limit, Pa"
+  },
+  {
+   "name": "inputs/thrust_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative thrust exponent a"
+  },
+  {
+   "name": "inputs/specific_impulse_pressure_exponent",
+   "unit": "1",
+   "meaning": "Finite specific-impulse exponent b"
+  },
+  {
+   "name": "inputs/chamber_pressure_exponent",
+   "unit": "1",
+   "meaning": "Non-negative chamber-pressure exponent c"
+  },
+  {
+   "name": "inputs/reserve_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant mass left unburned, kg"
+  },
+  {
+   "name": "inputs/cant_efficiency",
+   "unit": "1",
+   "meaning": "Axial fraction of delivered thrust, in (0, 1]"
+  },
+  {
+   "name": "inputs/sample_count",
+   "unit": "1",
+   "meaning": "Number of samples, in [2, 100000]"
+  },
+  {
+   "name": "inputs/seed",
+   "unit": "1",
+   "meaning": "Seed of the pseudo-random generator"
+  },
+  {
+   "name": "inputs/convergence_tolerance",
+   "unit": "1",
+   "meaning": "Positive tolerance of the half/full stability diagnostic"
+  },
+  {
+   "name": "inputs/maximum_mass_step_kg",
+   "unit": "kg",
+   "meaning": "Initial upper bound on the expelled-mass step, kg"
+  },
+  {
+   "name": "inputs/integration_relative_tolerance",
+   "unit": "1",
+   "meaning": "Positive relative tolerance of the blowdown integration"
+  },
+  {
+   "name": "inputs/histogram_bins",
+   "unit": "1",
+   "meaning": "histogram bins"
+  },
+  {
+   "name": "summary/aleatory_parameter_count",
+   "unit": "1",
+   "meaning": "Counts by uncertainty class"
+  },
+  {
+   "name": "summary/epistemic_parameter_count",
+   "unit": "1",
+   "meaning": "Counts by uncertainty class"
+  },
+  {
+   "name": "convergence/half_sample_count",
+   "unit": "1",
+   "meaning": "full_sample_count >= 4 and half_sample_count equal to its floor half"
+  },
+  {
+   "name": "convergence/full_sample_count",
+   "unit": "1",
+   "meaning": "full_sample_count >= 4 and half_sample_count equal to its floor half"
+  },
+  {
+   "name": "convergence/mean_relative_change",
+   "unit": "1",
+   "meaning": "|m_half - m_full| / max(|m_half|, |m_full|)"
+  },
+  {
+   "name": "convergence/standard_deviation_relative_change",
+   "unit": "1",
+   "meaning": "|s_half - s_full| / max(s_half, s_full)"
+  },
+  {
+   "name": "convergence/requested_tolerance",
+   "unit": "1",
+   "meaning": "Acceptance tolerance"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "percentiles",
+   "kind": "exact_solution",
+   "statement": "seeded repeatability and closed-form marginals",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_uncertainty.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-STD-7009B",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-SP-2011-3421",
+   "role": "source of the method"
+  },
+  {
+   "key": "MCKAY-1979",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "sampling error; the answer names the sample size and holds no interval for the percentiles"
+   },
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread that follows from the stated marginals",
+    "form": "standard_uncertainty",
+    "see": "statistics"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "transient-blowdown"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

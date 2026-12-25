@@ -1,0 +1,243 @@
+{
+ "id": "polytropic",
+ "revision": 1,
+ "title": "closed-system polytropic process",
+ "level": "lumped",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/polytropic"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.polytropic.calculate_polytropic_process",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "p v^n = constant, T2 = T1 (p2/p1)^((n-1)/n)",
+   "source": "NASA-GAS",
+   "locator": null
+  },
+  {
+   "statement": "W = (p2 v2 - p1 v1)/(1 - n), Q - W = delta U",
+   "source": "NASA-GAS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed system between two pressures"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p v = R T with constant gamma, or cp(T) of a frozen mixture"
+ ],
+ "numerical_limits": [
+  "the isothermal limit replaces the formula for |n - 1| below 1e-10"
+ ],
+ "assumptions": {
+  "ideal-gas": "ideal gas",
+  "quasistatic-path": "quasistatic path",
+  "constant-exponent": "constant exponent",
+  "nasa9-variable-cp-when-mixture-composition": "NASA9 variable cp when a mixture composition is supplied"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "outlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "point_count",
+   "lower": 21.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_pa": "Pa",
+  "*_k": "K",
+  "*_j_kg": "J/kg",
+  "*_m3_kg": "m3/kg"
+ },
+ "inputs": [
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "R"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of evenly spaced O/F points, between 3 and 41"
+  },
+  {
+   "name": "exponent",
+   "unit": "1",
+   "meaning": "Polytropic exponent, n"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet pressure, p₁"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, T₁"
+  },
+  {
+   "name": "outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit pressure, p₂"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "exponent",
+   "unit": "1",
+   "meaning": "Polytropic exponent n"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  },
+  {
+   "name": "outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, K"
+  },
+  {
+   "name": "outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk temperatures of the balance, K, used for the warnings"
+  },
+  {
+   "name": "inlet_specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "End specific volumes, m^3/kg"
+  },
+  {
+   "name": "outlet_specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "End specific volumes, m^3/kg"
+  },
+  {
+   "name": "boundary_work_by_gas_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific boundary work done by the gas, J/kg"
+  },
+  {
+   "name": "internal_energy_change_j_kg",
+   "unit": "J/kg",
+   "meaning": "cv (T2 - T1) and cp (T2 - T1), J/kg"
+  },
+  {
+   "name": "enthalpy_change_j_kg",
+   "unit": "J/kg",
+   "meaning": "cv (T2 - T1) and cp (T2 - T1), J/kg"
+  },
+  {
+   "name": "heat_into_gas_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific heat added to the gas from the first law, J/kg"
+  },
+  {
+   "name": "entropy_change_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific entropy change between inlet and actual outlet, J/(kg K)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "first law and limits of the isothermal and adiabatic path",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_polytropic.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-GAS",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GRC-SPECIFIC-HEATS",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

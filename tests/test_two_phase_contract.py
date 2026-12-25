@@ -289,7 +289,7 @@ class TwoPhaseApiAttacks(unittest.TestCase):
         result = dispatch_calculation('/api/v1/two-phase-band', x)
         self.assertEqual(result['thrust_range_n'], (975., 975.))
         self.assertEqual(result.get('coupling_definition'), ENERGY)
-        self.assertEqual(calculation_metadata('/api/v1/two-phase-band')['version'], '2.0')
+        self.assertEqual(calculation_metadata('/api/v1/two-phase-band')['version'], '2')
         json.dumps(result, allow_nan=False)
 
     def test_dispatch_does_not_stringify_invalid_definition(self):

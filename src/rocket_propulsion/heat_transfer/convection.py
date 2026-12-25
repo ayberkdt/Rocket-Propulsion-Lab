@@ -1305,7 +1305,8 @@ def property_ratio_nusselt_factor(fluid: Literal["liquid", "gas"], ratio: float,
                    f"{_LIENHARD}, {eq}", warnings)
 
 
-_LIQUID_FRICTION_RATIO_BOUNDS = (0.5, 3.0)
+#: Range of ``mu_b / mu_w`` that Eq. (7.46) states for liquids.
+LIQUID_FRICTION_RATIO_BOUNDS = (0.5, 3.0)
 
 
 def property_ratio_friction_factor(fluid: Literal["liquid", "gas"], ratio: float, *,
@@ -1343,7 +1344,7 @@ def property_ratio_friction_factor(fluid: Literal["liquid", "gas"], ratio: float
     value = _positive(ratio, "ratio")
     warnings: list[WarningMessage] = []
     if fluid == "liquid":
-        _check_range(value, *_LIQUID_FRICTION_RATIO_BOUNDS, "ratio", "liquid friction correction", extrapolate,
+        _check_range(value, *LIQUID_FRICTION_RATIO_BOUNDS, "ratio", "liquid friction correction", extrapolate,
                      warnings)
         factor = (7.0 - value) / 6.0 if heating else value ** -0.24
         eq = "Eq. (7.46)"
@@ -1934,10 +1935,7 @@ def pseudocritical_temperature(fluid: str, pressure_pa: float) -> float:
     grid = [lo + (hi - lo) * i / count for i in range(count + 1)]
     values = [cp(t) for t in grid]
     k = max(range(len(values)), key=values.__getitem__)
-    if k in (0, count):
-        raise DomainError("No interior c_p maximum between T_c and 3 T_c.",
-                          code="non_convergence", field="pressure_pa")
-    a, b = grid[k - 1], grid[k + 1]
+    a, b = grid[max(k - 1, 0)], grid[min(k + 1, count)]
     ratio = (sqrt(5.0) - 1.0) / 2.0
     c, d = b - ratio * (b - a), a + ratio * (b - a)
     fc, fd = cp(c), cp(d)
@@ -1950,6 +1948,9 @@ def pseudocritical_temperature(fluid: str, pressure_pa: float) -> float:
             a, c, fc = c, d, fd
             d = a + ratio * (b - a)
             fd = cp(d)
+    if a == lo or b == hi:  # the interval shrank toward an end
+        raise DomainError("No interior c_p maximum between T_c and 3 T_c.",
+                          code="non_convergence", field="pressure_pa")
     return 0.5 * (a + b)
 
 

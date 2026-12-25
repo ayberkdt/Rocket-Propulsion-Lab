@@ -1,0 +1,370 @@
+{
+ "id": "nozzle-off-design",
+ "revision": 1,
+ "title": "perfect-gas back-pressure-driven C-D nozzle",
+ "level": "quasi_1d",
+ "capability": "C-04",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/nozzle-off-design"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.off_design_nozzle.calculate_off_design_nozzle",
+  "rocket_propulsion.compressible.off_design_nozzle.generate_nozzle_altitude_sweep"
+ ],
+ "equations": [
+  {
+   "statement": "regime from the back pressure: unchoked, just choked, internal normal shock, shock at the exit, overexpanded, design, underexpanded",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  },
+  {
+   "statement": "internal shock where the subsonic exit pressure equals the back pressure",
+   "source": "NACA-TR-1135",
+   "locator": null
+  },
+  {
+   "statement": "separation screened by p_e < 0.4 p_a, and by the correlation of Schmucker on the wall pressure",
+   "source": "NASA-SP8120-SEPARATION",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stagnation state in the chamber; back pressure at the exit of a subsonic flow"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [
+  "regime limits have a tolerance of 1e-7 of the chamber pressure"
+ ],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "quasi-one-dimensional-steady-flow": "quasi-one-dimensional steady flow",
+  "normal-shock-internal-compression": "normal shock for internal compression",
+  "inviscid-core-flow": "inviscid core flow",
+  "empirical-separation-screening-only": "empirical separation screening only"
+ },
+ "range": [
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "ambient_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "station_count",
+   "lower": 21.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_altitude_m",
+   "lower": 0.0,
+   "upper": 84852.0,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "USSA-1976",
+   "enforced": true
+  },
+  {
+   "quantity": "separation_mach",
+   "lower": 1.0,
+   "upper": 5.0,
+   "unit": "1",
+   "basis": "NASA-TM-77396-SCHMUCKER",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "flow that separates",
+   "behaviour": "reported as a warning; the thrust of the attached flow is returned"
+  }
+ ],
+ "units": {
+  "*_pressure_pa": "Pa",
+  "*_temperature_k": "K",
+  "*_area_m2": "m2",
+  "*_m_s": "m/s",
+  "*_kg_s": "kg/s",
+  "*_n": "N",
+  "specific_impulse_s": "s",
+  "altitude_m": "m"
+ },
+ "inputs": [
+  {
+   "name": "include_altitude_sweep",
+   "unit": "1",
+   "meaning": "Also return a standard-atmosphere sweep with the same gas"
+  },
+  {
+   "name": "maximum_altitude_m",
+   "unit": "m",
+   "meaning": "Maximum altitude"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Number of profile stations, between 21 and 401"
+  },
+  {
+   "name": "altitude_point_count",
+   "unit": "1",
+   "meaning": "altitude point count"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure, pb"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio, Aₑ/A*"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, p₀"
+  },
+  {
+   "name": "chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Chamber temperature, T₀"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "R"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area, A*"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber stagnation pressure p_c in Pa, finite and positive"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure p_a in Pa, finite and non-negative"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "A/A* (stream-tube area relative to the sonic section)"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "throat_mach",
+   "unit": "1",
+   "meaning": "Mach numbers at throat and exit"
+  },
+  {
+   "name": "exit_mach",
+   "unit": "1",
+   "meaning": "Mach numbers at throat and exit"
+  },
+  {
+   "name": "exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit-plane static pressure, Pa"
+  },
+  {
+   "name": "exit_temperature_k",
+   "unit": "K",
+   "meaning": "exit temperature"
+  },
+  {
+   "name": "exit_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "sqrt(2 (h_c - h_e))"
+  },
+  {
+   "name": "exit_total_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit stagnation pressure, reduced by any normal shock"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "exit_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow recomputed at the exit plane"
+  },
+  {
+   "name": "mass_flow_relative_residual",
+   "unit": "1",
+   "meaning": "ṁ residual"
+  },
+  {
+   "name": "momentum_thrust_n",
+   "unit": "N",
+   "meaning": "Coolant exit T (K)— Coolant Δp (Pa)— Energy difference of temperature representation (W)— Hot wall T at peak flux (K)— Material limit (K)— Correlation warnings are shown here. Coolant temperature limit and flow model information are shown here. Heat flux Adiabatic wall T Mission & system Tsiolkovsky & thrust Ideal Δv from mass ratio, or the final mass for a target Δv; thrust split into momentum and pressure terms. Initial mass, m₀ (kg) Final mass, mₓ (kg) Target Δv (m/s) — for inverse solution Isp (s) or vₑ,eff (m/s) Solve rocket equation Enter either final mass or target Δv. Δv—m/s Mass ratio—m₀ / mₓ Propellant mass—kg Propellant fraction—— Effective exhaust velocity—m/s Δv – mass ratio Mass flow rate, ṁ (kg/s) Exit velocity, Vₑ (m/s) Exit area, Aₑ (m²) Combustion time (s) Exit pressure, pₑ (Pa) Ambient pressure, pₐ (Pa) Calculate thrust Total thrust (N)— Momentum thrust"
+  },
+  {
+   "name": "pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Pressure thrust"
+  },
+  {
+   "name": "thrust_n",
+   "unit": "N",
+   "meaning": "Thrust"
+  },
+  {
+   "name": "specific_impulse_s",
+   "unit": "s",
+   "meaning": "F / (mdot g0) with g0 from STANDARD_GRAVITY_M_S2"
+  },
+  {
+   "name": "thresholds/just_choked_back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure at which the throat first chokes with a fully subsonic diverging section (subsonic isentropic branch at the exit)"
+  },
+  {
+   "name": "thresholds/shock_at_exit_back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure that places a normal shock exactly at the exit plane"
+  },
+  {
+   "name": "thresholds/design_exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit pressure on the supersonic isentropic branch (shock-free design condition)"
+  },
+  {
+   "name": "separation/exit_to_ambient_pressure_ratio",
+   "unit": "1",
+   "meaning": "p_exit/p_ambient; None for vacuum back pressure"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "regime",
+   "kind": "conservation",
+   "statement": "order of the regimes and mass flow through the internal shock to 1e-8",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_off_design_nozzle.py"
+  },
+  {
+   "output": "exit_mach",
+   "kind": "exact_solution",
+   "statement": "internal shock, its strength and the exit state from closed-form relations that start at the exit, to 1e-8; unsteady Euler equations on 300 cells put the shock within one and a half cells",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_shock.py"
+  },
+  {
+   "output": "separation",
+   "kind": "independent_code",
+   "statement": "equation of Schmucker solved again with SciPy to 1e-10",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_separation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP8120-SEPARATION",
+   "role": "equations"
+  },
+  {
+   "key": "USSA-1976",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the regime limits and of the shock position",
+    "form": "difference",
+    "value": 1e-07,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "separation": {
+   "model": {
+    "status": "unknown",
+    "basis": "the criteria are screens; their scatter for this nozzle is not known"
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle",
+  "normal-shock"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

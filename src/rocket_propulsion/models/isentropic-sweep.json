@@ -1,0 +1,134 @@
+{
+ "id": "isentropic-sweep",
+ "revision": 1,
+ "title": "perfect-gas isentropic sweep",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "ISENTROPIC_FORWARD_RANGE_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/isentropic-sweep"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.sweeps.generate_isentropic_sweep"
+ ],
+ "equations": [
+  {
+   "statement": "ratios of the isentropic relations on a uniform Mach grid",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "constant-specific-heat-ratio": "constant specific-heat ratio",
+  "one-dimensional-steady-flow": "one-dimensional steady flow",
+  "adiabatic-reversible-flow": "adiabatic reversible flow"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "minimum_mach",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "point_count",
+   "lower": 21.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "mach": "1",
+  "*_ratio": "1",
+  "*_deg": "deg"
+ },
+ "inputs": [
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Ratio of specific heats"
+  },
+  {
+   "name": "maximum_mach",
+   "unit": "1",
+   "meaning": "Inclusive end points of the grid"
+  },
+  {
+   "name": "minimum_mach",
+   "unit": "1",
+   "meaning": "Inclusive end points of the grid"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of evenly spaced altitudes from sea level, between 2 and 201"
+  }
+ ],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "the relations reproduce NACA Report 1135 at the printed precision",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form; rounding",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "isentropic"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "id": "propellants",
+ "revision": 1,
+ "title": "preliminary propellant screening catalog",
+ "level": "service",
+ "capability": "C-53",
+ "guide": "USER_GUIDE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/propellants"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.propellants.list_propellants"
+ ],
+ "equations": [
+  {
+   "statement": "list of propellant systems with screening ranges",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "representative-performance-ranges": "representative performance ranges",
+  "not-equilibrium-calculation": "not an equilibrium calculation"
+ },
+ "range": [],
+ "failure_modes": [],
+ "units": {
+  "vacuum_isp_*_s": "s"
+ },
+ "inputs": [
+  {
+   "name": "category",
+   "unit": "1",
+   "meaning": "System type"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "count",
+   "unit": "1",
+   "meaning": "Number of points"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "ranges with source and page",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_propulsion.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "KSC-2010-233",
+   "role": "source of the method"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TX01",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route lists stored data"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "broad ranges for screening"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

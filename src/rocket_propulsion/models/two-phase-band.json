@@ -1,0 +1,173 @@
+{
+ "id": "two-phase-band",
+ "revision": 2,
+ "title": "conditional gas/particle exit-state scenarios with separated pressure thrust",
+ "level": "lumped",
+ "capability": "C-51",
+ "guide": "COMBUSTION_EFFICIENCY.md",
+ "reviews": [
+  "TWO_PHASE_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/two-phase-band"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.two_phase.calculate_two_phase_band"
+ ],
+ "equations": [
+  {
+   "statement": "F = (F_ref - F_p)(1 - chi + chi u_p/u_g) + F_p at fixed mass flow",
+   "source": "DREWNIAK-TWO-PHASE-2022",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated mass fraction and velocity ratio of the particles"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "fixed-total-mass-flow-prescribed-exit": "fixed total mass flow and prescribed exit gas state; gas response is not solved",
+  "particle-gas-exit-velocity-ratio-explicitly": "particle/gas exit velocity ratio, or explicitly selected per-unit-mass kinetic-energy ratio",
+  "reference-pressure-thrust-separate-default-zero": "reference pressure thrust is separate; default zero is an assumption",
+  "scenario-endpoints-not-validated-physical-bounds": "scenario endpoints are not validated physical bounds or statistical coverage",
+  "nonpositive-conditional-thrust-retained-actual-nozzle": "nonpositive conditional thrust is retained; actual nozzle compatibility is not solved"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "all exhaust condensed",
+   "behaviour": "a mathematical limit only"
+  }
+ ],
+ "units": {
+  "*_n": "N",
+  "*_s": "s",
+  "*_fraction": "1",
+  "*_efficiency*": "1",
+  "*_ratio*": "1"
+ },
+ "inputs": [
+  {
+   "name": "condensed_mass_fraction",
+   "unit": "1",
+   "meaning": "Condensed-phase mass fraction"
+  },
+  {
+   "name": "coupling_definition",
+   "unit": "1",
+   "meaning": "Definition of the particle/gas ratio"
+  },
+  {
+   "name": "ideal_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Reference Isp"
+  },
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Reference thrust"
+  },
+  {
+   "name": "maximum_particle_coupling_efficiency",
+   "unit": "1",
+   "meaning": "Particle/gas ratio upper"
+  },
+  {
+   "name": "minimum_particle_coupling_efficiency",
+   "unit": "1",
+   "meaning": "Particle/gas ratio lower"
+  },
+  {
+   "name": "reference_pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Reference pressure thrust"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "condensed_mass_fraction",
+   "unit": "1",
+   "meaning": "Condensed-phase fraction chi of the exhaust mass flow, in [0, 1]; not the initial propellant loading"
+  },
+  {
+   "name": "inputs/ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Reference total thrust for the prescribed gas exit state, N; positive"
+  },
+  {
+   "name": "inputs/ideal_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Reference specific impulse, s"
+  },
+  {
+   "name": "inputs/minimum_particle_coupling_efficiency",
+   "unit": "1",
+   "meaning": "Ordered particle/gas ratio endpoints in [0, 1], interpreted according to coupling_definition"
+  },
+  {
+   "name": "inputs/maximum_particle_coupling_efficiency",
+   "unit": "1",
+   "meaning": "Ordered particle/gas ratio endpoints in [0, 1], interpreted according to coupling_definition"
+  },
+  {
+   "name": "inputs/reference_pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Pressure-thrust part of the reference thrust, N. The momentum part ideal_thrust_n - reference_pressure_thrust_n must be positive"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "exact ledger and limits",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_two_phase_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "DREWNIAK-TWO-PHASE-2022",
+   "role": "equations"
+  },
+  {
+   "key": "KIBBEY-TWO-PHASE-2012",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "rounded once from exact arithmetic",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "a pair of scenarios of the user and no bound"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.0"
+  }
+ ]
+}

@@ -47,7 +47,7 @@ from math import atanh, pi
 
 from rocket_propulsion.acoustics.combustion_response import InjectionStream
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 
 from ._checks import at_most, counting, nonnegative, positive
@@ -63,16 +63,7 @@ __all__ = [
     "swirl_stream",
 ]
 
-ELEMENT_DYNAMICS_METADATA = ModelMetadata(
-    model="acoustics of injector passages", version="1.0",
-    assumptions=(
-        "Linear plane waves at low Mach number in a straight frictionless passage with rigid walls",
-        "Constant manifold pressure behind the metering orifice",
-        "Every element responds to the chamber pressure at its own exit",
-    ),
-    units={"length": "m", "area": "m^2", "pressure": "Pa", "frequency": "Hz", "admittance": "1"},
-    references=("NASA-SP-194-1972", "ARMBRUSTER-2021-BKD"),
-)
+ELEMENT_DYNAMICS_METADATA = model_metadata("injection-passage")
 
 
 @dataclass(frozen=True, slots=True)

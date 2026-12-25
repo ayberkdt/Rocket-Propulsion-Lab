@@ -21,9 +21,8 @@ from fractions import Fraction
 from math import hypot
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import vector3
-
-from .numeric_outputs import _finite_rational, _fraction
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,11 +62,11 @@ class _DirectionGeometry:
         .. [1] MIT-522-L5. MIT OCW, "16.522 Session 5: Review of Classical
                Astrodynamics", equation (19), thrust acceleration F/m.
         """
-        denominator = _fraction(divisor)
+        denominator = exact_fraction(divisor)
         if denominator <= 0:
             raise DomainError("Direction projection divisor must be positive.")
-        gain = _fraction(coefficient) / (denominator * self.norm_estimate)
-        return tuple(_finite_rational(gain * value, f"{label} ({index})")
+        gain = exact_fraction(coefficient) / (denominator * self.norm_estimate)
+        return tuple(finite_rational(gain * value, f"{label} ({index})")
                      for index, value in enumerate(self.coordinates))
 
     def jacobian(self, thrust, mass):
@@ -88,18 +87,18 @@ class _DirectionGeometry:
         .. [1] MIT-522-L5. MIT OCW, "16.522 Session 5: Review of Classical
                Astrodynamics", equation (19), thrust acceleration F/m.
         """
-        vehicle_mass = _fraction(mass)
+        vehicle_mass = exact_fraction(mass)
         if vehicle_mass <= 0:
             raise DomainError("Direction Jacobian mass must be positive.")
-        gain = _fraction(thrust) / (vehicle_mass * self.squared_norm * self.norm_estimate)
-        return tuple(tuple(_finite_rational(
+        gain = exact_fraction(thrust) / (vehicle_mass * self.squared_norm * self.norm_estimate)
+        return tuple(tuple(finite_rational(
             gain * ((self.squared_norm if row == column else 0)
                     - self.coordinates[row] * self.coordinates[column]),
             f"Direction Jacobian ({row}, {column})")
             for column in range(3)) for row in range(3))
 
 
-def _direction_geometry(direction):
+def direction_geometry(direction):
     """Validate a thrust direction and build its exact geometry.
 
     The original coordinates are retained even when a unit-vector component
@@ -116,6 +115,6 @@ def _direction_geometry(direction):
         raise DomainError("Thrust direction must be non-zero.")
     scaled_norm = hypot(*(value / scale for value in vector))
     x, y, z = vector
-    coordinates = (_fraction(x), _fraction(y), _fraction(z))
+    coordinates = (exact_fraction(x), exact_fraction(y), exact_fraction(z))
     return _DirectionGeometry(coordinates, sum((value * value for value in coordinates), Fraction(0)),
-                              _fraction(scale) * _fraction(scaled_norm))
+                              exact_fraction(scale) * exact_fraction(scaled_norm))

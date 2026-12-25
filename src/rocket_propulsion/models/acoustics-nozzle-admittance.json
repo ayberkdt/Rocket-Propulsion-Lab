@@ -1,0 +1,252 @@
+{
+ "id": "acoustics-nozzle-admittance",
+ "revision": 2,
+ "title": "irrotational admittance of a choked converging nozzle",
+ "level": "quasi_1d",
+ "capability": "C-39",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/acoustics/nozzle-admittance"
+ ],
+ "implementation": [
+  "rocket_propulsion.acoustics.nozzle_admittance.conical_convergent",
+  "rocket_propulsion.acoustics.nozzle_admittance.SupercriticalNozzle",
+  "rocket_propulsion.thermochemistry.combustion_instability.transverse_eigenvalue"
+ ],
+ "equations": [
+  {
+   "statement": "linear, homentropic and irrotational oscillation of the flow between nozzle entrance and throat",
+   "source": "CROCCO-SIRIGNANO-1967",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "finite solution at the sonic throat; stated transverse mode"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "perfect gas with constant gamma"
+ ],
+ "numerical_limits": [
+  "Gauss collocation of order six; the error comes from a second step size"
+ ],
+ "assumptions": {
+  "linear-homentropic-irrotational-perturbations-one-dimensional": "Linear homentropic irrotational perturbations of a one-dimensional steady perfect-gas flow",
+  "regular-solution-sonic-throat-nothing-travels": "Regular solution at the sonic throat; nothing travels upstream through it",
+  "transverse-mode-shape-carried-local-wall": "Transverse mode shape carried on the local wall radius",
+  "no-entropy-vorticity-waves-arrive-chamber": "No entropy or vorticity waves arrive from the chamber"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": 3.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition above 1; no gas exceeds 5/3",
+   "enforced": true
+  },
+  {
+   "quantity": "contraction_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "convergent_half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "tangential_order",
+   "lower": 0.0,
+   "upper": 6.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "radial_index",
+   "lower": 1.0,
+   "upper": 6.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "entrance_curvature_ratio",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "throat_curvature_ratio",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "specific_admittance": "1",
+  "frequency": "Hz",
+  "length": "m",
+  "growth_rate": "1/s"
+ },
+ "inputs": [
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio"
+  },
+  {
+   "name": "convergent_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Convergent half-angle"
+  },
+  {
+   "name": "entrance_curvature_ratio",
+   "unit": "1",
+   "meaning": "Entrance curvature / rt"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Isentropic exponent γ"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Highest frequency of the curve"
+  },
+  {
+   "name": "radial_index",
+   "unit": "1",
+   "meaning": "eta >= 1; for nu = 0 the root s = 0 counts as eta = 1 (Table 3.5.1 numbering), so the first radial mode is (0, 2)"
+  },
+  {
+   "name": "sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Chamber sound speed"
+  },
+  {
+   "name": "tangential_order",
+   "unit": "1",
+   "meaning": "Mode family"
+  },
+  {
+   "name": "throat_curvature_ratio",
+   "unit": "1",
+   "meaning": "Throat curvature / rt"
+  },
+  {
+   "name": "throat_radius_m",
+   "unit": "m",
+   "meaning": "Throat radius"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mach_number",
+   "unit": "1",
+   "meaning": "Mach number"
+  },
+  {
+   "name": "length_m",
+   "unit": "m",
+   "meaning": "Length"
+  },
+  {
+   "name": "cut_on_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Cut-on frequency"
+  },
+  {
+   "name": "compact_admittance",
+   "unit": "1",
+   "meaning": "Compact limit of y"
+  },
+  {
+   "name": "refinement_error",
+   "unit": "1",
+   "meaning": "Refinement error"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "admittance",
+   "kind": "exact_solution",
+   "statement": "hypergeometric solution of the nozzle with linear velocity to 1e-7 and compact limit to 1e-10",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_admittance.py"
+  },
+  {
+   "output": "admittance",
+   "kind": "independent_code",
+   "statement": "integration of the primitive variables to 1e-7",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_admittance.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-CR-121129-BELL-ZINN-1973",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-TECH-BRIEF-B73-10233",
+   "role": "source of the method"
+  },
+  {
+   "key": "CROCCO-SIRIGNANO-1967",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact solution of one nozzle",
+    "form": "difference",
+    "value": 1e-07,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "not compared with a measured admittance"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "For abs(s) L_nozzle/c above 10 the integration takes steps in proportion to the frequency. The error of the admittance had reached 0.1 % up to 30 and 7 % up to 100. Results below 10 are the same."
+  }
+ ]
+}

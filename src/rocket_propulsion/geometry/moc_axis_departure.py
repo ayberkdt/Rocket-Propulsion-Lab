@@ -27,8 +27,8 @@ from fractions import Fraction as F
 from functools import lru_cache
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import integer, real, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
 
 from .moc_boundary import MocBoundaryResult, _axis_derivative_terms, _axis_rows, _optional_source
 from .moc_unit_process import (
@@ -212,15 +212,15 @@ def _solve(inputs):
     a,b=inputs.axis_result.point,inputs.minus_parent;g=inputs.axis_result.inputs.gamma
     plus,minus=_parents(inputs);x,y=_intersection(a,b,plus[0],minus[0]);_private_topology(inputs,x,y)
     if a.mach==b.mach and b.flow_angle_deg==0 and all(p.mach==a.mach for p in inputs.axis_result.inputs.axis_history):
-        point=MocFlowPoint(_finite_rational(x,'Departure x'),_finite_rational(y,'Departure radius'),a.mach,0.)
+        point=MocFlowPoint(finite_rational(x,'Departure x'),finite_rational(y,'Departure radius'),a.mach,0.)
         _stored_topology(inputs,point);metrics=_metrics(inputs,point)
         if metrics[1]<=_TOLERANCE:return _pack(point,1,metrics,'constant_axis_departure',plus[3])
         raise ConvergenceError('Constant axis departure cannot be represented.',code='moc_departure_unresolved')
     if not inputs.axis_result.inputs.axisymmetric:
         result=solve_moc_interior_point(plus_parent=a,minus_parent=b,gamma=g,axisymmetric=False,max_iterations=inputs.max_iterations)
         return _pack(result.point,result.iterations,_metrics(inputs,result.point),'iterated_planar_axis_departure',plus[3])
-    point=MocFlowPoint(_finite_rational(x,'Departure x'),_finite_rational(y,'Departure radius'),
-        _finite_rational((F(a.mach)+F(b.mach))/2,'Mean Mach'),b.flow_angle_deg/2)
+    point=MocFlowPoint(finite_rational(x,'Departure x'),finite_rational(y,'Departure radius'),
+        finite_rational((F(a.mach)+F(b.mach))/2,'Mean Mach'),b.flow_angle_deg/2)
     _stored_topology(inputs,point)
     w,wx=_axis_expansion(inputs)
     for count in range(1,inputs.max_iterations+1):

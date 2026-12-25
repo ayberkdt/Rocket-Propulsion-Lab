@@ -47,7 +47,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import atan2, cos, degrees, hypot, isfinite, log, pi, sin
+from math import atan2, cos, degrees, fsum, hypot, isfinite, log, pi, sin
 
 from rocket_propulsion.core.errors import DomainError
 
@@ -313,12 +313,12 @@ def solve_source_panels(
     strengths = solve_dense(matrix, rhs)
     velocities = tuple(
         speed * sin(betas[i] - alpha)
-        + sum(strengths[j] * tangential[i][j] for j in range(count)) / (2.0 * pi)
+        + fsum(strengths[j] * tangential[i][j] for j in range(count)) / (2.0 * pi)
         for i in range(count)
     )
     weighted = [strength * length for strength, length in zip(strengths, geometry.lengths, strict=True)]
-    magnitude = sum(abs(value) for value in weighted)
-    closure = sum(weighted) / magnitude if magnitude > 0.0 else 0.0
+    magnitude = fsum(abs(value) for value in weighted)
+    closure = fsum(weighted) / magnitude if magnitude > 0.0 else 0.0
     return SourcePanelSolution(
         geometry=geometry,
         source_strengths=tuple(strengths),
@@ -478,8 +478,8 @@ def solve_lifting_panels(
     normal, tangential = influence_matrices(geometry)
     count = geometry.panel_count
     betas = geometry.normal_angles
-    vortex_normal = [sum(row) for row in tangential]
-    vortex_tangential = [pi + sum(row) for row in normal]
+    vortex_normal = [fsum(row) for row in tangential]
+    vortex_tangential = [pi + fsum(row) for row in normal]
     matrix = [
         [pi if i == j else normal[i][j] for j in range(count)] + [-vortex_normal[i]]
         for i in range(count)
@@ -495,7 +495,7 @@ def solve_lifting_panels(
     strengths, gamma = solution[:count], solution[count]
     velocities = tuple(
         speed * sin(betas[i] - alpha)
-        + (sum(strengths[j] * tangential[i][j] for j in range(count)) + gamma * vortex_tangential[i])
+        + (fsum(strengths[j] * tangential[i][j] for j in range(count)) + gamma * vortex_tangential[i])
         / (2.0 * pi)
         for i in range(count)
     )
@@ -519,7 +519,7 @@ def solve_lifting_panels(
         moment += cp * length * ((xc - reference[0]) * ny - (yc - reference[1]) * nx)
     force_x /= reference_chord
     force_y /= reference_chord
-    circulation = gamma * sum(geometry.lengths)
+    circulation = gamma * fsum(geometry.lengths)
     return LiftingPanelSolution(
         geometry=geometry,
         source_strengths=tuple(strengths),

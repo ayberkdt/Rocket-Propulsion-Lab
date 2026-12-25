@@ -1,0 +1,342 @@
+{
+ "id": "engine-cycle",
+ "revision": 2,
+ "title": "preliminary engine-cycle component energy balance",
+ "level": "lumped",
+ "capability": "C-51",
+ "guide": "CYCLE_COMPONENT_REVIEW.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/engine-cycle"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.cycles.calculate_engine_cycle"
+ ],
+ "equations": [
+  {
+   "statement": "pump power mdot dp/(rho eta); turbine power mdot cp eta T1 (1 - (p2/p1)^((gamma-1)/gamma))",
+   "source": "NASA-ENGINESIM-THEORY",
+   "locator": null
+  },
+  {
+   "statement": "balance of turbine and pump power for gas-generator and staged routing",
+   "source": "NASA-TMX64749-CYCLE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated pressures and efficiencies"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant turbine-gas properties; incompressible propellants"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "single-equivalent-propellant-density": "single equivalent propellant density",
+  "constant-component-efficiencies": "constant component efficiencies",
+  "no-turbomachinery-maps-cavitation-model": "no turbomachinery maps or cavitation model",
+  "shared-pump-gg-includes-generator-flow": "shared-pump GG includes generator flow; external GG feed is explicitly excluded",
+  "pressure-fed-requirements-sizing-hot-gas": "pressure-fed requirements sizing; hot-gas pressure and hardware feasibility not closed"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "injector_pressure_drop_fraction",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "pump_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "turbine_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "turbine_gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "turbine_pressure_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "pump maps, cavitation and hot-gas pressure compatibility",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "*_pa": "Pa",
+  "*_w": "W",
+  "*_kg_s": "kg/s",
+  "*_j_kg": "J/kg",
+  "*_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "pump_feed_policy",
+   "unit": "1",
+   "meaning": "GG propellant flow feed"
+  },
+  {
+   "name": "chamber_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Chamber mass flow rate"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "cycle",
+   "unit": "1",
+   "meaning": "Cycle"
+  },
+  {
+   "name": "injector_pressure_drop_fraction",
+   "unit": "1",
+   "meaning": "Injector Δp / Pc"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pump inlet pressure"
+  },
+  {
+   "name": "propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Equivalent density"
+  },
+  {
+   "name": "pump_efficiency",
+   "unit": "1",
+   "meaning": "Pump efficiency"
+  },
+  {
+   "name": "turbine_efficiency",
+   "unit": "1",
+   "meaning": "Turbine efficiency"
+  },
+  {
+   "name": "turbine_gamma",
+   "unit": "1",
+   "meaning": "Turbine γ"
+  },
+  {
+   "name": "turbine_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Turbine inlet total T0"
+  },
+  {
+   "name": "turbine_pressure_ratio",
+   "unit": "1",
+   "meaning": "Total pressure ratio Pt,inlet / Pt,exit"
+  },
+  {
+   "name": "turbine_specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Turbine cp"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "required_feed_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pc * (1 + injector_pressure_drop_fraction), Pa"
+  },
+  {
+   "name": "pump_pressure_rise_pa",
+   "unit": "Pa",
+   "meaning": "max(0, required feed pressure - inlet pressure), Pa"
+  },
+  {
+   "name": "pump_power_w",
+   "unit": "W",
+   "meaning": "Hydraulic pump shaft power, W"
+  },
+  {
+   "name": "turbine_specific_work_j_kg",
+   "unit": "J/kg",
+   "meaning": "Ideal turbine specific work with isentropic efficiency, J/kg"
+  },
+  {
+   "name": "turbine_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Turbine drive-gas mass flow, kg/s"
+  },
+  {
+   "name": "turbine_flow_fraction",
+   "unit": "1",
+   "meaning": "Turbine flow divided by total propellant flow"
+  },
+  {
+   "name": "turbine_power_w",
+   "unit": "W",
+   "meaning": "Turbine shaft power, W; equal to pump power by construction"
+  },
+  {
+   "name": "power_balance_residual_w",
+   "unit": "W",
+   "meaning": "Zero"
+  },
+  {
+   "name": "chamber_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant mass flow delivered to the main chamber, kg/s"
+  },
+  {
+   "name": "total_propellant_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Total propellant drawn from the tanks, kg/s"
+  },
+  {
+   "name": "delivered_mass_fraction",
+   "unit": "1",
+   "meaning": "Chamber flow divided by total flow"
+  },
+  {
+   "name": "inputs/inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply (tank or pump-inlet) pressure, Pa"
+  },
+  {
+   "name": "inputs/injector_pressure_drop_fraction",
+   "unit": "1",
+   "meaning": "Injector pressure drop as a fraction of Pc, in (0, 1]"
+  },
+  {
+   "name": "inputs/propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "inputs/pump_efficiency",
+   "unit": "1",
+   "meaning": "Pump efficiency, in (0, 1]"
+  },
+  {
+   "name": "inputs/turbine_efficiency",
+   "unit": "1",
+   "meaning": "Turbine isentropic efficiency, in (0, 1]"
+  },
+  {
+   "name": "inputs/turbine_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Turbine total inlet temperature, K"
+  },
+  {
+   "name": "inputs/turbine_specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Turbine-gas specific heat at constant pressure, J/(kg K)"
+  },
+  {
+   "name": "inputs/turbine_gamma",
+   "unit": "1",
+   "meaning": "Turbine-gas ratio of specific heats"
+  },
+  {
+   "name": "inputs/turbine_pressure_ratio",
+   "unit": "1",
+   "meaning": "Turbine total inlet/outlet pressure ratio"
+  },
+  {
+   "name": "pump_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow through the main pump, kg/s"
+  },
+  {
+   "name": "inlet_pressure_margin_pa",
+   "unit": "Pa",
+   "meaning": "Inlet pressure minus required feed pressure, Pa"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "power_balance",
+   "kind": "conservation",
+   "statement": "power, thrust and impulse residuals",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cycle_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TMX64749-CYCLE",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-ENGINESIM-THEORY",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form and one root",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "efficiencies are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 2,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2.0"
+  }
+ ]
+}

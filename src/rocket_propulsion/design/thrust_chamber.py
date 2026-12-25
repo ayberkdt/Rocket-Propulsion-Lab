@@ -31,7 +31,8 @@ from dataclasses import dataclass
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 
 from ._checks import positive
@@ -39,23 +40,7 @@ from .chamber_geometry import ChamberGeometry, size_cylindrical_conical_chamber
 
 __all__ = ["THRUST_CHAMBER_METADATA", "ThrustChamber", "size_thrust_chamber"]
 
-THRUST_CHAMBER_METADATA = ModelMetadata(
-    model="thrust chamber from thrust, mixture and ideal performance",
-    version="1.0",
-    assumptions=(
-        "Steady flow; all propellant enters the chamber and leaves through the throat",
-        "Combustion and nozzle efficiencies are stated and multiply the ideal values",
-        "Chamber pressure is the stagnation pressure at the nozzle entrance",
-        "L* fixes a volume only; combustion completeness and stability are not implied",
-    ),
-    units={"thrust": "N", "mass_flow": "kg/s", "pressure": "Pa", "velocity": "m/s", "length": "m", "area": "m^2"},
-    validity=(
-        ValidityRange("characteristic_velocity_efficiency", 0.0, 1.0, "1", inclusive_minimum=False),
-        ValidityRange("thrust_coefficient_efficiency", 0.0, 1.0, "1", inclusive_minimum=False),
-        ValidityRange("contraction_ratio", 1.0, None, "1", inclusive_minimum=False),
-    ),
-    references=("SUTTON-BIBLARZ-2017", "ROCKETFORGE-2026"),
-)
+THRUST_CHAMBER_METADATA = model_metadata("design-thrust-chamber")
 
 
 @dataclass(frozen=True, slots=True)

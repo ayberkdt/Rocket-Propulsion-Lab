@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
+import pytest
 from scipy.integrate import quad
 
 from rocket_propulsion.core.errors import RocketPropulsionError
@@ -16,6 +17,8 @@ CASE = {"jet_diameter_m": 0.6e-3, "jet_velocity_m_s": 18.0, "half_angle_deg": 30
 
 
 class Sheet(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.injection_impinging#sheet_balance",
+                           oracle={"kind": "hand_derivation", "revision": "integrals over the azimuth"})
     def test_mass_and_momentum_of_both_jets(self) -> None:
         """``int h r dphi = 2 (pi d^2/4)`` and its axial momentum is that of the jets."""
         for angle in (15.0, 30.0, 45.0, 90.0):

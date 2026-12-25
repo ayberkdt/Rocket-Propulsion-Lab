@@ -37,10 +37,10 @@ from __future__ import annotations
 import itertools
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from math import atan2, cos, degrees, exp, log, radians, sin, sqrt
+from math import atan2, cos, degrees, exp, fsum, log, radians, sin, sqrt
 
 from rocket_propulsion.compressible.off_design_nozzle import (
-    _ATMOSPHERE_LAYERS,
+    ATMOSPHERE_LAYERS,
     standard_atmosphere_pressure_pa,
 )
 from rocket_propulsion.core.constants import (
@@ -155,8 +155,8 @@ def ussa1976_density(geometric_altitude_m: float) -> float:
         raise DomainError("The 1976 standard atmosphere is implemented only up to 86 km geometric altitude.",
                           field="geometric_altitude_m")
     h = min(ussa1976_geopotential_altitude(z), _GEOPOTENTIAL_CEILING_M)
-    base = _ATMOSPHERE_LAYERS[0]
-    for layer in _ATMOSPHERE_LAYERS:
+    base = ATMOSPHERE_LAYERS[0]
+    for layer in ATMOSPHERE_LAYERS:
         if layer[0] <= h:
             base = layer
         else:
@@ -736,7 +736,7 @@ def integrate_planar_entry(
     if heating is not None:
         rates = [_stagnation_heating(item) for item in samples]
         peak_heat = samples[max(range(len(samples)), key=rates.__getitem__)]
-        load = sum(0.5 * (qa + qb) * (b.time_s - a.time_s)
+        load = fsum(0.5 * (qa + qb) * (b.time_s - a.time_s)
                    for (a, qa), (b, qb) in itertools.pairwise(zip(samples, rates, strict=True)))
     warnings = [WarningMessage(
         "point_mass_planar_model",

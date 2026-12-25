@@ -55,7 +55,8 @@ from dataclasses import dataclass
 from math import pi, radians, sqrt, tan
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 
 from ._checks import positive
 
@@ -63,25 +64,7 @@ CYLINDER_VOLUME_RELATIVE_TOLERANCE = 1.0e-12
 """A cylinder volume this fraction of ``Vc`` below zero is rounding at the
 exact boundary, reported as a zero-length cylinder with a note."""
 
-CHAMBER_GEOMETRY_METADATA = ModelMetadata(
-    model="cylindrical chamber with conical convergent from L*, contraction ratio and half-angle",
-    version="1.0",
-    assumptions=(
-        "Flat injector face, cylinder and straight conical frustum; corner radii neglected",
-        "Chamber volume from injector face to throat includes the convergent; L* = Vc / At",
-        "Frustum volume (L/3)(Ac + sqrt(Ac At) + At) from the integral of pi r(z)^2",
-        "L* fixes a volume only; combustion completeness and stability are not implied",
-    ),
-    units={"area": "m^2", "length": "m", "radius": "m", "volume": "m^3", "angle": "deg"},
-    validity=(
-        ValidityRange("throat_area_m2", 0.0, None, "m^2", inclusive_minimum=False),
-        ValidityRange("characteristic_length_m", 0.0, None, "m", inclusive_minimum=False),
-        ValidityRange("contraction_ratio", 1.0, None, "1", inclusive_minimum=False),
-        ValidityRange("convergent_half_angle_deg", 0.0, 90.0, "deg",
-                      inclusive_minimum=False, inclusive_maximum=False),
-    ),
-    references=("SUTTON-BIBLARZ-2017", "ROCKETFORGE-2026"),
-)
+CHAMBER_GEOMETRY_METADATA = model_metadata("design-chamber-geometry")
 
 
 @dataclass(frozen=True, slots=True)

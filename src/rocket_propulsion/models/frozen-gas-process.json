@@ -1,0 +1,300 @@
+{
+ "id": "frozen-gas-process",
+ "revision": 1,
+ "title": "variable-cp adiabatic frozen ideal-gas process",
+ "level": "lumped",
+ "capability": "C-11",
+ "guide": "NASA9_CATALOGUE_REVIEW.md",
+ "reviews": [
+  "MIXTURE_FORWARD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/frozen-gas-process"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.frozen_gas.calculate_frozen_gas_process",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "s(T2s, p2) = s(T1, p1); w = h2 - h1 with the efficiency applied to the enthalpy change",
+   "source": "NASA-TP-2002-211556",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "steady, adiabatic component between two pressures"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas with cp(T); composition frozen"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "fixed-composition": "fixed composition",
+  "steady-adiabatic-pressure-change": "steady adiabatic pressure change",
+  "isentropic-efficiency-based-enthalpy": "isentropic efficiency based on enthalpy"
+ },
+ "range": [
+  {
+   "quantity": "efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "outlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the outlet temperature leaves the range of the data",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_pressure_pa": "Pa",
+  "specific_work_input_j_kg": "J/kg",
+  "entropy_generation_j_kg_k": "J/(kg K)"
+ },
+ "inputs": [
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "efficiency",
+   "unit": "1",
+   "meaning": "Isentropic efficiency in (0, 1]"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, K"
+  },
+  {
+   "name": "outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "efficiency",
+   "unit": "1",
+   "meaning": "Isentropic efficiency in (0, 1]"
+  },
+  {
+   "name": "inlet/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "inlet/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "inlet/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "inlet/specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "R T / p, m^3/kg"
+  },
+  {
+   "name": "inlet/molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "inlet/gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "inlet/enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "inlet/internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Sensible internal energy cv T referenced to 0 K, J/kg"
+  },
+  {
+   "name": "inlet/entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Mass-specific entropy including mixing and pressure terms"
+  },
+  {
+   "name": "inlet/gibbs_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "gibbs energy"
+  },
+  {
+   "name": "inlet/helmholtz_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "helmholtz energy"
+  },
+  {
+   "name": "inlet/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "inlet/cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "inlet/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "inlet/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "inlet/dcp_dt_j_kg_k2",
+   "unit": "1",
+   "meaning": "dcp dt j kg k2"
+  },
+  {
+   "name": "inlet/dp_drho_at_t_pa_m3_kg",
+   "unit": "kg",
+   "meaning": "dp drho at t pa m3"
+  },
+  {
+   "name": "inlet/dp_dt_at_rho_pa_k",
+   "unit": "K",
+   "meaning": "dp dt at rho pa"
+  },
+  {
+   "name": "inlet/ds_dp_at_t_j_kg_k_pa",
+   "unit": "Pa",
+   "meaning": "ds dp at t j kg k"
+  },
+  {
+   "name": "inlet/ds_dt_at_rho_j_kg_k2",
+   "unit": "1",
+   "meaning": "ds dt at rho j kg k2"
+  },
+  {
+   "name": "inlet/isothermal_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isothermal compressibility 1"
+  },
+  {
+   "name": "inlet/isentropic_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isentropic compressibility 1"
+  },
+  {
+   "name": "inlet/thermal_expansion_1_k",
+   "unit": "K",
+   "meaning": "thermal expansion 1"
+  },
+  {
+   "name": "inlet/fundamental_derivative",
+   "unit": "1",
+   "meaning": "fundamental derivative"
+  },
+  {
+   "name": "specific_work_input_j_kg",
+   "unit": "J/kg",
+   "meaning": "specific work input"
+  },
+  {
+   "name": "entropy_generation_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "entropy generation"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "first and second law from the returned states",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_frozen_gas.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the temperature search",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients carry no uncertainty"
+   }
+  }
+ },
+ "depends_on": [
+  "frozen-gas-state"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

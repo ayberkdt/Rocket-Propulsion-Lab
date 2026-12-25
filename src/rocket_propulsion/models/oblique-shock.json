@@ -1,0 +1,207 @@
+{
+ "id": "oblique-shock",
+ "revision": 1,
+ "title": "theta-beta-M attached oblique shock",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/oblique-shock"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.oblique_shock.calculate_oblique_shock"
+ ],
+ "equations": [
+  {
+   "statement": "tan(theta) = 2 cot(beta) (M1^2 sin^2(beta) - 1) / (M1^2 (gamma + cos(2 beta)) + 2)",
+   "source": "NACA-TR-1135",
+   "locator": null
+  },
+  {
+   "statement": "the normal component of the flow obeys the normal-shock relations",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "the flow turns by the deflection angle; the tangential velocity is continuous"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "constant-specific-heat-ratio": "constant specific-heat ratio",
+  "one-dimensional-steady-flow": "one-dimensional steady flow",
+  "planar-attached-shock": "planar attached shock"
+ },
+ "range": [
+  {
+   "quantity": "upstream_mach",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "turning_angle_deg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "deg",
+   "basis": "definition; the largest attached turn follows from the Mach number",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "deflection beyond the largest turn of an attached shock",
+   "behaviour": "refused with the largest turn"
+  }
+ ],
+ "units": {
+  "mach": "1",
+  "*_ratio": "1",
+  "*_deg": "deg",
+  "stagnation_pressure_loss_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio, γ"
+  },
+  {
+   "name": "branch",
+   "unit": "1",
+   "meaning": "Branch"
+  },
+  {
+   "name": "turning_angle_deg",
+   "unit": "deg",
+   "meaning": "Flow deflection, θ"
+  },
+  {
+   "name": "upstream_mach",
+   "unit": "1",
+   "meaning": "Inlet Mach number, M₁"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "upstream_mach",
+   "unit": "1",
+   "meaning": "Mach numbers before and after the shock"
+  },
+  {
+   "name": "downstream_mach",
+   "unit": "1",
+   "meaning": "Mach numbers before and after the shock"
+  },
+  {
+   "name": "turning_angle_deg",
+   "unit": "deg",
+   "meaning": "Flow deflection and shock-wave angle, degrees"
+  },
+  {
+   "name": "wave_angle_deg",
+   "unit": "deg",
+   "meaning": "Shock angle, β"
+  },
+  {
+   "name": "maximum_turning_angle_deg",
+   "unit": "deg",
+   "meaning": "θ maximum"
+  },
+  {
+   "name": "upstream_normal_mach",
+   "unit": "1",
+   "meaning": "Mach-number components normal to the wave"
+  },
+  {
+   "name": "downstream_normal_mach",
+   "unit": "1",
+   "meaning": "Mach-number components normal to the wave"
+  },
+  {
+   "name": "pressure_ratio",
+   "unit": "1",
+   "meaning": "p₂ / p₁"
+  },
+  {
+   "name": "density_ratio",
+   "unit": "1",
+   "meaning": "Density"
+  },
+  {
+   "name": "temperature_ratio",
+   "unit": "1",
+   "meaning": "Temperature"
+  },
+  {
+   "name": "stagnation_pressure_ratio",
+   "unit": "1",
+   "meaning": "FAC p₀ ratio"
+  },
+  {
+   "name": "stagnation_pressure_loss_fraction",
+   "unit": "1",
+   "meaning": "stagnation pressure loss fraction"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "wave_angle_deg",
+   "kind": "independent_code",
+   "statement": "theta-beta-M relation solved again and jump residuals",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_compressible.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "safeguarded Newton iteration to the last digits",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "normal-shock"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

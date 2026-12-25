@@ -1,0 +1,180 @@
+{
+ "id": "heat-radiation",
+ "revision": 1,
+ "title": "gray diffuse enclosure and radiative equilibrium",
+ "level": "lumped",
+ "capability": "C-30",
+ "guide": "HEAT_RADIATION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/heat-radiation"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.radiation.frustum_enclosure_view_factors",
+  "rocket_propulsion.heat_transfer.radiation.frustum_interior_transfer_factors",
+  "rocket_propulsion.heat_transfer.radiation.RadiativeSink",
+  "rocket_propulsion.heat_transfer.radiation.radiative_equilibrium_wall_temperature"
+ ],
+ "equations": [
+  {
+   "statement": "q = sigma eps (T_w^4 - T_s^4) with transfer factors of the enclosure",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": null
+  },
+  {
+   "statement": "view factors of a frustum from coaxial discs",
+   "source": "HOWELL-CATALOG-C",
+   "locator": "C-41"
+  }
+ ],
+ "boundary_conditions": [
+  "grey, diffuse surfaces with uniform temperature on each ring"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant emissivity"
+ ],
+ "numerical_limits": [
+  "number of rings of the nozzle extension"
+ ],
+ "assumptions": {
+  "gray-diffuse-isothermal-wall": "Gray diffuse isothermal wall",
+  "openings-radiate-3-k-space": "Openings radiate to 3 K space"
+ },
+ "range": [
+  {
+   "quantity": "emissivity",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_radius_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "recovery_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "temperature": "K"
+ },
+ "inputs": [
+  {
+   "name": "emissivity",
+   "unit": "1",
+   "meaning": "Emissivity ε"
+  },
+  {
+   "name": "exit_radius_m",
+   "unit": "m",
+   "meaning": "Exit radius"
+  },
+  {
+   "name": "heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Gas h"
+  },
+  {
+   "name": "inlet_radius_m",
+   "unit": "m",
+   "meaning": "Inlet radius"
+  },
+  {
+   "name": "length_m",
+   "unit": "m",
+   "meaning": "Length"
+  },
+  {
+   "name": "recovery_temperature_k",
+   "unit": "K",
+   "meaning": "Gas recovery (adiabatic-wall) temperature"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "emissivity",
+   "unit": "1",
+   "meaning": "Electrical power (W)— Power transferred to nickel (W)— Inlet and outlet section electric power (W)— Power transferred to nickel from the inlet and exit sections (W)— Energy stored in aluminum (J)— Energy stored in PEEK (J)— Axial heat transfer, inlet → exit, sector 1–6 (W)— Model − measurement on selected channel— Planes exceeding the convection threshold— Water flow rate (kg/s)— Mass flow rate change rate (kg/s²)— Inertial pressure along nickel (Pa)— Inlet radius (m)Exit radius (m) Length (m)Emissivity ε Gas h (W/m²·K) Solve equilibrium temperature Extension inner surface radiates through the openings, outer surface to 3 K space; recovery 2000 K. View factors: Howell C-41. Wall temperature (K)— View factors ε"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "transfer_factors",
+   "kind": "conservation",
+   "statement": "summation and reciprocity to 1e-12",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_heat_radiation.py"
+  },
+  {
+   "output": "view_factors",
+   "kind": "independent_code",
+   "statement": "ray tracing within five standard errors",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_radiation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "AHTT-V6",
+   "role": "source of the method"
+  },
+  {
+   "key": "HOWELL-CATALOG-C",
+   "role": "equations"
+  },
+  {
+   "key": "LIENHARD-AHTT-6.00",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the number of rings is chosen by the user and no second grid is computed"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

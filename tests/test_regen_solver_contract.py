@@ -187,7 +187,7 @@ class RegenSolverContractTests(unittest.TestCase):
         from rocket_propulsion.api.routes import dispatch_calculation
         from tests.test_regen_channel_geometry import gas
 
-        with patch('rocket_propulsion.api.thermal_routes.hot_gas_from_propellant',
+        with patch('rocket_propulsion.api.thermal_routes._hot_gas',
                    return_value=gas()):
             response = dispatch_calculation('/api/v1/regen-chamber', {})
         self.assertEqual(response['wall_property_use']['limit_reference']['value'], 973.)

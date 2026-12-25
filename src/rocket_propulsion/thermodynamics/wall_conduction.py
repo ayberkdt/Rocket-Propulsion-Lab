@@ -35,9 +35,9 @@ from fractions import Fraction
 from typing import TypedDict
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import real, records, strings, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
 
 from .heat_transfer import _owned
 from .materials import get_wall_material
@@ -154,7 +154,7 @@ class WallConductionInputs:
 def _optional_float(value: Fraction, label: str) -> float | None:
     """Round an optional diagnostic; ``None`` when it is not representable."""
     try:
-        return _finite_rational(value, label)
+        return finite_rational(value, label)
     except DomainError:
         return None
 
@@ -201,8 +201,8 @@ def _wall_values(inputs: WallConductionInputs) -> _WallValues:
     limit, basis = record.temperature_limit()
     margin = Fraction(limit.value) - hot
     exported_margin = _optional_float(margin, "Wall limit margin")
-    hot_out = _finite_rational(hot, "Hot-wall temperature")
-    wall_out = _finite_rational(coolant_wall, "Coolant-side wall temperature")
+    hot_out = finite_rational(hot, "Hot-wall temperature")
+    wall_out = finite_rational(coolant_wall, "Coolant-side wall temperature")
     warnings = [WarningMessage(
         "wall_model_unqualified",
         "One-dimensional steady planar conduction with constant conductivity; curvature, "
@@ -240,7 +240,7 @@ def _wall_values(inputs: WallConductionInputs) -> _WallValues:
         "wall_thermal_conductivity_w_m_k": conductivity,
         "conductivity_source": "user" if user is not None else "catalog",
         "coolant_side_wall_temperature_k": wall_out,
-        "wall_temperature_drop_k": _finite_rational(drop, "Wall temperature drop"),
+        "wall_temperature_drop_k": finite_rational(drop, "Wall temperature drop"),
         "hot_wall_temperature_k": hot_out,
         "wall_limit_temperature_k": limit.value,
         "wall_limit_basis": basis,

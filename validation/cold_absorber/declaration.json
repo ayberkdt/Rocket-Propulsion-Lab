@@ -1,0 +1,82 @@
+{
+ "schema": 1,
+ "id": "cold_absorber",
+ "title": "Frequencies and decay rates of a cylinder of cold air with a ring of 42 quarter-wave tubes",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {"key": "OSCHWALD-MARPERT-2011", "locator": "pp. 341-349; Fig. 4, p. 344; Fig. 6, p. 345; Figs. 8 and 9, p. 347; Fig. 10, p. 348"}
+ ],
+ "data": ["data/measurements.json"],
+ "transcription": "The values come from the drawings of the paper by image analysis; the reading error stands in the data file. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {"id": "acoustics-chamber-modes", "role": "modes of a closed cylinder with a ring of absorbers: frequency and growth rate of the coupled modes"},
+  {"id": "wall-absorbers", "role": "impedance of a closed tube with viscous and thermal losses at its wall"}
+ ],
+ "inputs": {
+  "air": {"N2": 0.7905, "O2": 0.2095},
+  "pressure_pa": 101325,
+  "statement": "Chamber diameter, number and diameter of the tubes are printed (p. 341). The source names air at ambient temperature and gives neither temperature nor pressure; the pressure is set to the standard atmosphere and the temperature follows from the fitted sound speed. The loss at the mouth by a jet is zero, because no amplitude is given and the sound is weak.",
+  "end_correction": {
+   "nominal": "orifice_effective_length of the library for a tube as wide as its mouth: 0.255 of the diameter",
+   "range_over_diameter": [0.0, 0.4244],
+   "statement": "The model of the ring already contains the inertia of the flow into the annular slot, so nothing may be left to add; the other end is 8/(3 pi) of the radius, the largest value for a single opening in an infinite plate."
+  },
+  "highest_frequency_hz": 2300,
+  "spacing_range_m": [0.01, 0.4]
+ },
+ "quantities": [
+  {
+   "name": "frequency",
+   "unit": "Hz",
+   "points": "every read sign of 1T-, 2T- and 1R- up to a tube length of one radius, and the peaks of the two spectra (1T-, 1T+, 2T-, 2T+, 1R+, 3T+)",
+   "model": ["acoustics-chamber-modes"],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The source gives no error. Reading the drawing adds about 1.5 Hz, and 2.5 Hz for a peak of a spectrum.",
+    "locator": "pp. 341-345"
+   }
+  },
+  {
+   "name": "decay_rate",
+   "unit": "1/s",
+   "points": "every read sign of 1T-, 1T+, 2T- and 2T+ with a tube longer than zero; the series with thin end plates is a group of its own",
+   "model": ["acoustics-chamber-modes", "wall-absorbers"],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The source gives no error. It attributes the difference between thin and thick end plates to their bending and sealing, and further losses to the ports for loudspeaker and microphone.",
+    "locator": "pp. 347-349"
+   }
+  }
+ ],
+ "splits": [
+  {"name": "plates from 0.50", "fitted": "sound speed from 1T without tubes, distance of the end plates from 1T- at a tube length of 0.50 radii", "predicted": "everything else"},
+  {"name": "plates from 0.70", "fitted": "the same with 1T- at 0.70 radii", "predicted": "everything else"},
+  {"name": "plates from 0.90", "fitted": "the same with 1T- at 0.90 radii", "predicted": "everything else"}
+ ],
+ "splits_at_length": [0.5, 0.7, 0.9],
+ "shortest_length_for_a_fit": 0.4,
+ "unknown_inputs": [
+  {"name": "sound speed", "treatment": "fitted to the frequency of 1T without tubes"},
+  {"name": "distance between the face plate and the closure plate", "treatment": "fitted to one frequency of 1T-; the choice of that frequency is varied"},
+  {"name": "axial position of the ring", "treatment": "middle; the ring at the face plate is a variant of the band for the tangential modes"},
+  {"name": "end correction of the tubes", "treatment": "nominal value and range above; the distance of the plates is fitted again for each"},
+  {"name": "losses of the chamber without tubes", "treatment": "not in the model. The band of a decay rate reaches from the tubes alone to the tubes plus the measured decay without tubes, which is scaled with the root of the frequency"}
+ ],
+ "numerical_error": "None that counts: the modes are roots of the dispersion relation to nine digits. The three radial orders that are coupled exactly belong to the model.",
+ "judgement": "Outcome of each value by validation/protocol.py. The source states no error, so no value can show an error of the model; the relative differences and the distances from the band are reported.",
+ "report": {
+  "statement": "Decay that the tubes add to the decay without tubes, divided by the computed decay of the nominal variant, for every sign",
+  "identifiability": "distance of the plates from each single frequency of 1T- from 0.4 radii on, and how far the reading error moves it"
+ },
+ "data_checks": {
+  "statement": "The limits were set with the values in view; they judge the reading of the drawings.",
+  "cylinder": 0.01,
+  "temperature_k": [285, 303]
+ },
+ "known_before": [
+  "The authors compare their own model with these data. It has no free parameter for the tubes; they find the frequencies well predicted and the decay rates too small, by about a factor of five with thin end plates and of two with thick ones (pp. 344-349).",
+  "Before this declaration the code was tried with invented numbers: distances of the plates of 0.05 and 0.10 m, a sound speed of 343 m/s, an end correction of 1.9 mm and tube lengths of 0.3, 0.51, 0.7 and 0.85 radii. The measured values were known at that time. The frequencies for 0.05 m lie close to the measured ones of 1T- and 2T-, and the decay rates of 1T- and 2T- from the tubes alone are smaller than the measured ones. The comparison is therefore not blind.",
+  "No distance had been fitted to a measured frequency, and no value of the end correction had been tried except 1.9 mm."
+ ]
+}

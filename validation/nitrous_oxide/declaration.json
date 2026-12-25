@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "id": "nitrous_oxide",
+ "title": "Critical flow of saturated nitrous oxide through a hole of 1.5 mm",
+ "revision": 2,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "AEROSPACE-2021-N2O",
+   "locator": "single injectors, critical point of the flow curve"
+  },
+  {
+   "key": "DYER-2007",
+   "locator": "weighting of the two flow models"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/injector_chamber_acoustics.json"
+ ],
+ "transcription": "Values copied from the open copy on 2026-12-22. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {
+   "id": "injection-flashing",
+   "role": "flow of a flashing liquid: homogeneous equilibrium, and the weighted mean of Dyer with the flow of a liquid that does not boil"
+  }
+ ],
+ "inputs": {
+  "statement": "Saturated liquid at the printed 45 bar. The discharge coefficient of 0.9 is the authors' own, measured with water in the same hole."
+ },
+ "quantities": [
+  {
+   "name": "critical mass flow",
+   "unit": "kg/s",
+   "points": "one state",
+   "model": [
+    "injection-flashing"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "45.4 +/- 5.0 g/s.",
+    "locator": "AEROSPACE-2021-N2O"
+   }
+  },
+  {
+   "name": "critical pressure drop",
+   "unit": "Pa",
+   "points": "one state",
+   "model": [
+    "injection-flashing"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "17.0 +/- 0.9 bar.",
+    "locator": "AEROSPACE-2021-N2O"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "pressure of the supply",
+   "treatment": "printed as about 45 bar; band from 44 to 46 bar"
+  },
+  {
+   "name": "discharge coefficient of the flashing flow",
+   "treatment": "that of water, 0.9; band from 0.85 to 0.95"
+  }
+ ],
+ "numerical_error": "None carried: the critical point is found to 1e-9.",
+ "judgement": "Outcome of each value by validation/protocol.py.",
+ "known_before": [
+  "At 45 bar and 0.9 the critical flow was known to lie inside the stated error, the critical pressure drop at 0.72 of the measured one, and the weighted model at the measured drop at 1.40 times the measured flow (tests/test_flashing_injection.py). The two bands had not been calculated."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "Completes known_before with the weighted model. Nothing that enters the calculation changed."
+  }
+ ]
+}

@@ -33,9 +33,9 @@ from functools import lru_cache
 from math import ceil, cos, inf, log, nextafter, pi
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import coerce_fields, integer, real
 
-from .numeric_outputs import _finite_rational, _fraction
 from .tabulated import TabulatedBurnArtifact, _artifact_ledger, _segment_ledger
 
 
@@ -132,10 +132,10 @@ def _mass_intervals(artifact, initial, force_scale, flow_scale):
     mass_start = initial
     for segment in artifact.segments:
         duration = _segment_ledger(segment)[0]
-        f0 = _fraction(segment.start_axial_thrust_n) * force_scale
-        f1 = _fraction(segment.end_axial_thrust_n) * force_scale
-        q0 = _fraction(segment.start_total_mass_flow_kg_s) * flow_scale
-        q1 = _fraction(segment.end_total_mass_flow_kg_s) * flow_scale
+        f0 = exact_fraction(segment.start_axial_thrust_n) * force_scale
+        f1 = exact_fraction(segment.end_axial_thrust_n) * force_scale
+        q0 = exact_fraction(segment.start_total_mass_flow_kg_s) * flow_scale
+        q1 = exact_fraction(segment.end_total_mass_flow_kg_s) * flow_scale
 
         def mass_at(x, *, mass_start=mass_start, duration=duration, q0=q0, q1=q1):
             return mass_start - duration * (q0 * x + (q1 - q0) * x * x / 2)
@@ -151,7 +151,7 @@ def _mass_intervals(artifact, initial, force_scale, flow_scale):
                 pending.extend(((middle, b), (a, middle)))
                 continue
             yield (
-                _fraction(segment.start_time_s) + duration * a,
+                exact_fraction(segment.start_time_s) + duration * a,
                 duration * (b - a),
                 f0 + (f1 - f0) * a,
                 f0 + (f1 - f0) * b,
@@ -178,14 +178,14 @@ def _quadrature(interval, points):
     """
     start, h, f0, f1, q0, q1, mass = interval
     nodes, weights = gauss_legendre(points)
-    weight_sum = sum((_fraction(w) for w in weights), Fraction(0))
+    weight_sum = sum((exact_fraction(w) for w in weights), Fraction(0))
     with localcontext(Context(prec=96)):
         dv = moment = Decimal(0)
         for node, weight in zip(nodes, weights, strict=True):
-            x = (_fraction(node) + 1) / 2
+            x = (exact_fraction(node) + 1) / 2
             force = (1 - x) * f0 + x * f1
             remaining = mass - h * (q0 * x + (q1 - q0) * x * x / 2)
-            term = h * (_fraction(weight) / weight_sum) * force / remaining
+            term = h * (exact_fraction(weight) / weight_sum) * force / remaining
             dv += _decimal(term)
             moment += _decimal(term * (start + h * x))
         return Fraction(dv), Fraction(moment)
@@ -323,7 +323,7 @@ def _upper_output(value, label):
         result = float(value)
     except OverflowError as error:
         raise DomainError(f"{label} is outside the finite output range.", field=label) from error
-    if _fraction(result) < value:
+    if exact_fraction(result) < value:
         result = nextafter(result, inf)
     return real(result, label)
 
@@ -414,7 +414,7 @@ def _range_output(value, lower, upper, label):
     chosen = rounded(value)
     if chosen == 0.0 or chosen == inf:
         value = (lower + upper) / 2
-    return _finite_rational(value, label), value
+    return finite_rational(value, label), value
 
 
 @dataclass(frozen=True, slots=True)
@@ -564,9 +564,9 @@ def free_space_burn_metrics(
     """
     if not isinstance(artifact, TabulatedBurnArtifact):
         raise DomainError("Burn metrics require a TabulatedBurnArtifact.", field="artifact")
-    initial = _fraction(initial_mass_kg, "Initial mass")
-    force_scale = _fraction(thrust_scale, "Thrust scale")
-    flow_scale = _fraction(mass_flow_scale, "Mass-flow scale")
+    initial = exact_fraction(initial_mass_kg, "Initial mass")
+    force_scale = exact_fraction(thrust_scale, "Thrust scale")
+    flow_scale = exact_fraction(mass_flow_scale, "Mass-flow scale")
     if min(initial, force_scale, flow_scale) <= 0:
         raise DomainError("Initial mass and scales must be positive.", field="Mass and scales")
     points = integer(quadrature_points, "Quadrature points")
@@ -576,8 +576,8 @@ def free_space_burn_metrics(
     remaining = initial - consumed
     if remaining <= 0:
         raise DomainError("The burn consumes at least the whole initial mass.", field="Final mass")
-    final = _finite_rational(remaining, "Final mass")
-    exported_consumed = _finite_rational(consumed, "Consumed propellant")
+    final = finite_rational(remaining, "Final mass")
+    exported_consumed = finite_rational(consumed, "Consumed propellant")
     intervals = tuple(_mass_intervals(artifact, initial, force_scale, flow_scale))
     exact = _exact_integrals(intervals)
     if exact is not None:
@@ -628,8 +628,8 @@ def free_space_burn_metrics(
             effective = effective_result[0]
             effective_error = _upper_output(
                 max(
-                    abs(effective_lo - _fraction(effective)),
-                    abs(effective_hi - _fraction(effective)),
+                    abs(effective_lo - exact_fraction(effective)),
+                    abs(effective_hi - exact_fraction(effective)),
                 ),
                 "Exhaust velocity numerical bound",
             )
@@ -642,11 +642,11 @@ def free_space_burn_metrics(
             field="Numerical output range",
         )
     dv_error = _upper_output(
-        max(abs(lo - _fraction(exported_dv)), abs(hi - _fraction(exported_dv))),
+        max(abs(lo - exact_fraction(exported_dv)), abs(hi - exact_fraction(exported_dv))),
         "Delta-v numerical bound",
     )
     centroid_error = _upper_output(
-        max(abs(centroid_lo - _fraction(centroid)), abs(centroid_hi - _fraction(centroid))),
+        max(abs(centroid_lo - exact_fraction(centroid)), abs(centroid_hi - exact_fraction(centroid))),
         "Centroid numerical bound",
     )
     return FreeSpaceBurnMetrics(

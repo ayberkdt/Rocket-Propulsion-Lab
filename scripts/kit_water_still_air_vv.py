@@ -11,13 +11,13 @@ from rocket_propulsion.core.constants import (
     STEFAN_BOLTZMANN_W_M2_K4,
     USSA1976_SEA_LEVEL_PRESSURE_PA,
 )
-from rocket_propulsion.heat_transfer.kit_heater import (
+from rocket_propulsion.examples.kit_water.heater import (
     KITElectricalHeater,
     KITHeaterExterior,
     _StillAirCylinder,
 )
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_heater_fluxes
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.rig import kit_heater_fluxes
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     solve_kit_water_transient,
 )

@@ -62,7 +62,8 @@ from dataclasses import dataclass
 from math import asin, degrees, log1p, pi, radians, sin, sqrt
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.heat_transfer.convection import colebrook_friction_factor
 
@@ -80,18 +81,7 @@ __all__ = [
     "swirl_resonance_function",
 ]
 
-SWIRL_METADATA = ModelMetadata(
-    model="pressure-swirl injector: Abramovich flow and linear film dynamics", version="1.0",
-    assumptions=(
-        "Free vortex around a gas core at chamber pressure; uniform axial velocity in the film",
-        "The nozzle passes the largest flow possible (critical film)",
-        "Friction lowers the angular momentum through the smooth-pipe friction factor of the channels",
-        "Dynamics: small long waves on the film, quasi-steady critical nozzle entrance",
-    ),
-    units={"length": "m", "pressure": "Pa", "mass_flow": "kg/s", "angle": "deg", "frequency": "Hz"},
-    validity=(ValidityRange("inlet_reynolds_number", 4.0e3, 1.0e7, "1"),),
-    references=("SWIRL-THESIS-CORE-304993753", "BAZAROV-YANG-1998", "KOMAREK-POLIFKE-2010"),
-)
+SWIRL_METADATA = model_metadata("injection-swirl")
 
 
 @dataclass(frozen=True, slots=True)

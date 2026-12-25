@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import isclose
+from math import fsum, isclose
 
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.core.validation import (
@@ -39,7 +39,7 @@ from rocket_propulsion.propulsion.burns import (
     PropagatorPropulsionBridge,
     PropulsionDynamicsEvaluation,
 )
-from rocket_propulsion.propulsion.burns.exchange_documents import _read_document
+from rocket_propulsion.propulsion.burns.exchange_documents import read_document
 from rocket_propulsion.propulsion.burns.serialization import canonical_sha256
 
 from .contracts import SideraCapabilities
@@ -384,7 +384,7 @@ class SideraPropulsionProviderHandoff:
                https://docs.python.org/3.12/library/json.html
         """
 
-        return _read_document(document, "Sidera propulsion hand-off", cls.from_dict)
+        return read_document(document, "Sidera propulsion hand-off", cls.from_dict)
 
     def evaluate(
         self,
@@ -575,7 +575,7 @@ class SideraPropulsionProviderHandoff:
             apply_inventory_limits=apply_inventory_limits,
             boundary_tolerance_s=boundary_tolerance_s,
         )
-        commanded_scalar_thrust = sum(command.thrust_n for command in commands if command.enabled)
+        commanded_scalar_thrust = fsum(command.thrust_n for command in commands if command.enabled)
         residual = commanded_scalar_thrust - dynamics.axial_thrust_n
         if not isclose(
             commanded_scalar_thrust,

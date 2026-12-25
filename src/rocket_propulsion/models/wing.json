@@ -1,0 +1,172 @@
+{
+ "id": "wing",
+ "revision": 1,
+ "title": "Prandtl lifting line (Glauert series)",
+ "level": "reduced_order",
+ "capability": "C-61",
+ "guide": "AERODYNAMICS_SUBSONIC.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/wing"
+ ],
+ "implementation": [
+  "rocket_propulsion.aerodynamics.lifting_line.trapezoidal_wing",
+  "rocket_propulsion.aerodynamics.lifting_line.solve_lifting_line"
+ ],
+ "equations": [
+  {
+   "statement": "lifting-line equation solved with a Fourier series of the circulation",
+   "source": "NACA-TR-572",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "no lift at the tips; straight trailing vortices"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "inviscid, incompressible flow with a linear section lift"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "unswept-high-aspect-ratio-wing": "Unswept high-aspect-ratio wing",
+  "linear-section-lift": "Linear section lift"
+ },
+ "range": [
+  {
+   "quantity": "aspect_ratio",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "taper_ratio",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "low aspect ratio or sweep",
+   "behaviour": "outside the theory"
+  }
+ ],
+ "units": {
+  "angle": "deg",
+  "coefficients": "1"
+ },
+ "inputs": [
+  {
+   "name": "angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Root angle of attack α"
+  },
+  {
+   "name": "aspect_ratio",
+   "unit": "1",
+   "meaning": "Aspect ratio AR"
+  },
+  {
+   "name": "section_lift_slope_per_rad",
+   "unit": "rad",
+   "meaning": "a_0 used"
+  },
+  {
+   "name": "taper_ratio",
+   "unit": "1",
+   "meaning": "Taper λ"
+  },
+  {
+   "name": "tip_twist_deg",
+   "unit": "deg",
+   "meaning": "Tip twist"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "aspect_ratio",
+   "unit": "1",
+   "meaning": "b^2 / S"
+  },
+  {
+   "name": "lift_coefficient",
+   "unit": "1",
+   "meaning": "C_L = pi AR A_1 (5.53)"
+  },
+  {
+   "name": "induced_drag_coefficient",
+   "unit": "1",
+   "meaning": "C_D,i = pi AR sum n A_n^2 (5.60)"
+  },
+  {
+   "name": "induced_drag_factor",
+   "unit": "1",
+   "meaning": "delta = sum_{n>=2} n (A_n / A_1)^2 (5.61)"
+  },
+  {
+   "name": "span_efficiency",
+   "unit": "1",
+   "meaning": "Span efficiency e"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "induced_drag_coefficient",
+   "kind": "exact_solution",
+   "statement": "elliptic wing",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_aero_subsonic.py"
+  },
+  {
+   "output": "induced_drag_factor",
+   "kind": "published_table",
+   "statement": "70 to 80 % of the values read from Anderson Fig. 5.20; with a section slope of 5.0 per rad instead of 2 pi all of them within 0.004",
+   "outcome": "outside_declared_limit",
+   "artifact": "tests/test_aero_subsonic.py"
+  },
+  {
+   "output": "induced_drag_factor",
+   "kind": "independent_code",
+   "statement": "Prandtl's equation solved with horseshoe vortices, eight wings: within 0.0001",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_oracle_aerodynamics.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "ANDERSON-FOA-2017",
+   "role": "source of the method"
+  },
+  {
+   "key": "NACA-TR-572",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "one number of terms per answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

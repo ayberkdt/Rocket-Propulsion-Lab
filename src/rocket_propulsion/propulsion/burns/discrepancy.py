@@ -14,7 +14,7 @@ References
 ----------
 .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
        https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-.. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+.. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
        https://ntrs.nasa.gov/citations/20140002378
 .. [3] NASA, "Calibration of Predictor Models Using Multiple Validation
        Experiments". https://ntrs.nasa.gov/citations/20150006032
@@ -32,22 +32,28 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
 
-from .calibration import CalibrationScope, MandelPauleEvidence, _mandel_paule
+from .calibration import (
+    CalibrationScope,
+    MandelPauleEvidence,
+    _mandel_paule,
+    enough_groups,
+    predictive_factor,
+)
 from .ensemble import ScenarioConditionalUncertainty
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .multivariate_calibration import HotFireMultivariateCalibration
+from .prediction import as_student, further_group
 from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, scale_tabulated_artifact
 from .uncertainty import (
     CorrelationModel,
-    DistributionKind,
     UncertainParameter,
     UncertaintyClass,
 )
@@ -87,7 +93,7 @@ class DiscrepancyKind(str, Enum):
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     """
 
@@ -248,7 +254,7 @@ class ScaleDiscrepancyCalibration:
     ----------
     .. [1] NASA, "Calibration of Predictor Models Using Multiple Validation
            Experiments". https://ntrs.nasa.gov/citations/20150006032
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] PAULE-MANDEL-1982. R. C. Paule and J. Mandel, "Consensus Values and
            Weighting Factors", J. Res. Natl. Bur. Stand. 87(5), 377-385, 1982.
@@ -289,20 +295,21 @@ class ScaleDiscrepancyCalibration:
     def residual_uncertain_parameter(
         self,
         *,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> UncertainParameter:
         """Return the bounded epistemic residual factor after consensus correction.
 
         Apply ``consensus_scale`` to the deterministic artifact first. The
-        returned truncated-normal factor is centered at one with relative
-        standard deviation ``r = sqrt(predictive_epistemic_variance) / mu`` and
-        bounds ``[max(1e-12, 1 - k r), 1 + k r]`` for coverage factor ``k``
-        [1]_. It is classified as epistemic [2]_ [3]_.
+        returned factor is centered at one. Its Student's distribution has the 95 %
+        interval of a new case, averaged over all variances between cases that the data
+        allow (:func:`~rocket_propulsion.propulsion.burns.prediction.further_group`) [4]_. It is
+        classified as epistemic [2]_ [3]_.
 
         Parameters
         ----------
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            Half-width at which the distribution is cut, in units of ``r`` [1]_; by
+            default where 0.1 % of the probability lies beyond on each side.
 
         Returns
         -------
@@ -312,41 +319,42 @@ class ScaleDiscrepancyCalibration:
         Raises
         ------
         DomainError
-            If ``coverage_factor`` is invalid or the predictive variance is zero.
+            ``too_few_groups`` with two cases. Also if ``coverage_factor`` is
+            invalid or the predictive variance is zero.
 
         References
         ----------
         .. [1] NIST TN 1297, "Guidelines for Evaluating and Expressing the Uncertainty
                of NIST Measurement Results", 1994.
                https://www.nist.gov/pml/nist-technical-note-1297
-        .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+        .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
                https://ntrs.nasa.gov/citations/20140002378
         .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
                Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
+        .. [4] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+               https://doi.org/10.1177/0962280218773520
         """
 
-        if not isfinite(coverage_factor) or coverage_factor <= 0.0:
-            raise DomainError("Discrepancy coverage factor must be positive and finite.")
-        relative_sigma = sqrt(self.predictive_epistemic_variance) / self.consensus_scale
-        if relative_sigma <= 0.0:
+        if self.predictive_epistemic_variance <= 0.0:
             raise DomainError("Discrepancy predictive variance is zero.")
-        return UncertainParameter(
+        enough_groups(len(self.observations), "case")
+        cases = further_group(tuple(((item.ratio, item.standard_uncertainty**2),) for item in self.observations))
+        error, degrees = as_student(cases, self.consensus_scale, 0.95, least=2)
+        return predictive_factor(
             name=qualified_scale_component_name(
                 self.target_scale,
                 uncertainty_class=UncertaintyClass.EPISTEMIC,
                 component_id=f"{self.kind.value}:{self.component_id}",
             ),
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage_factor * relative_sigma),
-            upper=1.0 + coverage_factor * relative_sigma,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=error / self.consensus_scale,
+            degrees_of_freedom=degrees,
+            coverage_factor=coverage_factor,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; discrepancy sha256={self.calibration_hash}",
             rationale=(
                 f"Predictive {self.kind.value} residual for {self.applicability_id} after "
                 f"applying consensus correction {self.consensus_scale:.17g}; {self.rationale}"
             ),
-            standard_deviation=relative_sigma,
         )
 
     def to_dict(self, *, include_hash: bool = True) -> dict[str, Any]:
@@ -476,7 +484,7 @@ class ScaleDiscrepancyCalibration:
                duplicate-member and nonstandard numeric token behavior.
         """
 
-        return _read_document(text, "Discrepancy calibration", cls.from_dict)
+        return read_document(text, "Discrepancy calibration", cls.from_dict)
 
 
 def calibrate_scale_discrepancy(
@@ -549,7 +557,7 @@ def calibrate_scale_discrepancy(
            https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/consmean.htm
     .. [4] NIST-WEIGHTED-MEAN. NIST Dataplot, "Weighted Mean", equation 2-20,
            normalized weighted mean.
-    .. [5] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [5] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     """
 
@@ -586,7 +594,7 @@ def calibrate_scale_discrepancy(
     )
     effective_variances = tuple(max(value, evidence.variance_floor) for value in variances)
     weights = tuple(1.0 / (between_variance + value) for value in effective_variances)
-    consensus_standard_uncertainty = sqrt(1.0 / sum(weights))
+    consensus_standard_uncertainty = sqrt(1.0 / fsum(weights))
     predictive_variance = between_variance + consensus_standard_uncertainty**2
     warnings = [
         "Apply consensus_scale to the deterministic artifact before residual sampling.",
@@ -660,7 +668,7 @@ class LayeredCalibrationPlan:
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
            Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
@@ -742,17 +750,7 @@ class LayeredCalibrationPlan:
 
 def _renamed_parameter(parameter: UncertainParameter, name: str) -> UncertainParameter:
     """Return a copy of ``parameter`` with a new name and all other fields kept."""
-    return UncertainParameter(
-        name=name,
-        nominal=parameter.nominal,
-        lower=parameter.lower,
-        upper=parameter.upper,
-        distribution=parameter.distribution,
-        uncertainty_class=parameter.uncertainty_class,
-        source=parameter.source,
-        rationale=parameter.rationale,
-        standard_deviation=parameter.standard_deviation,
-    )
+    return replace(parameter, name=name)
 
 
 def build_layered_calibration_plan(
@@ -818,7 +816,7 @@ def build_layered_calibration_plan(
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
            Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159

@@ -43,7 +43,8 @@ from dataclasses import dataclass
 from math import atan2, cos, degrees, hypot, pi, radians, sin, sqrt
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard, real
 
 from ._checks import at_most, positive
@@ -58,19 +59,7 @@ __all__ = [
     "unlike_doublet",
 ]
 
-IMPINGING_METADATA = ModelMetadata(
-    model="impinging jets: inviscid sheet, linear breakup, momentum balance", version="1.0",
-    assumptions=(
-        "Laminar jets of uniform velocity meeting on one point",
-        "Inviscid sheet moving at the jet velocity; radial flow",
-        "Breakup after growth of the most amplified long wave by exp(12)",
-        "Aligned jets: no offset between their axes",
-    ),
-    units={"length": "m", "velocity": "m/s", "angle": "deg", "surface_tension": "N/m"},
-    validity=(ValidityRange("half_angle_deg", 0.0, 90.0, "deg", inclusive_minimum=False),
-              ValidityRange("weber_number", 350.0, 6600.0, "1")),
-    references=("HASSON-PECK-1964", "RYAN-1995", "RUPE-1953"),
-)
+IMPINGING_METADATA = model_metadata("injection-impinging")
 
 #: Logarithm of the wave growth at breakup used by the model of the source.
 _GROWTH = 12.0

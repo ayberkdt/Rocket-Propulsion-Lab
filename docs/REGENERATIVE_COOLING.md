@@ -9,7 +9,7 @@ coolant-side film coefficient are solved together for the hot-wall
 temperature. Each part reuses a module that is verified on its own.
 
 Tests: `tests/test_regen_chamber.py` (10 tests). HTTP route:
-`POST /api/v1/regen-chamber`; workbench view: **Nozzle → Rejeneratif soğutma**.
+`POST /api/v1/regen-chamber`; workbench view: **Nozzle → Regenerative cooling**.
 
 ## Public API
 
@@ -85,6 +85,13 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
   wall_temperature_k)` returns the gas-side coefficient and the recovery
   temperature at one station.
 
+- `cooling_sensitivity.cooling_derivatives(build, inputs)` returns the change of the peak wall temperature, the
+  heat load, the outlet temperature and the pressure drop per unit of each input. The balances of the wall and of the
+  coolant hold for every value of an input, so their partial derivatives at the solution are enough: the changes march once
+  along the channel, without an equation of state for each input. For twelve inputs and two coolants they agree with
+  differences of complete solutions within 1.5e-6. They exist for the fin model without axial conduction; the
+  route returns them with `derivatives=true`.
+
 ## Equations at a station
 
 1. **Gas side.** Bartz's correlation, SP-125 eqs. 4-13 and 4-14 [BARTZ], with
@@ -158,13 +165,21 @@ For the LOX/CH₄ reference design with 8.6 kg/s of methane the solver gives a
 7.37 MW heat load and a 912 K peak hot wall against the 973 K GRCop-84 limit,
 with an energy residual of 9.3e-10 W (README example, run on 2026-10-25).
 
+## Comparison with heated air: JPL TR 32-415
+
+The film coefficient was compared with 44 tests of a cooled nozzle with heated air, by rules that were committed before the
+calculation. Bartz's formula gives 1.19 to 1.75 times the measured heat load in the 27 turbulent tests, with a median of 1.36, and
+about twice the measurement where the boundary layer loses its turbulence. The excess is largest just behind the throat. It is stated in
+the record of every result and not corrected. [Report](../validation/jpl_nozzle/REPORT.md)
+
 ## Hot-fire comparison: NASA TN D-6396
 
 The gas side was compared with measured coefficients from a firing.
 Schacht and Quentmeyer (NASA TN D-6396, 1971, Table I) measured the hot-gas
 coefficient of NASA Lewis's 12.70 cm throat LOX/GH₂ chamber at about
 2.09 MPa, with six copper heat-sink plugs around the circumference in the
-cylinder (A/A* = 4.64) and at the throat. `tests/test_hotfire_validation.py`
+cylinder (A/A* = 4.64) and at the throat. The comparison is
+[declared](../validation/nasa_heat_sink/REPORT.md); it
 evaluates `bartz_coefficient` at each station, with the chamber state from
 `hot_gas_from_reactants` (GH₂ at 298.15 K, LOX) at the measured O/F and
 pressure and the measured mean wall temperature. Measured combustion
@@ -217,8 +232,9 @@ variable-width passages cannot be represented by `CoolingChannels`, so
 | 10 | 254 | 1.27 × | 0.93 × | 1.51 × |
 
 The wall temperature, given only as Fig. 15 curves (about 900-1600 K along
-the engine), decides the answer: the 1100-1500 K band brackets the measured
-load. This is a bracketing check, not an accuracy figure. The authors also
+the engine), decides the answer. Over this whole range the computed load is 1.56 to
+0.84 times the measured one ([report](../validation/nasa_dump_cooled/REPORT.md)). The
+range brackets the measurement and is too wide to test the model. The authors also
 measured a depressed heat flux over the first 3 in., where combustion is
 still developing, which Bartz does not model.
 
@@ -255,10 +271,11 @@ residual alone does not verify this boundary condition.
 - WSGG gas radiation is a 1 atm fit: it is applied at chamber pressure only
   with a `wsgg_pressure_extrapolated` warning, and stations above 2400 K get
   none (critical warning with the count).
+- Bartz's formula is too high by an amount that depends on place and Reynolds number; see the comparison with heated air above.
 - Two hot-fire comparisons (above): local gas-side coefficients (TN D-6396:
   Bartz 7-30 % high in the chamber, 13-61 % at the throat) and the total heat
-  load taken up by the coolant (TN D-3532: bracketed by Bartz for wall
-  temperatures of 1100-1500 K). The station-by-station coupled march, with
+  load taken up by the coolant (TN D-3532: 0.84 to 1.56 times the measured one
+  for wall temperatures of 1600 to 900 K). The station-by-station coupled march, with
   its coolant-side correlation and computed wall temperature, has not been
   compared with a firing: no NASA report found tabulates the measured
   coolant-side coefficient per station (TN D-7207 gives only ratios to
@@ -268,6 +285,7 @@ residual alone does not verify this boundary condition.
 
 - **NASA-TM-1998-206313-WADEL** [WADEL] — M. F. Wadel, NASA/TM-1998-206313, 1998. <https://ntrs.nasa.gov/citations/19980017619>
 - **NASA-SP125-BARTZ-PAGES** [BARTZ] — NASA SP-125, printed pp. 100–101, eqs. 4-10, 4-13, 4-14. <https://ntrs.nasa.gov/api/citations/19710019929/downloads/19710019929.pdf>
+- **BACK-MASSIER-GIER-1965** — L. H. Back, P. F. Massier and H. L. Gier, JPL Technical Report 32-415, Revision 1, 1965. <https://ntrs.nasa.gov/citations/19650010083>
 - **NASA-HOPPER-2012-THERMAL** [HOPPER] — Linne et al., AIAA 2012-0806, printed p. 8. <https://ntrs.nasa.gov/api/citations/20120004103/downloads/20120004103.pdf>
 - **NASA-TN-D-4332-TAYLOR-1968** [TAYLOR] — M. F. Taylor, NASA TN D-4332, 1968. <https://ntrs.nasa.gov/citations/19680004771>
 - **LIENHARD-AHTT-6.00** [LIENHARD] — J. H. Lienhard V and IV, *A Heat Transfer Textbook*, v6.00, 2024. <https://ahtt.mit.edu/>

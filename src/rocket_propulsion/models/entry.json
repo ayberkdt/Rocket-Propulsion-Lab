@@ -1,0 +1,222 @@
+{
+ "id": "entry",
+ "revision": 1,
+ "title": "planar point-mass entry with Tauber stagnation heating",
+ "level": "lumped",
+ "capability": "C-62",
+ "guide": "AEROTHERMODYNAMICS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/entry"
+ ],
+ "implementation": [
+  "rocket_propulsion.aerodynamics.entry.integrate_planar_entry"
+ ],
+ "equations": [
+  {
+   "statement": "dV/dt = -D/m + g sin(gamma), dgamma/dt from lift, gravity and path curvature",
+   "source": "ALLEN-EGGERS-NACA-R1381",
+   "locator": null
+  },
+  {
+   "statement": "stagnation-point heat flux C sqrt(rho/R) V^3",
+   "source": "TAUBER-1989-TP2914",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "planar motion over a sphere without rotation; standard atmosphere"
+ ],
+ "initial_conditions": [
+  "stated altitude, speed and flight-path angle"
+ ],
+ "constitutive_relations": [
+  "constant ballistic coefficient"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "non-rotating-spherical-earth-ussa-1976": "Non-rotating spherical Earth, USSA-1976 below 86 km",
+  "constant-cd-cold-wall-heating": "Constant CD, cold-wall heating"
+ },
+ "range": [
+  {
+   "quantity": "entry_altitude_m",
+   "lower": 0.0,
+   "upper": 86000.0,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "USSA-1976",
+   "enforced": true
+  },
+  {
+   "quantity": "entry_velocity_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "entry_flight_path_angle_deg",
+   "lower": -90.0,
+   "upper": 0.0,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "radiative heating and ablation",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "velocity": "m/s",
+  "heating": "W/m^2"
+ },
+ "inputs": [
+  {
+   "name": "drag_coefficient",
+   "unit": "1",
+   "meaning": "c_l and c_d per unit span, referred to q_inf c"
+  },
+  {
+   "name": "entry_altitude_m",
+   "unit": "m",
+   "meaning": "Initial altitude above planet_radius_m and speed"
+  },
+  {
+   "name": "entry_flight_path_angle_deg",
+   "unit": "deg",
+   "meaning": "Flight path angle"
+  },
+  {
+   "name": "entry_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Inlet velocity"
+  },
+  {
+   "name": "lift_to_drag",
+   "unit": "1",
+   "meaning": "L/D"
+  },
+  {
+   "name": "mass_kg",
+   "unit": "kg",
+   "meaning": "Mass"
+  },
+  {
+   "name": "nose_radius_m",
+   "unit": "m",
+   "meaning": "Nose radius"
+  },
+  {
+   "name": "reference_area_m2",
+   "unit": "m^2",
+   "meaning": "Reference quantities the coefficients are normalised with"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "peak_deceleration/time_s",
+   "unit": "s",
+   "meaning": "Time of the point, s"
+  },
+  {
+   "name": "peak_deceleration/altitude_m",
+   "unit": "m",
+   "meaning": "Altitude in m (negative values allowed for the analytic model)"
+  },
+  {
+   "name": "peak_deceleration/downrange_m",
+   "unit": "m",
+   "meaning": "downrange"
+  },
+  {
+   "name": "peak_deceleration/velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "peak_deceleration/flight_path_angle_deg",
+   "unit": "deg",
+   "meaning": "Elevation of that velocity above the local horizontal, degrees"
+  },
+  {
+   "name": "peak_deceleration/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "peak_deceleration/deceleration_g",
+   "unit": "1",
+   "meaning": "Aerodynamic specific force sqrt(D^2 + L^2)/(m g0)"
+  },
+  {
+   "name": "peak_deceleration/stagnation_heating_w_m2",
+   "unit": "W/m^2",
+   "meaning": "C sqrt(rho/r_n) V^3 if a heating constant was supplied"
+  },
+  {
+   "name": "integrated_heat_load_j_m2",
+   "unit": "m^2",
+   "meaning": "Heat load"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "peak_deceleration",
+   "kind": "exact_solution",
+   "statement": "closed forms of Allen and Eggers",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_aero_viscous_aerothermal.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "CHAPMAN-1958-TN4276",
+   "role": "source of the method"
+  },
+  {
+   "key": "TAUBER-1989-TP2914",
+   "role": "equations"
+  },
+  {
+   "key": "ALLEN-EGGERS-NACA-R1381",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the integrator",
+    "form": "difference",
+    "value": 1e-06,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "stagnation_heat_flux": {
+   "model": {
+    "status": "unknown",
+    "basis": "scatter of the correlation not carried into the answer"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

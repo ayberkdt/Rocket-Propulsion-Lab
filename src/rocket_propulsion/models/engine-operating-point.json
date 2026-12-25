@@ -1,0 +1,283 @@
+{
+ "id": "engine-operating-point",
+ "revision": 1,
+ "title": "constant propulsion operating-point provider",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/engine-operating-point"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.operating_point.ConstantPerformanceProvider"
+ ],
+ "equations": [
+  {
+   "statement": "mdot = F/(g0 Isp)",
+   "source": "NASA-GRC-SPECIFIC-IMPULSE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "constant operating point"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "constant-delivered-thrust-system-specific-impulse": "constant delivered thrust and system specific impulse",
+  "constant-total-oxidizer-fuel-ratio-bipropellant": "constant total oxidizer/fuel ratio for bipropellant mode"
+ },
+ "range": [
+  {
+   "quantity": "delivered_thrust_n",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "N",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "system_specific_impulse_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "commanded_throttle",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "realized_throttle",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_n": "N",
+  "*_s": "s",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa"
+ },
+ "inputs": [
+  {
+   "name": "active_engine_count",
+   "unit": "1",
+   "meaning": "Number of firing engines, at least one"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Specific impulse of the chamber alone, to compare"
+  },
+  {
+   "name": "commanded_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Delivered thrust"
+  },
+  {
+   "name": "dump_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow that leaves the engine without passing the chamber"
+  },
+  {
+   "name": "family",
+   "unit": "1",
+   "meaning": "Series"
+  },
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Ideal thrust"
+  },
+  {
+   "name": "name",
+   "unit": "1",
+   "meaning": "Display name"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F of a bipropellant"
+  },
+  {
+   "name": "propellant_key",
+   "unit": "1",
+   "meaning": "Non-empty propellant identifier"
+  },
+  {
+   "name": "realized_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "source",
+   "unit": "1",
+   "meaning": "Validated inputs"
+  },
+  {
+   "name": "system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System Isp"
+  },
+  {
+   "name": "tank_id",
+   "unit": "1",
+   "meaning": "Source tank"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "commanded_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "realized_throttle",
+   "unit": "1",
+   "meaning": "Throttle fractions in (0, 1]"
+  },
+  {
+   "name": "active_engine_count",
+   "unit": "1",
+   "meaning": "Number of firing engines, at least one"
+  },
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Reference total thrust for the prescribed gas exit state, N; positive"
+  },
+  {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Reference and factored thrust, N"
+  },
+  {
+   "name": "chamber_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Positive chamber and system specific impulse, in s"
+  },
+  {
+   "name": "system_specific_impulse_s",
+   "unit": "s",
+   "meaning": "System specific impulse at that pressure, s"
+  },
+  {
+   "name": "chamber_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant mass flow delivered to the main chamber, kg/s"
+  },
+  {
+   "name": "total_tank_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive flow into the chamber and total tank-depleting flow, in kg/s"
+  },
+  {
+   "name": "oxidizer_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Non-negative tank-depleting oxidizer and fuel flows, in kg/s"
+  },
+  {
+   "name": "fuel_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Non-negative tank-depleting oxidizer and fuel flows, in kg/s"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure Pc, Pa"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "flow, thrust and impulse close",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burns.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-ISP",
+   "role": "source of the method"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-GRC-SPECIFIC-IMPULSE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "a definition"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

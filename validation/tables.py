@@ -1,0 +1,390 @@
+"""Tables of the reports, written from the stored results by ``scripts/evidence.py``."""
+
+from __future__ import annotations
+
+import json
+import statistics
+from collections.abc import Callable
+from itertools import pairwise
+from typing import Any
+
+from . import protocol
+
+OUTCOMES = {"consistent": "consistent", "model_error": "model error", "not_decidable": "not decidable",
+            "fitted": "fitted"}
+
+
+def result(case: str) -> dict[str, Any]:
+    """Stored result of a case."""
+    return json.loads((protocol.FOLDER / case / "result.json").read_text("utf-8"))
+
+
+def table(head: tuple[str, ...], rows: list[tuple[object, ...]]) -> str:
+    """Markdown table; an empty cell becomes a dash."""
+    return "\n".join([f"| {' | '.join(head)} |", "|---" * len(head) + "|",
+                      *(f"| {' | '.join(str(cell) or '–' for cell in row)} |" for row in rows)])
+
+
+def percent(value: float, signed: bool = True) -> str:
+    """Per cent with one digit below ten and none above."""
+    shown = f"{100.0 * value:+.1f}" if abs(value) < 0.0995 else f"{100.0 * value:+.0f}"
+    return shown if signed else shown.lstrip("+")
+
+
+def spread(values: list[float]) -> str:
+    """Median with the smallest and the largest value."""
+    return f"{percent(statistics.median(values))} ({percent(min(values))} … {percent(max(values))})"
+
+
+def outcomes(rows: list[dict[str, Any]]) -> str:
+    """Counts of the outcomes, for example ``3 consistent, 12 model error``."""
+    found = [row["outcome"] for row in rows]
+    return ", ".join(f"{found.count(name)} {label}" for name, label in OUTCOMES.items() if name in found)
+
+
+def listed() -> str:
+    """Every case with its title, the state of its measurement errors, its fits and its outcomes."""
+    lines: list[tuple[object, ...]] = []
+    for case in protocol.cases():
+        text = protocol.declaration(case)
+        stated = [item["measurement_uncertainty"]["status"] == "stated" for item in text["quantities"]]
+        fits = [split for split in text["splits"] if split["fitted"] != "nothing"]
+        lines.append((f"[{case}]({case}/REPORT.md)", text["title"], text["revision"],
+                      "all" if all(stated) else "some" if any(stated) else "none", "yes" if fits else "no",
+                      outcomes(result(case)["rows"])))
+    return table(("Case", "What was measured", "Revision of the declaration", "Errors stated by the source", "Fits", "Rows"), lines)
+
+
+#: Lines of the short table: case, what was measured, quantity, group, splits (None for every one that predicts), and the
+#: input that nobody knows.
+_SUMMARY: tuple[tuple[str, str, str, str | None, tuple[str, ...] | None, str], ...] = (
+    ("bkd", "First tangential mode of a combustor with LOX and hydrogen, three firings", "frequency of 1T", "hydrogen",
+     ("nothing fitted",), "length of the flame"),
+    ("bkd", "The same with natural gas, two firings", "frequency of 1T", "natural gas", ("nothing fitted",), "length of the flame"),
+    ("bkd", "The same five firings, length of the flame from one other firing", "frequency of 1T", None,
+     ("flame from LP1", "flame from LP4", "flame from 77.6 bar", "flame from test C", "flame from test A"), ""),
+    ("bkd", "Ratios of its higher tangential modes", "frequency ratio", None, ("nothing fitted",), "length of the flame"),
+    ("cvrc", "Frequency of a combustor with one element, at lengths of the post that were not fitted", "frequency of 1L", None,
+     None, "ten choices of the fitted lengths"),
+    ("cvrc", "Growth rate of its oscillation there, related to 250 1/s", "growth rate of 1L", None, None,
+     "ten choices of the fitted lengths"),
+    ("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
+     "end correction of the tubes"),
+    ("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
+    ("jpl_nozzle", "Heat load of a nozzle with heated air, turbulent flow", "heat_load", "turbulent", None, ""),
+    ("jpl_nozzle", "Pressure on its wall behind the throat, marched flow", "wall_pressure", None, None, ""),
+    ("nasa_heat_sink", "Film coefficient in a chamber with LOX and hydrogen, cylinder", "film coefficient", "chamber", None,
+     "wall between the plugs"),
+    ("nasa_heat_sink", "The same at the throat", "film coefficient", "throat", None, "wall between the plugs"),
+    ("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", None, None, "wall temperature"),
+    ("kit_water", "Pressure drop of a heated water tube", "pressure drop", None, None, "heating power"),
+    ("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", None, None, "heating power"),
+    ("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow", None, None,
+     "supply and discharge coefficient"),
+    ("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", None, None, "supply and discharge coefficient"),
+)
+
+
+def summary() -> str:
+    """One line for each measured quantity, with the range of the prediction over what nobody knows."""
+    lines: list[tuple[object, ...]] = []
+    for case, label, quantity, group, splits, unknown in _SUMMARY:
+        rows = [row for row in result(case)["rows"] if row["quantity"] == quantity and row["outcome"] != "fitted"
+                and (group is None or row["condition"].get("group") == group)
+                and (splits is None or row.get("split", "all") in splits)
+                and row["condition"].get("model", "") in ("", "bartz", "contour_flow", "homogeneous equilibrium")]
+        ends = [(value - row["measured"]) / (row.get("scale") or abs(row["measured"]))
+                for row in rows for value in row.get("band", (row["computed"],))]
+        middle = statistics.median(row["relative_difference"] for row in rows)
+        points = len({json.dumps(row["condition"], sort_keys=True) for row in rows})
+        declared = next(item for item in protocol.declaration(case)["quantities"] if item["name"] == quantity)
+        lines.append((f"{label} [↗](validation/{case}/REPORT.md)", points, unknown,
+                      f"{percent(middle)} ({percent(min(ends))} … {percent(max(ends))})",
+                      {"stated": "yes", "not_stated": "no"}[declared["measurement_uncertainty"]["status"]],
+                      outcomes(rows) if len(kinds := {row["outcome"] for row in rows}) > 1 else OUTCOMES[kinds.pop()]))
+    return table(("Measured quantity", "Values", "Varied because nobody knows it", "Computed against measured, %, median (range)",
+                  "Error of the source stated", "Outcome"), lines)
+
+
+# JPL nozzle.
+
+def _heat(group: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    rows = [row for row in result("jpl_nozzle")["rows"] if row["quantity"] == "heat_transfer_coefficient"
+            and (group is None or row["condition"]["group"] == group)]
+    return {model: [row for row in rows if row["condition"]["model"] == model] for model in ("bartz", "pipe_flow")}
+
+
+def jpl_by_plug() -> str:
+    """Difference of the film coefficient at each plug over the turbulent tests."""
+    nozzle = json.loads((protocol.FOLDER / "jpl_nozzle" / "data" / "nozzle.json").read_text("utf-8"))
+    found = _heat("turbulent")
+    rows = []
+    for plug, z, ratio, *_ in nozzle["plugs"]:
+        both = {model: [row for row in items if row["condition"]["plug"] == plug] for model, items in found.items()}
+        if both["bartz"]:
+            rows.append((plug, f"{z:.3f}", f"{ratio:.2f}", len(both["bartz"]),
+                         *(spread([row["relative_difference"] for row in items]) for items in both.values()),
+                         outcomes(both["bartz"])))
+    return table(("Plug", "z/L", "A/A*", "Tests", "Bartz, %", "Pipe flow, %", "Outcome for Bartz"), rows)
+
+
+def jpl_by_reynolds() -> str:
+    """Difference near the throat over the throat Reynolds number, all tests."""
+    limits = protocol.declaration("jpl_nozzle")["report"]["by_throat_reynolds"]
+    rows = []
+    for low, high in pairwise(limits):
+        members = {model: [row for row in items if 0.512 <= row["condition"]["z_over_length"] <= 0.693
+                           and low <= row["condition"]["throat_reynolds"] < high] for model, items in _heat().items()}
+        tests = {row["condition"]["test"] for row in members["bartz"]}
+        name = f"{low:.1e} to {high:.1e}" if low else f"below {high:.1e}"
+        rows.append((name.replace("e+0", "e"), len(tests), len(members["bartz"]),
+                     *(spread([row["relative_difference"] for row in items]) for items in members.values())))
+    return table(("Throat Reynolds number", "Tests", "Points", "Bartz, %", "Pipe flow, %"), rows)
+
+
+def jpl_heat_load() -> str:
+    """Difference of the integrated heat load."""
+    rows = []
+    for group, label in (("turbulent", "turbulent"), ("laminarising", "laminarising")):
+        for model, name in (("bartz", "Bartz"), ("pipe_flow", "pipe flow")):
+            found = [row for row in result("jpl_nozzle")["rows"] if row["quantity"] == "heat_load"
+                     and row["condition"]["group"] == group and row["condition"]["model"] == model]
+            rows.append((label, name, len(found), spread([row["relative_difference"] for row in found]), outcomes(found)))
+    return table(("Tests", "Formula", "Number", "Heat load against measured, %", "Outcome"), rows)
+
+
+def jpl_wall_pressure() -> str:
+    """Wall pressure at every tap in front of the separation for one stagnation temperature."""
+    rows = [row for row in result("jpl_nozzle")["rows"] if row["quantity"] == "wall_pressure"
+            and row["condition"]["group"] == "1500 R"]
+    taps: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        taps.setdefault(row["condition"]["tap"], {})[row["condition"]["model"]] = row
+    lines = []
+    for tap, found in sorted(taps.items()):
+        first = found["one_dimensional"]
+        lines.append((tap, f"{first['condition']['z_over_length']:.3f}", first["condition"]["tests"], f"{first['measured']:.4f}",
+                      f"{first['condition']['spread']:.4f}",
+                      *(f"{found[model]['computed']:.4f} ({percent(found[model]['relative_difference'])} %)" if model in found else ""
+                        for model in ("one_dimensional", "contour_flow", "throat_expansion"))))
+    return table(("Tap", "z/L", "Tests", "Measured p/p₀", "Spread of the tests", "One-dimensional", "Marched flow",
+                  "Throat expansion"), lines)
+
+
+def jpl_wall_pressure_summary() -> str:
+    """Largest differences behind the throat for the three temperatures."""
+    rows = []
+    for group in ("1030 R", "1500 R", "2000 R"):
+        found = [row for row in result("jpl_nozzle")["rows"] if row["quantity"] == "wall_pressure"
+                 and row["condition"]["group"] == group]
+        behind = {row["condition"]["tap"] for row in found if row["condition"]["model"] == "contour_flow"}
+        for model, name in (("contour_flow", "marched flow"), ("one_dimensional", "one-dimensional")):
+            values = [row["relative_difference"] for row in found if row["condition"]["model"] == model
+                      and row["condition"]["tap"] in behind]
+            root = (sum(value * value for value in values) / len(values)) ** 0.5
+            rows.append((group, name, len(values), spread(values), percent(root, signed=False)))
+    return table(("Stagnation temperature", "Model", "Taps behind the throat", "Difference, %", "Root mean square, %"), rows)
+
+
+# Ring of absorbers in cold air.
+
+#: The fit in the middle of the declared lengths; the others move the numbers by less than their spread.
+RING_SPLIT = "plates from 0.70"
+
+
+def _ring(quantity: str, split: str | None = RING_SPLIT) -> list[dict[str, Any]]:
+    return [row for row in result("cold_absorber")["rows"] if row["quantity"] == quantity and split in (None, row["split"])
+            and row["outcome"] != "fitted"]
+
+
+def ring_frequencies() -> str:
+    """Difference of the frequencies by mode, and the same for the other choices of the fitted point."""
+    rows = []
+    for group in ("1T-", "2T-", "1R-", "peaks of the spectra"):
+        found = [row for row in _ring("frequency") if row["condition"]["group"] == group]
+        every = [row["relative_difference"] for row in _ring("frequency", None) if row["condition"]["group"] == group]
+        rows.append((group.replace("-", "−"), len(found), spread([row["relative_difference"] for row in found]),
+                     f"{percent(min(every))} … {percent(max(every))}",
+                     percent(max(row["beyond_band"] for row in found), signed=False)))
+    return table(("Mode", "Points", "Computed against measured, %, median (range)", "Range over all three fits, %",
+                  "Largest distance from the band, %"), rows)
+
+
+def ring_decay() -> str:
+    """What the tubes add to the decay, measured and computed, thick end plates."""
+    stored = result("cold_absorber")
+    limits = {(row["condition"]["group"], row["condition"]["length_over_radius"]): row for row in stored["rows"]
+              if row["quantity"] == "decay_rate" and row["split"] == RING_SPLIT}
+    rows = []
+    for item in stored["extra"]["decay_beyond_the_chamber_alone"][RING_SPLIT]:
+        if "thin" in item["series"] or item["computed_1_s"] < 5.0:
+            continue
+        row = limits[f"{item['series']} thick plates", item["length_over_radius"]]
+        rows.append((item["series"].replace("-", "−"), f"{item['length_over_radius']:.1f}", f"{row['measured']:.0f}",
+                     f"{item['measured_1_s']:.0f}", f"{item['computed_1_s']:.0f}", f"{item['ratio']:.1f}",
+                     "in" if row["beyond_band"] == 0.0 else f"{percent(row['beyond_band'], signed=False)} % outside"))
+    return table(("Mode", "Tube length / R", "Measured decay rate, 1/s", "of it from the tubes", "Computed for the tubes, 1/s",
+                  "Measured over computed", "Band"), rows)
+
+
+def ring_decay_summary() -> str:
+    """Median ratio of measured to computed decay of the tubes, by mode."""
+    items = [item for item in result("cold_absorber")["extra"]["decay_beyond_the_chamber_alone"][RING_SPLIT]
+             if item["computed_1_s"] >= 5.0]
+    rows = []
+    for series, label in (("1T-", "1T−"), ("1T- thin plates", "1T−, thin end plates"), ("1T+", "1T+"), ("2T-", "2T−"), ("2T+", "2T+")):
+        ratios = [item["ratio"] for item in items if item["series"] == series]
+        rows.append((label, len(ratios), f"{statistics.median(ratios):.2f}", f"{min(ratios):.2f} … {max(ratios):.2f}"))
+    return table(("Mode", "Points", "Measured over computed decay of the tubes, median", "Range"), rows)
+
+
+# Liner of narrow tubes.
+
+def liner_impedance() -> str:
+    """Measured impedance of both codes and the computed one for the three choices of the dimensions."""
+    rows = []
+    stored = [row for row in result("ct57")["rows"]]
+    splits = list(dict.fromkeys(row["split"] for row in stored))
+    for name, sign in (("resistance", "θ"), ("reactance", "χ")):
+        for frequency in sorted({row["condition"]["frequency_hz"] for row in stored}):
+            found = {(row["condition"]["group"], row["split"]): row for row in stored if row["quantity"] == name
+                     and row["condition"]["frequency_hz"] == frequency}
+            rows.append((f"{frequency} Hz, {sign}", *(f"{found[code, splits[0]]['measured']:.2f}" for code in ("2D-FEM", "Q3D-FEM")),
+                         *(f"{found['2D-FEM', split]['computed'] + 0.0:.2f}" for split in splits)))
+    return table(("Frequency", "Measured, first code", "Measured, second code",
+                  *(f"Computed, {split}" for split in splits)), rows).replace("-0.00", "0.00")
+
+
+# Combustor BKD.
+
+def _by_split(case: str) -> dict[str, list[dict[str, Any]]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in result(case)["rows"]:
+        groups.setdefault(row.get("split", "all"), []).append(row)
+    return groups
+
+
+def bkd_unfitted() -> str:
+    """Every measured value of the BKD with the range of the prediction."""
+    rows = []
+    for row in _by_split("bkd")["nothing fitted"]:
+        digits = 3 if row["quantity"] == "frequency ratio" else 0
+        low, high = row["band"]
+        rows.append((f"{row['quantity']}, {row['condition']['firing']}", f"{row['measured']:.{digits}f}",
+                     f"{low:.{digits}f} … {high:.{digits}f}",
+                     " … ".join(percent((end - row["measured"]) / abs(row["measured"])) for end in (low, high)),
+                     "inside" if row["beyond_band"] == 0.0 else f"{percent(row['beyond_band'], signed=False)} % outside"))
+    return table(("Quantity", "Measured", "Flame of 0.3 to 0.7 chamber lengths", "Difference, %", "Measured value"), rows)
+
+
+def bkd_fits() -> str:
+    """What each fit of the BKD gives and predicts."""
+    stored, groups, lines = result("bkd"), _by_split("bkd"), []
+    for split, found in stored["extra"]["calibrations"].items():
+        length = found["parameters"]["flame_length_over_chamber_length"]
+        error = found["relative_error_for_unit_residuals"]["flame_length_over_chamber_length"]
+        predicted = [row for row in groups[split] if row["outcome"] != "fitted"]
+        others = [row["relative_difference"] for row in predicted if row["quantity"] == "frequency of 1T"]
+        ratios = [row["relative_difference"] for row in predicted if row["quantity"] == "frequency ratio"]
+        lines.append((split, f"{length:.2f}", f"± {percent(error, signed=False)}",
+                      f"{found['parameters'].get('sound_speed_factor', 1.0):.3f}", f"{found['condition']:.0f}",
+                      f"{percent(min(others))} … {percent(max(others))}" if len(others) > 1 else percent(others[0]),
+                      f"{percent(min(ratios))} … {percent(max(ratios))}" if ratios else ""))
+    return table(("Fit", "Flame over chamber length", "Its error for 1 % in the fitted values, %", "Factor on the sound speed",
+                  "Condition number", "1T of the other firings, %", "Ratios that were not fitted, %"), lines)
+
+
+# Combustor CVRC.
+
+def cvrc_fits() -> str:
+    """Parameters and predicted growth rates for every choice of the fitted lengths."""
+    stored, groups, lines = result("cvrc"), _by_split("cvrc"), []
+    lengths = ("190.5 mm", "165.1 mm", "139.7 mm", "101.6 mm", "95.3 mm")
+    for split, found in stored["extra"]["calibrations"].items():
+        name = split.removeprefix("fitted to ")
+        x = found["parameters"]
+        head = (name, f"{x['interaction_index']:.2f}", f"{1e3 * x['lag_s']:.3f}", f"{x['temperature_k']:.0f}",
+                f"{found['condition']:.0f}", f"{found['misfit']:.1f}")
+        if not found["identified"]:
+            lines.append((*head, *(["not identified"] + [""] * (len(lengths) - 1))))
+            continue
+        rates = {row["condition"]["group"]: (row["computed"], row["outcome"] == "fitted") for row in groups[split]
+                 if row["quantity"] == "growth rate of 1L"}
+        rates["190.5 mm"] = (found["growth_rate_where_none_was_seen_1_s"], False)
+        lines.append((*head, *(f"*{rates[length][0]:.0f}*" if rates[length][1] else f"{rates[length][0]:.0f}" for length in lengths)))
+    return table(("Fitted lengths", "Interaction index", "Time lag, ms", "Gas, K", "Condition number", "Misfit",
+                  *(f"Growth rate at {length}, 1/s" for length in lengths)), lines)
+
+
+def cvrc_predictions() -> str:
+    """Range of the predictions over all identified fits beside the measured values."""
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in result("cvrc")["rows"]:
+        if row["outcome"] != "fitted":
+            groups.setdefault((row["quantity"], row["condition"]["group"]), []).append(row)
+    lines = []
+    for (quantity, length), rows in sorted(groups.items(), key=lambda item: (item[0][0], -float(item[0][1].split()[0]))):
+        measured = sorted({row["measured"] for row in rows})
+        computed = [row["computed"] for row in rows]
+        unit = "Hz" if quantity.startswith("frequency") else "1/s"
+        lines.append((f"{quantity}, {length}", ", ".join(f"{value:.0f}" for value in measured) + f" {unit}",
+                      f"{min(computed):.0f} … {max(computed):.0f} {unit}", len({row["split"] for row in rows})))
+    return table(("Quantity", "Measured", "Predicted over all fits that did not use it", "Fits"), lines)
+
+
+# Chambers with hydrogen, NASA.
+
+def heat_sink() -> str:
+    """Computed over measured film coefficient by reading."""
+    stored, rows = result("nasa_heat_sink"), []
+    for place in ("chamber", "throat"):
+        for row in stored["rows"]:
+            if row["quantity"] != "film coefficient" or row["condition"]["group"] != place:
+                continue
+            low, high = stored["extra"]["spread_of_the_plugs"][f"{place}, reading {row['condition']['reading']}"]
+            rows.append((f"{'cylinder' if place == 'chamber' else place}, reading {row['condition']['reading']}", f"{row['measured']:.2f}",
+                         f"{row['computed']:.2f}", f"{row['computed'] / row['measured']:.2f}", f"{percent(low)} … {percent(high)}"))
+    return table(("Place", "Measured, kW/(m² K)", "Computed", "Computed over measured", "Plugs against their mean, %"), rows)
+
+
+def dump_cooled() -> str:
+    """Heat load of the three firings."""
+    rows = [(row["condition"]["firing"], f"{1e-3 * row['measured']:.0f}", f"{1e-3 * row['computed']:.0f}",
+             " … ".join(f"{1e-3 * value:.0f}" for value in row["band"]),
+             " … ".join(f"{value / row['measured']:.2f}" for value in row["band"])) for row in result("nasa_dump_cooled")["rows"]]
+    return table(("Firing", "Measured, kW", "Computed at 1250 K", "Wall of 1600 to 900 K", "Over the measured load"), rows)
+
+
+# Heated water tube, KIT.
+
+def water_tube() -> str:
+    """Counts and differences of the three quantities."""
+    lines = []
+    for quantity in ("pressure drop", "outlet temperature", "wall temperature"):
+        rows = [row for row in result("kit_water")["rows"] if row["quantity"] == quantity]
+        lines.append((quantity, len(rows), spread([row["relative_difference"] for row in rows]), outcomes(rows)))
+    return table(("Quantity", "Runs", "Computed against measured, %, median (range)", "Outcome"), lines)
+
+
+# Nitrous oxide.
+
+def flashing_flow() -> str:
+    """Critical flow and pressure drop."""
+    lines = []
+    for row in result("nitrous_oxide")["rows"]:
+        scale, unit = (1e3, "g/s") if row["quantity"] == "critical mass flow" else (1e-5, "bar")
+        lines.append((f"{row['quantity']}, {row['condition']['model']}", f"{scale * row['measured']:.1f} ± {scale * row['uncertainty'][0]:.1f} {unit}",
+                      f"{scale * row['computed']:.1f}", " … ".join(f"{scale * value:.1f}" for value in row["band"]),
+                      OUTCOMES[row["outcome"]] + (f" of at least {percent(row['model_error_at_least'], signed=False)} %"
+                                                  if "model_error_at_least" in row else "")))
+    return table(("Quantity and model", "Measured", "Computed", "Band", "Outcome"), lines)
+
+
+SECTIONS: dict[str, Callable[[], str]] = {
+    "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
+    "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
+    "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
+    "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure,
+    "jpl-wall-pressure-summary": jpl_wall_pressure_summary, "ring-frequencies": ring_frequencies,
+    "ring-decay": ring_decay, "ring-decay-summary": ring_decay_summary, "liner-impedance": liner_impedance,
+}

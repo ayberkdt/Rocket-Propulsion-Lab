@@ -63,7 +63,7 @@ class AeroRouteInputTests(unittest.TestCase):
     def test_invalid_inputs_are_refused(self) -> None:
         with self.assertRaises(InputError):
             dispatch_calculation("/api/v1/real-fluid", {"fluid": "unobtainium"})
-        with self.assertRaises(InputError):
+        with self.assertRaises(DomainError):
             dispatch_calculation("/api/v1/airfoil", {"panels_per_surface": 5})
         with self.assertRaises(DomainError):
             dispatch_calculation("/api/v1/wing", {"taper_ratio": 0})

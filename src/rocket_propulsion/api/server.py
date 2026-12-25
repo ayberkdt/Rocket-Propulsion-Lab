@@ -22,7 +22,7 @@ from rocket_propulsion.core.errors import (
     RocketPropulsionError,
 )
 
-from .routes import calculation_metadata, dispatch_calculation, sidera_capabilities_route
+from .answers import answer
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
 # Only these file types are served from the web tree; anything else is 404.
@@ -111,10 +111,7 @@ class RocketPropulsionHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/integrations/sidera/capabilities":
             self._write_json(
                 HTTPStatus.OK,
-                {
-                    "data": sidera_capabilities_route({}),
-                    "meta": calculation_metadata(path),
-                },
+                answer(path, {}),
             )
             return
 
@@ -166,7 +163,7 @@ class RocketPropulsionHandler(BaseHTTPRequestHandler):
                     code="invalid_json_type",
                     field="body",
                 )
-            result = dispatch_calculation(path, decoded)
+            result = answer(path, decoded)
         except KeyError:
             self._write_error(
                 HTTPStatus.NOT_FOUND,
@@ -190,10 +187,7 @@ class RocketPropulsionHandler(BaseHTTPRequestHandler):
                 ),
             )
             return
-        self._write_json(
-            HTTPStatus.OK,
-            {"data": result, "meta": calculation_metadata(path)},
-        )
+        self._write_json(HTTPStatus.OK, result)
 
     def log_message(self, message_format: str, *args: object) -> None:
         """Print one timestamped access-log line to standard output."""
@@ -275,7 +269,7 @@ def main() -> None:
     """
 
     if len(sys.argv) > 1 and sys.argv[1] == "burn":
-        from rocket_propulsion.propulsion.burns.cli import main as burn_main
+        from rocket_propulsion.api.burn_cli import main as burn_main
 
         raise SystemExit(burn_main(sys.argv[2:]))
 
