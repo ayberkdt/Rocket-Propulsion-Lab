@@ -1,10 +1,10 @@
 /* Rocket Propulsion Lab — heat transfer, regenerative cooling and combustion products.
  *
  * This file does not calculate: every number comes from the /api/v1/heat-*, /regen-chamber, /nozzle-layer,
- * /cooling-channels, /transpiration-cooling, /combustion-stability, /propellant-vaporization,
- * /combustion-products and /combustion-losses endpoints
- * (api/thermal_routes.py, api/layer_routes.py, api/channel_routes.py, api/combustion_dynamics_routes.py). It only
- * converts units for display (m → mm) and draws. Shared functions come from app.js (calculate,
+ * /cooling-channels, /transpiration-cooling, /wall-life, /combustion-stability, /propellant-vaporization,
+ * /fluctuating-flame, /combustion-products and /combustion-losses endpoints (api/thermal_routes.py, layer_routes.py,
+ * channel_routes.py, wall_life_routes.py, flame_routes.py, combustion_dynamics_routes.py). It only
+ * converts units for display (m → mm, a decimal logarithm) and draws. Shared functions come from app.js (calculate,
  * renderResults, renderLineChart, bindConditions, filledFields) and visuals.js (window.labCharts).   */
 
 (() => {
@@ -474,6 +474,27 @@
     const zeros = data.nyquist.right_half_plane_zeros;
     warn("stability-warning", [`Nyquist: in the right half-plane ${zeros} root${zeros ? " (unstable)" : ""}; the −1 point must not be encircled. Rigid feed; use feed_coupled_stability in the Python API for feed-line resonances.`]);
   }];
+
+  renderers["fluctuating-flame-form"] = ["/api/v1/fluctuating-flame", (data) => {
+    const mean = data.mean.flamelet ?? data.mean.equilibrium;
+    scoped("fluctuating-flame", { ...data, mean_k: mean.temperature_k, at_the_mean_k: mean.temperature_at_the_mean_k,
+      lost_k: mean.temperature_at_the_mean_k - mean.temperature_k, equilibrium_mean_k: data.mean.equilibrium.temperature_k,
+      hottest_k: data.highest.flamelet, equilibrium_hottest_k: data.highest.equilibrium, extinction_1_s: data.extinction?.dissipation_1_s });
+    line("fluctuating-flame-chart", [["flamelet_k", 1], ["equilibrium_k", 2], ["unreacted_k", 3]].map(([y, slot]) => [
+      data.profile.map((row) => ({ x: row.mixture_fraction, y: row[y] ?? NaN })), "x", "y", slot]),
+    { xLabel: "mass of hydrogen over all", yLabel: "T (K)" });
+    line("fluctuating-flame-mixture-chart", [[data.distribution, "mixture_fraction", "probability_density", 1]],
+      { xLabel: "mass of hydrogen over all", yLabel: "probability density" });
+    warn("fluctuating-flame-warning", data.warnings);
+  }];
+
+  renderers["wall-life-form"] = ["/api/v1/wall-life", (data) => {
+    scoped("wall-life", data.life);
+    line("wall-life-chart", [["narloy_z", 1], ["ofhc_copper", 2], ["amzirc_half_hard", 3]].map(([y, slot]) => [
+      data.curve.map((row) => ({ x: row.hot_side_temperature_k, y: row[y] > 0 ? Math.log10(row[y]) : NaN })), "x", "y", slot]),
+    { xLabel: "hot side of the wall (K)", yLabel: "log₁₀ of the firings" });
+    warn("wall-life-warning", data.warnings);
+  }, filledFields];
 
   renderers["propellant-vaporization-form"] = ["/api/v1/propellant-vaporization", (data) => {
     scoped("propellant-vaporization", { ...data.result, oxidizer_generalized_length_m: data.oxidizer_generalized_length_m,

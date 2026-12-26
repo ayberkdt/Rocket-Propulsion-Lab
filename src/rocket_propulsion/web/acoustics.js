@@ -2,7 +2,7 @@
  *
  * This file does not calculate: every number comes from the /api/v1/design/*, /api/v1/injection/*
  * and /api/v1/acoustics/* endpoints (api/design_routes.py, api/injection_routes.py,
- * api/acoustics_routes.py, api/pogo_routes.py). It scales a few axes and draws. Shared functions come
+ * api/acoustics_routes.py, api/oscillation_routes.py, api/pogo_routes.py). It scales a few axes and draws. Shared functions come
  * from app.js (calculate, renderResults, renderLineChart, bindConditions, filledFields) and visuals.js
  * (window.labCharts).   */
 
@@ -85,7 +85,7 @@
         first_resonance_hz: first?.frequency_hz, first_decay_s: first?.growth_rate_s, second_resonance_hz: second?.frequency_hz,
         inlet_label: first ? `${first.inlet} end` : "matched: no reflection" });
       line("passage-chart", [[data.curve, "frequency_hz", "magnitude", 1], [data.curve, "frequency_hz", "matched_magnitude", 2]],
-        { xLabel: "frequency (Hz)", yLabel: "|G| = (p_c/ṁ)|ṁ′/p′|" });
+        { xLabel: "frequency (Hz)", yLabel: "|G|, relative flow / pressure" });
       warn("injector-passage-warning", []);
     }],
     "gas-post-form": ["/api/v1/injection/gas-post", (data) => {
@@ -93,8 +93,14 @@
       scoped("gas-post", { ...data, ...data.fluid, first_resonance_hz: first?.frequency_hz, first_decay_s: first?.growth_rate_s,
         second_resonance_hz: second?.frequency_hz });
       line("gas-post-chart", [[data.curve, "frequency_hz", "magnitude", 1]],
-        { xLabel: "frequency (Hz)", yLabel: "|G| = (p_c/ṁ)|ṁ′/p′|" });
+        { xLabel: "frequency (Hz)", yLabel: "|G|, relative flow / pressure" });
       warn("gas-post-warning", []);
+    }],
+    "gas-dome-form": ["/api/v1/injection/gas-dome", (data) => {
+      scoped("gas-dome", { ...data, ...data.fluid, peak_magnitude: data.peak.magnitude, peak_frequency_hz: data.peak.frequency_hz });
+      line("gas-dome-chart", [[data.curve, "frequency_hz", "magnitude", 1]], { xLabel: "frequency (Hz)", yLabel: "|G|, relative flow / pressure" });
+      line("gas-dome-temperature-chart", [[data.temperature_curve, "temperature_k", "largest_response", 1]], { xLabel: "temperature of the gas (K)", yLabel: "largest |G|" });
+      warn("gas-dome-warning", data.warnings);
     }],
     "coaxial-flame-form": ["/api/v1/injection/coaxial-flame", (data) => {
       const { flame } = data;
@@ -146,6 +152,14 @@
       warn("limit-cycle-warning", [...data.warnings,
         data.peak_to_peak ? "" : "Every mode is damped: the oscillation dies out."]);
     }, readGrowthRates],
+    "oscillation-branch-form": ["/api/v1/acoustics/oscillation-branch", (data) => {
+      scoped("oscillation-branch", { ...data, missing_damping_s: Math.max(0, -data.margin_s) });
+      line("oscillation-branch-chart", [[true, 1], [false, 2]].map(([stable, slot]) => [
+        // The state where the kind changes belongs to both lines, so that they meet.
+        data.branch.map((row, k) => ({ x: row.growth_rate_s, y: row.stable === stable || (data.branch[k - 1]?.stable === stable) ? row.amplitude : NaN })), "x", "y", slot]),
+      { xLabel: "growth rate of a small oscillation (1/s)", yLabel: "p′ / mean pressure" });
+      warn("oscillation-branch-warning", data.warnings);
+    }, (form) => ({ ...filledFields(form), growth_rates_s: readGrowthRates(form).growth_rates_s })],
   };
 
   function readGrowthRates(form) {

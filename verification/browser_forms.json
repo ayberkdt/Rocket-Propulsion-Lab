@@ -1,8 +1,8 @@
 {
  "date": "2026-12-26",
  "browser": "Chrome/159.0.8154.112",
- "forms": 70,
- "solved": 69,
+ "forms": 78,
+ "solved": 77,
  "failed": 0,
  "need_a_file": 1,
  "rows": [
@@ -200,11 +200,27 @@
    ]
   },
   {
+   "form": "expander-engine-form",
+   "view": "studies",
+   "state": "solved",
+   "routes": [
+    "/api/v1/expander-engine"
+   ]
+  },
+  {
    "form": "uncertainty-form",
    "view": "studies",
    "state": "solved",
    "routes": [
     "/api/v1/uncertainty"
+   ]
+  },
+  {
+   "form": "model-error-form",
+   "view": "studies",
+   "state": "solved",
+   "routes": [
+    "/api/v1/model-error"
    ]
   },
   {
@@ -301,6 +317,22 @@
    "state": "solved",
    "routes": [
     "/api/v1/water-equilibrium"
+   ]
+  },
+  {
+   "form": "propellant-critical-flow-form",
+   "view": "real-fluids",
+   "state": "solved",
+   "routes": [
+    "/api/v1/propellant-critical-flow"
+   ]
+  },
+  {
+   "form": "fluid-mixture-form",
+   "view": "real-fluids",
+   "state": "solved",
+   "routes": [
+    "/api/v1/fluid-mixture"
    ]
   },
   {
@@ -430,6 +462,14 @@
    ]
   },
   {
+   "form": "wall-life-form",
+   "view": "regen",
+   "state": "solved",
+   "routes": [
+    "/api/v1/wall-life"
+   ]
+  },
+  {
    "form": "combustion-products-form",
    "view": "combustion",
    "state": "solved",
@@ -450,8 +490,7 @@
    "view": "combustion",
    "state": "solved",
    "routes": [
-    "/api/v1/combustion-stability",
-    "/api/v1/health"
+    "/api/v1/combustion-stability"
    ]
   },
   {
@@ -460,6 +499,14 @@
    "state": "solved",
    "routes": [
     "/api/v1/propellant-vaporization"
+   ]
+  },
+  {
+   "form": "fluctuating-flame-form",
+   "view": "combustion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/fluctuating-flame"
    ]
   },
   {
@@ -515,7 +562,8 @@
    "view": "injectors",
    "state": "solved",
    "routes": [
-    "/api/v1/injection/passage"
+    "/api/v1/injection/passage",
+    "/api/v1/health"
    ]
   },
   {
@@ -532,6 +580,14 @@
    "state": "solved",
    "routes": [
     "/api/v1/injection/coaxial-flame"
+   ]
+  },
+  {
+   "form": "gas-dome-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/gas-dome"
    ]
   },
   {
@@ -557,6 +613,14 @@
    "state": "solved",
    "routes": [
     "/api/v1/acoustics/limit-cycle"
+   ]
+  },
+  {
+   "form": "oscillation-branch-form",
+   "view": "acoustics",
+   "state": "solved",
+   "routes": [
+    "/api/v1/acoustics/oscillation-branch"
    ]
   },
   {

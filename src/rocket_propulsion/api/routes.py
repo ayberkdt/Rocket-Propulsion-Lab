@@ -140,13 +140,19 @@ from .combustion_dynamics_routes import (
     COMBUSTION_DYNAMICS_ROUTES,
 )
 from .design_routes import DESIGN_ROUTES
+from .engine_routes import ENGINE_ROUTES
 from .example_routes import EXAMPLE_ROUTES
+from .flame_routes import FLAME_ROUTES
 from .injection_routes import INJECTION_ROUTES
 from .layer_routes import LAYER_ROUTES
+from .model_error_routes import MODEL_ERROR_ROUTES
 from .numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
+from .oscillation_routes import OSCILLATION_ROUTES
 from .pogo_routes import POGO_ROUTES
+from .propellant_routes import PROPELLANT_ROUTES
 from .request import Request
 from .thermal_routes import THERMAL_ROUTES
+from .wall_life_routes import WALL_LIFE_ROUTES
 
 
 def _number(payload: dict[str, Any], key: str, *, default: float | None = None) -> float:
@@ -3444,6 +3450,12 @@ ROUTES.update(INJECTION_ROUTES)
 ROUTES.update(POGO_ROUTES)
 ROUTES.update(LAYER_ROUTES)
 ROUTES.update(CHANNEL_ROUTES)
+ROUTES.update(OSCILLATION_ROUTES)
+ROUTES.update(PROPELLANT_ROUTES)
+ROUTES.update(FLAME_ROUTES)
+ROUTES.update(WALL_LIFE_ROUTES)
+ROUTES.update(ENGINE_ROUTES)
+ROUTES.update(MODEL_ERROR_ROUTES)
 ROUTES.update(EXAMPLE_ROUTES)
 
 

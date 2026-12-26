@@ -243,7 +243,7 @@ function renderLineChart(svg, series, { xLabel, yLabel }) {
   const yScale = value => margin.top + plotHeight - yAxis.fraction(value) * plotHeight;
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-  for (const { fraction, label } of axisTicks(xAxis, { integer: series.some((item) => item.points) })) {
+  for (const { fraction, label } of axisTicks(xAxis, { integer: series.some((item) => item.points && item.data.every((point) => Number.isInteger(Number(point[item.x])))) })) {
     const x = margin.left + fraction * plotWidth;
     svg.append(
       svgElement("line", { x1: x, y1: margin.top, x2: x, y2: margin.top + plotHeight, class: "chart-grid-line" }),
@@ -660,6 +660,41 @@ function renderEngineCycle(data, inputs) {
 ${warning.message}`).join("");
   document.getElementById("cycle-scope-note").textContent = `${scope}${messages}`;
   latestCycleResult = { ...data, submittedInputs: inputs };
+}
+
+function tableRow(cells) {
+  const row = document.createElement("tr");
+  for (const [value, key] of cells) {
+    const cell = document.createElement("td");
+    cell.textContent = formatValue(value, key);
+    row.append(cell);
+  }
+  return row;
+}
+
+function renderExpanderEngine(data) {
+  const place = Object.fromEntries(data.stations.map((station) => [station.name, station]));
+  renderResults(document.querySelector('[data-module="expander-engine"]'),
+    { ...data.balance, fuel_discharge_pa: place["fuel pump discharge"].pressure_pa });
+  renderLineChart(document.getElementById("expander-engine-chart"), [{ data: data.curve, x: "heat_w", y: "bypass_share", className: "series-1" }],
+    { xLabel: "heat of the jacket (W)", yLabel: "fuel past the turbine" });
+  document.getElementById("expander-engine-body").replaceChildren(...data.stations.map((station) => tableRow([
+    [station.name, "name"], [station.mass_flow_kg_s, "mass_flow_kg_s"], [station.pressure_pa, "pressure_pa"], [station.temperature_k, "temperature_k"]])));
+  document.getElementById("expander-engine-warning").textContent = data.warnings.map((warning) => warning.message).join(" ");
+}
+
+function renderModelError(data) {
+  const { factor, measured_value: measured, deviations } = data;
+  renderResults(document.querySelector('[data-module="model-error"]'), { ...data, ...deviations, measured_median: measured.median,
+    measured_lower: measured.lower, measured_upper: measured.upper, factor_median: factor.median, experiment_count: data.experiments.length });
+  const places = data.values.map((value) => value.place);
+  // Without a change over the place the range is the same everywhere: a straight line from end to end.
+  const curve = data.curve.length ? data.curve : [Math.min(...places), Math.max(...places)].map((place) => ({ place, ...factor }));
+  renderLineChart(document.getElementById("model-error-chart"), [
+    { data: data.values, x: "place", y: "factor", className: "series-1", points: true }, { data: curve, x: "place", y: "median", className: "series-2" },
+    { data: curve, x: "place", y: "lower", className: "series-3" }, { data: curve, x: "place", y: "upper", className: "series-3" },
+  ], { xLabel: "place in the domain", yLabel: "measured / computed" });
+  document.getElementById("model-error-warning").textContent = data.warnings.map((warning) => warning.message).join(" ");
 }
 
 function renderUncertainty(data, inputs) {
@@ -1357,6 +1392,8 @@ const calculators = [
   ["staging-form", "/api/v1/staging", renderStaging],
   ["engine-cycle-form", "/api/v1/engine-cycle", renderEngineCycle],
   ["uncertainty-form", "/api/v1/uncertainty", renderUncertainty],
+  ["expander-engine-form", "/api/v1/expander-engine", renderExpanderEngine, filledFields],
+  ["model-error-form", "/api/v1/model-error", renderModelError, filledFields],
   ["rocket-form", "/api/v1/rocket-equation"],
   ["thrust-form", "/api/v1/thrust"],
 ];
@@ -1376,11 +1413,11 @@ const cycleForm = document.getElementById("engine-cycle-form");
 cycleForm.addEventListener("change", () => updateCycleControls(cycleForm));
 updateCycleControls(cycleForm);
 
-for (const [formId, endpoint, onSuccess] of calculators) {
+for (const [formId, endpoint, onSuccess, readPayload] of calculators) {
   const form = document.getElementById(formId);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    calculate(form, endpoint, onSuccess);
+    calculate(form, endpoint, onSuccess, readPayload);
   });
   queueInitialSolve(form);
 }

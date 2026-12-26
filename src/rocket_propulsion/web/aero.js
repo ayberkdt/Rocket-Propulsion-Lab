@@ -100,6 +100,25 @@
       }
     }],
 
+    "propellant-critical-flow-form": ["/api/v1/propellant-critical-flow", (data) => {
+      const { measured_flow_kg_s: measured } = data;
+      scoped("propellant-critical-flow", { ...data, ...data.inlet, measured_lower: measured?.lower, measured_upper: measured?.upper,
+        model_name: data.recommended === "equilibrium" ? "equilibrium" : "boiling delayed" });
+      line("critical-flow-chart", [[data.curve, "pressure_pa", "delayed_boiling_kg_s", 1], [data.curve, "pressure_pa", "equilibrium_kg_s", 2]]
+        .map(([rows, x, y, slot]) => [rows.map((row) => ({ x: row[x], y: row[y] ?? NaN })), "x", "y", slot]),
+      { xLabel: "pressure in front of the throat (Pa)", yLabel: "largest flow (kg/s)" });
+      warn("propellant-critical-flow-warning", data.warnings);
+    }],
+
+    "fluid-mixture-form": ["/api/v1/fluid-mixture", (data) => {
+      const { state, split } = data;
+      scoped("fluid-mixture", { ...data, ...state, density_over_blend: data.largest_component.density_over_blend, vapor_fraction: split?.vapor_fraction });
+      line("fluid-mixture-chart", [["bubble_pa", 1], ["dew_pa", 2]].map(([y, slot]) => [
+        data.boundary.map((row) => ({ x: row.temperature_k, y: row[y] > 0 ? Math.log10(row[y]) : NaN })), "x", "y", slot]),
+      { xLabel: "T (K)", yLabel: "log₁₀ of p (Pa)" });
+      warn("fluid-mixture-warning", split ? [`Two phases: liquid of ${formatValue(split.liquid_density_kg_m3, "density_kg_m3")} kg/m³ and vapor of ${formatValue(split.vapor_density_kg_m3, "density_kg_m3")} kg/m³.`] : data.warnings);
+    }],
+
     "airfoil-form": ["/api/v1/airfoil", (data) => {
       scoped("airfoil-solver", {
         panel_lift_coefficient: data.panel.lift_coefficient,

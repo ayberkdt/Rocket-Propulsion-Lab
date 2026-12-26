@@ -67,7 +67,7 @@ def _kelvin(fahrenheit: float) -> float:
 
 
 def _between(points: Sequence[tuple[float, float]], at: float, *, logarithmic: bool = False) -> float:
-    """Straight line between neighbouring points, in logarithms if asked for; the first or last line is not prolonged."""
+    """Straight line between neighbouring points, in logarithms if asked for. Beyond the table its first or last line goes on; the callers limit how far."""
     k = min(max(bisect_right([x for x, _ in points], at), 1), len(points) - 1)
     (x0, y0), (x1, y1) = points[k - 1], points[k]
     if logarithmic:
@@ -271,8 +271,9 @@ def strip_life(strip: WallStrip, *, thermal_strain_range: float, plastic_strain_
     average, plastic = _positive(thermal_strain_range, "thermal_strain_range"), real(plastic_strain_per_cycle, "plastic_strain_per_cycle")
     if not 0.0 < real(hardening, "hardening") < 1.0:
         raise DomainError("The strain at necking must lie between 0 and 1.", field="hardening")
-    if pressure < 0.0 or plastic < 0.0 or real(hot_time_s, "hot_time_s") < 0.0:
-        raise DomainError("Pressure difference, plastic strain and hot time must not be negative.", field="pressure_difference_pa")
+    for name, value in (("pressure_difference_pa", pressure), ("plastic_strain_per_cycle", plastic), ("hot_time_s", real(hot_time_s, "hot_time_s"))):
+        if value < 0.0:
+            raise DomainError(f"{name} must not be negative.", field=name)
     points = [(real(n, "fatigue"), real(e, "fatigue")) for n, e in fatigue]
     if len(points) < 2 or any(b[0] <= a[0] or b[1] >= a[1] or a[1] <= 0.0 or b[1] <= 0.0 or a[0] <= 0.0 for a, b in pairwise(points)):
         raise DomainError("The fatigue table needs rising cycles and falling strain ranges.", field="fatigue")
@@ -282,10 +283,16 @@ def strip_life(strip: WallStrip, *, thermal_strain_range: float, plastic_strain_
         raise DomainError("The pressure alone bends the strip beyond its yield strength.", code="strip_yields_under_pressure", field="pressure_difference_pa",
                           details={"moment_over_yield_moment": bending / strength})
     bulge = plastic * width * width / (16.0 * half) + plastic * pressure * (0.5 * width) ** 2 / (half * strength)
+    rupture: list[tuple[float, float]] = []
     if creep is not None and hot_time_s > 0.0:
         exponent = real(creep.exponent, "exponent")
         if not 1.0 <= exponent <= 20.0:
             raise DomainError("The creep exponent must lie between 1 and 20.", field="exponent")
+        if real(creep.rate_at_unit_stress_1_h, "rate_at_unit_stress_1_h") < 0.0:
+            raise DomainError("The creep rate must not be negative.", field="rate_at_unit_stress_1_h")
+        rupture = [(real(s, "rupture"), real(t, "rupture")) for t, s in reversed(creep.rupture)]
+        if len(rupture) == 1 or any(b[0] <= a[0] or b[1] >= a[1] or a[0] <= 0.0 or b[1] <= 0.0 for a, b in pairwise(rupture)):
+            raise DomainError("The rupture table needs rising times and falling stresses, two rows at least.", field="rupture")
         shape = _between(_CREEP_SHAPE, min(exponent, 10.0))
         stress = pressure * width * width / (16.0 * half * half) / _KSI_PA
         bulge += creep.rate_at_unit_stress_1_h * hot_time_s / 3600.0 * width * width / (4.0 * half) * stress ** exponent * shape
@@ -293,20 +300,22 @@ def strip_life(strip: WallStrip, *, thermal_strain_range: float, plastic_strain_
     critical = thickness * exp(-hardening)
     necking = (thickness - critical) / thinning if thinning > 0.0 else inf
     stop = 750.0 * hardening ** 1.25
+    beyond_table = False
 
     def damage(cycle: float) -> tuple[float, float, float]:
         """Damage of one cycle by fatigue and by creep rupture, and the strain range, after a number of thinning cycles."""
+        nonlocal beyond_table
         smallest = thickness - cycle * thinning
         largest = thickness + cycle * bulge * width * rib / (width + rib) ** 2
         effective = _strain_of_thinnest_place(average, hardening, smallest, largest)
         life = _fatigue_life(points, effective)
         ruptured = 0.0
-        if creep is not None and creep.rupture and hot_time_s > 0.0:
+        if rupture:
             # A clamped strip at mid span; the steady creep stress is 0.8 of the elastic one for the exponents of these alloys, Eq. (33) of [2]_.
             arm = width + 0.5 * rib
             stress = 0.8 * pressure * arm * arm / (4.0 * smallest * smallest) / _KSI_PA
-            hours = _between([(s, t) for t, s in reversed(creep.rupture)], stress, logarithmic=True)
-            ruptured = hot_time_s / 3600.0 / hours
+            ruptured = hot_time_s / 3600.0 / _between(rupture, stress, logarithmic=True)
+            beyond_table = beyond_table or not rupture[0][0] <= stress <= rupture[-1][0]
         return 1.0 / life, ruptured, effective
 
     def until_failure(last_thinning: float) -> tuple[float, float, float]:
@@ -344,6 +353,9 @@ def strip_life(strip: WallStrip, *, thermal_strain_range: float, plastic_strain_
     if 0.5 * stop <= necking <= 2.0 * stop:
         warnings.append(WarningMessage("rule_jumps_here", "Necking and the end of thinning come at about the same number of cycles, where the rule of the report jumps from one life to the other. Take the smaller "
                                        "one.", "warning", "thickness_m"))
+    if beyond_table:
+        warnings.append(WarningMessage("rupture_beyond_table", "The stress of the strip leaves the rupture table before it fails. The first or last line of the table is followed there.", "warning",
+                                       "rupture"))
     return WallLife(cycles, mode, necking, going_on, stopping, stop, plastic, average, damage(0.0)[2], last, bulge, thinning, critical, share,  # type: ignore[arg-type]
                     tuple(warnings))
 

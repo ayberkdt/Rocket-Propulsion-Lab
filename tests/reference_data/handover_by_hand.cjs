@@ -116,19 +116,20 @@ step("gas-post-form", "chamber-modes-form", "Chamber acoustics", (data, inputs, 
     ...(linked || role === "oxidizer" ? {} : { propellant_pair: inputs.fluid === "methane" ? "LOX_CH4" : "LOX_LH2" }),
   };
 });
-step("chamber-modes-form", "limit-cycle-form", "Limit cycle", (data) => {
+const series = (data) => {
   // 1L, 2L, 3L … without a gap; absorbers that split a mode leave none of that name.
-  const series = [];
+  const found = [];
   for (let n = 1; ; n++) {
     const mode = data.modes.find((item) => item.name === `${n}L`);
     if (!mode) break;
-    series.push(mode);
+    found.push(mode);
   }
-  return series.length < 2 ? null : {
-    growth_rates_s: series.map((mode) => Number(mode.growth_rate_s.toPrecision(5))).join(", "),
-    fundamental_frequency_hz: series[0].frequency_hz, gamma: data.chamber.gamma,
+  return found.length < 2 ? null : {
+    growth_rates_s: found.map((mode) => Number(mode.growth_rate_s.toPrecision(5))).join(", "),
+    fundamental_frequency_hz: found[0].frequency_hz, gamma: data.chamber.gamma,
   };
-});
+};
+step("chamber-modes-form", "limit-cycle-form", "Limit cycle", series);
 
 step("thrust-chamber-form", "coaxial-flame-form", "Coaxial flame", (data, inputs) => (
   !["LOX_CH4", "LOX_LH2"].includes(inputs.propellant_pair) ? null : {
@@ -150,6 +151,16 @@ step("nozzle-layer-form", "loss-budget-form", "Loss budget", ({ loss }) => ({ bo
 step("nozzle-layer-form", "combustion-losses-form", "Loss chain", ({ loss }, inputs) => ({
   propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa, area_ratio: inputs.area_ratio,
   oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio, boundary_layer_decrement_s: loss.loss_s,
+}));
+step("chamber-modes-form", "oscillation-branch-form", "Triggering", series);
+step("regen-form", "wall-life-form", "Wall life", ({ hottest_station: place }) => ({
+  channel_width_m: place.channel_width_m, rib_width_m: place.rib_width_m, strip_thickness_m: place.hot_wall_thickness_m,
+  pressure_difference_pa: place.pressure_difference_pa, hot_side_temperature_k: place.hot_wall_temperature_k,
+  temperature_drop_k: place.temperature_drop_k,
+}));
+step("regen-form", "expander-engine-form", "Expander engine", (data, inputs) => (inputs.coolant !== "parahydrogen" ? null : {
+  chamber_pressure_pa: inputs.chamber_pressure_pa, fuel_flow_kg_s: data.coolant_flow_kg_s, jacket_heat_w: data.total_heat_load_w,
+  jacket_pressure_drop_pa: data.coolant_pressure_drop_pa,
 }));
 
 module.exports = STEPS;

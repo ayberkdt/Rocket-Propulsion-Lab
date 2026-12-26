@@ -18,6 +18,9 @@ narloy_z: 73 firings, necking; necking after 73, fatigue after 664
 amzirc_half_hard: 1720 firings, fatigue; necking after 62, fatigue after 1720
 ```
 
+The form **Nozzle → Regenerative cooling → Wall life** and the route `/api/v1/wall-life` draw the life of three metals over the temperature. **Chamber and channels** hands them the hottest place of a cooled wall. For creep they take the hot
+time of a firing, a creep rate and a table of rupture times; no such law comes with the library.
+
 ## Model
 
 The equations are those that O'Donnell and Associates derived for NASA ([NASA-CR-165585](REFERENCES.md)) and extended by creep ([NASA-CR-168261](REFERENCES.md)).

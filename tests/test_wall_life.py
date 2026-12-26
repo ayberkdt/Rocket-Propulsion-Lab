@@ -20,6 +20,8 @@ COPPER = [(100.0, 0.0227), (200.0, 0.0164), (1000.0, 0.00826), (10000.0, 0.00445
 NARLOY = [(10.0, 0.18), (100.0, 0.059), (4000.0, 0.01), (5.0e5, 0.001)]
 
 
+@pytest.mark.ykn_claim("rpl.wall_life#printed_examples", scope={"case": {"set": ["example of copper"]}},
+                       oracle={"kind": "hand_derivation", "revision": "NASA CR-165585, Appendix A, example I"})
 def test_copper_example_of_the_report() -> None:
     """Appendix A, example I: bulge 0.000294 in, thinning 0.0001263 in, necking after 103 cycles, thinning would go on for 289, fatigue after 132."""
     found = wl.strip_life(STRIP, thermal_strain_range=9.5e-6 * 780.0, plastic_strain_per_cycle=2.0 * 0.00751, bending_yield_pa=9000.0 * PSI, hardening=0.467, fatigue=COPPER)
@@ -29,6 +31,8 @@ def test_copper_example_of_the_report() -> None:
     assert found.mode == "necking" and found.cycles == found.cycles_to_necking and [item.code for item in found.warnings] == ["life_not_predictive"]
 
 
+@pytest.mark.ykn_claim("rpl.wall_life#printed_examples", scope={"case": {"set": ["example of NARloy-Z"]}},
+                       oracle={"kind": "hand_derivation", "revision": "NASA CR-165585, Appendix A, example II"})
 def test_narloy_example_of_the_report() -> None:
     """Example II: necking after 90 cycles, thinning stops after 88, 272 cycles of fatigue if it went on, and 747 more cycles at 2.2416 % if it stops."""
     found = wl.strip_life(STRIP, thermal_strain_range=0.00741, plastic_strain_per_cycle=2.0 * 0.004445, bending_yield_pa=30000.0 * PSI, hardening=0.18, fatigue=NARLOY)
@@ -39,6 +43,8 @@ def test_narloy_example_of_the_report() -> None:
     assert found.mode == "fatigue" and [item.code for item in found.warnings] == ["life_not_predictive", "rule_jumps_here"]
 
 
+@pytest.mark.ykn_claim("rpl.wall_life#printed_examples", scope={"case": {"set": ["example with creep"]}},
+                       oracle={"kind": "hand_derivation", "revision": "NASA CR-168261, example I"})
 def test_creep_example_of_the_second_report() -> None:
     """Example I of NASA CR-168261: 3000 psi, four minutes hot at 1325 F. Bulge 0.00034 in, necking after 49 cycles, creep and fatigue use up the life in the ninth."""
     creep = wl.CreepLaw(6.65, 5.5225e-7, ((0.1, 6.0), (0.8, 4.0), (8.0, 2.5), (100.0, 1.5), (1000.0, 1.0)))
@@ -51,6 +57,8 @@ def test_creep_example_of_the_second_report() -> None:
     assert without.cycles_to_fatigue > 5.0 * found.cycles_to_fatigue and without.creep_share == 0.0
 
 
+@pytest.mark.ykn_claim("rpl.wall_life#yield_surface", kind="independent_numerical_test", scope={"case": {"set": ["strip of the first example"]}},
+                       oracle={"kind": "independent_implementation", "revision": "integration of curvature and shear along the strip", "shared_dependencies": []})
 def test_bulge_against_the_yield_surface_integrated_along_the_strip() -> None:
     """Curvature and shear follow from the normal of ``m + n^2/k = k`` with ``k = sqrt(1 - s^2)``. The formula drops moment and shear beside the tension; here they stay."""
     width, half, strain, strength = STRIP.channel_width_m, 0.5 * STRIP.thickness_m, 0.015, 9000.0 * PSI
@@ -132,11 +140,22 @@ def test_strain_of_a_cycle_from_the_temperatures() -> None:
     assert math.isclose(found.plastic_strain_per_cycle, 2.0 * (thermal - 2.0 * strength / modulus), rel_tol=1e-12)
 
 
+def test_a_stress_outside_the_rupture_table_is_told() -> None:
+    """Inside the table of the second report's example nothing is said. A table that starts above the stress of the strip or ends below it is told."""
+    rows = ((0.1, 6.0), (0.8, 4.0), (8.0, 2.5), (100.0, 1.5), (1000.0, 1.0))
+    strip = replace(STRIP, pressure_difference_pa=3000.0 * PSI)
+    for table, told in ((rows, False), (rows[2:], True), (((0.01, 12.0), (0.1, 6.0)), True)):
+        found = wl.strip_life(strip, thermal_strain_range=9.5e-6 * 865.0, plastic_strain_per_cycle=0.014454, bending_yield_pa=24500.0 * PSI, hardening=0.228, fatigue=NARLOY,
+                              hot_time_s=240.0, creep=wl.CreepLaw(6.65, 5.5225e-7, table))
+        assert ("rupture_beyond_table" in {warning.code for warning in found.warnings}) is told, table
+
+
 def test_what_is_refused() -> None:
     metal = wl.chamber_metal("ofhc_copper")
     known = {"thermal_strain_range": 0.0074, "plastic_strain_per_cycle": 0.015, "bending_yield_pa": 6e7, "hardening": 0.4, "fatigue": COPPER}
     for wrong in ({"hardening": 1.0}, {"fatigue": COPPER[:1]}, {"fatigue": COPPER[::-1]}, {"bending_yield_pa": 0.0}, {"plastic_strain_per_cycle": -1.0}, {"hot_time_s": -1.0},
-                  {"thermal_strain_range": 0.0}, {"hot_time_s": 5.0, "creep": wl.CreepLaw(0.5, 1.0)}):
+                  {"thermal_strain_range": 0.0}, {"hot_time_s": 5.0, "creep": wl.CreepLaw(0.5, 1.0)}, {"hot_time_s": 5.0, "creep": wl.CreepLaw(5.0, -1.0)},
+                  {"hot_time_s": 5.0, "creep": wl.CreepLaw(5.0, 1.0, ((8.0, 2.5), (0.1, 6.0)))}, {"hot_time_s": 5.0, "creep": wl.CreepLaw(5.0, 1.0, ((8.0, 2.5),))}):
         with pytest.raises(DomainError):
             wl.strip_life(STRIP, **{**known, **wrong})  # type: ignore[arg-type]
     with pytest.raises(DomainError) as caught:

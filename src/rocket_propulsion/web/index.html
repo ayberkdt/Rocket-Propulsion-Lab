@@ -19,13 +19,13 @@
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <script src="/app.js?v=13" defer></script>
+    <script src="/app.js?v=14" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
-    <script src="/aero.js?v=9" defer></script>
-    <script src="/thermal.js?v=7" defer></script>
-    <script src="/acoustics.js?v=6" defer></script>
-    <script src="/chain.js?v=2" defer></script>
+    <script src="/aero.js?v=10" defer></script>
+    <script src="/thermal.js?v=8" defer></script>
+    <script src="/acoustics.js?v=7" defer></script>
+    <script src="/chain.js?v=3" defer></script>
     <script src="/handover.js?v=2" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
@@ -118,7 +118,7 @@
         <section class="view overview" id="genel-bakis" data-group="genel" aria-labelledby="h-overview">
           <header class="module-heading">
             <div>
-              <p class="eyebrow">Workbench · v0.10</p>
+              <p class="eyebrow">Workbench · v0.13</p>
               <h2 id="h-overview">Pick a module, change an input, see the result immediately.</h2>
               <p class="module-lede">Flow, combustion, nozzle and mission calculations on one local solver. Every number comes from the Python API.</p>
               <p><a class="btn-secondary" href="/cavity.html">CFD cavity benchmark</a></p>
@@ -1475,6 +1475,63 @@
                 <figure class="chart-figure"><figcaption>Power balance</figcaption><svg class="sci-chart engineering-chart" id="cycle-power-chart" role="img" aria-label="Pump and turbine shaft power"></svg></figure>
               </div>
             </div>
+            <div class="pane submodule" data-module="expander-engine" data-pane="Expander engine">
+              <div class="workbench">
+                <form class="control-panel" id="expander-engine-form">
+                  <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="3280000" min="0" step="any" required /></label><label><span>Hydrogen flow (kg/s)</span><input name="fuel_flow_kg_s" type="number" value="2.76" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Oxygen flow (kg/s)</span><input name="oxidizer_flow_kg_s" type="number" value="13.9" min="0" step="any" required /></label><label><span>Heat of the cooling jacket (W)</span><input name="jacket_heat_w" type="number" value="8142000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Pressure drop of the jacket (Pa)</span><input name="jacket_pressure_drop_pa" type="number" value="1500000" min="0" step="any" required /></label><label><span>Speed of the oxygen pump / turbine</span><input name="oxidizer_speed_ratio" type="number" value="0.4" min="0" step="any" required /></label></div>
+                  <details><summary>Tanks and lines</summary><fieldset class="field-group" aria-label="Tanks and lines">
+                    <div class="field-row two-columns"><label><span>Hydrogen, temperature (K)</span><input name="fuel_tank_temperature_k" type="number" value="21.4" min="0" step="any" required /></label><label><span>Hydrogen, pressure (Pa)</span><input name="fuel_tank_pressure_pa" type="number" value="190000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Oxygen, temperature (K)</span><input name="oxidizer_tank_temperature_k" type="number" value="97" min="0" step="any" required /></label><label><span>Oxygen, pressure (Pa)</span><input name="oxidizer_tank_pressure_pa" type="number" value="290000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Drop, fuel pump to jacket (Pa)</span><input name="fuel_line_drop_pa" type="number" value="280000" min="0" step="any" required /></label><label><span>Drop, turbine to injector (Pa)</span><input name="turbine_exit_drop_pa" type="number" value="290000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Drop, fuel injector (Pa)</span><input name="fuel_injector_drop_pa" type="number" value="430000" min="0" step="any" required /></label><label><span>Drop, oxygen injector (Pa)</span><input name="oxidizer_injector_drop_pa" type="number" value="440000" min="0" step="any" required /></label></div>
+                  </fieldset></details>
+                  <details><summary>Pumps and turbine</summary><fieldset class="field-group" aria-label="Pumps and turbine">
+                    <div class="field-row two-columns"><label><span>Fuel pump, stages</span><input name="fuel_stages" type="number" value="2" min="1" step="1" required /></label><label><span>Turbine, stages</span><input name="turbine_stages" type="number" value="2" min="1" step="1" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Fuel impeller, radius (m)</span><input name="fuel_tip_radius_m" type="number" value="0.09" min="0" step="any" required /></label><label><span>Fuel impeller, exit width (m)</span><input name="fuel_exit_width_m" type="number" value="0.0059" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Oxygen impeller, radius (m)</span><input name="oxidizer_tip_radius_m" type="number" value="0.064" min="0" step="any" required /></label><label><span>Oxygen impeller, exit width (m)</span><input name="oxidizer_exit_width_m" type="number" value="0.0058" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Turbine, mean radius (m)</span><input name="turbine_mean_radius_m" type="number" value="0.075" min="0" step="any" required /></label><label><span>Turbine, effective area (m²)</span><input name="turbine_area_m2" type="number" value="0.00074" min="0" step="any" required /></label></div>
+                    <label><span>Fuel pump: flow coefficient, head coefficient</span><textarea name="fuel_pump_head" rows="2" spellcheck="false" required>0.02, 0.60
+0.06, 0.54</textarea></label>
+                    <label><span>Fuel pump: flow coefficient, efficiency</span><textarea name="fuel_pump_efficiency" rows="3" spellcheck="false" required>0.02, 0.50
+0.04, 0.60
+0.06, 0.58</textarea></label>
+                    <label><span>Oxygen pump: flow coefficient, head coefficient</span><textarea name="oxidizer_pump_head" rows="2" spellcheck="false" required>0.04, 0.52
+0.10, 0.44</textarea></label>
+                    <label><span>Oxygen pump: flow coefficient, efficiency</span><textarea name="oxidizer_pump_efficiency" rows="3" spellcheck="false" required>0.04, 0.52
+0.07, 0.64
+0.10, 0.60</textarea></label>
+                    <label><span>Turbine: blade speed / spouting velocity, efficiency</span><textarea name="turbine_efficiency" rows="3" spellcheck="false" required>0.2, 0.52
+0.45, 0.73
+0.6, 0.72</textarea></label>
+                  </fieldset></details>
+                  <button class="btn-primary" type="submit">Balance engine</button>
+                  <p class="form-note">One shaft: turbine, hydrogen pump and, over a gear, the oxygen pump. The parts are invented. With the parts of the RL10A-3-3A seven of ten quantities of five firings came out within their limits; both pump pressures and the speed were too low, mostly because the calculated jacket loses too little pressure.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Speed of the turbine (1/min)</span><strong class="result-text" data-key="speed_rpm">—</strong></div>
+                  <div class="result-group"><h3>Turbine</h3><dl>
+                    <div><dt>Power (W)</dt><dd data-key="turbine_power_w">—</dd></div>
+                    <div><dt>Pressure ratio</dt><dd data-key="turbine_pressure_ratio">—</dd></div>
+                    <div><dt>Efficiency</dt><dd data-key="turbine_efficiency">—</dd></div>
+                    <div><dt>Fuel past the turbine</dt><dd data-key="bypass_share">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Pumps</h3><dl>
+                    <div><dt>Hydrogen pump (W)</dt><dd data-key="fuel_pump_power_w">—</dd></div>
+                    <div><dt>Oxygen pump (W)</dt><dd data-key="oxidizer_pump_power_w">—</dd></div>
+                    <div><dt>Behind the hydrogen pump (Pa)</dt><dd data-key="fuel_discharge_pa">—</dd></div>
+                    <div><dt>Left for the oxygen valve (Pa)</dt><dd data-key="control_valve_drop_pa">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="expander-engine-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Fuel past the turbine – heat of the jacket</figcaption><div class="chart-legend"><span class="legend-1">share of the fuel flow</span></div><svg class="sci-chart engineering-chart" id="expander-engine-chart" role="img" aria-label="Share of the fuel that flows past the turbine versus the heat of the jacket"></svg></figure>
+              </div>
+              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>States along both propellants</caption><thead><tr><th>Place</th><th>Flow (kg/s)</th><th>Pressure (Pa)</th><th>Temperature (K)</th></tr></thead><tbody id="expander-engine-body"></tbody></table></div>
+            </div>
 
             <div class="pane workbench compact" data-module="uncertainty" data-pane="Uncertainty">
               <form class="control-panel" id="uncertainty-form">
@@ -1505,6 +1562,47 @@
                 <p class="list-title">Pearson linear correlation screening</p>
                 <ul class="plain-list" id="uncertainty-sensitivity"></ul>
                 <div class="chart-grid"><figure class="chart-figure"><figcaption>Δv dispersion</figcaption><svg class="sci-chart engineering-chart" id="uncertainty-histogram-chart" role="img" aria-label="Histogram of sampled delta v values, with P05 and P95 lines"></svg></figure><figure class="chart-figure"><figcaption>Sample order</figcaption><svg class="sci-chart engineering-chart" id="uncertainty-chart" role="img" aria-label="Delta v versus uncertainty samples"></svg></figure></div>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="model-error" data-pane="Model error">
+              <div class="workbench">
+                <form class="control-panel" id="model-error-form">
+                  <label><span>Rows: experiment, computed, measured, place</span><textarea name="comparison_table" rows="8" spellcheck="false" required>1, 10, 10.8, 0.1
+1, 12, 13.1, 0.5
+1, 15, 15.7, 0.9
+2, 9, 8.6, 0.1
+2, 11, 10.1, 0.6
+2, 14, 13.6, 0.95
+3, 10, 10.4, 0.2
+3, 13, 14.2, 0.7
+4, 12, 11.5, 0.3
+4, 16, 16.4, 0.8
+5, 11, 11.9, 0.4
+5, 14, 14.8, 0.85</textarea></label>
+                  <div class="field-row two-columns"><label><span>The error</span><select name="varying"><option value="false" selected>constant</option><option value="true">over the place</option></select></label><label><span>Probability of the range</span><input name="coverage" type="number" value="0.95" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Computed for a new experiment</span><input name="computed_value" type="number" value="12" min="0" step="any" required /></label><label><span>Its place</span><input name="new_place" type="number" value="0.5" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Estimate error</button>
+                  <p class="form-note">What a new experiment would measure, from the experiments that a model was compared with. All values of one experiment share their error, so a hundred readings of one chamber count as one piece of evidence. At least three experiments; the numbers are invented.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Measured value to expect</span><strong class="result-text" data-key="measured_median">—</strong></div>
+                  <div class="result-group"><h3>Range</h3><dl>
+                    <div><dt>From</dt><dd data-key="measured_lower">—</dd></div>
+                    <div><dt>To</dt><dd data-key="measured_upper">—</dd></div>
+                    <div><dt>Measured / computed</dt><dd data-key="factor_median">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>What it rests on</h3><dl>
+                    <div><dt>Experiments</dt><dd data-key="experiment_count">—</dd></div>
+                    <div><dt>Values inside, each experiment left out</dt><dd data-key="inside_share">—</dd></div>
+                    <div><dt>Between experiments (standard deviation)</dt><dd data-key="between_experiments">—</dd></div>
+                    <div><dt>Inside an experiment</dt><dd data-key="readings">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="model-error-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Measured / computed – place</figcaption><div class="chart-legend"><span class="legend-1">compared values</span><span class="legend-2">median of a new experiment</span><span class="legend-3">range</span></div><svg class="sci-chart engineering-chart" id="model-error-chart" role="img" aria-label="Ratio of measured and computed values versus the place, with the range of a new experiment"></svg></figure>
               </div>
             </div>
 
@@ -1943,6 +2041,68 @@
                   <div><dt>Internal energy (J/kg)</dt><dd data-key="mixture_internal_energy_j_kg">—</dd></div>
                   <div><dt>Entropy (J/(kg·K))</dt><dd data-key="mixture_entropy_j_kg_k">—</dd></div>
                 </dl></div>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="propellant-critical-flow" data-pane="Choked flow">
+              <div class="workbench">
+                <form class="control-panel" id="propellant-critical-flow-form">
+                  <div class="field-row two-columns"><label><span>Propellant</span><select name="fluid"><option value="oxygen" selected>Oxygen (O₂)</option><option value="parahydrogen">Parahydrogen (H₂)</option><option value="methane">Methane (CH₄)</option><option value="nitrogen">Nitrogen (N₂)</option></select></label><label><span>Bore of the throat (m)</span><input name="throat_diameter_m" type="number" value="0.003" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Temperature in front (K)</span><input name="temperature_k" type="number" value="110" min="0" step="any" required /></label><label><span>Pressure in front (Pa)</span><input name="pressure_pa" type="number" value="2500000" min="0" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve throat</button>
+                  <p class="form-note">Isentropic flow of the real fluid. A liquid that boils late lets more through than one in equilibrium. Of 289 flows that NASA measured 266 lie within 10 %. The declared limit, 95 % of every fluid, holds for methane and hydrogen and fails for nitrogen and oxygen close to saturation, where smooth throats passed up to 20 % more.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Largest flow (kg/s)</span><strong class="result-text" data-key="mass_flow_kg_s">—</strong></div>
+                  <div class="result-group"><h3>Throat</h3><dl>
+                    <div><dt>Model</dt><dd data-key="model_name">—</dd></div>
+                    <div><dt>Pressure (Pa)</dt><dd data-key="throat_pressure_pa">—</dd></div>
+                    <div><dt>In equilibrium (kg/s)</dt><dd data-key="equilibrium_flow_kg_s">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Range of smooth venturis, 90 %</h3><dl>
+                    <div><dt>From (kg/s)</dt><dd data-key="measured_lower">—</dd></div>
+                    <div><dt>To (kg/s)</dt><dd data-key="measured_upper">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>In front</h3><dl>
+                    <div><dt>Density (kg/m³)</dt><dd data-key="density_kg_m3">—</dd></div>
+                    <div><dt>Boils below (Pa)</dt><dd data-key="saturation_pressure_pa">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="propellant-critical-flow-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Largest flow – pressure in front</figcaption><div class="chart-legend"><span class="legend-1">boiling delayed</span><span class="legend-2">in equilibrium</span></div><svg class="sci-chart engineering-chart" id="critical-flow-chart" role="img" aria-label="Largest flow through the throat versus the pressure in front of it"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="fluid-mixture" data-pane="Blend">
+              <div class="workbench">
+                <form class="control-panel" id="fluid-mixture-form">
+                  <div class="field-row two-columns"><label><span>Methane, mole fraction</span><input name="methane" type="number" value="0.92" min="0" step="any" required /></label><label><span>Ethane</span><input name="ethane" type="number" value="0.05" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Propane</span><input name="propane" type="number" value="0.02" min="0" step="any" required /></label><label><span>Nitrogen</span><input name="nitrogen" type="number" value="0.01" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Oxygen</span><input name="oxygen" type="number" value="0" min="0" step="any" required /></label><label><span>Temperature (K)</span><input name="temperature_k" type="number" value="112" min="0" step="any" required /></label></div>
+                  <label><span>Pressure (Pa)</span><input name="pressure_pa" type="number" value="500000" min="0" step="any" required /></label>
+                  <button class="btn-primary" type="submit">Solve blend</button>
+                  <p class="form-note">GERG-2008 with the reference equations of the pure fluids. The densities of 47 measured natural-gas liquids lie within 0.27 %. The mole fractions add up to one.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Density (kg/m³)</span><strong class="result-text" data-key="density_kg_m3">—</strong></div>
+                  <div class="result-group"><h3>State</h3><dl>
+                    <div><dt>Phase</dt><dd data-key="phase">—</dd></div>
+                    <div><dt>Speed of sound (m/s)</dt><dd data-key="speed_of_sound_m_s">—</dd></div>
+                    <div><dt>cₚ (J/kg·K)</dt><dd data-key="cp_j_kg_k">—</dd></div>
+                    <div><dt>Main substance alone / blend, density</dt><dd data-key="density_over_blend">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>At this temperature</h3><dl>
+                    <div><dt>Boils below (Pa)</dt><dd data-key="bubble_pressure_pa">—</dd></div>
+                    <div><dt>Condenses above (Pa)</dt><dd data-key="dew_pressure_pa">—</dd></div>
+                    <div><dt>Moles of vapor over all</dt><dd data-key="vapor_fraction">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="fluid-mixture-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Two phases between the lines</figcaption><div class="chart-legend"><span class="legend-1">first bubble</span><span class="legend-2">first drop</span></div><svg class="sci-chart engineering-chart" id="fluid-mixture-chart" role="img" aria-label="Decimal logarithm of the bubble and dew pressure of the blend versus the temperature"></svg></figure>
               </div>
             </div>
           </div>
@@ -2701,6 +2861,43 @@
                 <figure class="chart-figure"><figcaption>Blowing correction – coolant flux</figcaption><svg class="sci-chart engineering-chart" id="transpiration-blowing-chart" role="img" aria-label="h/h* ratio vs. coolant mass flux"></svg></figure>
               </div>
             </div>
+            <div class="pane submodule" data-module="wall-life" data-pane="Wall life">
+              <div class="workbench">
+                <form class="control-panel" id="wall-life-form">
+                  <div class="field-row two-columns"><label><span>Wall</span><select name="wall_metal"><option value="narloy_z" selected>NARloy-Z</option><option value="ofhc_copper">Copper (OFHC)</option><option value="amzirc_half_hard">Amzirc, half-hard</option></select></label><label><span>Coolant less gas pressure (Pa)</span><input name="pressure_difference_pa" type="number" value="3800000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Channel width (m)</span><input name="channel_width_m" type="number" value="0.00169" min="0" step="any" required /></label><label><span>Rib width (m)</span><input name="rib_width_m" type="number" value="0.00127" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Wall thickness (m)</span><input name="strip_thickness_m" type="number" value="0.00089" min="0" step="any" required /></label><label><span>Hot side (K)</span><input name="hot_side_temperature_k" type="number" value="800" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Drop through the wall (K)</span><input name="temperature_drop_k" type="number" value="130" min="0" step="any" required /></label><label><span>Outer wall (K)</span><input name="jacket_temperature_k" type="number" value="330" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Wall at the coldest moment (K)</span><input name="cold_strip_temperature_k" type="number" value="33" min="0" step="any" required /></label><label><span>Outer wall then (K)</span><input name="cold_jacket_temperature_k" type="number" value="33" min="0" step="any" required /></label></div>
+                  <details><summary>Creep, for a wall that stays hot for long</summary>
+                    <div class="field-row two-columns"><label><span>Hot time per firing (s)</span><input name="hot_time_s" type="number" value="0" min="0" step="any" required /></label><label><span>Creep rate at 100 MPa (1/h)</span><input name="creep_rate_at_100_mpa_1_h" type="number" value="0" min="0" step="any" required /></label></div>
+                    <label><span>Power of the stress in the creep rate</span><input name="creep_exponent" type="number" value="6.65" min="1" max="20" step="any" required /></label>
+                    <label><span>Rows: time to rupture (h), stress (Pa); optional</span><textarea name="rupture_table" rows="4" spellcheck="false" placeholder="0.1, 41.4e6&#10;8, 17.2e6&#10;1000, 6.9e6"></textarea></label>
+                  </details>
+                  <button class="btn-primary" type="submit">Count firings</button>
+                  <p class="form-note">Each firing thins the wall between channel and gas a little, until it necks or cracks (NASA CR-165585). A rough measure: of 16 fired cylinders the model hit 7 within a factor of three, and it missed its declared limit.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Firings until the wall fails</span><strong class="result-text" data-key="cycles">—</strong></div>
+                  <div class="result-group"><h3>How it fails</h3><dl>
+                    <div><dt>By</dt><dd data-key="mode">—</dd></div>
+                    <div><dt>Necking after</dt><dd data-key="cycles_to_necking">—</dd></div>
+                    <div><dt>Fatigue after</dt><dd data-key="cycles_to_fatigue">—</dd></div>
+                    <div><dt>Share of creep in the damage</dt><dd data-key="creep_share">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>One firing</h3><dl>
+                    <div><dt>Plastic strain</dt><dd data-key="plastic_strain_per_cycle">—</dd></div>
+                    <div><dt>Loss of thickness (m)</dt><dd data-key="thinning_per_cycle_m">—</dd></div>
+                    <div><dt>Growth of the bulge (m)</dt><dd data-key="bulge_per_cycle_m">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="wall-life-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Firings – hot side of the wall</figcaption><div class="chart-legend"><span class="legend-1">NARloy-Z</span><span class="legend-2">copper</span><span class="legend-3">amzirc, half-hard</span></div><svg class="sci-chart engineering-chart" id="wall-life-chart" role="img" aria-label="Decimal logarithm of the number of firings versus the temperature of the hot side for three metals"></svg></figure>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -2819,6 +3016,38 @@
               <p class="model-warning" id="vaporization-warning" role="status"></p>
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>Evaporated mass – chamber length</figcaption><div class="chart-legend"><span class="legend-1">oxidizer</span><span class="legend-2">fuel</span></div><svg class="sci-chart engineering-chart" id="vaporization-length-chart" role="img" aria-label="Evaporated mass percentage versus chamber length"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="fluctuating-flame" data-pane="Fluctuating flame">
+              <div class="workbench">
+                <form class="control-panel" id="fluctuating-flame-form">
+                  <div class="field-row two-columns"><label><span>Oxidizer</span><select name="oxidizer"><option value="oxygen" selected>Oxygen</option><option value="air">Air</option><option value="vitiated_air">Vitiated air</option></select></label><label><span>Pressure (Pa)</span><input name="pressure_pa" type="number" value="7000000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Hydrogen (K)</span><input name="fuel_temperature_k" type="number" value="300" min="300" step="any" required /></label><label><span>Oxidizer (K)</span><input name="oxidizer_temperature_k" type="number" value="300" min="300" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Mean mixture ratio O/F</span><input name="mixture_ratio" type="number" value="6" min="0" step="any" required /></label><label><span>Fluctuation of the hydrogen mass fraction</span><input name="standard_deviation" type="number" value="0.03" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Mixing, scalar dissipation (1/s)</span><input name="dissipation_1_s" type="number" value="1000" min="0" step="any" required /></label><label><span>Look for extinction</span><select name="find_extinction"><option value="false" selected>No</option><option value="true">Yes, takes some ten seconds</option></select></label></div>
+                  <button class="btn-primary" type="submit">Solve flame</button>
+                  <p class="form-note">Hydrogen flamelets with the 28 reactions of GRI-Mech 3.0, averaged over a beta distribution of the mixture. In the one turbulent flame compared, 7 of 18 values lay inside the declared limits and 13 of 18 with a flame that had not yet settled: the limit was missed.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Mean temperature (K)</span><strong class="result-text" data-key="mean_k">—</strong></div>
+                  <div class="result-group"><h3>What the fluctuation takes</h3><dl>
+                    <div><dt>Temperature of the mean mixture (K)</dt><dd data-key="at_the_mean_k">—</dd></div>
+                    <div><dt>Lost by fluctuation (K)</dt><dd data-key="lost_k">—</dd></div>
+                    <div><dt>Mean in equilibrium (K)</dt><dd data-key="equilibrium_mean_k">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Flame</h3><dl>
+                    <div><dt>Hottest place (K)</dt><dd data-key="hottest_k">—</dd></div>
+                    <div><dt>Hottest in equilibrium (K)</dt><dd data-key="equilibrium_hottest_k">—</dd></div>
+                    <div><dt>Stoichiometric hydrogen mass fraction</dt><dd data-key="stoichiometric_mixture_fraction">—</dd></div>
+                    <div><dt>Goes out above (1/s)</dt><dd data-key="extinction_1_s">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="fluctuating-flame-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Temperature – hydrogen mass fraction</figcaption><div class="chart-legend"><span class="legend-1">finite reaction rates</span><span class="legend-2">equilibrium</span><span class="legend-3">without reaction</span></div><svg class="sci-chart engineering-chart" id="fluctuating-flame-chart" role="img" aria-label="Temperature versus the mixture fraction with finite rates, in equilibrium and without reaction"></svg></figure>
+                <figure class="chart-figure"><figcaption>Distribution of the mixture</figcaption><div class="chart-legend"><span class="legend-1">probability density</span></div><svg class="sci-chart engineering-chart" id="fluctuating-flame-mixture-chart" role="img" aria-label="Probability density of the mixture fraction"></svg></figure>
               </div>
             </div>
           </div>
@@ -3150,6 +3379,38 @@
                 <figure class="chart-figure"><figcaption>Burned share of the oxygen – distance</figcaption><div class="chart-legend"><span class="legend-1">mean constant</span><span class="legend-2">extremes</span></div><svg class="sci-chart engineering-chart" id="coaxial-flame-burned-chart" role="img" aria-label="Burned share of the oxygen versus the distance from the injector"></svg></figure>
               </div>
             </div>
+            <div class="pane submodule" data-module="gas-dome" data-pane="Gas dome">
+              <div class="workbench">
+                <form class="control-panel" id="gas-dome-form">
+                  <div class="field-row two-columns"><label><span>Gas</span><select name="fluid"><option value="parahydrogen" selected>Hydrogen</option><option value="methane">Methane</option><option value="oxygen">Oxygen</option><option value="stated">Stated values</option></select></label><label data-when="fluid!=stated"><span>Gas temperature (K)</span><input name="fluid_temperature_k" type="number" value="60" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns" data-when="fluid=stated"><label><span>Density (kg/m³)</span><input name="density_kg_m3" type="number" value="8" min="0" step="any" required /></label><label><span>Sound speed (m/s)</span><input name="sound_speed_m_s" type="number" value="700" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Volume of the dome (m³)</span><input name="dome_volume_m3" type="number" value="0.000754" min="0" step="any" required /></label><label><span>Length / section of the annuli (1/m)</span><input name="passage_inertia_per_m" type="number" value="2.66" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Section at the entrance (m²)</span><input name="entrance_area_m2" type="number" value="0.00588" min="0" step="any" required /></label><label><span>Section at the exit (m²)</span><input name="exit_area_m2" type="number" value="0.00298" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Flow of this gas (kg/s)</span><input name="mass_flow_kg_s" type="number" value="4.67" min="0" step="any" required /></label><label><span>Total propellant flow (kg/s)</span><input name="total_mass_flow_kg_s" type="number" value="28.1" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="2070000" min="0" step="any" required /></label><label><span>Highest frequency (Hz)</span><input name="maximum_frequency_hz" type="number" value="8000" min="0" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve dome</button>
+                  <p class="form-note">Dome, annuli and metering ends of all elements as one oscillator (NASA TN D-4040). Cold hydrogen needs little pressure drop and follows the chamber more strongly. When such an injector starts to screech is not predicted by this or by any other rule that was tried.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Resonance (Hz)</span><strong class="result-text" data-key="resonance_hz">—</strong></div>
+                  <div class="result-group"><h3>Largest response</h3><dl>
+                    <div><dt>Relative flow / relative pressure</dt><dd data-key="peak_magnitude">—</dd></div>
+                    <div><dt>At (Hz)</dt><dd data-key="peak_frequency_hz">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Injector</h3><dl>
+                    <div><dt>Pressure drop / p<sub>c</sub></dt><dd data-key="drop_over_chamber_pressure">—</dd></div>
+                    <div><dt>Density (kg/m³)</dt><dd data-key="density_kg_m3">—</dd></div>
+                    <div><dt>Sound speed (m/s)</dt><dd data-key="sound_speed_m_s">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="gas-dome-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Injection admittance |G|</figcaption><div class="chart-legend"><span class="legend-1">|G|</span></div><svg class="sci-chart engineering-chart" id="gas-dome-chart" role="img" aria-label="Magnitude of the injection admittance versus frequency"></svg></figure>
+                <figure class="chart-figure"><figcaption>Largest response – gas temperature</figcaption><div class="chart-legend"><span class="legend-1">|G|</span></div><svg class="sci-chart engineering-chart" id="gas-dome-temperature-chart" role="img" aria-label="Largest injection admittance versus the temperature of the gas"></svg></figure>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3199,11 +3460,13 @@
                     <label><span>Enthalpy the burned gas starts with</span><select name="propellant_enthalpy"><option value="" selected>Usual: as injected; in uniform gas as stored</option><option value="injected">Propellants as injected, warmed from outside</option><option value="storage">Propellants as stored, warmed by the chamber wall</option></select></label>
                   </fieldset></details>
                   <details open><summary>Combustion response</summary><fieldset class="field-group" aria-label="Combustion response">
-                    <label><span>Burning-rate response</span><select name="response_model"><option value="constant" selected>None: pure damping</option><option value="time_lag">Sensitive time lag n, τ</option><option value="vaporization">Evaporating spray</option><option value="table">Table of a flame transfer function</option><option value="injection">Injection through liquid passages</option><option value="gas_post">Injection through gas posts</option></select></label>
+                    <label><span>Burning-rate response</span><select name="response_model"><option value="constant" selected>None: pure damping</option><option value="time_lag">Sensitive time lag n, τ</option><option value="vaporization">Evaporating spray, one mean drop</option><option value="spray">Evaporating spray, drops of every age (15 s)</option><option value="table">Table of a flame transfer function</option><option value="injection">Injection through liquid passages</option><option value="gas_post">Injection through gas posts</option></select></label>
                     <div class="field-row two-columns" data-when="response_model=time_lag"><label><span>Interaction index n</span><input name="interaction_index" type="number" value="0.6" min="0" step="any" /></label><label><span>Sensitive time lag τ (s)</span><input name="sensitive_time_lag_s" type="number" value="0.00015" min="0" step="any" /></label></div>
-                    <div class="field-group" data-when="response_model=vaporization">
+                    <div class="field-group" data-when="response_model=vaporization|spray">
                       <div class="field-row two-columns"><label><span>Time to evaporate half (s)</span><input name="vaporization_half_life_s" type="number" value="0.001" min="0" step="any" required /></label><label><span>Vapor pressure / p<sub>c</sub></span><input name="vapor_pressure_ratio" type="number" value="0.4" min="0" max="0.99" step="any" required /></label></div>
                       <label><span>Heat to warm a drop / heat to evaporate it</span><input name="heat_storage_ratio" type="number" value="0.8" min="0" step="any" required /></label>
+                      <div class="field-row two-columns" data-when="response_model=spray"><label><span>Heat of the gas / heat of evaporation</span><input name="transfer_number" type="number" value="10" min="0" step="any" required /></label><label><span>Injection / wet-bulb temperature</span><input name="injection_temperature_ratio" type="number" value="0.8" min="0.2" max="1" step="any" required /></label></div>
+                      <div class="field-row two-columns" data-when="response_model=spray"><label><span>Exponent of the vapor pressure</span><input name="vapor_pressure_exponent" type="number" value="8" min="1" step="any" required /></label><label><span>Spread of the drop sizes, 1 = equal</span><input name="drop_size_deviation" type="number" value="1" min="1" max="4" step="any" required /></label></div>
                     </div>
                     <label data-when="response_model=table"><span>Rows: frequency (Hz), gain, phase (°)</span><textarea name="response_table" rows="6" spellcheck="false" required>1000, 0.474, 9.6
 1500, 0.620, -23.0
@@ -3323,6 +3586,39 @@
               <p class="model-warning" id="limit-cycle-warning" role="status"></p>
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>Pressure at the injector face over one period</figcaption><div class="chart-legend"><span class="legend-1">p′/p<sub>c</sub></span></div><svg class="sci-chart engineering-chart" id="limit-cycle-chart" role="img" aria-label="Pressure oscillation over one period"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="oscillation-branch" data-pane="Triggering">
+              <div class="workbench">
+                <form class="control-panel" id="oscillation-branch-form">
+                  <label><span>Growth rates of 1L, 2L, 3L … (1/s), comma separated</span><input name="growth_rates_s" type="text" value="-118, -1299, -1059" required /></label>
+                  <div class="field-row two-columns"><label><span>Frequency of 1L (Hz)</span><input name="fundamental_frequency_hz" type="number" value="1050" min="0" step="any" required /></label><label><span>Isentropic exponent γ</span><input name="gamma" type="number" value="1.2" min="1.01" step="any" required /></label></div>
+                  <label><span>Rows: amplitude p′/p<sub>c</sub>, gain of the growth rate of 1L (1/s)</span><textarea name="gain_table" rows="7" spellcheck="false" required>0, 0
+0.03, 21
+0.06, 95
+0.08, 197
+0.10, 439
+0.12, 208
+0.14, -30
+0.17, -265
+0.20, -401
+0.25, -523</textarea></label>
+                  <button class="btn-primary" type="submit">Follow oscillations</button>
+                  <p class="form-note">All steady oscillations over the growth rate of a small one, unstable ones too. The table is an example of heptane drops; how the combustion of an engine answers a strong wave has to be measured or calculated.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Push that starts an oscillation, p′/p<sub>c</sub></span><strong class="result-text" data-key="trigger_amplitude">—</strong></div>
+                  <div class="result-group"><h3>Oscillation</h3><dl>
+                    <div><dt>Amplitude that stays, p′/p<sub>c</sub></dt><dd data-key="loudest_stable_amplitude">—</dd></div>
+                    <div><dt>None below a growth rate of (1/s)</dt><dd data-key="lowest_growth_rate_s">—</dd></div>
+                    <div><dt>Damping still missing (1/s)</dt><dd data-key="missing_damping_s">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="oscillation-branch-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Amplitude of 1L – growth rate of a small oscillation</figcaption><div class="chart-legend"><span class="legend-1">stays</span><span class="legend-2">threshold</span></div><svg class="sci-chart engineering-chart" id="oscillation-branch-chart" role="img" aria-label="Amplitude of steady oscillations versus the growth rate, stable and unstable"></svg></figure>
               </div>
             </div>
             <div class="pane submodule" data-module="pogo" data-pane="Pogo">

@@ -1,4 +1,4 @@
-"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement, passages, gas posts and coaxial flames.
+"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement, passages, gas posts, gas domes and coaxial flames.
 
 Handlers translate JSON to the calls of :mod:`rocket_propulsion.injection`; the
 physics, its checks and its sources are documented there and in
@@ -39,6 +39,7 @@ from rocket_propulsion.injection import (
     spray,
     swirl,
 )
+from rocket_propulsion.injection.gas_dome import GasDome
 from rocket_propulsion.thermodynamics.real_fluids import REFERENCE_FLUID_KEYS, reference_fluid
 
 
@@ -401,6 +402,76 @@ def gas_post_route(payload: dict[str, Any]) -> dict[str, Any]:
         "modes": list(gas_post.gas_post_modes(post, 4)), "curve": curve})
 
 
+@numeric_range_guard("dome_volume_m3")
+def gas_dome_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """How the flow of a cold gas from a dome through short annuli follows the chamber pressure [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        fluid : str, default "parahydrogen"
+            A fluid of :data:`rocket_propulsion.injection.injected_state.INJECTED_FLUIDS`, or ``stated`` for the two values below.
+        fluid_temperature_k : float, default 60
+        density_kg_m3, sound_speed_m_s : float, default 8, 700
+            For ``stated``.
+        dome_volume_m3, entrance_area_m2, exit_area_m2, passage_inertia_per_m : float, default 7.54e-4, 5.88e-3, 2.98e-3, 2.66
+            Dome and annuli of all elements together; the last is the sum of length over section along the passage.
+        mass_flow_kg_s, total_mass_flow_kg_s : float, default 4.67, 28.1
+            Flow of this gas and of all propellant.
+        chamber_pressure_pa : float, default 2.07e6
+        maximum_frequency_hz : float, default 8000
+
+    Returns
+    -------
+    dict
+        ``fluid``, the pressure drops, the resonance of dome and annulus, ``curve`` with ``|G|`` and its phase over the frequency, and ``temperature_curve`` with
+        the largest response and the drop over the temperature of the gas.
+
+    References
+    ----------
+    .. [1] NASA-TN-D-4040-FEILER-HEIDMANN-1967. NASA TN D-4040, 1967, https://ntrs.nasa.gov/citations/19670019411
+    """
+    pressure, temperature = _positive(payload, "chamber_pressure_pa", 2.07e6), _positive(payload, "fluid_temperature_k", 60.0)
+    stated = _positive(payload, "density_kg_m3", 8.0), _positive(payload, "sound_speed_m_s", 700.0)
+    volume, entrance, leaving = _positive(payload, "dome_volume_m3", 7.54e-4), _positive(payload, "entrance_area_m2", 5.88e-3), _positive(payload, "exit_area_m2", 2.98e-3)
+    inertia = _positive(payload, "passage_inertia_per_m", 2.66)
+    flow, total = _positive(payload, "mass_flow_kg_s", 4.67), _positive(payload, "total_mass_flow_kg_s", 28.1)
+    if flow > total:
+        raise InputError("mass_flow_kg_s cannot exceed total_mass_flow_kg_s.", field="mass_flow_kg_s")
+    name, top = _text(payload, "fluid", "parahydrogen"), _positive(payload, "maximum_frequency_hz", 8000.0)
+
+    def dome_at(at: float) -> GasDome:
+        density, speed = stated
+        if name != "stated":
+            state = injected_state.injected_state(name, temperature_k=at, pressure_pa=pressure)
+            if state.phase == "liquid":
+                raise InputError("This fluid is liquid at the injector; use the liquid passage.", field="fluid_temperature_k")
+            density, speed = state.density_kg_m3, state.sound_speed_m_s
+        return GasDome(volume, entrance, leaving, inertia, density, speed, flow)
+
+    def answer(dome: GasDome, frequency: float) -> complex:
+        return dome.admittance(2j * pi * frequency, total_mass_flow_kg_s=total, chamber_pressure_pa=pressure)
+
+    dome, places = dome_at(temperature), _linspace(0.005 * top, top, 200)
+    found = [(frequency, answer(dome, frequency)) for frequency in places]
+    peak = max(found, key=lambda item: abs(item[1]))
+    over = []
+    if name != "stated":
+        for at in _linspace(0.6 * temperature, 2.0 * temperature, 29):
+            try:
+                other = dome_at(at)
+            except (DomainError, InputError):
+                continue
+            over.append({"temperature_k": at, "largest_response": max(abs(answer(other, frequency)) for frequency in places[::4]),
+                         "pressure_drop_pa": (other.entrance_drop_pa or 0.0) + (other.exit_drop_pa or 0.0)})
+    drop = (dome.entrance_drop_pa or 0.0) + (dome.exit_drop_pa or 0.0)
+    return _clean({
+        "fluid": {"density_kg_m3": dome.density_kg_m3, "sound_speed_m_s": dome.sound_speed_m_s}, "entrance_drop_pa": dome.entrance_drop_pa, "exit_drop_pa": dome.exit_drop_pa,
+        "drop_over_chamber_pressure": drop / pressure, "resonance_hz": dome.resonance_hz, "peak": {"frequency_hz": peak[0], "magnitude": abs(peak[1])},
+        "curve": [{"frequency_hz": frequency, "magnitude": abs(value), "phase_deg": degrees(cmath.phase(value))} for frequency, value in found], "temperature_curve": over,
+        "warnings": []})
+
+
 @numeric_range_guard("annulus_outer_diameter_m")
 def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Length of the flame of a coaxial element, and what the gap of the fuel does to it [1]_.
@@ -486,6 +557,7 @@ def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
 INJECTION_ROUTES = {
     "/api/v1/injection/coaxial-flame": coaxial_flame_route,
     "/api/v1/injection/flashing": flashing_route,
+    "/api/v1/injection/gas-dome": gas_dome_route,
     "/api/v1/injection/gas-post": gas_post_route,
     "/api/v1/injection/impinging": impinging_route,
     "/api/v1/injection/passage": passage_route,

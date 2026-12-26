@@ -29,6 +29,7 @@ from rocket_propulsion.acoustics import (
     limit_cycle,
     nozzle_admittance,
     sensitivity,
+    spray_response,
     transfer_function,
     vaporization_response,
 )
@@ -399,6 +400,12 @@ def _response(payload: dict[str, Any], bare: chamber_modes.AcousticChamber, gas:
         return _Response(vaporization_response.VaporizationResponse.from_half_life(
             _positive(payload, "vaporization_half_life_s", 1.0e-3), _positive(payload, "vapor_pressure_ratio", 0.4),
             _positive(payload, "heat_storage_ratio", 0.8)))
+    if kind == "spray":
+        return _Response(spray_response.SprayResponse(
+            _positive(payload, "vaporization_half_life_s", 1.0e-3), _positive(payload, "vapor_pressure_ratio", 0.4),
+            _positive(payload, "heat_storage_ratio", 0.8), _positive(payload, "vapor_pressure_exponent", 8.0),
+            _number(payload, "transfer_number", 10.0), _positive(payload, "injection_temperature_ratio", 0.8),
+            size_deviation=_positive(payload, "drop_size_deviation", 1.0)))
     if kind == "table":
         columns = _table(payload, "response_table", ("frequency_hz", "gain", "phase_deg"))
         accepted = _positive(payload, "table_accepted_error", 0.1)
@@ -418,7 +425,7 @@ def _response(payload: dict[str, Any], bare: chamber_modes.AcousticChamber, gas:
         return _gas_posts(payload, bare, gas, mass_flow, flame.injected)
     if kind == "injection":
         return _liquid_passages(payload, gas["pressure_pa"], mass_flow)
-    raise InputError("response_model must be constant, time_lag, vaporization, table, injection or gas_post.",
+    raise InputError("response_model must be constant, time_lag, vaporization, spray, table, injection or gas_post.",
                      field="response_model")
 
 
@@ -729,8 +736,8 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         maximum_tangential_order : int, default 1
         maximum_frequency_hz : float, default 1.3 times the highest first transverse mode
         response_model : str, default "constant"
-            "constant", "time_lag", "vaporization", "table", "injection" (liquid
-            passages) or "gas_post".
+            "constant", "time_lag", "vaporization" (one mean drop), "spray" (drops
+            of every age), "table", "injection" (liquid passages) or "gas_post".
         flame_temperature : {"follows_pressure", "fixed"}, default "follows_pressure"
             "fixed" gives new gas the flame temperature at any pressure, which
             adds damping to every mode.
@@ -738,6 +745,10 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         vaporization_half_life_s, vapor_pressure_ratio, heat_storage_ratio : float, default 1e-3, 0.4, 0.8
             Time in which half of the spray evaporates, vapour pressure over
             chamber pressure, and heat to warm a drop over heat to evaporate it.
+        vapor_pressure_exponent, transfer_number, injection_temperature_ratio, drop_size_deviation : float, default 8, 10, 0.8, 1
+            For "spray": rise of the logarithm of the vapour pressure with that of the
+            temperature, heat of the hot gas over heat of evaporation, injection over
+            wet-bulb temperature, and geometric standard deviation of the drop sizes.
         response_table : list of [frequency_hz, gain, phase_deg]
             Relative heat release over relative pressure; the phase is negative
             for a delay.
