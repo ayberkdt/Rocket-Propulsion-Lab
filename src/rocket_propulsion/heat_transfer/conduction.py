@@ -2558,6 +2558,7 @@ def transient_grid_error(result: TransientWallResult, *arguments: Any, **options
                   floor=_ENERGY_FLOOR))
 
 
+@numeric_range_guard("layers")
 def solve_transient_wall(
     layers: Sequence[WallLayer] | WallLayer,
     geometry: WallGeometry,

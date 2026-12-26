@@ -45,7 +45,7 @@ SHARED = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6,
           "/api/v1/water-pressure-entropy/single_phase/pressure_pa": 2e-9}
 #: Numbers that are the difference of two larger ones or the slope of a steady state. They have the absolute accuracy of what they
 #: were calculated from, and are compared by it.
-LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|evidence/.*_change|/derivative/"), 1e-6
+LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|gibbs_difference|evidence/.*_change|/derivative/"), 1e-6
 #: Digests that also cover calculated numbers.
 DIGEST = re.compile(r"(?<!input)_hash$")
 #: What two answers say about the optional packages of an installation. It is no result and is not compared.

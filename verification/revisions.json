@@ -1255,5 +1255,17 @@
    "regen-chamber",
    "robust-cooling-channels"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "A wall whose numbers leave the floating-point range is refused by name in place of a bare division by zero: found by the nightly run of 26 December",
+  "models": [
+   "heat-conduction",
+   "kit-water-replay",
+   "kit-water-transient",
+   "regen-chamber",
+   "robust-cooling-channels"
+  ]
  }
 ]

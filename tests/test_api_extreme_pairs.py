@@ -7,7 +7,7 @@ refusal, or an answer in finite JSON.
 
 Every run tries the same pairs; ``HYPOTHESIS_PROFILE=nightly`` draws new ones, and more of them. The first search with
 31,000 pairs found eight requests in six calculators that ended in a bare ``ZeroDivisionError`` or ``OverflowError`` or in an
-infinite result. They are kept in ``FOUND``.
+infinite result. They are kept in ``FOUND``, and so is what the nightly runs find.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ FOUND: tuple[tuple[str, dict[str, Any]], ...] = (
     ("design/injector-orifice", {"discharge_coefficient": 1e-300, "pressure_drop_pa": 1e-300}),
     ("design/tank-geometry", {"diameter_m": 1e-300, "ullage_fraction": 0.0}),
     ("wing", {"aspect_ratio": 8e6, "section_lift_slope_per_rad": 1e-300}),
+    ("heat-conduction", {"hot_wall_conductivity_w_m_k": 1e300, "hot_wall_thickness_m": 1000.0}),
 )
 
 

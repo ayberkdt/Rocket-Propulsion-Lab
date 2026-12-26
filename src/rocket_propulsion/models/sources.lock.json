@@ -1107,7 +1107,7 @@
     56,
     94
    ],
-   "digest": "1940f42e6d74de357d169294c95a52274bf44ae0c6582a6985f8340333b1809b"
+   "digest": "f87e4c2d389b9a02d87cd5a6124940ac0147b6dd565a8fc5132aad3bb75409d1"
   },
   "heat-convection": {
    "revision": 1,
@@ -1394,7 +1394,7 @@
     232,
     234
    ],
-   "digest": "f4e4c3aea5c5aa8cb5eb0c633a04744d40704b50fc3c60d50e961dd56842e0ab"
+   "digest": "d80c89a6498684df79ed697aca27bb9158a85415a44462612d06801adc09d8b9"
   },
   "kit-water-rig": {
    "revision": 2,
@@ -1463,7 +1463,7 @@
     232,
     234
    ],
-   "digest": "806d03afb20745dea8a3045cd705729de42b7eb302a2ffe437bfa8cbb80ace27"
+   "digest": "0c976b94e95c969580b093befe84c1eeb862e209dd12828f4d18760858e85eee"
   },
   "launch-vehicle-aero": {
    "revision": 1,
@@ -1945,7 +1945,7 @@
     232,
     233
    ],
-   "digest": "52eed6a311df9065faf62ff19392be20f3730c646d46660c9f77ef9fde79a26f"
+   "digest": "11489f6f14d3d2168c20cd133a77bb17af6c95453e3e784d29cf145eb585fced"
   },
   "robust-cooling-channels": {
    "revision": 1,
@@ -2001,7 +2001,7 @@
     232,
     233
    ],
-   "digest": "a4f53cf5b4c98516568adb4ffed53131d822d4540e43863e187eae5fa2917576"
+   "digest": "ccd4f4aeafd3f8b61919677dcd96b3dcf218289269ea2af300b52c6e50ac9fb6"
   },
   "rocket-equation": {
    "revision": 2,
