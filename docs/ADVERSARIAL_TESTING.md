@@ -228,6 +228,15 @@ The solver of the boundary layer itself left few gaps. Most were numbers that ar
 a Pogo mode that sits in the structure, the heat of the first step along the wall, the ends of a property table, the counters of the optimiser. Two
 conditions turned out to be needless and are gone. Of the 198 numbers in the answers of the four new routes 12 had no test that named them; they have one now.
 
+After these draws every place in six of the new modules and a part of the places in the others were tried against the tests of their module. Writing tests for
+what was left brought five errors to light before the release, all of them for inputs that no earlier test had used:
+
+- The outside of a thin wall in a STEP file could cross its inside between stations far apart. The CAD kernel called such a body valid.
+- The gas of the boundary layer made methane out of fuel-rich gas next to a cold wall. That raised the heat flux of methane engines and kept the tables from cool walls.
+- The wall of the boundary layer bulged in front of a sharp edge between two distant points of the contour.
+- The optimiser did not mention worse local optima if the objective was zero or negative.
+- The largest and smallest feedback of a Pogo loop left out the loss in an accumulator.
+
 For 0.11.0 three draws of 80 faults had been tried in 114 modules. The existing tests found 188, tests written for them 22, and 30 change nothing that
 matters. Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
 oxygen, the error of a flame table that all its lines share. New tests also hold what other tests had only used: exact arithmetic with one rounding

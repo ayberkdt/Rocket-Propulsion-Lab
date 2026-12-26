@@ -6,6 +6,7 @@ import math
 import unittest
 from dataclasses import replace
 from functools import cache
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -89,6 +90,15 @@ class Band(unittest.TestCase):
         again = solve_regen_chamber(**{**arguments(), "channels": found.channels}, film_factors=1.35)
         self.assertAlmostEqual(again.maximum_hot_wall_temperature_k, found.cooling["high"].maximum_hot_wall_temperature_k, delta=1e-6)
         self.assertAlmostEqual(again.coolant_pressure_drop_pa, found.cooling["high"].coolant_pressure_drop_pa, delta=1e-3)
+
+    def test_a_chamber_with_a_factor_of_its_own(self):
+        """The band multiplies it: with 1.1 in the chamber and 1.2 at the upper end both designs meet 1.32 times the formula."""
+        found = design_cooling_channels({**arguments(), "film_factors": 1.1}, RANGES, LIMITS, heat_flux_band=(1.0, 1.2))
+        assert found.nominal_at_high is not None
+        for channels, factor, result in ((found.nominal_channels, 1.32, found.nominal_at_high), (found.channels, 1.32, found.cooling["high"]),
+                                         (found.channels, 1.1, found.cooling["nominal"])):
+            again = solve_regen_chamber(**{**arguments(), "channels": channels}, film_factors=factor)
+            self.assertAlmostEqual(result.maximum_hot_wall_temperature_k, again.maximum_hot_wall_temperature_k, delta=1e-6)
 
     @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "every neighbouring design"})
     def test_no_neighbour_is_better(self):
@@ -267,6 +277,20 @@ class WithALayer(unittest.TestCase):
         self.assertTrue(all(math.isfinite(value) for value in ratio))
         with self.assertRaises(InputError):
             design_cooling_channels({**arguments(), "film_factors": 0.8}, RANGES, LIMITS, heat_flux_band=(0.8, 1.2), layer_gas=gas)
+
+    def test_the_rounds_end_when_no_station_moves(self):
+        """The largest change of the heat flux at any station in any scenario decides. In the second round one station still moves by 3 %."""
+        problem = cooling_design._Channels(arguments(), RANGES, LIMITS, {"nominal": 1.0, "high": 1.2})
+        optimum, count = design().optimum, len(problem.places)
+        still, moved = [1.1] * count, [1.1] * (count - 1) + [1.1 * 1.03]
+        rounds = iter([still, still, still, moved, still, moved])  # nominal and high of three rounds
+        settled = []
+        with mock.patch.object(cooling_design, "solve_layer_cooling", side_effect=lambda *_, **__: mock.Mock(film_factors=tuple(next(rounds)))), \
+                mock.patch.object(cooling_design, "optimise", side_effect=lambda *_, **__: settled.append(1) or optimum):
+            found = cooling_design._settle(problem, ("nominal", "high"), optimum.values, mock.Mock(), {}, {}, 5e-3, 8)
+        self.assertEqual((found.rounds, len(settled), found.change), (3, 2, 0.0))
+        self.assertEqual(found.factors, {"nominal": tuple(still), "high": tuple(moved)})
+        self.assertEqual(found.optimum.iterations, 2 * optimum.iterations)
 
 
 if __name__ == "__main__":

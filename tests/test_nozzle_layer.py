@@ -312,6 +312,75 @@ class Closure(unittest.TestCase):
         a, x = math.sqrt(1.0 / 0.86), 0.2 * 30.0
         self.assertAlmostEqual(turbulent_prandtl(30.0), 1.0 / (0.5 * a**2 + a * x - x**2 * (1.0 - math.exp(-a / x))))
 
+    def test_eddy_viscosity_of_every_cell(self):
+        """A profile of the seventh root over a cold wall: the laws of both reports written with NumPy, cell by cell, for all closures."""
+        eta = np.array(nozzle_layer._grid(80, 1.0e-4))
+        u, y = np.minimum(eta / 0.6, 1.0) ** (1.0 / 7.0), 0.008 * eta + 0.002 * eta**2
+        place = mock.Mock(velocity=1200.0, density=2.0, viscosity=8.0e-5, gradient=3.0)
+        rho, mu, shear, delta = 2.0 * (4.0 - 3.0 * u), 8.0e-5 * (0.4 + 0.6 * u), 900.0, 0.012
+        friction, kinematic = math.sqrt(shear / rho[0]), mu[0] / rho[0]
+        # In units of the wall the pressure gradient is dp/ds nu/(rho u_tau^3), with dp/ds = -rho_e u_e du_e/ds and du_e/ds = 3 u_e per metre.
+        gradient = -2.0 * 1200.0 * (3.0 * 1200.0) * kinematic / (rho[0] * friction**3)
+        middle, dense, viscous = (0.5 * (column[1:] + column[:-1]) for column in (y, rho, mu))
+        factor = 1200.0 / (2.0 * delta)
+
+        momentum = 2.0 * 1200.0 * delta * np.trapezoid(u * (1.0 - u), eta) / 8.0e-5
+        outer = max(0.085, 0.25 * momentum**-0.125 * 2.942 * 0.34) * np.interp(0.99, u[:np.argmax(u) + 1], y[:np.argmax(u) + 1])
+        inner = 0.41 * middle * (1.0 - np.exp(-middle * friction * dense / viscous * damping(0.7 * gradient)))
+        share = np.clip((outer / 0.41 - y[:-1]) / np.diff(y), 0.0, 1.0)  # of the cell in which the outer law begins
+        expected = {"mixing_length": dense**2 * (share * inner**2 + (1.0 - share) * outer**2) * factor}
+
+        steep, thickness = np.diff(u) / np.diff(eta), np.interp(0.995, u[:np.argmax(u) + 1], y[:np.argmax(u) + 1])
+        wake = dense * 0.0168 * 1200.0 * np.trapezoid(1.0 - u, y) * 0.5 * np.array([1.0 - math.erf(5.0 * (value / thickness - 0.78)) for value in middle])
+        for name, depth in (("two_layer", middle * np.sqrt(shear * dense) / viscous), ("two_layer_wall", middle * friction / kinematic)):
+            inner = (0.4 * middle * dense * (1.0 - np.exp(-depth / 26.0))) ** 2 * factor
+            first = int(np.argmax(inner * steep > wake))
+            self.assertTrue(5 < first < 70)
+            expected[name] = np.where(np.arange(80) < first, inner, wake / np.maximum(steep, 1.0e-12))
+
+        for name, wanted in expected.items():
+            asked = []
+            march = nozzle_layer._March(1.0, 1.0, eta.tolist(), name, None)
+            found, effective = march._mixing(place, delta, u.tolist(), (rho.tolist(), mu.tolist(), []), y.tolist(), shear,
+                                             lambda *values, asked=asked: asked.append(values) or 0.7 * values[0])
+            np.testing.assert_allclose(asked, [(gradient, friction, kinematic)], rtol=1e-12)
+            self.assertEqual((found[0], effective), (0.0, 0.7 * asked[0][0]))
+            np.testing.assert_allclose(found[1:], wanted, rtol=1e-10, err_msg=name)
+
+
+    def test_what_carries_momentum_and_heat(self):
+        """Every cell by hand from chosen properties and a chosen eddy viscosity, with the radius that changes across the layer and all choices of the turbulent
+        Prandtl number."""
+        chance = np.random.default_rng(20261226)
+        eta = np.array(nozzle_layer._grid(40, 1.0e-3))
+        u, delta, place = np.sort(chance.uniform(0.0, 1.0, 41)), 0.01, mock.Mock(density=2.0, velocity=1200.0)
+        rho, mu, prandtl, ratio, eddy = (chance.uniform(low, high, 41) for low, high in ((2.0, 8.0), (3e-5, 8e-5), (0.5, 0.8), (0.6, 1.0), (0.0, 2e-3)))
+        eddy[0] = 0.0
+        across, slope = np.diff(eta), np.diff(u) / np.diff(eta)
+
+        def mean(values: np.ndarray) -> np.ndarray:
+            return 0.5 * (values[1:] + values[:-1])
+
+        unit = 2.0**2 * 1200.0 * delta**2
+        viscous, turbulent = mean(ratio**2 * rho * mu) / unit, eddy[1:] * slope * mean(ratio)
+        added = mean(ratio**2 * rho) / unit * turbulent
+        conduction = np.array([1.0 / turbulent_prandtl(value) for value in turbulent * mean(prandtl) / mean(mu)])
+        for closure, given, inverse, factor in (("mixing_length", None, conduction, 2.0), ("mixing_length", 0.8, 1.25, 2.0), ("two_layer", None, 1.0 / 0.95, 1.0),
+                                                ("two_layer_wall", 0.8, 1.25, 1.0), ("laminar", None, 0.0, None)):
+            march = nozzle_layer._March(1.0, 1.0, eta.tolist(), closure, given)
+            march._properties = lambda *_: (rho.tolist(), mu.tolist(), prandtl.tolist())
+            march._distance = lambda *_: ([], ratio.tolist())
+            march._mixing = mock.Mock(return_value=(eddy.tolist(), -0.5))
+            found = march._fluxes(place, delta, u.tolist(), [], factor is not None, mock.Mock())
+            eddies = 0.0 if factor is None else added
+            np.testing.assert_allclose(found.plain[1:], viscous + eddies, rtol=1e-13)
+            np.testing.assert_allclose(found.steep[1:], viscous + (factor or 0.0) * eddies, rtol=1e-13)
+            np.testing.assert_allclose(found.rest[1:], added * slope if factor == 2.0 else np.zeros(40), rtol=1e-13)
+            np.testing.assert_allclose(found.heat[1:], viscous / mean(prandtl) + eddies * inverse, rtol=1e-9)
+            if factor is not None:
+                shear = march._mixing.call_args.args[5]  # mu du/dy at the wall, where dy is rho_e/rho D d(eta)
+                self.assertAlmostEqual(shear / (mu[0] * 1200.0 * (u[1] - u[0]) / (across[0] * 2.0 / rho[0] * delta)), 1.0, delta=1e-12)
+
 
 class Gas(unittest.TestCase):
     def test_expansion_of_a_perfect_gas(self):
@@ -532,6 +601,36 @@ class Steps(unittest.TestCase):
             self.assertAlmostEqual((later - heat) / taken, 1.0, delta=1e-6)
             self.assertAlmostEqual((gone - exchanged) / abs(taken), 1.0, delta=1e-6)
 
+    def test_momentum_of_the_first_steps(self):
+        """On a plate the loss of momentum grows with the shear at the wall: over the first step with that at its end, and behind it along the parabola
+        through three stations."""
+        rows = self.followed(plate(ENGINE, 3400.0, 600.0, 3.0e6, [0.0, 0.1, 1.0]), 800.0)
+        layers = [rows[0][1], *(row[2] for row in rows[:6])]
+        s, loss = [layer.place.s for layer in layers], [layer.momentum * layer.place.density * 600.0**2 for layer in layers]
+        self.assertAlmostEqual((loss[1] - loss[0]) / (s[1] - s[0]) / layers[1].shear, 1.0, delta=1e-6)
+        for k in range(2, len(layers)):
+            slope = np.polyder(np.polyfit(np.array(s[k - 2:k + 1]) - s[k], loss[k - 2:k + 1], 2))[-1]
+            self.assertAlmostEqual(slope / layers[k].shear, 1.0, delta=1e-5)
+
+    def test_the_sublayer_follows_the_acceleration_with_a_lag(self):
+        """Eq. (2.25) of CR-2742: the pressure gradient that acts on the sublayer approaches the local one over 4000 units of the wall."""
+        x, r = compare.wall()
+        rows = self.followed(nozzle_edge(ENGINE, 7.0e6, x, r), 800.0, closure="mixing_length")
+        seen = 0
+        for _, before, after, first, *_ in rows:
+            place = after.place
+            density = place.pressure / (R * 800.0)
+            viscosity = ENGINE.at(place.pressure).value(ENGINE.at(place.pressure).viscosity_pa_s, CP * 800.0)
+            # The closure takes the shear of the first cell; its width follows from the stream function.
+            cell = 2.0 * after.stream[1] / after.velocity[1]
+            friction = math.sqrt(viscosity * place.velocity * after.velocity[1] / (cell * after.delta * place.density))
+            local = -viscosity / density * place.density * place.velocity**2 * place.gradient / (density * friction**3)
+            run = friction * (place.s - before.place.s) * density / viscosity
+            lag = 0.0 if first else before.pressure_lag
+            self.assertAlmostEqual(after.pressure_lag, local + (lag - local) * math.exp(-run / 4000.0), delta=2e-3 * abs(local) + 1e-9)
+            seen += abs((lag - local) * math.exp(-run / 4000.0)) > 0.02 * abs(local)
+        self.assertGreater(seen, 40)
+
     def test_the_wall_between_two_stations(self):
         one, two = (mock.Mock(s=s, wall_enthalpy=h) for s, h in ((1.0, 5.0), (3.0, 9.0)))
         for s, expected in ((1.0, 5.0), (1.5, 6.0), (2.5, 8.0), (3.0, 9.0)):
@@ -577,6 +676,14 @@ class Nozzle(unittest.TestCase):
         found = compare.by_second_solver(case, edge, places)
         for name in compare.NAMES:
             np.testing.assert_allclose(found[name], stored[name]["second_solver"], rtol=2e-3)
+
+    def test_the_first_cell_lies_deep_in_the_sublayer(self):
+        """In units of the wall it stays near 0.35 or below, also in a nozzle three times as large at four times the pressure."""
+        large = solve_nozzle_layer(ENGINE, nozzle_edge(ENGINE, 3.0e7, [3.0 * x for x in self.x], [3.0 * r for r in self.r]), 800.0)
+        for layer in (self.layer, large):
+            widest = max(item.first_cell for item in layer.stations)
+            self.assertLess(widest, 1.1 * nozzle_layer.FIRST_CELL)
+            self.assertGreater(widest, 0.3 * nozzle_layer.FIRST_CELL)
 
     def test_values_between_the_stations(self):
         """Linear between two stations; in front of the first and behind the last one the value of that station."""
