@@ -36,13 +36,24 @@ contours of this library turn by the whole wall angle at the throat, and the fil
 shows that edge; a nozzle that is built has a small radius there, to be added in the
 CAD program.
 
-What it is not: a drawing with tolerances. Flanges, cooling channels and injectors
-are not in it.
+The thickness of a wall is measured at right angles to the inside, and the wall has it
+within a thousandth everywhere between its ends. At an edge of the contour the outside
+has an edge too, where the outsides of both parts meet. The faces at the inlet and the
+exit are flat. With one thickness per station the wall goes over from one value to the
+next without overshoot, so a step between two stations makes a flange. A wall that is
+thicker than the contour allows, because its outside would fold at a tight bend, is
+refused, and so are stations that no smooth wall can follow.
+
+What it is not: a drawing with tolerances. Cooling channels and injectors are not in it.
 
 **Check.** OpenCASCADE, the kernel behind FreeCAD, reads ten such bodies as valid
-closed solids, and the volumes agree within 7e-8. The first version passed every test
-of its text and the kernel still found the body turned onto another axis; that is why
-the check uses a kernel: [report](../verification/step_export/REPORT.md).
+closed solids, and the volumes agree within <!-- evidence:step-export-largest -->4e-8<!-- /evidence -->.
+<!-- evidence:step-export-random -->
+Of 300 random walls the library writes 267, and the kernel calls every one a valid solid. The volumes differ by 2e-9 in the median and by 2e-5 at most. The other 33 are refused: in 21 the outside would fold, and in 12 no smooth wall passes through the stations.
+<!-- /evidence -->
+The first version passed every test of its text and the kernel still found the body
+turned onto another axis; that is why the check uses a kernel:
+[report](../verification/step_export/REPORT.md).
 
 The browser offers the file under **Nozzle geometry**, and `/api/v1/nozzle-contour`
 returns it with `include_exports=true` next to CSV, SVG, DXF and STL.

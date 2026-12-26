@@ -889,7 +889,9 @@ Model and checks: [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md).
 
 With `include_exports=true`, `/api/v1/nozzle-contour` returns CSV/SVG/DXF/STL
 text and `exports.step`, a solid with smooth surfaces for CAD programs ([EXPORTS.md](EXPORTS.md)).
-`step_wall_thickness_m` gives this solid a wall; without it the solid is the gas inside.
+`step_wall_thickness_m` gives this solid a wall of this thickness at right angles to its inside;
+without it the solid is the gas inside. A wall whose outside would fold at a bend is refused
+with the code `wall_folds`.
 The answer also has owned consumed `inputs`, `coordinate_unit="m"`,
 `mesh_role="closed_fluid_domain_visualization"`, `serialization_policy`, and
 actual false `manufacturing_qualified`/`physical_model_qualified` flags. CSV,

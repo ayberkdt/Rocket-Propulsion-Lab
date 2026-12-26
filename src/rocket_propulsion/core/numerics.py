@@ -8,7 +8,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from fractions import Fraction as F
-from itertools import islice
+from itertools import islice, pairwise
 from math import copysign, fsum, isfinite, log, log1p, sqrt
 from typing import TypeVar
 
@@ -368,6 +368,30 @@ def bracketed_zero(function: Callable[[float], float], low: float, high: float, 
             if up * up < along and (1.0 - up)**2 < 1.0 - along:
                 share = fa / (fb - fa) * fc / (fb - fc) + (c - a) / (b - a) * fa / (fc - fa) * fb / (fc - fb)
     raise ConvergenceError("The interval of the zero did not close.", code="root_not_converged", details={"low": min(a, b), "high": max(a, b)})
+
+
+def monotone_slopes(x: Sequence[float], y: Sequence[float]) -> list[float]:
+    """Slopes at the points of a table for a cubic between neighbours that does not overshoot them.
+
+    Between the points the harmonic mean of both sides after [1]_, zero where the table turns, and at both ends the slope of the last step.
+
+    Parameters
+    ----------
+    x, y : sequence of float
+        Two points or more with rising ``x``.
+
+    References
+    ----------
+    .. [1] FRITSCH-CARLSON-1980. F. N. Fritsch and J. Butland, SIAM Journal on Scientific and Statistical Computing 5(2), 1984 (bibliographic citation).
+    """
+    h = [b - a for a, b in pairwise(x)]
+    d = [(b - a) / step for (a, b), step in zip(pairwise(y), h, strict=True)]
+    slopes = [d[0]]
+    for k in range(1, len(d)):
+        one, two = 2.0 * h[k] + h[k - 1], h[k] + 2.0 * h[k - 1]
+        slopes.append((one + two) / (one / d[k - 1] + two / d[k]) if d[k - 1] * d[k] > 0.0 else 0.0)
+    slopes.append(d[-1])
+    return slopes
 
 
 def minimize_bounded(function: Callable[[float], float], low: float, high: float,

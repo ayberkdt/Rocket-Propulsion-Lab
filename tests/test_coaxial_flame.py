@@ -161,6 +161,26 @@ class Model(unittest.TestCase):
     def test_notes(self):
         self.assertEqual([note.code for note in rocket().warnings], ["flame_length_from_gases", "outside_measured_flames"])
 
+    def test_the_range_of_the_measured_flames(self):
+        """Gases at five atmospheres, the outer one four times as fast, are inside. A change of one quantity names that quantity alone."""
+        wide, slow = CoaxialElement(3.6e-3, 4.0e-3, 8.0e-3), 20.0  # enough hydrogen for all the oxygen
+        inside = 0.25 * math.pi * wide.inner_diameter_m**2
+        around = 0.25 * math.pi * (wide.annulus_outer_diameter_m**2 - wide.annulus_inner_diameter_m**2)
+        for speeds, pressure, temperature, name in ((4.0, 5.0, 300.0, None), (10.0, 5.0, 300.0, "velocity ratio 10 "), (1.5, 5.0, 300.0, "velocity ratio 1.5 "),
+                                                    (4.0, 10.0, 300.0, "pressure 1.01e+06 "), (4.0, 5.0, 1000.0, "density ratio 0.21 ")):
+            with self.subTest(name):
+                pressure *= 101325.0
+                oxygen = gas_stream({"O2": 1.0}, temperature_k=temperature, pressure_pa=pressure)
+                hydrogen = gas_stream({"H2": 1.0}, temperature_k=300.0, pressure_pa=pressure)
+                flame = coaxial_flame(wide, oxygen, hydrogen, pressure_pa=pressure, inner_mass_flow_kg_s=oxygen.density_kg_m3 * inside * slow,
+                                      outer_mass_flow_kg_s=hydrogen.density_kg_m3 * around * speeds * slow)
+                told = [note.message for note in flame.warnings if note.code == "outside_measured_flames"]
+                self.assertEqual(len(told), 0 if name is None else 1)
+                for quantity in ("velocity ratio", "density ratio", "pressure"):
+                    self.assertEqual(any(quantity in message for message in told), name is not None and name.startswith(quantity), quantity)
+                if name is not None:
+                    self.assertIn(name, told[0])
+
 
 class Refusals(unittest.TestCase):
     def test_flames_that_the_model_does_not_know(self):

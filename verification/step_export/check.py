@@ -11,11 +11,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import tempfile
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.geometry.step_export import (
     StepSolid,
@@ -59,6 +62,40 @@ CASES: dict[str, Callable[[], StepSolid]] = {
     "wall of the chamber, thicker at the throat": lambda: solid_of_revolution(
         *_chamber(), wall_thickness_m=[0.004 + 0.006 * math.exp(-(x / 0.05) ** 2) for x in _chamber()[0]]),
 }
+
+
+def random_walls(count: int, seed: int) -> Iterator[StepSolid | DomainError]:
+    """Bodies of :func:`random_walls_asked`, or why the library refuses them."""
+    return (body for body, _ in random_walls_asked(count, seed))
+
+
+def random_walls_asked(count: int, seed: int) -> Iterator[tuple[StepSolid | DomainError, list[float]]]:
+    """Walls around contours at random, with their thickness at every station.
+
+    A contour is a wave, a wave with a corner in it, or stations with a scatter of five per cent, from one centimetre to ten metres long. The thickness goes from
+    a three-thousandth of the length to a third of it, and is constant, grows along the wall or jumps.
+    """
+    rng = random.Random(seed)
+    for _ in range(count):
+        length, stations = 10.0 ** rng.uniform(-2.0, 1.0), rng.choice((2, 3, 4, 6, 10, 25, 60))
+        x = [0.0]
+        for _ in range(stations - 1):
+            x.append(x[-1] + rng.uniform(0.2, 1.0))
+        x = [length * value / x[-1] for value in x]
+        size, wave, turns, phase = length * rng.uniform(0.2, 1.0), rng.uniform(-0.6, 0.6), rng.uniform(0.5, 3.0), rng.uniform(0.0, 6.0)
+        r = [size * (1.2 + wave * math.sin(turns * value / length + phase)) for value in x]
+        kind, corner, slope = rng.choice(("wave", "corner", "scatter")), rng.choice(x), rng.uniform(-0.8, 0.8)
+        if kind == "corner":
+            r = [max(radius + slope * max(value - corner, 0.0), 0.05 * length) for value, radius in zip(x, r, strict=True)]
+        elif kind == "scatter":
+            r = [radius * rng.uniform(0.95, 1.05) for radius in r]
+        thickness, growth = length * 10.0 ** rng.uniform(-3.5, -0.5), rng.choice((0.0, rng.uniform(-0.7, 2.0)))
+        jump = rng.choice((0.0, 0.0, rng.uniform(0.2, 1.0)))
+        asked = [thickness * (1.0 + growth * value / length + (jump if value > corner else 0.0)) for value in x]
+        try:
+            yield solid_of_revolution(x, r, wall_thickness_m=asked), asked
+        except DomainError as error:
+            yield error, asked
 
 
 def read(text: str) -> dict[str, Any]:
@@ -105,10 +142,25 @@ def main() -> None:
         found = read(solid.text)
         cases.append({"name": name, "kernel": found, "library": {"volume_m3": solid.volume_m3, "faces": solid.faces}})
         print(f"{name}: valid {found['valid']}, volume {found.get('volume_m3', 0.0) / solid.volume_m3 - 1.0:+.1e}")
+    count, seed = 300, 20261226
+    ends, differences = Counter[str](), []
+    for solid in random_walls(count, seed):
+        if isinstance(solid, DomainError):
+            ends[solid.code] += 1
+            continue
+        found = read(solid.text)
+        ends["one valid solid" if found["valid"] and found["solids"] == 1 else "not valid"] += 1
+        if found["valid"]:
+            differences.append(abs(found["volume_m3"] / solid.volume_m3 - 1.0))
+    differences.sort()
+    walls = {"count": count, "seed": seed, "ends": dict(sorted(ends.items())),
+             "volume_difference": {"median": differences[len(differences) // 2], "largest": differences[-1]}}
+    print(walls)
     if arguments.write:
         from importlib.metadata import version
 
-        OUTPUT.write_text(json.dumps({"kernel": f"OpenCASCADE of cadquery-ocp {version('cadquery-ocp')}", "cases": cases}, indent=1) + "\n", "utf-8")
+        OUTPUT.write_text(json.dumps({"kernel": f"OpenCASCADE of cadquery-ocp {version('cadquery-ocp')}", "cases": cases, "random_walls": walls}, indent=1)
+                          + "\n", "utf-8")
 
 
 if __name__ == "__main__":

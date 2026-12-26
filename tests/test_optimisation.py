@@ -13,22 +13,24 @@ import numpy as np
 import pytest
 from scipy.optimize import minimize
 
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.studies.optimisation import (
     DesignVariable,
     Evaluation,
     _bfgs,
+    _Problem,
     optimise,
     quadratic_program,
 )
 
 
 def solve(function, limits, low, high, start, **options):
-    """Optimum of a problem in x1, x2, ... with the limits as a list."""
+    """Optimum of a problem in x1, x2, ... with the limits as a list. No design outside the ranges may be asked for."""
     names = [f"x{k + 1}" for k in range(len(start))]
 
     def model(values, scenario):
         x = [values[name] for name in names]
+        assert all(a <= value <= b for value, a, b in zip(x, low, high, strict=True)), x
         return Evaluation(function(x), {f"c{k + 1}": value for k, value in enumerate(limits(x))})
 
     return optimise(model, [DesignVariable(*item) for item in zip(names, low, high, start, strict=True)], **options)
@@ -107,6 +109,7 @@ class Published(unittest.TestCase):
         price = {item.name: item.price for item in found.active}
         self.assertAlmostEqual(price["c1"], 1.0, delta=1e-4)
         self.assertAlmostEqual(price["c3"], 2.0, delta=1e-4)
+        self.assertEqual([item.name for item in found.active], ["c3", "c1"])  # the most expensive first
         eased = solve(function, lambda x: [value - (0.001 if k == 2 else 0.0) for k, value in enumerate(limits(x))], low, high, start)
         self.assertAlmostEqual((found.objective - eased.objective) / 0.001, 2.0, delta=0.01)
 
@@ -156,6 +159,71 @@ class Descent(unittest.TestCase):
                     self.assertAlmostEqual(found.objective, 2.0, delta=1e-5)
                     self.assertAlmostEqual(found.values["x"], 1.0, delta=1e-4)
                     self.assertLess(found.iterations, 20)
+
+
+class Slopes(unittest.TestCase):
+    """Differences between designs, in variables scaled to their range."""
+
+    @staticmethod
+    def problem(model, step: float = 1e-3) -> _Problem:
+        found = _Problem(model, (DesignVariable("a", 1.0, 5.0), DesignVariable("b", -2.0, 0.0)), ("first", "second"), "nominal", step, None)
+        found.at([0.5, 0.5])
+        return found
+
+    @staticmethod
+    def bowl(values, scenario):
+        """Second-order functions; 4 and 2 are the ranges of the variables."""
+        a, b, more = values["a"], values["b"], 1.0 if scenario == "first" else 2.0
+        return Evaluation(more * a * a + 3.0 * a * b, {"one": a - more * b * b, "two": a * b})
+
+    def exact(self, z):
+        a, b = 1.0 + 4.0 * z[0], -2.0 + 2.0 * z[1]
+        return ([{"first": 4.0 * (2.0 * a + 3.0 * b), "second": 4.0 * (4.0 * a + 3.0 * b)}, {"first": 6.0 * a, "second": 6.0 * a}],
+                [[4.0, 4.0 * b, 4.0, 4.0 * b], [-4.0 * b, 2.0 * a, -8.0 * b, 2.0 * a]])
+
+    def test_three_designs_are_exact_for_a_parabola(self):
+        """Inside the range one on each side, at its ends and less than a step from them two on the inner side."""
+        problem = self.problem(self.bowl)
+        for z in ([0.3, 0.6], [0.0, 1.0], [1.0, 0.0], [0.0004, 0.9994]):
+            found, expected = problem.slopes(z, problem.at(z), True), self.exact(z)
+            for k in range(2):
+                with self.subTest(z=z, variable=k):
+                    for scenario, value in expected[0][k].items():
+                        self.assertAlmostEqual(found[0][k][scenario], value, delta=1e-8)
+                    np.testing.assert_allclose(found[1][k], expected[1][k], atol=1e-8)
+
+    def test_two_designs_on_the_way(self):
+        """The slope of the chord to the next design, or to the one before at the upper end."""
+        problem = self.problem(self.bowl)
+        for z, side in (([0.3, 0.6], 1.0), ([0.0, 0.0], 1.0), ([1.0, 1.0], -1.0)):
+            asked = problem.evaluations
+            found = problem.slopes(z, problem.at(z), False)
+            for k in range(2):
+                beside = [value + side * 1e-3 * (k == i) for i, value in enumerate(z)]
+                chord = [(there - here) / (side * 1e-3) for there, here in zip(problem.at(beside)[1], problem.at(z)[1], strict=True)]
+                np.testing.assert_allclose(found[1][k], chord, atol=1e-9)
+            self.assertLessEqual(problem.evaluations - asked, 2 * 3)
+
+    def test_beside_designs_that_do_not_exist(self):
+        """Where the model refuses one side the other one is used; where it refuses both the variable is named."""
+        def upper(values, scenario):
+            if values["a"] > 3.0:
+                raise DomainError("no such design", field="a")
+            return self.bowl(values, scenario)
+
+        def nowhere_else(values, scenario):
+            if values["b"] != -1.0:
+                raise DomainError("no such design", field="b")
+            return self.bowl(values, scenario)
+
+        for both_sides, delta in ((True, 1e-8), (False, 0.05)):
+            problem = self.problem(upper)
+            found = problem.slopes([0.5, 0.5], problem.at([0.5, 0.5]), both_sides)
+            self.assertAlmostEqual(found[0][0]["first"], self.exact([0.5, 0.5])[0][0]["first"], delta=delta)
+            alone = self.problem(nowhere_else)
+            with self.assertRaises(ConvergenceError) as caught:
+                alone.slopes([0.5, 0.5], alone.at([0.5, 0.5]), both_sides)
+            self.assertEqual((caught.exception.code, caught.exception.field), ("no_derivative", "b"))
 
 
 class SecondDerivatives(unittest.TestCase):
@@ -241,6 +309,13 @@ class Conditions(unittest.TestCase):
                 self.assertEqual(math.copysign(1.0, root), step)
                 self.assertAlmostEqual(found.values["x1"], root, delta=1e-6)
 
+    def test_a_limit_with_a_small_slope(self):
+        """One unit of the limit is worth a hundred of the objective, more than the search assumes at first: it must raise its penalty until the limit holds."""
+        found = solve(lambda x: x[0] + 1.0, lambda x: [0.01 * (0.5 - x[0])], [0.0], [1.0], [0.9])
+        self.assertTrue(found.converged)
+        self.assertAlmostEqual(found.values["x1"], 0.5, delta=1e-4)
+        self.assertAlmostEqual(found.active[0].price, 100.0, delta=1e-3)
+
     def test_a_start_far_outside_the_limits(self):
         """The region of the first steps cannot reach the feasible designs. The way there must not spoil the search."""
         found = solve(lambda x: (x[0] - 1.0) ** 2 + 0.1 * (x[1] + x[0]) ** 2 + 1.0,
@@ -288,6 +363,13 @@ class Scenarios(unittest.TestCase):
         self.assertAlmostEqual(found.objective, 2.25, delta=1e-5)
         self.assertAlmostEqual(found.objective_by_scenario["left"], found.objective_by_scenario["right"], delta=1e-4)
         self.assertTrue(found.converged)
+        # In other units the objective is another number and the search the same.
+        for size in (1e-6, 1e6):
+            other = optimise(lambda values, scenario, size=size: Evaluation(size * model(values, scenario).objective, {}),
+                             [DesignVariable("x", 0.0, 10.0, 9.0)], scenarios=tuple(places), objective="worst")
+            self.assertTrue(other.converged)
+            self.assertAlmostEqual(other.values["x"], found.values["x"], delta=1e-9)
+            self.assertAlmostEqual(other.residual, found.residual, delta=1e-9)
 
     def test_many_limits_along_a_wall(self):
         """Eighty stations with one limit each: the two that touch decide."""
@@ -378,6 +460,31 @@ class Honesty(unittest.TestCase):
         self.assertIn("several_optima", [note.code for note in many.warnings])
         self.assertEqual(len(many.others), 7)
         self.assertAlmostEqual(math.sin(many.values["x1"]), 0.1, delta=1e-5)
+        # The same with a negative objective. Valleys of the same depth, above zero and at zero, are no other optima.
+        for shift, slope, told in ((-9.0, 0.1, True), (3.0, 0.0, False), (1.0, 0.0, False)):
+            found = solve(lambda x, a=shift, b=slope: a + math.cos(x[0]) + b * x[0], lambda x: [], [0.0], [18.0], [15.0], starts=8)
+            self.assertEqual("several_optima" in [note.code for note in found.warnings], told, (shift, slope))
+
+    def test_a_start_that_ends_outside_the_limits(self):
+        """The limit has a valley that stays above zero and one that does not. The objective is smaller in the first, but only the second holds a design."""
+        found = solve(lambda x: 1.0 + x[0], lambda x: [math.cos(4.0 * math.pi * x[0]) + 1.5 - x[0]], [0.0], [1.0], [0.2], starts=6)
+        self.assertTrue(found.converged)
+        self.assertEqual((found.largest_violation < 1e-6, found.values["x1"] > 0.6), (True, True))
+        lost = [item for item in found.others if item[1] > 1e-6]
+        self.assertTrue(lost)
+        for objective, violation in lost:
+            self.assertLess(objective, found.objective)
+            # The bottom of the first valley, where 4 pi sin(4 pi x) = -1.
+            place = 0.25 + math.asin(1.0 / (4.0 * math.pi)) / (4.0 * math.pi)
+            self.assertAlmostEqual(violation, math.cos(4.0 * math.pi * place) + 1.5 - place, delta=1e-6)
+
+    def test_an_edge_is_found_but_not_confirmed(self):
+        """Down with a slope of one and up with three: the design is right, but no derivative vanishes there, and the result says so."""
+        found = solve(lambda x: 1.0 + max(0.3 - x[0], 3.0 * (x[0] - 0.3)), lambda x: [], [0.0], [1.0], [0.9])
+        self.assertAlmostEqual(found.values["x1"], 0.3, delta=1e-6)
+        self.assertGreater(found.residual, 0.01)
+        self.assertFalse(found.converged)
+        self.assertEqual([note.code for note in found.warnings], ["optimum_not_confirmed"])
 
     def test_the_end_of_the_range(self):
         found = solve(lambda x: -x[0] + (x[1] - 1.0) ** 2, lambda x: [], [0.0, 0.0], [2.0, 3.0], [1.0, 0.5])
@@ -397,7 +504,8 @@ class Honesty(unittest.TestCase):
         with self.assertRaisesRegex(DomainError, "no such design") as caught:
             optimise(model, [DesignVariable("x", 0.0, 4.0, 0.5)])
         self.assertEqual(caught.exception.code, "start_refused")
-        self.assertIn("starts_refused", [note.code for note in optimise(model, [DesignVariable("x", 0.0, 4.0, 0.5)], starts=5).warnings])
+        some = optimise(model, [DesignVariable("x", 0.0, 4.0, 0.5)], starts=5).warnings
+        self.assertRegex(next(note.message for note in some if note.code == "starts_refused"), r"^The model refused [1-4] of 5 start designs\.$")
 
     def test_too_few_steps(self):
         function, limits, low, high, start, _ = PROBLEMS["100"]

@@ -66,6 +66,7 @@ from typing import Any, NamedTuple
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import monotone_slopes
 from rocket_propulsion.core.validation import integer, real, real_tuple, text
 from rocket_propulsion.heat_transfer.layer_gas import (
     Expansion,
@@ -417,13 +418,7 @@ def _slope(x: Sequence[float], y: Sequence[float]) -> list[float]:
 
 def _monotone(x: Sequence[float], y: Sequence[float], places: Sequence[float]) -> list[float]:
     """Interpolation of a rising table without overshoot: cubic Hermite with the limited slopes of Fritsch and Butland."""
-    h = [b - a for a, b in pairwise(x)]
-    d = [(b - a) / step for (a, b), step in zip(pairwise(y), h, strict=True)]
-    slopes = [d[0]]
-    for k in range(1, len(d)):
-        one, two = 2.0 * h[k] + h[k - 1], h[k] + 2.0 * h[k - 1]
-        slopes.append((one + two) / (one / d[k - 1] + two / d[k]) if d[k - 1] * d[k] > 0.0 else 0.0)
-    slopes.append(d[-1])
+    h, slopes = [b - a for a, b in pairwise(x)], monotone_slopes(x, y)
     found, k = [], 0
     for place in places:
         while k < len(h) - 1 and x[k + 1] < place:

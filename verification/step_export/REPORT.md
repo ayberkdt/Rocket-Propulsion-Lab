@@ -13,16 +13,28 @@ OpenCASCADE, the kernel behind FreeCAD, was given ten bodies: cylinders, cones, 
 | widening cone | yes | 4 | 408407 | 4e-16 |
 | tube with a wall of 10 mm | yes | 6 | 31730.1 | 4e-15 |
 | conical nozzle | yes | 6 | 17189.4 | 2e-10 |
-| wall of the conical nozzle, 3 mm | yes | 10 | 993.169 | 4e-09 |
+| wall of the conical nozzle, 3 mm | yes | 10 | 993.141 | 3e-08 |
 | bell nozzle | yes | 6 | 16618.2 | 3e-10 |
-| wall of the bell nozzle, 3 mm | yes | 10 | 907.15 | 5e-09 |
+| wall of the bell nozzle, 3 mm | yes | 10 | 907.168 | 2e-08 |
 | chamber with corners | yes | 8 | 13885.4 | 2e-11 |
-| wall of the chamber, thicker at the throat | yes | 14 | 1525.32 | 7e-08 |
+| wall of the chamber, thicker at the throat | yes | 14 | 1512.13 | 3e-08 |
 <!-- /evidence -->
 
 The kernel calls every body valid. Volume and number of faces agree, and the axis of every body is the x axis.
 
+The contours of the second part are drawn at random: waves, waves with a corner in them, and stations with a scatter of five per cent, two to sixty of them, from one centimetre to ten metres long. The thickness of
+their walls goes from a three-thousandth of the length to a third of it. It is constant, grows along the wall or jumps.
+
+<!-- evidence:step-export-random -->
+Of 300 random walls the library writes 267, and the kernel calls every one a valid solid. The volumes differ by 2e-9 in the median and by 2e-5 at most. The other 33 are refused: in 21 the outside would fold, and in 12 no smooth wall passes through the stations.
+<!-- /evidence -->
+
+## What the kernel found
+
 The first version of the export passed all tests of its text and was still wrong: the kernel found the body turned onto the y axis, because the file named the frame of a circle as its own.
+
+The second version put the outside of a wall through one point above every station. Between stations that lie far apart, the outside of a thin wall could then cross the inside. The kernel called such a body valid; only its
+volume was negative. The outside is now the parallel curve itself, with as many points as its thickness needs, and a test measures the thickness from the text of the file.
 
 ## Repeat it
 

@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import cmath
 import itertools
 import json
 import math
@@ -24,6 +25,7 @@ from scipy.linalg import eig
 from rocket_propulsion.acoustics.pogo import (
     Accumulator,
     FeedSystem,
+    PogoMode,
     PogoSystem,
     StructuralMode,
     circle_of_feedback,
@@ -235,6 +237,18 @@ class Report(unittest.TestCase):
         parts = math.fsum(feed_feedback(system, j).feedback for j in range(2))
         self.assertAlmostEqual(critical_damping(system) / parts, 0.864, delta=0.005)
 
+    def test_one_feed_system_without_lag(self):
+        """What the design numbers neglect is then absent: with accumulators, loss and a line that carries sound they are the exact coupling."""
+        chance, checked = random.Random(20261226), 0
+        for _ in range(200):
+            system = anything(chance)
+            alone = PogoSystem((replace(system.modes[0], pump_shapes=system.modes[0].pump_shapes[:1], liquid_shapes=system.modes[0].liquid_shapes[:1]),),
+                               (replace(system.feeds[0], mass_flow_gain_s=0.0),), system.thrust_per_pressure_m2, 0.0)
+            exact = critical_damping(alone)
+            self.assertAlmostEqual(feed_feedback(alone, 0).feedback, exact, delta=1e-10 * abs(exact) + 1e-18)
+            checked += len(alone.feeds[0].accumulators) == 2 and alone.feeds[0].sound_speed_m_s is not None
+        self.assertGreater(checked, 20)
+
     def test_the_vehicle_is_unstable_late_in_flight(self):
         growth = [max(mode.growth_rate_1_s for mode in pogo_modes(vehicle(k))) for k in range(5)]
         self.assertEqual([value > 0.0 for value in growth], [False, False, False, True, False])
@@ -327,7 +341,18 @@ class Physics(unittest.TestCase):
         mode = min(pogo_modes(system), key=lambda item: abs(item.root_1_s - 60.0j))
         self.assertAlmostEqual(mode.growth_rate_1_s, -1.2, delta=1e-9)
         self.assertAlmostEqual(mode.root_1_s.imag, 60.0 * math.sqrt(1.0 - 0.02**2), delta=1e-9)
+        self.assertAlmostEqual(mode.damping_ratio, 0.02, delta=1e-10)
         self.assertAlmostEqual(mode.structural_share, 1.0, delta=1e-9)
+
+    def test_the_line_at_low_frequencies(self):
+        """``cosh z = 1 + z^2/2 + z^4/24`` and ``sinh(z)/z = 1 + z^2/6 + z^4/120`` near zero, and at zero the line moves as one mass."""
+        feed = replace(FEED, sound_speed_m_s=800.0)
+        self.assertEqual(feed.line(0.0), (1.0, 1.0))
+        self.assertEqual(replace(feed, sound_speed_m_s=None).line(50.0j), (1.0, 1.0))
+        for size in (1e-160, 1e-9, 1e-4, 1e-3, 1e-2):
+            z = size * complex(0.6, 0.8)
+            for value, paper in zip(feed.line(z * 800.0 / feed.line_length_m), (1.0 + z**2 / 2.0 + z**4 / 24.0, 1.0 + z**2 / 6.0 + z**4 / 120.0), strict=True):
+                self.assertAlmostEqual(value, paper, delta=1e-14)
 
     def test_line_between_tank_and_blocked_pump(self):
         """Open and closed end: a quarter of a wave, three quarters and so on, if nothing gives way at the pump."""
@@ -394,11 +419,25 @@ class Physics(unittest.TestCase):
 
 class Design(unittest.TestCase):
     def test_circle(self):
-        result = feed_feedback(vehicle(2), 0)
-        circle = circle_of_feedback(result, 721)
-        self.assertAlmostEqual(max(x for x, _ in circle), result.largest_feedback, delta=1e-7)
-        self.assertAlmostEqual(min(x for x, _ in circle), result.smallest_feedback, delta=1e-7)
-        self.assertLess(min(math.hypot(x - result.feedback, 0.0) for x, _ in circle), 2e-5)
+        """Without loss at the pump inlet, and with an accumulator whose resistance makes the circle smaller."""
+        for system in (vehicle(2), vehicle(2).with_feed(0, accumulators=(Accumulator(1.0, 1.0e-4, 0.01),))):
+            result = feed_feedback(system, 0)
+            circle = circle_of_feedback(result, 721)
+            self.assertAlmostEqual(max(x for x, _ in circle), result.largest_feedback, delta=1e-7)
+            self.assertAlmostEqual(min(x for x, _ in circle), result.smallest_feedback, delta=1e-7)
+            self.assertLess(min(math.hypot(x - result.feedback, 0.0) for x, _ in circle), 2e-5)
+            # It passes through zero, where the inlet is detuned by a right angle, and stands on the diameter in the direction of the phase.
+            phase, across = math.radians(result.phase_deg), result.scale * result.reduction * result.amplitude
+            centre = 0.5 * across * complex(math.cos(phase), math.sin(phase))
+            points = [complex(*point) for point in circle]
+            for point in points:
+                self.assertAlmostEqual(abs(point - centre) / across, 0.5, delta=1e-12)
+            for point in (points[0], points[-1]):
+                self.assertLess(abs(point), 1e-12 * across)
+            for degrees in (-60, 0, 45):  # the angle from the diameter is the detuning, a quarter of a degree from point to point
+                self.assertAlmostEqual(cmath.phase(points[360 + 4 * degrees] / centre), math.radians(degrees), delta=1e-9)
+            self.assertEqual(len(circle_of_feedback(result)), 73)
+        self.assertLess(result.reduction, 0.9)
 
     def test_an_accumulator_makes_the_vehicle_stable(self):
         """Compliance at the oxygen pump detunes the inlet: enough of it moves the system away from the worst point."""
@@ -443,6 +482,9 @@ class Design(unittest.TestCase):
         # At the fastest mode a line shorter than a tenth of half a wave moves as one mass.
         needed = 10.0 * early.feeds[0].line_length_m * max(abs(mode.root_1_s) for mode in modes) / math.pi
         self.assertIn(f"exceeds {needed:.0f} m/s", notes[1].message)
+        # Of several growing modes the fastest is named.
+        both = [PogoMode(complex(growth, 2.0 * math.pi * hertz), hertz, growth, -0.01, 0.5) for growth, hertz in ((0.5, 11.0), (3.0, 17.0), (1.0, 23.0))]
+        self.assertIn("The mode at 17 Hz grows with 3 1/s", pogo_notes(system, both)[1].message)
 
 
 class Refusals(unittest.TestCase):

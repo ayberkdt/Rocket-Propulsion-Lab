@@ -214,9 +214,7 @@ class FeedSystem:
         if self.sound_speed_m_s is None:
             return 1.0 + 0.0j, 1.0 + 0.0j
         z = s * self.line_length_m / self.sound_speed_m_s
-        if abs(z) < 1.0e-3:
-            return 1.0 + 0.5 * z * z, 1.0 + z * z / 6.0
-        return cmath.cosh(z), cmath.sinh(z) / z
+        return cmath.cosh(z), cmath.sinh(z) / z if z != 0.0 else 1.0 + 0.0j
 
     def discharge(self, s: complex) -> complex:
         return self.resistance_pa_s_m3 + s * self.inertance_kg_m4
@@ -560,7 +558,7 @@ class FeedFeedback:
     feedback : float
         ``xi``: critical damping ratio that this feed system asks for.
     largest_feedback, smallest_feedback : float
-        ``xi`` for the worst and the best detuning.
+        ``xi`` for the worst and the best detuning, with this loss.
     """
 
     structural_area_m2: float
@@ -604,8 +602,7 @@ def feed_feedback(system: PogoSystem, feed: int, mode: int = 0, *, structural_ar
     omega, gain, thrust = chosen.angular_frequency_rad_s, part.pump_gain, system.thrust_per_pressure_m2
     s = 1.0j * omega
     cosh, sinhc = part.line(s)
-    area = structural_area_m2 if structural_area_m2 is not None else part.line_area_m2 * (
-        chosen.pump_shapes[feed] + chosen.liquid_shapes[feed] * part.liquid_level_m / part.line_length_m / sinhc.real)
+    area = structural_area_m2 if structural_area_m2 is not None else structural_area(system, feed, mode)
     own = part.chamber_resistance_pa_s_m3
     resistance = (part.resistance_pa_s_m3 + own) / gain
     reactance = omega * (part.inertance_kg_m4 - own * system.chamber_time_constant_s) / gain
@@ -623,10 +620,10 @@ def feed_feedback(system: PogoSystem, feed: int, mode: int = 0, *, structural_ar
     loss = resistance + admittance.real * square
     detuning = atan2(reactance - admittance.imag * square, loss)
     reduction = resistance / loss
+    across = scale * reduction * amplitude  # diameter of the circle on which the feedback moves
     return FeedFeedback(
         area, resistance, reactance, scale, amplitude, degrees(phase), admittance.imag, admittance.real, degrees(detuning),
-        reduction, scale * reduction * amplitude * cos(phase + detuning) * cos(detuning),
-        0.5 * scale * amplitude * (cos(phase) + 1.0), 0.5 * scale * amplitude * (cos(phase) - 1.0))
+        reduction, across * cos(phase + detuning) * cos(detuning), 0.5 * across * (cos(phase) + 1.0), 0.5 * across * (cos(phase) - 1.0))
 
 
 @numeric_range_guard("system")

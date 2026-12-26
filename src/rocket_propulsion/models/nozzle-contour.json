@@ -207,7 +207,7 @@
   {
    "name": "step_wall_thickness_m",
    "unit": "m",
-   "meaning": "Thickness of the wall in the STEP file; zero writes the body inside it"
+   "meaning": "Thickness of the wall in the STEP file, at right angles to its inside; zero writes the body inside it"
   },
   {
    "name": "throat_angle_deg",
@@ -403,7 +403,7 @@
   {
    "output": "exports/step",
    "kind": "independent_code",
-   "statement": "OpenCASCADE reads ten bodies as valid closed solids with the same number of faces; volumes within 7e-8",
+   "statement": "OpenCASCADE reads ten bodies as valid closed solids with the same number of faces, volumes within 1e-7, and calls every random wall that the library writes a valid solid",
    "outcome": "inside_declared_limit",
    "artifact": "verification/step_export/comparison.json"
   }

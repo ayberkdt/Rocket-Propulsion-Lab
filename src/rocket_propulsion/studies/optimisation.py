@@ -392,6 +392,7 @@ class _Run:
     z: list[float]
     found: tuple[dict[str, float], list[float]]
     prices: list[float]  #: of the limits, in units of the objective
+    scale: float  #: size of the objective, or of its slope, at the start
     residual: float
     converged: bool
     iterations: int
@@ -544,7 +545,7 @@ def _descend(problem: _Problem, start: Sequence[float], tolerance: float, limit:
             matrix = _bfgs(matrix, step, [a - b for a, b in zip(lagrangian(slopes, shares, multipliers),
                                                                 lagrangian(before, shares, multipliers), strict=True)])
             fresh = False
-    return _Run(z, here, [scale * value for value in multipliers], residual, converged, count)
+    return _Run(z, here, [scale * value for value in multipliers], scale, residual, converged, count)
 
 
 def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Sequence[str] = ("nominal",), objective: str = "nominal",
@@ -628,9 +629,10 @@ def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Se
     elif not best.converged:
         notes.append(WarningMessage("optimum_not_confirmed", f"The search ended before the conditions of an optimum were met "
                                     f"(residual {best.residual:.2g}).", severity="warning", field="iterations"))
-    better = sum(rank(run)[0] == 0.0 and rank(run)[1] > value * (1.0 + 1e-4) if value > 0.0 else False for run in runs)
-    if better:
-        notes.append(WarningMessage("several_optima", f"{better} of {len(runs)} starts ended in a worse local optimum.",
+    # An objective is known to the tolerance times its scale; besides, a difference of a ten-thousandth is no other optimum.
+    worse = sum(rank(run)[0] == 0.0 and rank(run)[1] - value > 1e-4 * abs(value) + limit * best.scale for run in runs)
+    if worse:
+        notes.append(WarningMessage("several_optima", f"{worse} of {len(runs)} starts ended in a worse local optimum.",
                                     severity="info", field="starts"))
     if refused:
         notes.append(WarningMessage("starts_refused", f"The model refused {refused} of {count} start designs.", severity="info",

@@ -4,6 +4,7 @@ import math
 import random
 import unittest
 
+from scipy.interpolate import PchipInterpolator
 from scipy.optimize import fminbound
 
 from rocket_propulsion.core import (
@@ -17,7 +18,11 @@ from rocket_propulsion.core import (
     to_si,
 )
 from rocket_propulsion.core.errors import FeatureUnavailableError, fields_named
-from rocket_propulsion.core.numerics import bracketed_zero, minimize_bounded
+from rocket_propulsion.core.numerics import (
+    bracketed_zero,
+    minimize_bounded,
+    monotone_slopes,
+)
 
 
 class UnitTests(unittest.TestCase):
@@ -115,6 +120,22 @@ ZERO_SHAPES = {
     "steep and flat": lambda t: math.atan(1.0e4 * t),
     "jump": lambda t: -1.0 if t < 0.0 else 3.0,
 }
+
+
+class MonotoneSlopes(unittest.TestCase):
+    def test_between_the_ends_they_are_those_of_scipy(self) -> None:
+        """Random tables that rise, fall, stand still and turn. At the ends SciPy uses three points and this function the last step."""
+        draw = random.Random(20261226)
+        for _ in range(200):
+            x, y = [draw.uniform(-5.0, 5.0)], [draw.uniform(-5.0, 5.0)]
+            for _ in range(draw.randint(2, 12)):
+                x.append(x[-1] + draw.uniform(0.01, 2.0))
+                y.append(y[-1] + draw.choice((0.0, draw.uniform(-1.0, 1.0), draw.uniform(0.0, 3.0))))
+            slopes = monotone_slopes(x, y)
+            for ours, theirs in zip(slopes[1:-1], PchipInterpolator(x, y).derivative()(x)[1:-1], strict=True):
+                self.assertAlmostEqual(ours, theirs, delta=1e-10 * (1.0 + abs(theirs)))
+            for k, a, b in ((0, 0, 1), (-1, -2, -1)):
+                self.assertEqual(slopes[k], (y[b] - y[a]) / (x[b] - x[a]))
 
 
 class BracketedZero(unittest.TestCase):

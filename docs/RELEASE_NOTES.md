@@ -36,8 +36,8 @@ without a fit. Form **Combustion → Injector elements → Coaxial flame**, rout
 **Pogo.** Structure, tanks, lines, pumps with cavitation, accumulators and chamber in one linear system, whose modes are all found and counted. The simple rule of the report is not always on the safe side: at one moment of its example it asks for
 2.1 % damping where the modes need 3.0 %. Form **Combustion → Chamber acoustics → Pogo**, route `/api/v1/acoustics/pogo`, [POGO.md](POGO.md)
 
-**Nozzles and walls for other programs.** A nozzle can be written as a STEP solid with smooth surfaces, with or without a wall. The kernel of FreeCAD reads ten such bodies as valid solids, with the volume of the library within 7e-8. The heat on both sides of a cooled wall
-comes as a table for a structural model. [EXPORTS.md](EXPORTS.md)
+**Nozzles and walls for other programs.** A nozzle can be written as a STEP solid with smooth surfaces, with or without a wall. The wall is as thick as asked at right angles to the inside, within a thousandth. The kernel of FreeCAD reads ten such
+bodies as valid solids, with the volume of the library within <!-- evidence:step-export-largest -->4e-8<!-- /evidence -->. The heat on both sides of a cooled wall comes as a table for a structural model. [EXPORTS.md](EXPORTS.md)
 
 **Paraffin and HTPB** are reactants of the equilibrium solver. Performance agrees with NASA CEA within 3e-5. The published enthalpies of HTPB differ by 1.4 MJ/kg, which moves the impulse by about 1 % to either side near the best mixture; the guide shows how to try both ends.
 How fast such a grain burns away is not modelled. [HYBRID_FUELS.md](HYBRID_FUELS.md)

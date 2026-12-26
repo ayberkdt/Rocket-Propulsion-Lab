@@ -273,8 +273,10 @@ class Step(unittest.TestCase):
             self.assertTrue(data["exports"]["step"].startswith("ISO-10303-21;"))
         self.assertNotEqual(body["exports"]["step"], wall["exports"]["step"])
         self.assertEqual(body["exports"]["stl"], wall["exports"]["stl"])
-        with self.assertRaises(DomainError):
-            answer("nozzle-contour", **base, step_wall_thickness_m=-1.0)
+        for thickness, code in ((-1.0, "physical_domain"), (1.0, "wall_folds")):
+            with self.assertRaises(DomainError) as refused:
+                answer("nozzle-contour", **base, step_wall_thickness_m=thickness)
+            self.assertEqual((refused.exception.code, refused.exception.field), (code, "step_wall_thickness_m"))
 
 
 if __name__ == "__main__":

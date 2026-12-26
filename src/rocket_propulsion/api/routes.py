@@ -46,6 +46,7 @@ from rocket_propulsion.core.errors import (
     DomainError,
     FeatureUnavailableError,
     InputError,
+    fields_named,
 )
 from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.metadata import ModelMetadata
@@ -1027,7 +1028,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
                 angular_segments=_integer(payload, "angular_segments", default=32),
             )
         )
-        result["exports"]["step"] = export_nozzle_step(contour, wall_thickness_m=thickness or None).text
+        with fields_named({"wall_thickness_m": "step_wall_thickness_m"}):
+            result["exports"]["step"] = export_nozzle_step(contour, wall_thickness_m=thickness or None).text
     include_comparison = str(payload.get("include_comparison", "false")).lower()
     if include_comparison not in {"true", "false"}:
         raise InputError(

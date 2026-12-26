@@ -805,7 +805,7 @@
    "group": "Compressible flow and nozzles",
    "name": "Nozzles as STEP solids and cooled walls as tables for other programs",
    "class": 1,
-   "evidence": "OpenCASCADE reads ten bodies as valid solids, volumes within 7e-8; the table gives the wall again without the library",
+   "evidence": "OpenCASCADE reads ten bodies and every random wall that the library writes as valid solids, volumes of the ten within 1e-7; the table gives the wall again without the library",
    "measured": "not applicable",
    "limit": "bodies of revolution: no channels, flanges or tolerances",
    "guide": "EXPORTS.md"

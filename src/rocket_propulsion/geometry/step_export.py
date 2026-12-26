@@ -4,11 +4,12 @@ CAD and mesh programs read STEP files (ISO 10303-21) as exact bodies, where a tr
 boundary representation of application protocol 214. Between its edges the wall is one smooth surface: a cubic spline through all stations, turned around the axis.
 Straight pieces become cylinders and cones. An edge stands where the contour has a corner.
 
-Two bodies can be written: the space that the gas fills, or a wall of a given thickness around it. Neither is a design. Cooling channels, flanges and
-tolerances are missing; the thickness is an input.
+Two bodies can be written: the space that the gas fills, or a wall of a given thickness around it. The outside of a wall is the parallel curve of its smooth
+inside, a spline through as many points of that curve as the thickness needs. Neither body is a design: cooling channels and tolerances are missing, and the
+thickness is an input.
 
 Checks: every edge belongs to two faces that run along it in opposite directions, and the volume follows from the splines. ``verification/step_export`` holds the
-volumes that OpenCASCADE finds in the files.
+volumes that OpenCASCADE finds in the files, for named bodies and for random ones.
 
 References
 ----------
@@ -18,13 +19,20 @@ References
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import pairwise
-from math import atan2, cos, fsum, hypot, pi, radians, sqrt
+from math import atan2, fsum, hypot, inf, pi, radians, sin, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.validation import real, real_tuple, text
+from rocket_propulsion.core.numerics import bracketed_zero, monotone_slopes
+from rocket_propulsion.core.validation import (
+    numeric_range_guard,
+    real,
+    real_tuple,
+    text,
+)
 
 from .nozzle_contour import NozzleContour
 
@@ -34,6 +42,12 @@ __all__ = ["StepSolid", "export_nozzle_step", "solid_of_revolution"]
 _GAUSS = tuple((0.5 + 0.5 * s * node, 0.5 * weight) for node, weight in (
     (0.0, 128.0 / 225.0), (sqrt(5.0 - 2.0 * sqrt(10.0 / 7.0)) / 3.0, (322.0 + 13.0 * sqrt(70.0)) / 900.0),
     (sqrt(5.0 + 2.0 * sqrt(10.0 / 7.0)) / 3.0, (322.0 - 13.0 * sqrt(70.0)) / 900.0)) for s in ((1.0,) if node == 0.0 else (-1.0, 1.0)))
+#: Largest error of the thickness of a wall half way between two points of its outside, over the thickness.
+THICKNESS_TOLERANCE = 1e-3
+#: The points of the outside are at most this often put twice as close.
+_HALVINGS = 5
+#: Least ``dx/dt`` along a wall, the cosine of 91 degrees: where a round cap ends upright, its spline may lean back by up to one degree.
+_LEANS_BACK = -sin(radians(1.0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +62,7 @@ class StepSolid:
         Of the solid, from its splines.
     faces : int
     corners_x_m : tuple of float
-        Places where the wall has an edge, besides both ends.
+        Places where the contour has an edge, besides both ends.
     largest_bulge_m : float
         Largest distance between the smooth wall and the straight line between two stations. Between the stations the contour says nothing, so this
         is what the smoothing adds.
@@ -69,35 +83,63 @@ class _Piece:
     x: tuple[tuple[float, float, float, float], ...]  #: coefficients of every span in powers of t - t_k
     r: tuple[tuple[float, float, float, float], ...]
     straight: bool
+    joints: tuple[int, ...] = ()  #: knots where the direction is continuous and the curvature is not
 
     def at(self, span: int, s: float) -> tuple[float, float, float]:
         """``x``, ``r`` and ``dx/dt``."""
         a, b = self.x[span], self.r[span]
         return (a[0] + s * (a[1] + s * (a[2] + s * a[3])), b[0] + s * (b[1] + s * (b[2] + s * b[3])), a[1] + s * (2.0 * a[2] + 3.0 * s * a[3]))
 
+    def multiplicities(self) -> list[int]:
+        """Of the knots of the B-spline; a joint is a double one."""
+        return [4, *(2 if k in self.joints else 1 for k in range(1, len(self.knots) - 1)), 4]
+
     def control_points(self) -> list[tuple[float, float]]:
         """Points of the B-spline with the knots of the pieces, from the polar form of the cubic polynomials."""
-        knots, count = self.knots, len(self.knots) - 1
-        full = [knots[0]] * 3 + list(knots) + [knots[-1]] * 3
+        knots, times = self.knots, self.multiplicities()
+        full = [k for k, count in enumerate(times) for _ in range(count)]
         points = []
-        for i in range(count + 3):
-            triple = full[i + 1:i + 4]
-            span = min(max(i - 2, 0), count - 1)  # any span on which the basis function lives
-            a, b, c = (value - knots[span] for value in triple)
+        for i in range(len(full) - 4):
+            # The polynomial of any span on which the basis function lives.
+            span = next(full[j] for j in (i + 1, i + 2, i, i + 3) if full[j] < full[j + 1])
+            a, b, c = (knots[k] - knots[span] for k in full[i + 1:i + 4])
             points.append(tuple(k[0] + k[1] * (a + b + c) / 3.0 + k[2] * (a * b + b * c + c * a) / 3.0 + k[3] * a * b * c
                                 for k in (self.x[span], self.r[span])))
         return points  # type: ignore[return-value]
 
 
-def _spline(t: Sequence[float], y: Sequence[float]) -> tuple[tuple[float, float, float, float], ...]:
-    """Cubic spline through the points; the slopes at the ends are those of the parabola through three points."""
+def _powers(row: tuple[float, float, float, float], s: float) -> tuple[float, float, float]:
+    """Value and two derivatives of a cubic from its coefficients."""
+    a, b, c, d = row
+    return a + s * (b + s * (c + s * d)), b + s * (2.0 * c + 3.0 * s * d), 2.0 * c + 6.0 * s * d
+
+
+def _divided(places: Sequence[float]) -> list[float]:
+    """The places with one more half way between any two."""
+    return [value for a, b in pairwise(places) for value in (a, 0.5 * (a + b))] + [places[-1]]
+
+
+def _cubics(t: Sequence[float], y: Sequence[float], slopes: Sequence[float]) -> tuple[tuple[float, float, float, float], ...]:
+    """Coefficients of the cubics between the points, in powers of ``t - t_k``."""
+    found = []
+    for k, ((ta, tb), (ya, yb), (a, b)) in enumerate(zip(pairwise(t), pairwise(y), pairwise(slopes), strict=True)):
+        h, rise = tb - ta, (yb - ya) / (tb - ta)
+        found.append((y[k], a, (3.0 * rise - 2.0 * a - b) / h, (a + b - 2.0 * rise) / h**2))
+    return tuple(found)
+
+
+def _spline(t: Sequence[float], y: Sequence[float], ends: tuple[float, float] | None = None) -> tuple[tuple[float, float, float, float], ...]:
+    """Cubic spline through the points with these slopes at the ends, or else with those of the parabola through three points."""
     count = len(t) - 1
-    if count == 1:
-        return ((y[0], (y[1] - y[0]) / (t[1] - t[0]), 0.0, 0.0),)
     h = [b - a for a, b in pairwise(t)]
     rise = [(b - a) / step for (a, b), step in zip(pairwise(y), h, strict=True)]
-    first = rise[0] - (rise[1] - rise[0]) * h[0] / (h[0] + h[1])
-    last = rise[-1] + (rise[-1] - rise[-2]) * h[-1] / (h[-1] + h[-2])
+    if ends is not None:
+        first, last = ends
+    elif count == 1:
+        return ((y[0], rise[0], 0.0, 0.0),)
+    else:
+        first = rise[0] - (rise[1] - rise[0]) * h[0] / (h[0] + h[1])
+        last = rise[-1] + (rise[-1] - rise[-2]) * h[-1] / (h[-1] + h[-2])
     slopes = [first, *([0.0] * (count - 1)), last]
     # Continuity of the second derivative at the inner points, eliminated from the first to the last.
     upper, right = [0.0] * (count + 1), [0.0] * (count + 1)
@@ -109,32 +151,44 @@ def _spline(t: Sequence[float], y: Sequence[float]) -> tuple[tuple[float, float,
         right[k] = (3.0 * (low * rise[k - 1] + high * rise[k]) - low * right[k - 1]) / pivot
     for k in range(count - 1, 0, -1):
         slopes[k] = right[k] - upper[k] * slopes[k + 1]
-    return tuple((y[k], slopes[k], (3.0 * rise[k] - 2.0 * slopes[k] - slopes[k + 1]) / h[k], (slopes[k] + slopes[k + 1] - 2.0 * rise[k]) / h[k] ** 2)
-                 for k in range(count))
+    return _cubics(t, y, slopes)
 
 
 def _corners(x: Sequence[float], r: Sequence[float], angle: float) -> list[int]:
-    """Stations at which the direction turns twice as much as at both neighbours, and by ``angle`` more."""
+    """Stations at which the direction turns by ``angle`` more, and twice as much, as beside them. Neighbours that turn the other way do not count."""
     way = [atan2(rb - ra, xb - xa) for (xa, ra), (xb, rb) in pairwise(zip(x, r, strict=True))]
-    turn = [0.0] + [abs(b - a) for a, b in pairwise(way)] + [0.0]
-    beside = [max(turn[k - 1], turn[k + 1]) for k in range(1, len(x) - 1)]
-    return [k for k, usual in enumerate(beside, 1) if turn[k] > max(2.0 * usual, usual + angle)]
+    turns = [0.0, *(b - a for a, b in pairwise(way)), 0.0]
+    found = []
+    for k in range(1, len(x) - 1):
+        sign = 1.0 if turns[k] > 0.0 else -1.0
+        usual = max(sign * turns[k - 1], sign * turns[k + 1], 0.0)
+        if sign * turns[k] > max(2.0 * usual, usual + angle):
+            found.append(k)
+    return found
 
 
 def _pieces(x: Sequence[float], r: Sequence[float], corners: Sequence[int]) -> list[_Piece]:
     found = []
     for a, b in pairwise([0, *corners, len(x) - 1]):
         xs, rs = x[a:b + 1], r[a:b + 1]
-        length = hypot(xs[-1] - xs[0], rs[-1] - rs[0])
-        away = max(abs((xs[-1] - xs[0]) * (rk - rs[0]) - (rs[-1] - rs[0]) * (xk - xs[0])) / length for xk, rk in zip(xs, rs, strict=True))
-        straight = away <= 1e-9 * length
-        if straight:
-            xs, rs = [xs[0], xs[-1]], [rs[0], rs[-1]]
+        if _is_straight(xs, rs):
+            found.append(_line((xs[0], rs[0]), (xs[-1], rs[-1])))
+            continue
         t = [0.0]
         for (xa, ra), (xb, rb) in pairwise(zip(xs, rs, strict=True)):
             t.append(t[-1] + hypot(xb - xa, rb - ra))
-        found.append(_Piece(tuple(t), _spline(t, xs), _spline(t, rs), straight))
+        found.append(_Piece(tuple(t), _spline(t, xs), _spline(t, rs), False))
     return found
+
+
+def _is_straight(x: Sequence[float], r: Sequence[float]) -> bool:
+    across, up = x[-1] - x[0], r[-1] - r[0]
+    return max(abs(across * (rk - r[0]) - up * (xk - x[0])) for xk, rk in zip(x, r, strict=True)) <= 1e-9 * hypot(across, up) ** 2
+
+
+def _line(first: tuple[float, float], last: tuple[float, float]) -> _Piece:
+    t = (0.0, hypot(last[0] - first[0], last[1] - first[1]))
+    return _Piece(t, _spline(t, (first[0], last[0])), _spline(t, (first[1], last[1])), True)
 
 
 def _swept(pieces: Sequence[_Piece]) -> float:
@@ -148,14 +202,17 @@ def _swept(pieces: Sequence[_Piece]) -> float:
     return pi * fsum(parts)
 
 
-def _bulge(pieces: Sequence[_Piece]) -> float:
-    """Largest distance of the spline from its chords, at nine places of every span."""
+def _bulge(pieces: Sequence[_Piece], field: str) -> float:
+    """Largest distance of the spline from its chords, at nine places of every span. A wall that runs backwards or down to the axis is refused."""
     largest = 0.0
     for piece in pieces:
         for span, (a, b) in enumerate(pairwise(piece.knots)):
             (xa, ra, _), (xb, rb, _) = piece.at(span, 0.0), piece.at(span, b - a)
-            for k in range(1, 10):
-                x, r, _ = piece.at(span, 0.1 * k * (b - a))
+            for k in range(11):
+                x, r, rate = piece.at(span, 0.1 * k * (b - a))
+                if rate < _LEANS_BACK or r <= 0.0:
+                    raise DomainError(f"The smooth wall through the stations would run backwards or down to the axis near x = {xa:.6g} m. "
+                                      "Contour and thickness must change less from one station to the next.", field=field, code="wall_not_smooth")
                 largest = max(largest, abs((xb - xa) * (r - ra) - (rb - ra) * (x - xa)) / hypot(xb - xa, rb - ra))
     return largest
 
@@ -189,9 +246,7 @@ class _Writer:
 def _number(value: float) -> str:
     """Shortest decimal that gives the same binary number, with the point that the format asks for."""
     shown = repr(value + 0.0).upper()
-    if "." not in shown:
-        shown = shown.replace("E", ".E") if "E" in shown else shown + "."
-    return shown
+    return shown if "." in shown else shown.replace("E", ".E")
 
 
 def _references(numbers: Sequence[int]) -> str:
@@ -229,8 +284,7 @@ class _Skin:
             vector = out.add(f"VECTOR('',#{out.direction((xb - xa) / length, sign * (rb - ra) / length, 0.0)},1.)")
             return out.add(f"LINE('',#{out.point(xa, sign * ra, 0.0)},#{vector})")
         points = _references([out.point(x, sign * r, 0.0) for x, r in piece.control_points()])
-        inner = len(piece.knots) - 2
-        multiplicities = ",".join(["4", *(["1"] * inner), "4"])
+        multiplicities = ",".join(map(str, piece.multiplicities()))
         knots = ",".join(_number(1e3 * value) for value in piece.knots)
         return out.add(f"B_SPLINE_CURVE_WITH_KNOTS('',3,{points},.UNSPECIFIED.,.F.,.F.,({multiplicities}),({knots}),.UNSPECIFIED.)")
 
@@ -309,6 +363,7 @@ def _file(out: _Writer, solid: int, name: str) -> str:
     return "\n".join([*head, *out.lines, "ENDSEC;", "END-ISO-10303-21;"]) + "\n"
 
 
+@numeric_range_guard("x_m")
 def solid_of_revolution(x_m: Sequence[float], radius_m: Sequence[float], *, wall_thickness_m: float | Sequence[float] | None = None,
                         name: str = "nozzle", corner_angle_deg: float = 3.0) -> StepSolid:
     """STEP file of the body that a contour encloses, or of a wall around it.
@@ -318,11 +373,12 @@ def solid_of_revolution(x_m: Sequence[float], radius_m: Sequence[float], *, wall
     x_m, radius_m : sequence of float
         Contour with rising ``x_m``.
     wall_thickness_m : float or sequence of float, optional
-        Thickness of a wall outside the contour, measured at right angles to it. Without it the solid is the space inside the contour.
+        Thickness of a wall outside the contour at every station, measured at right angles to it. Between the stations it goes over from one value to
+        the next without overshoot, and the wall has it within a thousandth. The end faces are flat. Without it the solid is the space inside the contour.
     name : str, default "nozzle"
         Of the part; letters, digits, spaces and ``_ - .``.
     corner_angle_deg : float, default 3
-        An edge is made where the contour turns by this much more, and twice as much, as at the stations beside.
+        An edge is made where the contour turns by this much more, and twice as much, as at the stations beside that turn the same way.
 
     Returns
     -------
@@ -331,7 +387,8 @@ def solid_of_revolution(x_m: Sequence[float], radius_m: Sequence[float], *, wall
     Raises
     ------
     DomainError
-        If the contour or the thickness does not make a solid.
+        If the contour or the thickness does not make a solid: the outside of the wall folds where the contour bends more tightly than the wall is thick, or a
+        smooth wall through the stations would run backwards.
     """
     x, r = list(real_tuple(x_m, "x_m")), list(real_tuple(radius_m, "radius_m"))
     if len(x) != len(r) or len(x) < 2:
@@ -345,7 +402,7 @@ def solid_of_revolution(x_m: Sequence[float], radius_m: Sequence[float], *, wall
         raise DomainError("The angle of a corner must lie between 0 and 90 degrees.", field="corner_angle_deg")
     corners = _corners(x, r, radians(limit))
     inside, out = _pieces(x, r, corners), _Writer()
-    volume, largest = _swept(inside), _bulge(inside)
+    volume, largest = _swept(inside), _bulge(inside, "radius_m")
     skin = _Skin(out, inside)
     if wall_thickness_m is None:
         faces = [*skin.faces(True), *skin.ends(None)]
@@ -354,23 +411,123 @@ def solid_of_revolution(x_m: Sequence[float], radius_m: Sequence[float], *, wall
             else list(real_tuple(wall_thickness_m, "wall_thickness_m"))
         if len(given) != len(x) or min(given) <= 0.0:
             raise DomainError("The wall needs a positive thickness at every point of the contour.", field="wall_thickness_m")
-        outer = [radius + thick / cos(way) for radius, thick, way in zip(r, given, _slopes(x, r, corners), strict=True)]
-        outside = _pieces(x, outer, corners)
+        outside = _outside(inside, x, r, given, corners)
         shell = _Skin(out, outside)
-        volume, largest = _swept(outside) - volume, max(largest, _bulge(outside))
+        volume, largest = _swept(outside) - volume, max(largest, _bulge(outside, "wall_thickness_m"))
         faces = [*shell.faces(True), *skin.faces(False), *shell.ends(skin)]
+    if not 0.0 < volume < inf:
+        raise DomainError("The body is too small or too large for its volume to be a number.", field="x_m", code="numeric_range")
     hull = out.add(f"CLOSED_SHELL('',{_references(faces)})")
     solid = out.add(f"MANIFOLD_SOLID_BREP('{label}',#{hull})")
     return StepSolid(_file(out, solid, label), volume, out.faces, tuple(x[k] for k in corners), largest)
 
 
-def _slopes(x: Sequence[float], r: Sequence[float], corners: Sequence[int]) -> list[float]:
-    """Angle of the wall at every station; at a corner the mean of both sides."""
-    way = [atan2(rb - ra, xb - xa) for (xa, ra), (xb, rb) in pairwise(zip(x, r, strict=True))]
-    step = [xb - xa for xa, xb in pairwise(x)]
-    inner = [0.5 * (a + b) if k in corners else (a * hb + b * ha) / (ha + hb)
-             for k, ((a, b), (ha, hb)) in enumerate(zip(pairwise(way), pairwise(step), strict=True), 1)]
-    return [way[0], *inner, way[-1]]
+def _outside(inside: Sequence[_Piece], x: Sequence[float], r: Sequence[float], thickness: Sequence[float], corners: Sequence[int]) -> list[_Piece]:
+    """Outside of a wall between its flat end faces, with an edge where the outsides of both parts of a corner meet."""
+    curves = []
+    for piece, (first, last) in zip(inside, pairwise([0, *corners, len(x) - 1]), strict=True):
+        places = [hypot(x[k] - x[first], r[k] - r[first]) for k in range(first, last + 1)] if piece.straight else piece.knots
+        curves.append(_Parallel(piece, places, thickness[first:last + 1]))
+    meets = [_meeting(left, right) for left, right in pairwise(curves)]
+    inlet, outlet = curves[0].reach(x[0]), curves[-1].reach(x[-1])
+    starts = [(inlet, (x[0], curves[0].at(inlet)[1])), *((right, point) for _, right, point in meets)]
+    ends = [*((left, point) for left, _, point in meets), (outlet, (x[-1], curves[-1].at(outlet)[1]))]
+    return [curve.between(*start, *end) for curve, start, end in zip(curves, starts, ends, strict=True)]
+
+
+def _meeting(left: _Parallel, right: _Parallel) -> tuple[float, float, tuple[float, float]]:
+    """Parameters of two parts of the outside where they meet, and that point."""
+    def gap(place: float) -> float:
+        return left.at(left.reach(place))[1] - right.at(right.reach(place))[1]
+
+    low, high = sorted((left.marks[-1], right.marks[0]))
+    ends = gap(low), gap(high)
+    if min(ends) > 0.0 or max(ends) < 0.0:
+        raise _folds()
+    place = bracketed_zero(gap, low, high, *ends, relative_tolerance=1e-15, absolute_tolerance=1e-13 * (high - low))
+    one, two = left.reach(place), right.reach(place)
+    return one, two, (place, 0.5 * (left.at(one)[1] + right.at(two)[1]))
+
+
+def _folds() -> DomainError:
+    return DomainError("The outside of this wall would fold: the wall is too thick for a bend of the contour, or its thickness jumps where the contour rises.",
+                       field="wall_thickness_m", code="wall_folds")
+
+
+class _Parallel:
+    """Outside of a wall along one smooth piece of the inside, over the parameter of that piece. Beyond both ends it goes straight on."""
+
+    def __init__(self, piece: _Piece, places: Sequence[float], thickness: Sequence[float]) -> None:
+        self.piece, self.places = piece, places
+        self.thickness = _cubics(places, thickness, monotone_slopes(places, thickness))
+        self.marks = [self.at(t)[0] for t in places]
+        if any(b <= a for a, b in pairwise(self.marks)) or any(self.at(t)[2] <= 0.0 for t in _divided(places)):
+            raise _folds()
+
+    def thick(self, t: float) -> tuple[float, float, float]:
+        """Thickness and two derivatives."""
+        k = min(bisect_right(self.places, t), len(self.places) - 1) - 1
+        return _powers(self.thickness[k], t - self.places[k])
+
+    def at(self, t: float) -> tuple[float, float, float, float]:
+        """``x``, ``r`` and both derivatives."""
+        end = min(max(t, self.places[0]), self.places[-1])
+        if t != end:
+            x, r, dx, dr = self.at(end)
+            return x + (t - end) * dx, r + (t - end) * dr, dx, dr
+        knots = self.piece.knots
+        k = min(bisect_right(knots, t), len(knots) - 1) - 1
+        (x, dx, ddx), (r, dr, ddr) = (_powers(rows[k], t - knots[k]) for rows in (self.piece.x, self.piece.r))
+        wall, growth, _ = self.thick(t)
+        rate = hypot(dx, dr)
+        along, up, turn = dx / rate, dr / rate, wall * (dx * ddr - dr * ddx) / rate**2
+        return x - wall * up, r + wall * along, dx - growth * up - turn * along, dr + growth * along - turn * up
+
+    def reach(self, x: float) -> float:
+        """Parameter at which the outside stands at ``x``."""
+        k = bisect_right(self.marks, x)
+        if 0 < k < len(self.marks):
+            low, high = self.places[k - 1], self.places[k]
+            return bracketed_zero(lambda t: self.at(t)[0] - x, low, high, self.marks[k - 1] - x, self.marks[k] - x, relative_tolerance=1e-15,
+                                  absolute_tolerance=1e-15 * (high - low))
+        end = self.places[0 if k == 0 else -1]
+        there, _, rate, _ = self.at(end)
+        beyond = (x - there) / rate
+        return end + beyond if abs(beyond) > 1e-9 * (self.places[-1] - self.places[0]) else end
+
+    def between(self, start: float, first: tuple[float, float], end: float, last: tuple[float, float]) -> _Piece:
+        """The outside from one parameter to another, with these end points: a line, or a spline with as many points as its thickness needs."""
+        low, high = max(start, self.places[0]), min(end, self.places[-1])
+        if end <= start:
+            raise _folds()
+        if high <= low:
+            return _line(first, last)
+        # A station right beside an edge would only make a needlessly short piece of the spline.
+        margins = 0.1 * (self.places[1] - self.places[0]), 0.1 * (self.places[-1] - self.places[-2])
+        places = [low, *(t for t in self.places if low + margins[0] < t < high - margins[1]), high]
+        head, tail = first if start == low else self.at(low)[:2], last if end == high else self.at(high)[:2]
+        for _ in range(_HALVINGS + 1):
+            points = [self.at(t) for t in places]
+            xs, rs = ([head[k], *(point[k] for point in points[1:-1]), tail[k]] for k in (0, 1))
+            if _is_straight([first[0], *xs, last[0]], [first[1], *rs, last[1]]):
+                return _line(first, last)
+            x, r = (_spline(places, values, (points[0][k], points[-1][k])) for values, k in ((xs, 2), (rs, 3)))
+            spline, finer = _Piece(tuple(places), x, r, False), _divided(places)
+            if all(hypot(*(a - b for a, b in zip(spline.at(k, t - places[k])[:2], self.at(t)[:2], strict=True))) <= THICKNESS_TOLERANCE * self.thick(t)[0]
+                   for k, t in enumerate(finer[1::2])):
+                break
+            places = finer
+        else:
+            raise DomainError("The thickness of the wall changes too much from one station to the next.", field="wall_thickness_m", code="wall_not_smooth")
+        knots, joints = list(spline.knots), []
+        if start < low:
+            knots, joints = [start, *knots], [1]
+            x, r = ((first[0], points[0][2], 0.0, 0.0), *x), ((first[1], points[0][3], 0.0, 0.0), *r)
+        if end > high:
+            joints.append(len(knots) - 1)
+            knots.append(end)
+            x, r = (*x, (tail[0], points[-1][2], 0.0, 0.0)), (*r, (tail[1], points[-1][3], 0.0, 0.0))
+        return _Piece(tuple(knots), x, r, False, tuple(joints))
 
 
 def export_nozzle_step(contour: NozzleContour, *, wall_thickness_m: float | Sequence[float] | None = None, corner_angle_deg: float = 3.0) -> StepSolid:

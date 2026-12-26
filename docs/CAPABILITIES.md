@@ -47,7 +47,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-08 | [Local characteristic processes (interior, axis, wall)](MOC_FIELD_REVIEW.md) | 1 | Radial and spherical flows written separately | not compared | local processes only |
 | C-09 | [Full characteristic nozzle contour](GEOMETRY_REVIEW.md) | 4 | Planar solution mapped to a round nozzle; the round flow through it has an internal shock | not compared | a study of the planar method |
 | C-10 | [Contour generation and CAD export](GEOMETRY_REVIEW.md) | 1 | Directed-edge, normal and analytic-volume checks, exact coordinate round trips | not applicable | fluid domain only |
-| C-80 | [Nozzles as STEP solids and cooled walls as tables for other programs](EXPORTS.md) | 1 | OpenCASCADE reads ten bodies as valid solids, volumes within 7e-8; the table gives the wall again without the library | not applicable | bodies of revolution: no channels, flanges or tolerances |
+| C-80 | [Nozzles as STEP solids and cooled walls as tables for other programs](EXPORTS.md) | 1 | OpenCASCADE reads ten bodies and every random wall that the library writes as valid solids, volumes of the ten within 1e-7; the table gives the wall again without the library | not applicable | bodies of revolution: no channels, flanges or tolerances |
 
 ### Thermochemistry and fluid properties
 
