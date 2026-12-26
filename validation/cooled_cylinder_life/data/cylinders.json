@@ -1,0 +1,31 @@
+{
+ "source": {"key": "NASA-TM-X-73665", "report": "NASA TM X-73665", "address": "https://ntrs.nasa.gov/citations/19770024295"},
+ "pages": {"cycles": "Table I, p. 7", "geometry": "text and Fig. 2", "temperatures": "hot side Figs. 15 to 17, range of the difference Fig. 19, both over the cycles to failure", "cycle": "Fig. 14"},
+ "remarks": [
+  "The axes of Figs. 15 to 17 and 19 have two scales. The marks 2000 and 4000 of the scale in kelvin are misplaced; the scale in degrees Rankine agrees with Figs. 14 and 18 and was used.",
+  "Cylinder 48 did not fail. Cylinders 1, 10, 33 and 41 had no thermocouples; their temperatures are not known.",
+  "Cylinder 56 was aged after cold work. Its strength is not in the tables, so it is not calculated."],
+ "geometry": {"channels": 72, "channel_width_cm": 0.169, "channel_height_cm": 0.127, "wall_thickness_cm": 0.089, "rib_width_cm": 0.127, "inside_diameter_cm": 6.60},
+ "operation": {"propellants": "liquid oxygen and hydrogen", "chamber_pressure_mpa": 4.14, "mixture_ratio": 6.0, "throat_heat_flux_mw_m2": 54.0, "cycle_s": 3.5, "hot_s": 1.7},
+ "columns": ["cylinder", "metal", "length_cm", "cycles", "failed", "hot_side_k", "largest_range_of_hot_side_less_back_k"],
+ "rows": [
+  [19, "ofhc_copper", 10.16, 120, true, 905, 738],
+  [22, "ofhc_copper", 10.16, 236, true, 834, 686],
+  [23, "ofhc_copper", 10.16, 150, true, 1045, 893],
+  [24, "ofhc_copper", 10.16, 168, true, 978, 815],
+  [34, "ofhc_copper", 15.24, 210, true, 823, 729],
+  [35, "ofhc_copper", 15.24, 220, true, 746, 544],
+  [42, "ofhc_copper", 15.24, 56, true, 1011, 815],
+  [43, "ofhc_copper", 15.24, 177, true, 901, 735],
+  [48, "ofhc_copper", 10.16, 2044, false, 514, 459],
+  [27, "amzirc_half_hard", 10.16, 944, true, 668, 565],
+  [39, "amzirc_half_hard", 15.24, 505, true, 705, 601],
+  [40, "amzirc_half_hard", 15.24, 381, true, 814, 616],
+  [44, "amzirc_half_hard", 15.24, 119, true, 1130, 946],
+  [45, "amzirc_half_hard", 15.24, 340, true, 762, 655],
+  [46, "amzirc_half_hard", 15.24, 106, true, 1023, 832],
+  [8, "narloy_z", 10.16, 556, true, 733, 601],
+  [9, "narloy_z", 10.16, 688, true, 890, 732]
+ ],
+ "not_instrumented": [[1, "ofhc_copper", 817], [33, "ofhc_copper", 220], [41, "ofhc_copper", 98], [10, "narloy_z", 679]]
+}

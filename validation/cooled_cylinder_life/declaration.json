@@ -1,0 +1,79 @@
+{
+ "schema": 1,
+ "id": "cooled_cylinder_life",
+ "title": "Firings to failure of cooled chamber cylinders of copper, NARloy-Z and Amzirc",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-TM-X-73665",
+   "locator": "Table I; Figs. 14 to 19"
+  },
+  {
+   "key": "NASA-CR-134806",
+   "locator": "tables of the metals"
+  },
+  {
+   "key": "NASA-CR-165585",
+   "locator": "pressure difference and closeout, Appendix A"
+  }
+ ],
+ "data": [
+  "data/cylinders.json"
+ ],
+ "transcription": "Cycles typed from Table I, temperatures read from the figures on 2026-12-26, with an error of about 1 %. Nobody else has checked them yet.",
+ "models": [
+  {
+   "id": "wall-life",
+   "role": "cycles to failure from the measured temperatures: the rule of the report, and beside it necking and fatigue alone"
+  }
+ ],
+ "inputs": {
+  "statement": "Width, rib and thickness of the strip as printed. Hot side and the largest range of its difference to the back side as measured for each cylinder. The drop through the strip is the printed heat flux of 54 MW/m2 times the thickness over the conductivity of the metal table. Coolant less gas pressure 547 psi, the value of NASA-CR-165585 for this chamber. Back side at the hot moment 350 K, as measured for cylinder 40. The strip is 33 K cold at the end of the chill-down, and the jacket is then as warm as the measured range of the difference demands.",
+  "beyond_the_tables": "The strength tables end at 811 K. Where the mean temperature of the strip is higher, their last value is used, and the cylinder belongs to the group 'beyond the tables'."
+ },
+ "quantities": [
+  {
+   "name": "cycles to failure",
+   "unit": "1",
+   "points": "16 cylinders with thermocouples that failed, and one that did not fail in 2044 cycles",
+   "model": [
+    "rule",
+    "necking",
+    "fatigue"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report states none. Two copper cylinders at the same range of 815 K failed after 56 and 168 cycles.",
+    "locator": "NASA-TM-X-73665, Table I and Fig. 19"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "temperature drop through the strip",
+   "treatment": "the heat flux is that of the throat and the conductivity that at room temperature; band of 25 % on the drop"
+  },
+  {
+   "name": "pressure difference",
+   "treatment": "band of 20 %"
+  },
+  {
+   "name": "back side at the hot moment",
+   "treatment": "band from 300 to 400 K"
+  }
+ ],
+ "numerical_error": "None carried: sums over cycles.",
+ "judgement": "No error is stated, so validation/protocol.py decides nothing. A limit is declared instead: the rule must give between a third and three times the measured cycles for at least 80 % of the 16 cylinders that failed. For cylinder 48, which did not fail, the calculated life must exceed a third of its 2044 cycles. The correlation of the ranks is reported without a limit.",
+ "known_before": [
+  "The authors of the model give 103 cycles for copper and 835 for NARloy-Z with temperatures that belong to no single cylinder, and call this general agreement.",
+  "The measured cycles were typed by the author of this declaration. The guide of the model had been calculated for 800 K, a drop of 130 K and a jacket of 330 K: 78, 73 and 1720 cycles for copper, NARloy-Z and Amzirc. No cylinder had been calculated."
+ ]
+}
