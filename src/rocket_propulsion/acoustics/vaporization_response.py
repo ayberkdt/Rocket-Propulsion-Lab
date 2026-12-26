@@ -33,8 +33,9 @@ its linear analysis.
 
 Limits: a pressure below the critical pressure of the liquid, one drop size, a
 uniform drop temperature, constant gas temperature, no response to the
-velocity. Large oscillations drive more strongly: the report finds 0.8 for
-them numerically. Liquid oxygen above 5 MPa has no surface in this sense, and
+velocity. Drops that are injected cold drive more strongly: the report finds 0.8
+for them numerically, and :mod:`~rocket_propulsion.acoustics.spray_response`
+follows them. Liquid oxygen above 5 MPa has no surface in this sense, and
 the model does not describe it.
 
 References

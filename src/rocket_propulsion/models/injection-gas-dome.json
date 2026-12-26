@@ -1,0 +1,279 @@
+{
+ "id": "injection-gas-dome",
+ "revision": 1,
+ "title": "flow of a gas injected from a dome through short annuli while the chamber pressure oscillates",
+ "level": "lumped",
+ "capability": "C-85",
+ "guide": "SCREECH.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/gas-dome"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.gas_dome.GasDome"
+ ],
+ "equations": [
+  {
+   "statement": "mass balance of the dome, entrance loss, inertia of the annulus, loss of the metering end, linearised with a real gas",
+   "source": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "locator": "Eqs. (5)-(19)"
+  }
+ ],
+ "boundary_conditions": [
+  "constant flow into the dome",
+  "the same chamber pressure at all elements"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "isentropic changes of the density with the sound speed of the gas"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "annulus-acts-by-inertia": "the annulus is much shorter than a wavelength",
+  "one-dome-pressure": "the dome has one pressure"
+ },
+ "range": [
+  {
+   "quantity": "volume_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "entrance_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "exit_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inertia_per_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1/m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "sound_speed_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a transverse mode whose pressure differs along the dome",
+   "behaviour": "not represented; the dome then holds less than the model says"
+  }
+ ],
+ "units": {
+  "admittance": "1",
+  "frequency": "Hz"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "For a stated gas"
+  },
+  {
+   "name": "dome_volume_m3",
+   "unit": "m^3",
+   "meaning": "Behind the face plate, all elements"
+  },
+  {
+   "name": "entrance_area_m2",
+   "unit": "m^2",
+   "meaning": "All annuli at their entrance"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "All metering ends"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Name of the gas, or stated"
+  },
+  {
+   "name": "fluid_temperature_k",
+   "unit": "K",
+   "meaning": "In the injector"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Of this gas"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "End of the curve"
+  },
+  {
+   "name": "passage_inertia_per_m",
+   "unit": "1/m",
+   "meaning": "Sum of length over section along the passage"
+  },
+  {
+   "name": "sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "For a stated gas"
+  },
+  {
+   "name": "total_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Of all propellant"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "resonance_hz",
+   "unit": "Hz",
+   "meaning": "Mass of the annulus on the gas of the dome"
+  },
+  {
+   "name": "peak/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Where the flow follows the chamber most"
+  },
+  {
+   "name": "peak/magnitude",
+   "unit": "1",
+   "meaning": "Relative flow over relative pressure there, by the share of this gas"
+  },
+  {
+   "name": "drop_over_chamber_pressure",
+   "unit": "1",
+   "meaning": "Pressure drop of the injector over the chamber pressure"
+  },
+  {
+   "name": "curve/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Frequency"
+  },
+  {
+   "name": "curve/magnitude",
+   "unit": "1",
+   "meaning": "Relative flow over relative pressure"
+  },
+  {
+   "name": "curve/phase_deg",
+   "unit": "deg",
+   "meaning": "Its phase"
+  },
+  {
+   "name": "temperature_curve/temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the gas"
+  },
+  {
+   "name": "temperature_curve/largest_response",
+   "unit": "1",
+   "meaning": "Largest response over the frequency"
+  },
+  {
+   "name": "temperature_curve/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Of the injector"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "admittance",
+   "kind": "independent_code",
+   "statement": "four balances of the report solved as linear equations for 50 random injectors: 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_gas_dome.py"
+  },
+  {
+   "output": "transition into screech",
+   "kind": "experiment",
+   "statement": "engine with 421 elements, 118 transitions: sum of responses with one time lag fitted to one injector; 20 of 63 transitions of other injectors and 26 of 39 at other operating points within 20 %, declared limit 80 %",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_screech/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TN-D-3373-WANHAINEN-1966",
+   "role": "measurements"
+  },
+  {
+   "key": "NASA-TN-D-4733-WANHAINEN-1968",
+   "role": "measurements"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "closed form"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no measured admittance; its use in a stability limit is compared in validation/nasa_screech"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import statistics
 from collections.abc import Callable, Iterable, Mapping
 from itertools import pairwise
@@ -56,6 +57,11 @@ def listed() -> str:
     return table(("Case", "What was measured", "Revision of the declaration", "Errors stated by the source", "Fits", "Rows"), lines)
 
 
+def counted() -> str:
+    """Number of cases."""
+    return str(len(protocol.cases()))
+
+
 class _Line(NamedTuple):
     """Line of the short table: which rows of a case it shows and how it names them."""
 
@@ -84,6 +90,21 @@ _SUMMARY = (
     _Line("cvrc", "Frequency of a combustor with one element, at lengths of the post that were not fitted", "frequency of 1L",
           unknown="ten choices of the fitted lengths"),
     _Line("cvrc", "Growth rate of its oscillation there, related to 250 1/s", "growth rate of 1L", unknown="ten choices of the fitted lengths"),
+    _Line("cvrc_limit_cycle", "Amplitude of its oscillation in the end, gas dynamics alone", "limit-cycle amplitude of 1L", where={"model": "measured growth rate"}),
+    _Line("cvrc_limit_cycle", "The same, burning rate that cannot become negative, chosen after the first result", "limit-cycle amplitude of 1L",
+          where={"model": "measured growth rate, burning rate not below zero"}),
+    _Line("nasa_screech", "Hydrogen temperature at which an engine with 421 coaxial elements begins to screech, chamber model with the constants of one injector",
+          "hydrogen temperature at the transition", ("injectors",), ("reference injector",), where={"model": "chamber"}),
+    _Line("nasa_screech_elements", "Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine", "hydrogen velocity at the transition", ("usual elements",),
+          unknown="injector that is not among those of the rule", where={"model": "bore"}),
+    _Line("supersonic_hydrogen_flame", "Mean temperature in a supersonic flame of hydrogen in hot air, steady flamelets with a presumed distribution of the mixture", "mean temperature", ("flame",),
+          unknown="scalar dissipation rate", where={"model": "flamelet"}),
+    _Line("supersonic_hydrogen_flame", "The same, flamelets in time from the measured state in front of the flame, chosen after the first result", "mean temperature", ("flame",),
+          unknown="cause of the hydroxyl in the air", where={"model": "flamelet in time"}),
+    _Line("rl10_engine", "A whole expander engine, RL10A-3-3A, at five operating points, from the characteristics of its parts: chamber pressure", "chamber pressure", where={"model": "layer"}),
+    _Line("rl10_engine", "Its temperature in front of the turbine", "turbine inlet temperature", where={"model": "layer"}),
+    _Line("rl10_engine", "Its speed", "oxygen pump speed", where={"model": "layer"}),
+    _Line("rl10_engine", "Pressure behind its fuel pump", "fuel pump discharge pressure", where={"model": "layer"}),
     _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
           "end correction of the tubes"),
     _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
@@ -112,6 +133,13 @@ _SUMMARY = (
     _Line("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", unknown="wall temperature"),
     _Line("kit_water", "Pressure drop of a heated water tube", "pressure drop", unknown="heating power"),
     _Line("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", unknown="heating power"),
+    _Line("cryogenic_choked_flow", "Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model", "critical mass flux",
+          unknown="nozzle coefficient and inlet state", where={"model": "recommended"}),
+    _Line("cryogenic_choked_flow", "Its throat pressure", "throat pressure over stagnation pressure", unknown="inlet state", where={"model": "recommended"}),
+    _Line("lng_density", "Density of liquid blends of methane, ethane, propane and nitrogen, 95 to 140 K", "liquid density", where={"model": "mixture"}),
+    _Line("lng_density", "Blends with at least 60 % methane, taken for pure methane", "liquid density", where={"model": "methane alone"}),
+    _Line("cooled_cylinder_life", "Firings that a cooled cylinder survives, copper, NARloy-Z and Amzirc", "cycles to failure",
+          unknown="temperature drop, pressure difference and back side", where={"model": "rule"}),
     _Line("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow",
           unknown="supply and discharge coefficient"),
     _Line("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", unknown="supply and discharge coefficient"),
@@ -141,6 +169,243 @@ def summary() -> str:
                       outcomes(rows) if len(kinds := {row["outcome"] for row in rows}) > 1 else OUTCOMES[kinds.pop()]))
     return table(("Measured quantity", "Values", "Varied because nobody knows it", "Computed against measured, %, median (range)",
                   "Error of the source stated", "Outcome"), lines)
+
+
+# Choked flow of cryogens.
+
+def _choked(quantity: str, **where: Any) -> list[dict[str, Any]]:
+    return [row for row in result("cryogenic_choked_flow")["rows"] if row["quantity"] == quantity
+            and all(row["condition"][name] == value for name, value in where.items())]
+
+
+def choked_flow_by_fluid() -> str:
+    """Mass flux of every fluid with both limits of the model, and the declared limit."""
+    declared = result("cryogenic_choked_flow")["extra"]["declared_limit"]
+    lines: list[tuple[object, ...]] = []
+    for fluid in ("nitrogen", "methane", "hydrogen", "oxygen"):
+        for limit, label in (("delayed_boiling", "delayed boiling, below the critical temperature"), ("equilibrium", "equilibrium, above it")):
+            rows = _choked("critical mass flux", fluid=fluid, model="recommended", limit=limit)
+            if rows:
+                found = declared[fluid]
+                lines.append((fluid, label, len(rows), spread([row["relative_difference"] for row in rows]), outcomes(rows),
+                              f"{found['within_the_limit']} of {found['runs']}: {'yes' if found['holds'] else '**no**'}" if limit == "delayed_boiling" else ""))
+    return table(("Fluid", "Model", "Runs", "Computed against measured flux, %", "Outcome", "Within 10 %, at least 95 % of the runs"), lines)
+
+
+def choked_flow_by_saturation() -> str:
+    """Flux and throat pressure of the liquids over the closeness to saturation."""
+    limits = (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0)
+    lines: list[tuple[object, ...]] = []
+    for low, high in pairwise(limits):
+        def inside(row: dict[str, Any], low: float = low, high: float = high) -> bool:
+            return low <= row["condition"]["saturation_over_inlet_pressure"] < high
+
+        flux = {model: [row["relative_difference"] for row in _choked("critical mass flux", model=model, limit=limit) if inside(row)]
+                for model, limit in (("recommended", "delayed_boiling"), ("homogeneous equilibrium", "equilibrium"))}
+        throat = [row["relative_difference"] for row in _choked("throat pressure over stagnation pressure", limit="delayed_boiling") if inside(row)]
+        lines.append((f"{low:g} to {high:g}", len(flux["recommended"]), spread(flux["recommended"]), spread(flux["homogeneous equilibrium"]), spread(throat)))
+    return table(("Saturation pressure over inlet pressure", "Runs", "Flux with delayed boiling, %", "Flux with equilibrium, %", "Throat pressure, %"), lines)
+
+
+# Fired cylinders.
+
+def cylinder_lives() -> str:
+    """Measured and calculated life of every cylinder."""
+    found: dict[int, dict[str, dict[str, Any]]] = {}
+    for row in result("cooled_cylinder_life")["rows"]:
+        found.setdefault(row["condition"]["cylinder"], {})[row["condition"]["model"]] = row
+    names = {"ofhc_copper": "copper", "amzirc_half_hard": "Amzirc", "narloy_z": "NARloy-Z"}
+    lines: list[tuple[object, ...]] = []
+    for number, rows in found.items():
+        rule = rows["rule"]
+        at, low, high = rule["condition"], *rule["band"]
+        measured = f"{rule['measured']:.0f}" if at["failed"] else f"over {rule['measured']:.0f}"
+        lines.append((number, names[at["metal"]], f"{at['hot_side_k']:.0f}", f"{at['range_k']:.0f}", measured, f"{rule['computed']:.0f} ({low:.0f} … {high:.0f})",
+                      f"{rule['computed'] / rule['measured']:.2f}", f"{rows['necking']['computed']:.0f}", f"{rows['fatigue']['computed']:.0f}"))
+    return table(("Cylinder", "Metal", "Hot side, K", "Range of the difference, K", "Cycles to failure", "Rule (band)", "Rule over measured", "Necking", "Fatigue, thinning stops"), lines)
+
+
+# Liquid blends.
+
+def blend_densities() -> str:
+    """Density of every blend with the mixture model and as methane, and its bubble pressure."""
+    series = json.loads((protocol.FOLDER / "lng_density" / "data" / "densities.json").read_text("utf-8"))["series"]
+    rows = result("lng_density")["rows"]
+    lines: list[tuple[object, ...]] = []
+    for item in series:
+        def of(quantity: str, model: str, name: str = item["name"]) -> list[float]:
+            return [100.0 * row["relative_difference"] for row in rows if row["quantity"] == quantity and row["condition"]["model"] == model and row["condition"]["blend"] == name]
+
+        def shown(values: list[float], digits: int) -> str:
+            return f"{statistics.median(values):+.{digits}f} ({min(values):+.{digits}f} … {max(values):+.{digits}f})" if values else ""
+
+        formulas = {"methane": "CH₄", "ethane": "C₂H₆", "propane": "C₃H₈", "nitrogen": "N₂"}
+        blend = ", ".join(f"{value:.3g} {formulas[name]}" for name, value in sorted(item["composition"].items(), key=lambda pair: -pair[1]))
+        temperatures = [row[0] for row in item["rows"]]
+        lines.append((blend, f"{min(temperatures):.0f} to {max(temperatures):.0f}", shown(of("liquid density", "mixture"), 2), shown(of("liquid density", "methane alone"), 1),
+                      shown(of("bubble pressure", "mixture"), 1)))
+    return table(("Mole fractions", "K", "Density, %", "Density as methane, %", "Bubble pressure, %"), lines)
+
+
+# Limit cycles of CVRC.
+
+def limit_cycles() -> str:
+    """Measured amplitude, three calculated ones over it, and what steepening can take from the growth at the measured amplitude."""
+    case = json.loads((protocol.ROOT / "tests" / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))["cvrc_2011"]
+    stored = result("cvrc_limit_cycle")
+    inputs = json.loads((protocol.FOLDER / "cvrc_limit_cycle" / "declaration.json").read_text("utf-8"))["inputs"]
+    mean, gamma, seen = case["conditions"]["chamber_pressure_pa"], case["conditions"]["burned_gamma"], math.cos(math.pi * inputs["sensor_m"] / case["chamber_length_m"])
+    lines: list[tuple[object, ...]] = []
+    for number, test in enumerate(case["tests"], 1):
+        rows = {row["condition"]["model"]: row["computed"] / row["measured"] for row in stored["rows"] if row["condition"]["row"] == number}
+        if test["growth_rate_s"] is None:
+            continue
+        modes = stored["extra"]["modes"][f"{1e3 * test['post_length_m']:.1f} mm, row {number}"]
+        first, second = modes["frequencies_hz"][:2]
+        amplitude, steepening = 1e3 * test["limit_cycle_kpa"] / (mean * seen), (gamma + 1.0) * 2.0 * math.pi * test["frequency_hz"] / (8.0 * gamma)
+        damping, detuning = -modes["growth_rates_1_s"][1], 2.0 * math.pi * (second - 2.0 * first)
+        taken = (steepening * amplitude) ** 2 * damping / (damping ** 2 + detuning ** 2)
+        lines.append((f"{1e3 * test['post_length_m']:.1f}", f"{test['growth_rate_s']:.0f}", f"{test['limit_cycle_kpa']:.0f}",
+                      *(f"{rows[name]:.2f}" if name in rows else "none" for name in ("measured growth rate", "calculated growth rate", "measured growth rate, burning rate not below zero")),
+                      f"{100.0 * taken / test['growth_rate_s']:.0f}", f"{modes['response_of_the_burning_rate']:.1f}"))
+    return table(("Post, mm", "Growth rate, 1/s", "Amplitude, kPa", "Gas dynamics alone", "Growth rate calculated too", "Burning rate not below zero", "Growth that steepening takes, %", "Response of the burning rate"), lines)
+
+
+# Screech of NASA's engine with coaxial elements.
+
+SCREECH_MODELS = ("velocity ratio", "correlation", "feed coupling", "chamber")
+SCREECH_RULES = {"bore": "bore of the oxygen tube", "oxygen area": "area of all oxygen tubes", "velocity ratio": "velocity ratio", "correlation": "correlation"}
+
+
+def screech_models() -> str:
+    """How many unseen transitions each model gives within 20 %, and how many firings without a transition lie on its right side."""
+    extra = result("nasa_screech")["extra"]
+    lines: list[tuple[object, ...]] = []
+    for name in SCREECH_MODELS:
+        within, right = extra["within_the_limit"][name], extra["right_side"][name]
+        lines.append((name, *(f"{within[key]['within']} of {within[key]['of']}" for key in ("injectors", "operating points", "injectors, constants from all others")), f"{right['right']} of {right['of']}"))
+    return table(("Model", "Constants from one injector: other injectors", "The same injector at other pressures and contraction ratios", "Constants from all injectors but the one asked for",
+                  "Firings without a transition on the right side"), lines)
+
+
+def screech_injectors() -> str:
+    """Measured transition of every injector and operating point, and the median of computed over measured for each model with the constants of one injector."""
+    lines: dict[tuple[str, str], dict[str, list[float]]] = {}
+    for row in result("nasa_screech")["rows"]:
+        if row["split"] == "reference injector":
+            found = lines.setdefault((row["condition"]["group"], row["condition"]["injector"]), {name: [] for name in ("measured", *SCREECH_MODELS)})
+            found[row["condition"]["model"]].append(row["computed"] / row["measured"])
+            if row["condition"]["model"] == SCREECH_MODELS[0]:
+                found["measured"].append(row["measured"])
+    return table(("Injector: oxygen bore / hydrogen bore, or contraction ratio", "Transitions", "Hydrogen temperature, K", *SCREECH_MODELS),
+                 [(name, len(found["measured"]), f"{min(found['measured']):.0f} to {max(found['measured']):.0f}", *(f"{statistics.median(found[model]):.2f}" for model in SCREECH_MODELS))
+                  for (_, name), found in lines.items()])
+
+
+def _screech_elements() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    stored = result("nasa_screech_elements")
+    return stored, stored["rows"]
+
+
+def screech_series() -> str:
+    """Measured velocity of the hydrogen over the one that each rule gives, for usual elements of other injector series."""
+    lines: dict[tuple[str, int], dict[str, list[float]]] = {}
+    for row in _screech_elements()[1]:
+        where = row["condition"]
+        if where["group"] == "usual elements":
+            found = lines.setdefault((where["report"], where["elements"]), {name: [] for name in ("measured", *SCREECH_RULES)})
+            found[where["model"]].append(row["measured"] / row["computed"])
+            if where["model"] == "bore":
+                found["measured"].append(row["measured"])
+    return table(("Injectors", "Transitions", "Hydrogen velocity, m/s", *(f"Measured over rule: {name}" for name in SCREECH_RULES.values())),
+                 [(f"{elements} elements, {report}", len(found["measured"]), f"{min(found['measured']):.0f} to {max(found['measured']):.0f}" if len(found["measured"]) > 1 else f"{found['measured'][0]:.0f}",
+                   *(f"{min(found[name]):.2f} to {max(found[name]):.2f}" if len(found[name]) > 1 else f"{found[name][0]:.2f}" for name in SCREECH_RULES)) for (report, elements), found in lines.items()])
+
+
+def screech_details() -> str:
+    """Transition of injectors that differ in one detail of the element."""
+    firings = json.loads((protocol.FOLDER / "nasa_screech_elements" / "data" / "firings.json").read_text("utf-8"))["reports"][0]["rows"]
+    velocity = {row["condition"]["configuration"]: row["measured"] for row in _screech_elements()[1] if row["condition"]["report"] == "NASA TM X-2982"}
+    return table(("Injector", "Hydrogen temperature, K", "Hydrogen velocity, m/s"),
+                 [(row["configuration"], f"{row['hydrogen_temperature_k']:.1f}" if row["outcome"] == "transition" else f"stable at {row['hydrogen_temperature_k']:.1f}",
+                   f"{velocity[row['configuration']]:.0f}" if row["outcome"] == "transition" else "–") for row in firings])
+
+
+def screech_new_series() -> str:
+    """Range that holds 90 % of new injectors: of the same series, and of another one."""
+    extra = _screech_elements()[0]["extra"]
+    same = f"{extra['range'][0]:.2f} to {extra['range'][1]:.2f}"
+    return table(("Rule over the", "Measured over rule, new injector of the same series", "Injector of another series"),
+                 [(SCREECH_RULES[name], same, f"{found['lower']:.2f} to {found['upper']:.1f}") for name, found in extra["factor_for_a_new_series"].items()])
+
+
+# Supersonic flame.
+
+FLAME_MODELS = {"mixed": "unreacted mixture", "equilibrium": "equilibrium", "flamelet": "steady flamelet", "flamelet in time": "flamelet in time", "flamelet in time, no radicals": "the same without hydroxyl in the air",
+                "mixed, no fluctuation": "unreacted mixture, no fluctuation", "equilibrium, no fluctuation": "equilibrium, no fluctuation"}
+FLAME_GROUPS = {"mixed": "in front of the flame", "flame base": "its base", "flame": "in the flame", "ambient air": "ambient air has come in"}
+
+
+ENGINE_MODELS = {"layer": "boundary layer", "formula": "Bartz's formula"}
+
+
+def engine_points() -> str:
+    """Smallest and largest relative difference of every measured quantity over the five points."""
+    found, limits = result("rl10_engine"), protocol.declaration("rl10_engine")["inputs"]["limits"]
+    rows = []
+    for item in protocol.declaration("rl10_engine")["quantities"]:
+        limit = limits.get(item["name"], limits["other"])
+        cells = [item["name"], item["unit"], f"{limit:.0%}"]
+        for model in ENGINE_MODELS:
+            shares = [row["relative_difference"] for row in found["rows"] if row["quantity"] == item["name"] and row["condition"]["model"] == model]
+            cells += [f"{100 * min(shares):+.1f} to {100 * max(shares):+.1f} %", "yes" if max(map(abs, shares)) <= limit else "**no**"]
+        rows.append(cells)
+    return table(("Measured quantity", "Unit", "Limit", "Calculated with the boundary layer", "Holds", "Calculated with Bartz's formula", "Holds"), rows)
+
+
+def engine_heat() -> str:
+    """Heat into the tubes and temperature in front of the turbine at every point."""
+    found, rows = result("rl10_engine"), []
+    heat = found["extra"]["heat_w"]
+    for point in range(1, 6):
+        here = {row["condition"]["model"]: row for row in found["rows"] if row["quantity"] == "turbine inlet temperature" and row["condition"]["point"] == point}
+        rows.append((point, here["layer"]["condition"]["mixture_ratio"], f"{here['layer']['measured'] / 1.8:.0f}",
+                     *(cell for model in ENGINE_MODELS for cell in (f"{here[model]['computed'] / 1.8:.0f}", f"{heat[f'{model}, point {point}'] / 1e6:.2f}"))))
+    return table(("Point", "Mixture ratio", "Measured temperature, K", "Boundary layer, K", "its heat, MW", "Bartz's formula, K", "its heat, MW"), rows)
+
+
+def engine_jacket() -> str:
+    """The quantities that failed, once more with the pressure loss of the tubes that the tests show."""
+    found = result("rl10_engine")["extra"]["with_the_measured_jacket_loss"]
+    names = ("fuel pump discharge pressure", "venturi inlet pressure", "turbine inlet temperature", "oxygen pump speed", "oxygen pump discharge pressure")
+    rows = []
+    for model, label in ENGINE_MODELS.items():
+        points = [item for name, item in found.items() if name.startswith(model)]
+        factors = [item["loss_over_calculated"] for item in points]
+        rows.append((label, f"{min(factors):.2f} to {max(factors):.2f}",
+                     *(f"{100 * min(shares):+.1f} to {100 * max(shares):+.1f} %" for shares in ([item["relative_difference"][name] for item in points] for name in names))))
+    return table(("Heat from", "Measured over calculated loss", *(name.capitalize() for name in names)), rows)
+
+
+def flame_models() -> str:
+    """Places within the limits, by part of the flame and model."""
+    found = result("supersonic_hydrogen_flame")["extra"]["within_the_limits"]
+    places = {"mixed": "0.85 and 10.8", "flame base": "21.5", "flame": "32.3 and 43.1", "ambient air": "64.7 and 86.1"}
+    return table(("x/D", "Part", "State", "Temperature within 10 %", "Water within 0.05"),
+                 [(places[group], FLAME_GROUPS[group], label, *(f"{models[name][part]} of {models[name]['places']}" for part in ("temperature", "water")))
+                  for group, models in found.items() for name, label in FLAME_MODELS.items() if name in models and ("no fluctuation" not in name or group in ("mixed", "flame"))])
+
+
+def flame_profile() -> str:
+    """Mean temperature across the flame: measured, and with three states."""
+    lines: dict[tuple[float, float, float], dict[str, float]] = {}
+    for row in result("supersonic_hydrogen_flame")["rows"]:
+        where = row["condition"]
+        if row["quantity"] == "mean temperature" and where["group"] == "flame":
+            lines.setdefault((where["x_over_d"], where["y_over_d"], where["mixture_fraction"]), {"measured": row["measured"]})[where["model"]] = row["computed"]
+    shown = ("equilibrium", "flamelet", "flamelet in time", "flamelet in time, no radicals")
+    return table(("x/D", "y/D", "Mean mixture fraction", "Measured, K", *(f"{FLAME_MODELS[name][0].upper()}{FLAME_MODELS[name][1:]}, K" for name in shown)),
+                 [(x, y, f"{mixture:.4f}", f"{found['measured']:.0f}", *(f"{found[name]:.0f}" for name in shown)) for (x, y, mixture), found in lines.items()])
 
 
 # JPL nozzle.
@@ -589,7 +854,11 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
-    "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
+    "flame-models": flame_models, "flame-profile": flame_profile,
+    "engine-points": engine_points, "engine-heat": engine_heat, "engine-jacket": engine_jacket,
+    "screech-models": screech_models, "screech-injectors": screech_injectors, "screech-series": screech_series, "screech-details": screech_details, "screech-new-series": screech_new_series,
+    "blend-densities": blend_densities, "limit-cycles": limit_cycles, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
+    "validation-cases": listed, "validation-count": counted, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
     "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure, "layer-overall": layer_overall,

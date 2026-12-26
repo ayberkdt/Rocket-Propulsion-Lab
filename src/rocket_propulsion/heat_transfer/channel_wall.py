@@ -25,8 +25,9 @@ finite-volume method:
 Fourier conduction with constant ``k`` and the convective (Robin) boundary
 condition are those of [1]_. Boundary conductances combine the half-cell
 conduction with the film: ``G = A / (dz/(2k) + 1/h)``. The symmetric
-positive-definite system is solved by banded Cholesky factorization, rows
-ordered so the bandwidth is the number of cells across the pitch.
+positive-definite system is solved by elimination in the profile of the
+matrix (:func:`rocket_propulsion.core.linalg.solve_profile`), the strips under
+and above the channel first and then the land.
 
 References
 ----------
@@ -38,11 +39,13 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import fsum, isfinite, sqrt
-from typing import Any
+from functools import lru_cache
+from math import fsum, isfinite
+from typing import Any, NamedTuple
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.grid_error import two_grids
+from rocket_propulsion.core.linalg import solve_profile
 from rocket_propulsion.core.validation import numeric_range_guard, real
 
 __all__ = ["WallGridError", "WallSection", "solve_channel_wall_section", "wall_grid_error"]
@@ -152,38 +155,70 @@ def _cells(count: object, name: str) -> int:
     return count
 
 
-def _banded_cholesky_solve(diagonal: list[float], bands: list[list[float]], rhs: list[float]) -> list[float]:
-    """Solve ``A x = b`` for symmetric positive-definite banded ``A``.
+class _Pattern(NamedTuple):
+    """Cells of a section and what they are joined to, for given numbers of cells. Conductances are named by their place in ``kinds``."""
 
-    ``bands[k][i]`` holds ``A[i, i + k + 1]``. Factorization ``A = L L^T`` in
-    band storage, then forward and back substitution.
+    cells: tuple[tuple[int, int], ...]  #: layer and column of every cell, in the order of the unknowns
+    kinds: tuple[tuple[str, int, int], ...]  #: of a conductance: direction or face, and the zones that it lies in
+    rows: tuple[tuple[int, tuple[tuple[int, int], ...], tuple[int, ...]], ...]  #: length of a row, its entries, and what adds up on the diagonal
+    hot: tuple[tuple[int, int], ...]  #: cells and conductances of the hot face, from the middle of the channel to that of the land
+    cooled: tuple[tuple[int, int, bool], ...]  #: of the wetted faces, with whether a face lies on the side of the channel
+    outer: tuple[tuple[int, int], ...]  #: of the outside of the closeout
+
+
+@lru_cache(maxsize=32)
+def _pattern(n_ch: int, n_land: int, n_wall: int, n_height: int, n_close: int) -> _Pattern:
+    """Order the cells and join them.
+
+    The wall under the channel is a strip that ends at the land, and so is the closeout above it. Each is eliminated from the middle of the
+    channel towards the land, across its thin side; the land follows layer by layer. The factors then have a fourth of the entries of an
+    order that runs across the whole pitch.
     """
-    size, width = len(diagonal), len(bands)
-    # lower[i][k] = L[i, i - k - 1]
-    lower = [[0.0] * width for _ in range(size)]
-    pivot = [0.0] * size
-    for i in range(size):
-        for k in range(min(width, i) - 1, -1, -1):
-            j = i - k - 1
-            total = bands[k][j]
-            for m in range(k + 1, min(width, j + k + 1)):
-                # L[i, j - (m - k)] * L[j, j - (m - k)]
-                total -= lower[i][m] * lower[j][m - k - 1]
-            lower[i][k] = total / pivot[j]
-        value = diagonal[i] - fsum(entry * entry for entry in lower[i])
-        if not value > 0.0:
-            raise DomainError("Wall conduction matrix is not positive definite.", code="wall_matrix_singular")
-        pivot[i] = sqrt(value)
-    forward = [0.0] * size
-    for i in range(size):
-        total = rhs[i] - fsum(lower[i][k] * forward[i - k - 1] for k in range(min(width, i)))
-        forward[i] = total / pivot[i]
-    solution = [0.0] * size
-    for i in range(size - 1, -1, -1):
-        total = forward[i] - fsum(lower[i + k + 1][k] * solution[i + k + 1]
-                                  for k in range(min(width, size - 1 - i)))
-        solution[i] = total / pivot[i]
-    return solution
+    top, layers = n_wall + n_height, n_wall + n_height + n_close
+    order = [(j, i) for i in range(n_ch) for j in range(n_wall)] + [(j, i) for j in range(top) for i in range(n_ch, n_ch + n_land)]
+    order += [(j, i) for i in range(n_ch) for j in range(top, layers)] + [(j, i) for j in range(top, layers) for i in range(n_ch, n_ch + n_land)]
+    number = {cell: k for k, cell in enumerate(order)}
+    kinds: dict[tuple[str, int, int], int] = {}
+
+    def kind(name: str, one: int, two: int) -> int:
+        return kinds.setdefault((name, one, two), len(kinds))
+
+    def zone(j: int) -> int:
+        return 0 if j < n_wall else 1 if j < top else 2
+
+    entries: list[dict[int, int]] = [{} for _ in order]
+    diagonal: list[list[int]] = [[] for _ in order]
+    hot: list[tuple[int, int]] = []
+    cooled: list[tuple[int, int, bool]] = []
+    outer: list[tuple[int, int]] = []
+    for j, i in sorted(order):
+        cell, side = number[j, i], int(i >= n_ch)
+        for other, name, one, two in (((j, i + 1), "across", zone(j), int(i >= n_ch) + int(i + 1 >= n_ch)), ((j + 1, i), f"up {side}", zone(j), zone(j + 1))):
+            if other in number:
+                joint, partner = kind(name, one, two), number[other]
+                entries[max(cell, partner)][min(cell, partner)] = joint
+                diagonal[cell].append(joint)
+                diagonal[partner].append(joint)
+        if j == 0:
+            hot.append((cell, kind("hot", side, 0)))
+            diagonal[cell].append(hot[-1][1])
+        if n_close and j == layers - 1:
+            outer.append((cell, kind("outer", side, 0)))
+            diagonal[cell].append(outer[-1][1])
+        if not side and j == n_wall - 1:
+            cooled.append((cell, kind("floor", 0, 0), False))
+            diagonal[cell].append(cooled[-1][1])
+        if not side and n_close and j == top:
+            cooled.append((cell, kind("ceiling", 0, 0), False))
+            diagonal[cell].append(cooled[-1][1])
+        if side and i == n_ch and zone(j) == 1:
+            cooled.append((cell, kind("side", 0, 0), True))
+            diagonal[cell].append(cooled[-1][1])
+    rows = []
+    for cell, joined in enumerate(entries):
+        first = min(joined, default=cell)
+        rows.append((cell - first + 1, tuple((place - first, joint) for place, joint in sorted(joined.items())), tuple(diagonal[cell])))
+    return _Pattern(tuple(order), tuple(kinds), tuple(rows), tuple(hot), tuple(cooled), tuple(outer))
 
 
 @numeric_range_guard("wall_section")
@@ -294,14 +329,9 @@ def solve_channel_wall_section(*, pitch_m: float, channel_width_m: float, channe
                          details={"solid_cells": solid_cells, "bandwidth": n_y})
 
     half_channel, half_land = 0.5 * width, 0.5 * (pitch - width)
-    dy = [half_channel / n_ch] * n_ch + [half_land / n_land] * n_land
-    y_centre = []
-    position = 0.0
-    for size in dy:
-        y_centre.append(position + 0.5 * size)
-        position += size
-    dz = ([thickness / n_wall] * n_wall + [height / n_height] * n_height
-          + ([closeout / n_close] * n_close if n_close else []))
+    dy = (half_channel / n_ch, half_land / n_land)  # under the channel and under the land
+    dz = (thickness / n_wall, height / n_height, closeout / n_close if n_close else 0.0)  # wall, land and closeout
+    conductivity = (k, k, k_close)
     # Eliminate the *surface* Robin condition together with the half cell:
     # q = h_g (T_aw - T_s) + q_source = (T_s - T_cell) / R_half.
     # Thus q A = G (T_aw + q_source/h_g - T_cell). Adding q_source*A
@@ -311,86 +341,63 @@ def solve_channel_wall_section(*, pitch_m: float, channel_width_m: float, channe
         raise DomainError("The imposed surface flux is outside the floating-point range of the wall model.",
                           code="numeric_range", field="imposed_heat_flux_w_m2")
     hot_half_resistance = 0.5 * dz[0] / k
-    top = n_wall + n_height  # first closeout row
-    conductivity = [k] * top + [k_close] * n_close
+    pattern = _pattern(n_ch, n_land, n_wall, n_height, n_close)
 
-    # cell (row j in z, column i in y) exists in the wall layers, in the land columns above
-    # them and across the whole pitch in the closeout
-    index: dict[tuple[int, int], int] = {}
-    for j in range(top + n_close):
-        for i in range(n_y):
-            if j < n_wall or j >= top or i >= n_ch:
-                index[j, i] = len(index)
-    size = len(index)
-    diagonal = [0.0] * size
-    bands = [[0.0] * size for _ in range(n_y)]  # neighbour within one row of cells across the pitch
-    rhs = [0.0] * size
+    def conductance(name: str, one: int, two: int) -> float:
+        if name == "across":
+            return conductivity[one] * dz[one] / (0.5 * (dy[int(two > 0)] + dy[int(two > 1)]))
+        if name[:2] == "up":  # series half cells (different materials across the bond)
+            return dy[int(name[3])] / (0.5 * dz[one] / conductivity[one] + 0.5 * dz[two] / conductivity[two])
+        if name == "hot":
+            return dy[one] / (0.5 * dz[0] / k + 1.0 / h_gas)
+        if name == "outer":
+            return dy[one] / (0.5 * dz[2] / k_close + 1.0 / h_out) if h_out > 0.0 else 0.0
+        if name == "side":
+            return dz[1] / (0.5 * dy[1] / k + 1.0 / h_cool)
+        return dy[0] / ((0.5 * dz[0] / k if name == "floor" else 0.5 * dz[2] / k_close) + 1.0 / h_cool)
 
-    def couple(a: int, b: int, conductance: float) -> None:
-        low, high = min(a, b), max(a, b)
-        diagonal[low] += conductance
-        diagonal[high] += conductance
-        bands[high - low - 1][low] -= conductance
-
-    hot_faces: list[tuple[int, float, float]] = []  # (cell, conductance to T_aw, dy)
-    coolant_faces: list[tuple[int, float, float]] = []  # (cell, conductance to T_b, area)
-    outer_faces: list[tuple[int, float]] = []
-    for (j, i), cell in index.items():
-        kj = conductivity[j]
-        if (j, i + 1) in index:
-            couple(cell, index[j, i + 1], kj * dz[j] / (0.5 * (dy[i] + dy[i + 1])))
-        if (j + 1, i) in index:  # series half cells (different materials across the bond)
-            couple(cell, index[j + 1, i], dy[i] / (0.5 * dz[j] / kj + 0.5 * dz[j + 1] / conductivity[j + 1]))
-        if j == 0:
-            conductance = dy[i] / (0.5 * dz[j] / k + 1.0 / h_gas)
-            diagonal[cell] += conductance
-            rhs[cell] += conductance * hot_drive
-            hot_faces.append((cell, conductance, dy[i]))
-        if n_close and j == top and i < n_ch:  # channel ceiling
-            conductance = dy[i] / (0.5 * dz[j] / k_close + 1.0 / h_cool)
-            diagonal[cell] += conductance
-            rhs[cell] += conductance * t_b
-            coolant_faces.append((cell, conductance, dy[i]))
-        if n_close and j == top + n_close - 1 and h_out > 0.0:  # outer face
-            conductance = dy[i] / (0.5 * dz[j] / k_close + 1.0 / h_out)
-            diagonal[cell] += conductance
-            rhs[cell] += conductance * t_out
-            outer_faces.append((cell, conductance))
-        if j == n_wall - 1 and i < n_ch:  # channel floor
-            conductance = dy[i] / (0.5 * dz[j] / k + 1.0 / h_cool)
-            diagonal[cell] += conductance
-            rhs[cell] += conductance * t_b
-            coolant_faces.append((cell, conductance, dy[i]))
-        if n_wall <= j < top and i == n_ch:  # channel side wall
-            conductance = dz[j] / (0.5 * dy[i] / k + 1.0 / h_cool)
-            diagonal[cell] += conductance
-            rhs[cell] += conductance * t_b
-            coolant_faces.append((cell, conductance, dz[j]))
-
-    temperatures = _banded_cholesky_solve(diagonal, bands, rhs)
+    sizes = [conductance(*kind) for kind in pattern.kinds]
+    matrix = []
+    for length, entries, diagonal in pattern.rows:
+        row = [0.0] * length
+        for place, joint in entries:
+            row[place] = -sizes[joint]
+        row[-1] = fsum([sizes[joint] for joint in diagonal])
+        matrix.append(row)
+    rhs = [0.0] * len(matrix)
+    for cell, face in pattern.hot:
+        rhs[cell] += sizes[face] * hot_drive
+    for cell, face, _ in pattern.cooled:
+        rhs[cell] += sizes[face] * t_b
+    for cell, face in pattern.outer:
+        rhs[cell] += sizes[face] * t_out
+    found = solve_profile(matrix, rhs)
+    if found is None:
+        raise DomainError("Wall conduction matrix is not positive definite.", code="wall_matrix_singular")
+    temperatures = found
     if not all(isfinite(t) and t > 0 for t in temperatures):
         raise DomainError("Wall temperatures must remain finite and above absolute zero.",
                           code="wall_temperature")
-    gained = [conductance * (hot_drive - temperatures[cell])
-              for cell, conductance, width_y in hot_faces]
+    gained = [sizes[face] * (hot_drive - temperatures[cell]) for cell, face in pattern.hot]
     heat_in = fsum(gained)
-    heat_out = (fsum(conductance * (temperatures[cell] - t_b) for cell, conductance, _ in coolant_faces)
-                + fsum(conductance * (temperatures[cell] - t_out) for cell, conductance in outer_faces))
-    surface = []
-    for (cell, _, width_y), y, heat in zip(hot_faces, y_centre, gained, strict=True):
-        surface.append((y, temperatures[cell] + hot_half_resistance * heat / width_y))
+    areas = [dz[1] if side else dy[0] for _, _, side in pattern.cooled]
+    lost = [sizes[face] * (temperatures[cell] - t_b) for cell, face, _ in pattern.cooled]
+    heat_out = fsum(lost) + fsum([sizes[face] * (temperatures[cell] - t_out) for cell, face in pattern.outer])
+    widths = [dy[0]] * n_ch + [dy[1]] * n_land
+    y_centre = [half_channel * (i + 0.5) / n_ch for i in range(n_ch)] + [half_channel + half_land * (i + 0.5) / n_land for i in range(n_land)]
+    surface = [(y, temperatures[cell] + hot_half_resistance * heat / size)
+               for (cell, _), y, heat, size in zip(pattern.hot, y_centre, gained, widths, strict=True)]
     if not all(isfinite(t) and t > 0 for _, t in surface):
         raise DomainError("Hot-surface temperatures must remain finite and above absolute zero.",
                           code="wall_temperature")
     peak = max(surface, key=lambda item: item[1])
-    wetted = fsum(area for _, _, area in coolant_faces)
+    wetted = fsum(areas)
     # wetted-surface temperature T_b + q/h_c, area-weighted
-    coolant_wall = fsum((t_b + (temperatures[cell] - t_b) * conductance / area / h_cool) * area
-                        for cell, conductance, area in coolant_faces) / wetted
+    coolant_wall = fsum([(t_b + heat / area / h_cool) * area for heat, area in zip(lost, areas, strict=True)]) / wetted
     result = WallSection(
         peak_hot_wall_temperature_k=peak[1],
         minimum_hot_wall_temperature_k=min(t for _, t in surface),
-        mean_hot_wall_temperature_k=fsum(t * d for (_, t), d in zip(surface, dy, strict=True)) / (0.5 * pitch),
+        mean_hot_wall_temperature_k=fsum([t * d for (_, t), d in zip(surface, widths, strict=True)]) / (0.5 * pitch),
         mean_coolant_wall_temperature_k=coolant_wall,
         heat_per_length_w_m=heat_in,
         mean_heat_flux_w_m2=heat_in / (0.5 * pitch),

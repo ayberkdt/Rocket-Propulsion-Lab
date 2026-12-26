@@ -85,7 +85,7 @@ class WallTransportTableTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_SCIPY, "the wall-layers extra is unavailable")
 class VariableWallLayerTests(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.variable_wall_layer#similarity_solutions",
+    @pytest.mark.ykn_claim("rpl.variable_wall_layer#similarity_solutions", scope={"case": {"set": ["constant properties, Prandtl number one"]}},
                            oracle={"kind": "exact_solution", "revision": "Blasius' boundary layer"})
     def test_prandtl_one_recovers_blasius_and_equal_diffusion_profiles(self) -> None:
         props = WallFluidProperties(1.0, 0.0, 1000.0, 2e-5, 0.02, 340.0)
@@ -100,7 +100,7 @@ class VariableWallLayerTests(unittest.TestCase):
             self.assertAlmostEqual(point.velocity_m_s / 5.0 + (point.temperature_k - 300.0) / 40.0, 1.0, places=7)
         self.assertAlmostEqual(result.velocity_layer_thickness_m, result.thermal_layer_thickness_m, places=8)
 
-    @pytest.mark.ykn_claim("rpl.variable_wall_layer#similarity_solutions", oracle={"kind": "hand_derivation", "revision": "table 2"})
+    @pytest.mark.ykn_claim("rpl.variable_wall_layer#similarity_solutions", scope={"case": {"set": ["air of variable properties, NACA TM 1275"]}}, oracle={"kind": "hand_derivation", "revision": "table 2"})
     def test_naca_tm_1275_table_2_variable_air_reference(self) -> None:
         # Temperature-dependent air laws and normalized outputs from NACA TM 1275, sec. IV, Table 2.
         def properties(temperature: float) -> WallFluidProperties:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rocket-propulsion-lab"
-version = "0.12.0"
+version = "0.13.0"
 description = "Rocket propulsion analysis and propagation-ready propulsion models for astrodynamics."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -65,6 +65,8 @@ rocket_propulsion = [
     "web/**/*.html", "web/**/*.css", "web/**/*.js", "web/**/*.mjs", "web/**/*.json",
     "web/**/*.svg", "web/**/*.woff2", "web/**/*.LICENSE",
     "models/*.json",
+    "heat_transfer/data/*.json",
+    "notices/*.txt",
     "thermochemistry/data/*.json",
     "thermodynamics/real_fluids/data/*.json",
 ]

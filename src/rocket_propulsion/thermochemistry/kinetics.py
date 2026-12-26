@@ -50,15 +50,15 @@ from __future__ import annotations
 import itertools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from functools import lru_cache
-from math import exp, fsum, inf, isfinite, log, log10, sqrt
+from functools import lru_cache, partial
+from math import exp, inf, isfinite, log10, sqrt
 
 from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 
-from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _THERMO_R
+from .rate_program import ReactionTable, program
 from .species import Species, get_species, thermochemical_data_set
 
 CALORIE_TH_J = 4.184
@@ -408,141 +408,39 @@ class RateEvaluation:
 
 
 class _Compiled:
-    """Index tables of a mechanism for fast evaluation (internal)."""
+    """The functions of a mechanism, written out by :mod:`.rate_program` (internal)."""
 
     def __init__(self, mechanism: Mechanism) -> None:
         index = {key: position for position, key in enumerate(mechanism.species)}
         self.species: tuple[Species, ...] = tuple(get_species(key) for key in mechanism.species)
         self.size = len(mechanism.species)
         self.reactions = mechanism.reactions
-        self.reactant_orders: list[list[tuple[int, int]]] = []
-        self.product_orders: list[list[tuple[int, int]]] = []
-        self.net: list[list[tuple[int, int]]] = []
-        self.delta_moles: list[int] = []
-        self.efficiencies: list[list[float] | None] = []
+        self.delta_moles = [sum(reaction.net_stoichiometry.values()) for reaction in mechanism.reactions]
+        tables = []
         for reaction in mechanism.reactions:
-            self.reactant_orders.append([(index[key], count) for key, count in reaction.reactants])
-            self.product_orders.append([(index[key], count) for key, count in reaction.products])
-            net = reaction.net_stoichiometry
-            self.net.append([(index[key], change) for key, change in net.items()])
-            self.delta_moles.append(sum(net.values()))
-            if reaction.third_body is None:
-                self.efficiencies.append(None)
-            else:
-                values = [reaction.third_body.default_efficiency] * self.size
+            efficiencies = None
+            if reaction.third_body is not None:
+                efficiencies = [reaction.third_body.default_efficiency] * self.size
                 for key, value in reaction.third_body.efficiencies:
                     if key in index:
-                        values[index[key]] = value
-                self.efficiencies.append(values)
-        self.intervals = tuple(
-            tuple((interval.minimum_temperature_k, interval.maximum_temperature_k,
-                   interval.coefficients) for interval in species.intervals)
-            for species in self.species)
-
-    def thermo(self, temperature_k: float) -> tuple[list[float], list[float], list[float]]:
-        """Return ``cp/R``, ``h/(R T)`` and ``s0/R`` of every species.
-
-        The NASA Glenn seven-term expressions of NASA/TP-2002-211556, as in
-        :mod:`.nasa_polynomials`, evaluated with shared powers of ``T``; no
-        extrapolation outside the polynomial ranges.
-        """
-        t = temperature_k
-        if not isfinite(t) or t <= 0.0:
-            raise DomainError("Temperature must be finite and positive.", field="temperature_k")
-        t2, t3, t4 = t * t, t * t * t, t * t * t * t
-        inverse, inverse2, log_t = 1.0 / t, 1.0 / t2, log(t)
-        cp_r, h_rt, s_r = [], [], []
-        for species, intervals in zip(self.species, self.intervals, strict=True):
-            last = len(intervals) - 1
-            for position, (low, high, coefficients) in enumerate(intervals):
-                if low <= t and (t < high or (position == last and t <= high)):
-                    break
-            else:
-                raise DomainError(
-                    f"Temperature for {species.key} must be in "
-                    f"[{intervals[0][0]:g}, {intervals[-1][1]:g}] K.",
-                    code="property_temperature_out_of_range", field="temperature_k",
-                    details={"species": species.key, "temperature_k": t})
-            a1, a2, a3, a4, a5, a6, a7, b1, b2 = coefficients
-            cp_r.append(a1 * inverse2 + a2 * inverse + a3 + a4 * t + a5 * t2 + a6 * t3 + a7 * t4)
-            h_rt.append(-a1 * inverse2 + a2 * log_t * inverse + a3 + a4 * t / 2.0
-                        + a5 * t2 / 3.0 + a6 * t3 / 4.0 + a7 * t4 / 5.0 + b1 * inverse)
-            s_r.append(-a1 * inverse2 / 2.0 - a2 * inverse + a3 * log_t + a4 * t
-                       + a5 * t2 / 2.0 + a6 * t3 / 3.0 + a7 * t4 / 4.0 + b2)
-        return cp_r, h_rt, s_r
-
-    def equilibrium_constants(self, temperature_k: float, h_rt: Sequence[float],
-                              s_r: Sequence[float]) -> list[float]:
-        """Return ``K_c`` on the NASA thermodynamic ``h/(R T)``, ``s0/R`` basis."""
-        log_scale = log(REFERENCE_PRESSURE_PA / (_THERMO_R * temperature_k))
-        values = []
-        for net, delta in zip(self.net, self.delta_moles, strict=True):
-            exponent = -fsum(change * (h_rt[i] - s_r[i]) for i, change in net) + delta * log_scale
-            values.append(exp(min(exponent, 700.0)))
-        return values
-
-    def rates(self, temperature_k: float, concentrations: Sequence[float],
-              multiplier: float, constants: Sequence[float]
-              ) -> tuple[list[float], list[float], list[float], list[float]]:
-        """Return ``k_f``, ``R_j``, ``R_-j`` and ``omega_i`` (see :func:`evaluate_rates`)."""
-        forward_constants, forward, reverse = [], [], []
-        production = [0.0] * self.size
-        for j, reaction in enumerate(self.reactions):
-            efficiencies = self.efficiencies[j]
-            third = (None if efficiencies is None
-                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
-            k_forward = _forward_constant(reaction, temperature_k, third)[0] * multiplier
-            rate_forward = k_forward
-            rate_reverse = k_forward / constants[j]
-            for i, order in self.reactant_orders[j]:
-                rate_forward *= concentrations[i] if order == 1 else concentrations[i] ** order
-            for i, order in self.product_orders[j]:
-                rate_reverse *= concentrations[i] if order == 1 else concentrations[i] ** order
-            if third is not None and reaction.falloff is None:
-                rate_forward *= third
-                rate_reverse *= third
-            forward_constants.append(k_forward)
-            forward.append(rate_forward)
-            reverse.append(rate_reverse)
-            net_rate = rate_forward - rate_reverse
-            for i, change in self.net[j]:
-                production[i] += change * net_rate
-        return forward_constants, forward, reverse, production
-
-    def rates_jacobian(self, temperature_k: float, concentrations: Sequence[float],
-                       multiplier: float, constants: Sequence[float]) -> list[list[float]]:
-        """Return ``d omega_i/d C_k`` (see :func:`production_rate_jacobian`)."""
-        size = self.size
-        jacobian = [[0.0] * size for _ in range(size)]
-        for j, reaction in enumerate(self.reactions):
-            efficiencies = self.efficiencies[j]
-            third = (None if efficiencies is None
-                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
-            k_forward, dk_dm = _forward_constant(reaction, temperature_k, third)
-            k_forward *= multiplier
-            dk_dm *= multiplier
-            inverse_kc = 1.0 / constants[j]
-            dq = [0.0] * size
-            uses_third = third is not None and reaction.falloff is None
-            factor = third if third is not None and uses_third else 1.0
-            for orders, sign in ((self.reactant_orders[j], 1.0),
-                                 (self.product_orders[j], -inverse_kc)):
-                derivative_keys = {k for k, _ in orders}
-                for k in derivative_keys:
-                    dq[k] += sign * k_forward * factor * _mass_action_derivative(
-                        orders, concentrations, k)
-            if efficiencies is not None and (uses_third or reaction.falloff is not None):
-                difference = (_mass_action(self.reactant_orders[j], concentrations)
-                              - inverse_kc * _mass_action(self.product_orders[j], concentrations))
-                scale = k_forward if uses_third else dk_dm
-                for k in range(size):
-                    dq[k] += scale * efficiencies[k] * difference
-            for i, change in self.net[j]:
-                row = jacobian[i]
-                for k in range(size):
-                    if dq[k] != 0.0:
-                        row[k] += change * dq[k]
-        return jacobian
+                        efficiencies[index[key]] = value
+            rate = reaction.rate
+            tables.append(ReactionTable(
+                [(index[key], count) for key, count in reaction.reactants],
+                [(index[key], count) for key, count in reaction.products],
+                [(index[key], change) for key, change in reaction.net_stoichiometry.items()],
+                efficiencies,
+                (rate.pre_exponential_si, rate.temperature_exponent, rate.activation_energy_j_mol),
+                None if reaction.falloff is None else partial(_forward_constant, reaction)))
+        written = program(self.species, tables)
+        #: ``cp/R``, ``h/(R T)`` and ``s0/R`` of every species at a temperature, after NASA/TP-2002-211556 without extrapolation.
+        self.thermo: Callable[[float], tuple[list[float], list[float], list[float]]] = written["thermo"]
+        #: ``K_c`` from the temperature, ``h/(R T)`` and ``s0/R``.
+        self.equilibrium_constants: Callable[[float, Sequence[float], Sequence[float]], list[float]] = written["equilibrium_constants"]
+        #: ``k_f``, ``R_j``, ``R_-j`` and ``omega_i``, see :func:`evaluate_rates`.
+        self.rates: Callable[[float, Sequence[float], float, Sequence[float]], tuple[list[float], list[float], list[float], list[float]]] = written["rates"]
+        #: ``d omega_i/d C_k``, see :func:`production_rate_jacobian`.
+        self.rates_jacobian: Callable[[float, Sequence[float], float, Sequence[float]], list[list[float]]] = written["rates_jacobian"]
 
 
 def _compile(mechanism: Mechanism) -> _Compiled:
@@ -744,25 +642,6 @@ def production_rate_jacobian(mechanism: Mechanism, temperature_k: float,
     constants = equilibrium_constants(mechanism, temperature_k)
     jacobian = compiled.rates_jacobian(temperature_k, concentrations, rate_multiplier, constants)
     return tuple(tuple(row) for row in jacobian)
-
-
-def _mass_action(orders: list[tuple[int, int]], concentrations: Sequence[float]) -> float:
-    value = 1.0
-    for i, order in orders:
-        value *= concentrations[i] ** order
-    return value
-
-
-def _mass_action_derivative(orders: list[tuple[int, int]], concentrations: Sequence[float],
-                            k: int) -> float:
-    total_order = sum(order for i, order in orders if i == k)
-    if total_order == 0:
-        return 0.0
-    value = total_order * concentrations[k] ** (total_order - 1)
-    for i, order in orders:
-        if i != k:
-            value *= concentrations[i] ** order
-    return value
 
 
 def concentrations_from_mole_fractions(mechanism: Mechanism, temperature_k: float,

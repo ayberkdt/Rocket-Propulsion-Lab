@@ -6,12 +6,12 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 48 |
-| 2 | implemented and experimentally validated within a declared domain | 1 |
+| 1 | implemented and independently verified | 58 |
+| 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 6 |
+| 6 | missing | 5 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -63,7 +63,9 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-18 | [Real-fluid transport properties](REAL_FLUID_TRANSPORT.md) | 1 | 76 NIST WebBook rows, viscosity to 8.8e-10 | not compared | methane viscosity 4.4 % from the WebBook |
 | C-19 | [Water and steam (IAPWS-95)](WATER_EQUILIBRIUM.md) | 1 | IAPWS check values, Tables 7 and 8 | not compared | needs the optional CoolProp package |
 | C-20 | [Sound speed of CO and CO2 at low pressure](VALIDATION_REPORT.md) | 2 | 34 NIST laboratory rows inside the declared limits of 0.5 % (CO) and 2 % (CO2); largest deviations 0.32 and 1.43 % | yes, inside the declared limits, 225-375 K and 0.2-0.75 MPa | ideal gas only: nitrogen near 100 MPa is off by 61 % |
-| C-21 | Mixtures of real fluids | 6 | – | – | only pure fluids; a blend such as natural gas is treated as methane |
+| C-21 | [Mixtures of real fluids: natural gas, and gas dissolved in a propellant](FLUID_MIXTURES.md) | 2 | States, fugacities, bubble and dew points against CoolProp within the difference of the gas constants; every derivative against differences of the Helmholtz energy | yes, inside the declared limit of 0.5 %: 47 liquid densities of blends with at least 60 % methane, 95 to 140 K, within 0.27 %; 54 of other blends within 0.58 % | methane, ethane, propane, nitrogen and oxygen; no transport properties, no critical point of a mixture; high pressure, sound speed and heat capacity only against CoolProp |
+| C-87 | [Mean temperature and composition of a mixture that fluctuates](TURBULENT_COMBUSTION.md) | 1 | Numerical integration of the distribution; exact cases with two streams and with a uniform mixture | yes, an unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6 of 11, so the declared limit of 80 % is missed | two streams; the shape of the distribution is presumed; mean and variance are inputs, and for a rocket chamber nobody has measured them |
+| C-88 | [Hydrogen flamelets with finite reaction rates: steady, in time, and their extinction](TURBULENT_COMBUSTION.md) | 1 | Counterflow flame of Cantera in physical space; Cantera's reactors; the turning point from two sides | yes, a supersonic flame in hot air: mean temperature within 10 % at 7 of 18 places, up to 585 K too hot, so the declared limit of 80 % is missed; 13 of 18 with flamelets in time that were chosen after that | hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 300 K or more |
 
 ### Heat transfer
 
@@ -81,6 +83,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-31 | [Gas radiation at chamber pressure](HEAT_RADIATION.md) | 4 | Fits at 1 atm; other pressures are refused unless the user accepts a critical warning | not compared | no model for the rocket chamber; no alumina |
 | C-75 | [Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust](NOZZLE_BOUNDARY_LAYER.md) | 1 | Similar laminar layers within 1e-3; a second program in other coordinates within 0.7 % in the median of eight nozzles; friction of plates against Karman-Schoenherr and Van Driest II | yes. Declared before: heated air within 5 % below to 19 % above 27 heat loads (Bartz 19 to 75 % above); two chambers with hydrogen up to 53 % too low. The default closure was chosen afterwards: 26 % below to 50 % above in the chambers, 12 % below to 44 % above with air | the closure decides at a wall far colder than the gas, and no blind test has confirmed the default one yet; smooth wall, no transition law, nothing of the injector |
 | C-79 | [Cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | 3 | No neighbouring design is better; the price of a kelvin agrees with a second design; the slopes of all limits agree with differences between designs | not compared | the band is an input; stress, creep and fatigue are not among the limits |
+| C-82 | [Life of a cooled chamber wall: thermal strain, thinning, necking, creep and fatigue together](WALL_LIFE.md) | 1 | Every number of three worked examples of two NASA reports; bulge and strain against integrals along the strip | yes, 17 fired cylinders: 7 of 16 within the declared factor of three, so the limit is missed; rank correlation 0.70; none lived shorter than half the calculated life | not predictive: measured over calculated life between 0.5 and 18; the rule for the end of thinning makes the life jump |
 
 ### Injection
 
@@ -93,6 +96,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-36 | [Acoustics of liquid passages and gas posts](INJECTOR_ELEMENTS.md) | 1 | Marched linearised Euler equations to 1e-7 | yes, two resonances of the BKD posts: 5 and 3 % high | single elements |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | 6 | – | – | no source that can be read freely was found |
 | C-76 | [Length of the flame of a coaxial element](COAXIAL_FLAME.md) | 3 | Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen | hydrogen: two flames within 8 %, one 45 to 57 % too long; first tangential mode of a chamber with 42 elements within 2 %. Natural gas: not confirmed | one element without neighbours; steady flame, oscillations shorten it to a fraction |
+| C-81 | [Critical flow of cryogenic propellants through venturis and leaks](CRYOGENIC_CRITICAL_FLOW.md) | 1 | Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure | yes, 289 runs with four fluids: 266 within 10 %; the declared limit of 95 % of the runs holds for methane and hydrogen, not for nitrogen and oxygen; the throat pressure is not predicted | liquids close to saturation pass up to 20 % more than calculated; one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet |
 
 ### Combustion stability
 
@@ -105,11 +109,15 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-42 | [Vaporisation length and response of evaporating drops](PROPELLANT_VAPORIZATION.md) | 3 | Curve nodes of NASA CR-168066 | not compared | original report not read; curve from a secondary source |
 | C-43 | [Flame response from a table, with its error](ACOUSTIC_STABILITY.md) | 3 | 1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; halves of five measured tables agree within two stated errors in 97 % of 2616 comparisons | the scatter of five measured tables; no comparison of a growth rate | the common errors of the table have to be stated by the user; the error of the model is not included |
 | C-44 | Response of a coaxial flame | 6 | – | – | the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6) |
-| C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
-| C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
+| C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | yes, seven tests of one combustor: gas dynamics alone gives amplitudes 1.8 to 10 times too large, and no end of the growth in one test; the declared limit of a factor of 1.5 is missed by every test | an upper bound where the flame drives strongly; no transverse limit cycle |
+| C-46 | Baffles, entropy waves in the chamber, droplet drag | 6 | – | – | sources for a model exist; none is implemented |
 | C-72 | [Absorbers: impedance of tubes and cavities, damping without a flame](ACOUSTIC_STABILITY.md) | 1 | Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4 | yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit | no comparison with hot gas, grazing flow or high amplitude |
 | C-74 | [Proof that a list of chamber modes is complete](ACOUSTIC_STABILITY.md) | 1 | Ball arithmetic: the lists of 200 random layered chambers and of five firings are proven | not applicable | no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint |
 | C-77 | [Pogo: structure, feed lines, pumps, accumulators and chamber](POGO.md) | 1 | Worked example of NASA TN D-5394; roots of random vehicles within 1e-4 of eigenvalues of the system cut into cells, none missing; passive systems never grow | not compared | linear; one-dimensional lines; the compliance and the mass flow gain of the pump must be known |
+| C-83 | [Response of an evaporating spray, linear and at finite amplitude](NONLINEAR_OSCILLATIONS.md) | 1 | Two closed forms; the linear equations against drops followed one by one, within 3e-4 | not compared; against the more detailed calculation of NASA TN D-3424 the peak is a quarter lower and the driving region ends at 1.2 instead of 1.4 half-lives per period | drops below their critical pressure; constant properties and relative speed; the velocity of the wave has to be stated |
+| C-84 | [Triggered longitudinal oscillations: branch, turning point, threshold of a pulse](NONLINEAR_OSCILLATIONS.md) | 1 | Closed form of two modes; integration in time; pulses against the unstable oscillation | yes, seven tests of one combustor with a burning rate that cannot become negative: amplitudes 1.45 to 1.9 times too large in six, 6.3 in one; three of seven within the declared factor of 1.5, five were asked; no pulse test compared | longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model or from the clipped burning rate |
+| C-85 | [Coupling of the chamber with gas injected from a dome](SCREECH.md) | 1 | The four balances of the source solved as linear equations | only inside a stability limit, 118 transitions of one engine: with one fitted time lag 20 of 63 for other injectors within 20 % | one pressure in the dome; the time to burning is an input |
+| C-86 | [Onset of screech for an injector that was never fired](SCREECH.md) | 6 | – | – | four models and one rule compared with 144 transitions of 17 injectors; none carries over to another injector series |
 
 ### Design chain and propulsion systems
 
@@ -123,6 +131,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-52 | [Electric propulsion, pulse mode, engine-out scenarios](ELECTRIC_PROPULSION.md) | 3 | Closed-form limits, probability completeness; pulse mode and scenarios follow a change of size, a heavier vehicle accelerates less and nothing else changes | not compared | declared performance |
 | C-53 | [Propellant catalogue and mission trade](USER_GUIDE.md) | 3 | Screening ranges with sources | not applicable | ranges, not predictions |
 | C-54 | Line priming, column separation, two-phase feed | 6 | – | – | no primary source found |
+| C-89 | [Whole expander engine from the maps of its parts](ENGINE_BALANCE.md) | 1 | NASA's program ROCETS with the same maps at one operating point; balance of enthalpy | yes, five operating points of a fired RL10A-3-3A: seven of ten quantities within 5 % at every point, speed 5 to 7 % and the pressures behind both pumps 8 to 15 % too low, so the declared limit is missed; the cooling tubes lose 35 to 60 % more pressure than calculated | closed expander with one turbine; steady; maps, resistances and discharge coefficient come from tests of the parts |
 
 ### Statistics and uncertainty
 
@@ -131,11 +140,12 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-55 | [Monte Carlo and global sensitivity for independent inputs](PROPULSION_UNCERTAINTY.md) | 1 | Ishigami function and rocket equation inside 99 % bootstrap intervals; 95 % intervals hold the exact index in 93 to 96 % of 1500 analyses with 256 and 1024 rows; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance | not applicable | independent inputs only |
 | C-56 | [Hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | 1 | NIST 7.4.4 variance components reproduced; variance between engines and consensus equal to statsmodels within 1e-5; in 84,000 invented campaigns the 95 % interval holds 94.5 to 99.8 % of new engines for 3 to 20 engines | no measured campaign | two engines give no interval; with three it is two to four times as wide as the true spread |
 | C-57 | [Constant model-discrepancy factor](MODEL_DISCREPANCY_TRANSFER.md) | 3 | Evidence bookkeeping; in 63,000 invented campaigns the 95 % interval holds 93.4 to 98.5 % of new validation cases for 3 to 20 cases | no measured campaign | constant inside a domain; checked with invented data only |
-| C-58 | Discrepancy that varies over the domain | 6 | – | – | available in the separate package Uncertis |
+| C-58 | [Error of a model in an experiment that nobody has made, constant or changing over the domain](MODEL_ERRORS.md) | 1 | Equal to the full covariance matrix of all readings; in 1,500 invented campaigns with 3 to 8 experiments intervals for 90 % hold 86 to 99 % of new experiments | yes: critical flow of each of four liquids predicted from the other three, 212 of 218 values inside intervals for 90 %, score 44 % below that of the model alone | at least three experiments that are exchangeable; heat flux in a fourth chamber is uncertain by a factor of 0.5 to 1.7 because only three were compared |
 | C-59 | [Sensitivity for dependent inputs](UNCERTAINTY_OF_RESULTS.md) | 1 | Shapley effects against the closed form of a linear model with three dependent normal inputs | not applicable | needs the separate package Uncertis, which has the same author |
 | C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
 | C-73 | [Derivatives of modes, neutral curves and cooling](ACOUSTIC_STABILITY.md) | 1 | Closed chambers exactly; twelve inputs of random chambers within 1e-6 and twelve inputs of cooled chambers within 1.5e-6 of differences of complete solutions | not applicable | a straight line: see the table of the guide for how far it carries; fin model of the wall only |
 | C-78 | [Constrained optimisation whose limits hold in several scenarios](OPTIMISATION.md) | 1 | Published problems within 2e-6; conditions of an optimum on 80 random problems with derivatives on paper; same points as SciPy | not applicable | local optima; needs a model with derivatives |
+| C-90 | [Do the known errors of the parts explain the measured whole?](ENGINE_BALANCE.md) | 1 | Every answer carries a proof in rational arithmetic; the block of YKN it came from | not applicable | results linear in the errors; the errors found need not be the true ones |
 
 ### Aerodynamics and flow benchmarks
 

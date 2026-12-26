@@ -1,7 +1,7 @@
 # JSON API guide
 
 All calculations use `POST /api/v1/...` with a JSON object. There are
-<!-- evidence:routes -->97<!-- /evidence --> routes. Success returns:
+<!-- evidence:routes -->105<!-- /evidence --> routes. Success returns:
 
 ```json
 {
@@ -559,7 +559,7 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/variable-wall-layer` | `fluid`, `pressure_pa`, `distance_along_wall_m`, `edge_velocity_m_s`, `edge_temperature_k`, `wall_temperature_k`, optional `viscous_dissipation` and `samples` | Resolved wall-normal velocity, temperature and transport, wall shear, heat flux and layer thicknesses. Requires the `wall-layers` extra. |
 | `/api/v1/variable-wall-tube` | `fluid`, `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, `inner_diameter_m`, `length_m`, `boundary`, optional `cells` and `sample_positions_m` | Axial bulk and wall states, heat flux, pressure losses, exact-position observations and conservation residuals |
 | `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
-| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401), `gas_side` (`bartz`, `boundary_layer`), `closure`, `chamber_length_m` (0.15), `heat_flux_factor` (1), `include_table` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors; `layer` with the boundary layer, `table` as comma-separated text for a structural model |
+| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401), `gas_side` (`bartz`, `boundary_layer`), `closure`, `chamber_length_m` (0.15), `heat_flux_factor` (1), `include_table` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors; `hottest_station` with what the life of the wall depends on; `layer` with the boundary layer, `table` as comma-separated text for a structural model |
 | `/api/v1/nozzle-layer` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio`, `chamber_pressure_pa` (7e6), `throat_area_m2` (0.01), `area_ratio` (10), `contour` (`conical`, `preliminary`), `chamber_radius_ratio` (2.5), `chamber_length_m` (0.15), `wall` (`temperature`, `adiabatic`), `wall_temperature_k` (800), `closure` (`two_layer_wall`, `two_layer`, `mixing_length`, `laminar`), `chemistry` (`equilibrium`, `frozen`) | Heat flux, shear and thicknesses along the wall beside Bartz's heat flux; heat load with the range that measurements suggest; `loss` with the lost specific impulse and `efficiency` |
 | `/api/v1/cooling-channels` | the chamber, coolant and wall of `regen-chamber`; ranges `minimum_channel_width_m` to `maximum_channel_height_m`, `channel_shape` (`tapered`, `constant`), `wall_temperature_limit_k` (that of the material), `smallest_land_m`, `largest_aspect_ratio`, `highest_heat_flux_factor` (1.2 with Bartz, 1.35 with the layer) | Channels with the smallest loss of pressure that survive the highest heat flux, those designed for the calculated heat flux alone, the price of the certainty, and the limits that decide |
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
@@ -763,7 +763,7 @@ breakdown. Replay accepts `pressure.reduced_nickel_span_pa` and
 
 ### Injector elements and chamber acoustics
 
-Twelve routes in `api/injection_routes.py`, `api/acoustics_routes.py` and `api/pogo_routes.py`. `{}`
+Fourteen routes in `api/injection_routes.py`, `api/acoustics_routes.py`, `api/oscillation_routes.py` and `api/pogo_routes.py`. `{}`
 returns a worked case for each. Unknown options, inconsistent geometry and
 unresolved mode counts are refused with a code.
 
@@ -775,20 +775,23 @@ unresolved mode counts are refused with a code.
 | `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
 | `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
 | `/api/v1/injection/gas-post` | `fluid` (oxygen, or `stated`), `fluid_temperature_k` (700), `post_count` (19), `post_length_m` (0.10), `post_diameter_m` (0.012), `post_inlet` (`choked`, `plenum`), flows (8 of 10 kg/s), `chamber_radius_m` (0.10) | Mach number, resonances, admittance over frequency |
+| `/api/v1/injection/gas-dome` | `fluid` (parahydrogen, or `stated`), `fluid_temperature_k` (60), `dome_volume_m3` (7.54e-4), `entrance_area_m2` (5.88e-3), `exit_area_m2` (2.98e-3), `passage_inertia_per_m` (2.66), flows (4.67 of 28.1 kg/s), `chamber_pressure_pa` (2.07e6) | Resonance of dome and annuli, admittance over frequency, largest response over the temperature of the gas |
 | `/api/v1/injection/coaxial-flame` | `propellant_pair` (LOX_LH2 or LOX_CH4), `chamber_pressure_pa` (7e6), `mass_flow_kg_s` (5.56), `oxidizer_fuel_ratio` (4, methane 3.4), `element_count` (42), `oxidizer_temperature_k` (112), `fuel_temperature_k` (94, methane 250), `post_inner_diameter_m` (3.6e-3), `post_outer_diameter_m` (4.0e-3), `annulus_outer_diameter_m` (4.5e-3) | Length of the flame with the range of its constant, share of the oxygen burned over the distance, length over the width of the fuel gap |
-| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `propellant_enthalpy` (`injected`, or `storage` with uniform gas), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
+| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `propellant_enthalpy` (`injected`, or `storage` with uniform gas), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `spray`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
 | `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
 | `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
 | `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
+| `/api/v1/acoustics/oscillation-branch` | `growth_rates_s` of 1L, 2L, … (2 to 16 values, harmonics damped), `fundamental_frequency_hz` (1050), `gamma` (1.2), `gain_table` | Every steady oscillation at this growth rate, the push that starts one, the growth rate below which none exists, the whole branch |
 | `/api/v1/acoustics/pogo` | `structural_frequency_hz` (12.7), `modal_mass_kg` (4e4), `structural_damping_ratio` (0.01), `thrust_per_pressure_m2` (0.45), `chamber_time_constant_s` (0.002); for each of `oxidizer_` and `fuel_`: line, pump, resistance, inertance, bubbles, shapes of the mode, `accumulator_volume_m3` (0) and `accumulator_pressure_pa` (4e5) | Modes near the frequency of the structure with growth rate and damping, the damping that the structure needs, growth over the volume of an accumulator and over the frequency |
 
-All fields, with units and defaults, are in the docstrings of the three route
+All fields, with units and defaults, are in the docstrings of the route
 modules. Models, checks and limits: [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md),
-[COAXIAL_FLAME.md](COAXIAL_FLAME.md), [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md) and [POGO.md](POGO.md).
+[COAXIAL_FLAME.md](COAXIAL_FLAME.md), [SCREECH.md](SCREECH.md), [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md),
+[NONLINEAR_OSCILLATIONS.md](NONLINEAR_OSCILLATIONS.md) and [POGO.md](POGO.md).
 
 `gas_profile` is `uniform` unless stated, which keeps the answers of earlier versions. When a
 propellant enters as a gas the response then carries the warning `uniform_gas`: transverse
-modes come out too high in frequency and too stable. Two inputs are tables:
+modes come out too high in frequency and too stable. Three inputs are tables:
 
 - `gas_table`: rows `[position_m, burned_fraction, density_kg_m3, sound_speed_m_s, velocity_m_s]`
   from the injector face to the end of combustion. Only ratios to the last row count.
@@ -799,6 +802,8 @@ modes come out too high in frequency and too stable. Two inputs are tables:
   their parts in `growth_rate_common_errors_s` and the sum in `growth_rate_total_error_s`. `growth_rate_error_basis` says
   which ones were stated. `table_accepted_error` (0.1) is the error of the fitted response that
   is accepted, over the largest gain; modes that decay so fast that it would be larger are not sought.
+- `gain_table`: rows `[amplitude, growth_change_s]` from zero, the pressure amplitude of 1L over the chamber pressure and what its
+  growth rate gains there.
 
 `propellant_enthalpy="injected"` computes the burned gas from the propellants as they enter,
 `"storage"` from the liquids in the tank. The answer names the choice and the enthalpy
@@ -820,6 +825,22 @@ models are described in [REAL_FLUIDS.md](REAL_FLUIDS.md),
 [COMPRESSIBLE_ADVANCED.md](COMPRESSIBLE_ADVANCED.md),
 [AEROTHERMODYNAMICS.md](AEROTHERMODYNAMICS.md) and
 [LAUNCH_VEHICLE_AERODYNAMICS.md](LAUNCH_VEHICLE_AERODYNAMICS.md).
+
+### Whole engine, propellants at their limits, walls and model errors
+
+Six routes, one module each in `api/`. `{}` returns a worked case.
+
+| Route | Main inputs (defaults) | Returns |
+|---|---|---|
+| `/api/v1/expander-engine` | `chamber_pressure_pa` (3.28e6), `fuel_flow_kg_s` (2.76), `oxidizer_flow_kg_s` (13.9), `jacket_heat_w` (8.142e6), `jacket_pressure_drop_pa` (1.5e6), both tanks, radii and widths of the impellers, `turbine_area_m2` (7.4e-4), drops of lines and injectors; characteristics as rows `[place, value]`: `fuel_pump_head`, `fuel_pump_efficiency`, `oxidizer_pump_head`, `oxidizer_pump_efficiency`, `turbine_efficiency` | Speed, powers, turbine and bypass flow, states along both propellants, the same over the heat of the jacket |
+| `/api/v1/propellant-critical-flow` | `fluid` (oxygen), `temperature_k` (110), `pressure_pa` (2.5e6), `throat_diameter_m` (3e-3) | Largest flow with delayed boiling and in equilibrium, the state of the throat, the range that measured flows give, flow over the inlet pressure |
+| `/api/v1/fluid-mixture` | mole fractions `methane` (0.92), `ethane` (0.05), `propane` (0.02), `nitrogen` (0.01), `oxygen` (0), `temperature_k` (112), `pressure_pa` (5e5) | State of one phase or the split into two, bubble and dew pressure over the temperature |
+| `/api/v1/fluctuating-flame` | `oxidizer` (`oxygen`, `air`, `vitiated_air`), `fuel_temperature_k`, `oxidizer_temperature_k` (300), `pressure_pa` (7e6), `dissipation_1_s` (1000, 0 for equilibrium alone), `mixture_ratio` (6), `standard_deviation` of the hydrogen mass fraction (0.03), `find_extinction` (`false`) | Temperature and water over the mixture fraction, their means for the fluctuating mixture, the dissipation at which the flame goes out |
+| `/api/v1/wall-life` | `wall_metal` (`narloy_z`, `ofhc_copper`, `amzirc_half_hard`), `channel_width_m` (1.69e-3), `rib_width_m` (1.27e-3), `strip_thickness_m` (0.89e-3), `pressure_difference_pa` (3.8e6), `hot_side_temperature_k` (800), `temperature_drop_k` (130), `jacket_temperature_k` (330), temperatures at the coldest moment (33), and for creep `hot_time_s` (0), `creep_rate_at_100_mpa_1_h` (0), `creep_exponent` (6.65), `rupture_table`: rows `[hours, stress_pa]` | Firings until the wall necks or cracks, share of creep in the damage, strain and thinning of one firing, the life of three metals over the temperature without creep |
+| `/api/v1/model-error` | `comparison_table`: rows `[experiment, computed, measured, place]`, at most 400 and 150 if the error varies, `varying` (`false`), `computed_value` (12), `new_place` (0.5), `coverage` (0.95) | Range of the measured value in a new experiment, the share of values inside when each experiment is left out, scatter between and inside experiments |
+
+Models, comparisons with measurements and limits: [ENGINE_BALANCE.md](ENGINE_BALANCE.md), [CRYOGENIC_CRITICAL_FLOW.md](CRYOGENIC_CRITICAL_FLOW.md),
+[FLUID_MIXTURES.md](FLUID_MIXTURES.md), [TURBULENT_COMBUSTION.md](TURBULENT_COMBUSTION.md), [WALL_LIFE.md](WALL_LIFE.md) and [MODEL_ERRORS.md](MODEL_ERRORS.md).
 
 ## Near-throat Hall approximation (Python only)
 

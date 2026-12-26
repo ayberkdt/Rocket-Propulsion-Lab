@@ -51,6 +51,7 @@ from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass
 from math import exp, fsum, isfinite, log, pi, radians, sqrt, tan
+from operator import mul
 from typing import Any, Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -60,6 +61,7 @@ from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import numeric_range_guard
 
 from .equilibrium import EquilibriumProblem, EquilibriumProvider, LocalEquilibriumProvider
+from .isentrope import EquilibriumState, Isentrope, equilibrium_state
 from .kinetics import Mechanism, StepRejected, _compile, solve_stiff
 from .kinetics_mechanisms import gri30_h2o2_mechanism
 from .mixtures import REFERENCE_PRESSURE_PA
@@ -339,6 +341,7 @@ class _Expansion:
         chamber = provider.solve(EquilibriumProblem.hp(
             dict(reactants), pressure_pa=chamber_pressure_pa,
             candidate_species=mechanism.species))
+        self.chamber = chamber
         mass = chamber.total_mass_kg
         moles = {item.species: item.moles for item in chamber.species}
         self.sigma0 = tuple(moles.get(key, 0.0) / mass for key in mechanism.species)
@@ -363,9 +366,9 @@ class _Expansion:
 
     def _evaluate(self, temperature, sigma, total, mixing, entropy):
         cp_r, h_rt, s_r = self.compiled.thermo(temperature)
-        enthalpy = _R * temperature * fsum(s * h for s, h in zip(sigma, h_rt, strict=True))
-        cp = _R * fsum(s * c for s, c in zip(sigma, cp_r, strict=True))
-        standard = _R * (fsum(s * e for s, e in zip(sigma, s_r, strict=True)) - mixing)
+        enthalpy = _R * temperature * fsum(map(mul, sigma, h_rt))
+        cp = _R * fsum(map(mul, sigma, cp_r))
+        standard = _R * (fsum(map(mul, sigma, s_r)) - mixing)
         log_p = (standard - entropy) / (_R * total)
         v2 = 2.0 * (self.h0 - enthalpy)
         gas_constant = _R * total
@@ -427,9 +430,16 @@ class _Expansion:
         total, log_x, mixing = self._mixture(sigma)
         log_target = log(flux)
 
+        latest: tuple = (None, None)
+
+        def evaluate(value):
+            nonlocal latest
+            if latest[0] != value:
+                latest = value, self._evaluate(value, sigma, total, mixing, entropy)
+            return latest[1]
+
         def log_flux(temperature):
-            cp, log_p, v2, gamma, gas_constant, _h_rt, _s_r = self._evaluate(
-                temperature, sigma, total, mixing, entropy)
+            cp, log_p, v2, gamma, gas_constant, _h_rt, _s_r = evaluate(temperature)
             if v2 <= 0.0:
                 return None
             value = log_p + log(REFERENCE_PRESSURE_PA / (gas_constant * temperature)) + 0.5 * log(v2)
@@ -485,8 +495,7 @@ class _Expansion:
                     temperature = sonic_temperature
                 else:
                     temperature = _illinois(residual, low, high, f_low, f_high, 1.0e-13)
-        _cp, log_p, v2, gamma, gas_constant, h_rt, s_r = self._evaluate(
-            temperature, sigma, total, mixing, entropy)
+        _cp, log_p, v2, gamma, gas_constant, h_rt, s_r = evaluate(temperature)
         self.last_temperature[branch] = temperature
         pressure = REFERENCE_PRESSURE_PA * exp(log_p)
         density = pressure / (gas_constant * temperature)
@@ -561,8 +570,9 @@ class _Expansion:
         dc_dq = [[concentrations[k] * dlnrho_dq[q] for q in range(n)] for k in range(size)]
         for k in range(size):
             dc_dq[k][k] += density
-        domega_dq = [[fsum(jac_c[i][k] * dc_dq[k][q] for k in range(size))
-                      + domega_dt[i] * dt_dq[q] for q in range(n)] for i in range(size)]
+        columns = list(zip(*dc_dq, strict=True))
+        domega_dq = [[fsum(map(mul, row, column)) + slope * dt for column, dt in zip(columns, dt_dq, strict=True)]
+                     for row, slope in zip(jac_c, domega_dt, strict=True)]
         matrix = [[value / flux for value in row] for row in domega_dq]
         potential = [h_rt[k] - s_r[k] + log_x[k] + log_p for k in range(size)]
         entropy_row = []
@@ -705,8 +715,8 @@ def solve_nozzle_kinetics(
     the chamber composition.
 
     ``"equilibrium_throat"`` mode: mass flow and start state come from the
-    shifting-equilibrium isentrope over the mechanism species (golden-section
-    maximum of ``rho V`` for the throat). Very fast rates reproduce shifting
+    shifting-equilibrium isentrope over the mechanism species
+    (:class:`.isentrope.Isentrope`). Very fast rates reproduce shifting
     equilibrium; zero rates give expansion frozen at the start station.
 
     References
@@ -743,9 +753,8 @@ def solve_nozzle_kinetics(
         accepted = len(stations) - 1
     else:
         path = _EquilibriumPath(expansion)
-        throat_pressure, flux = path.throat(chamber_pressure_pa)
-        log_start = path.log_pressure_at_area(log(throat_pressure), flux, start_area_ratio)
-        _temperature, _density, _velocity, sigma = path.isentrope(exp(log_start))
+        flux = path.throat()[1]
+        sigma = path.moles_per_kg(path.at_area(flux, start_area_ratio))
         x_switch = nozzle.position(start_area_ratio, divergent=True)
         y_switch = tuple(sigma) + (expansion.s0,)
         expansion.last_temperature.clear()
@@ -958,8 +967,7 @@ def _transonic_from_chamber(expansion, nozzle, chamber_pressure_pa, rtol, atol,
     if expansion.rate_multiplier == 0.0:
         flux = frozen_flux * (1.0 - 1.0e-3)
     else:
-        flux = _EquilibriumPath(expansion).throat(chamber_pressure_pa, 1.0e-3)[1] \
-            * (1.0 - 1.0e-3)
+        flux = _EquilibriumPath(expansion).throat()[1] * (1.0 - 1.0e-3)
     low, high = 0.0, float("inf")
     best_samples: list = []
     failure_x = None
@@ -1056,90 +1064,28 @@ class _EquilibriumPath:
 
     def __init__(self, expansion: _Expansion) -> None:
         self.expansion = expansion
-        self.cache: dict[float, tuple] = {}
-        self.last_temperature = expansion.chamber_temperature_k
+        self.path = Isentrope(self.state_at, equilibrium_state(expansion.chamber))
 
-    def state_tp(self, temperature, pressure):
+    def state_at(self, temperature: float, pressure: float) -> EquilibriumState:
         expansion = self.expansion
-        result = expansion.provider.solve(EquilibriumProblem.tp(
+        return equilibrium_state(expansion.provider.solve(EquilibriumProblem.tp(
             expansion.reactants, temperature_k=temperature, pressure_pa=pressure,
-            candidate_species=expansion.mechanism.species))
-        mass = result.total_mass_kg
-        moles = {item.species: item.moles for item in result.species}
-        sigma = tuple(moles.get(key, 0.0) / mass for key in expansion.mechanism.species)
-        return result.entropy_j_k / mass, result.enthalpy_j / mass, sigma
+            candidate_species=expansion.mechanism.species)))
 
-    def isentrope(self, pressure):
-        if pressure in self.cache:
-            return self.cache[pressure]
-        target = self.expansion.s0
-        states: dict[float, tuple] = {}
+    def moles_per_kg(self, state: EquilibriumState) -> tuple[float, ...]:
+        """Amounts of the mechanism's species."""
+        mass = state.result.total_mass_kg
+        moles = {item.species: item.moles for item in state.result.species}
+        return tuple(moles.get(key, 0.0) / mass for key in self.expansion.mechanism.species)
 
-        def residual(temperature):
-            states[temperature] = self.state_tp(temperature, pressure)
-            return (states[temperature][0] - target) / abs(target)
+    def throat(self) -> tuple[EquilibriumState, float]:
+        """Return the throat and its mass flux."""
+        state = self.path.throat()
+        return state, self.path.flux(state)
 
-        guess = self.last_temperature
-        low, high = guess * 0.97, min(guess * 1.01, 6000.0)
-        f_low, f_high = residual(low), residual(high)
-        for _ in range(60):
-            if f_low <= 0.0 <= f_high:
-                break
-            if f_low > 0.0:
-                low = max(_MINIMUM_TEMPERATURE_K, low * 0.95)
-                f_low = residual(low)
-            if f_high < 0.0:
-                high = min(6000.0, high * 1.05)
-                f_high = residual(high)
-        else:
-            raise ConvergenceError("Equilibrium isentrope not bracketed.",
-                                   code="nozzle_root_not_converged")
-        temperature = _illinois(residual, low, high, f_low, f_high, 1.0e-12)
-        state = states.get(temperature) or self.state_tp(temperature, pressure)
-        _, enthalpy, sigma = state
-        v2 = 2.0 * (self.expansion.h0 - enthalpy)
-        if v2 <= 0.0:
-            raise DomainError("Equilibrium expansion produced no enthalpy drop.",
-                              code="nozzle_invalid_state")
-        density = pressure / (_R * fsum(sigma) * temperature)
-        value = (temperature, density, sqrt(v2), sigma)
-        self.cache[pressure] = value
-        self.last_temperature = temperature
-        return value
-
-    def flux(self, pressure):
-        _temperature, density, velocity, _ = self.isentrope(pressure)
-        return density * velocity
-
-    def throat(self, chamber_pressure_pa, tolerance=1.0e-6):
-        """Return ``(p_t, G_max)``: golden-section maximum of ``rho V`` on ``ln p``."""
-        golden = (sqrt(5.0) - 1.0) / 2.0
-        low, high = log(chamber_pressure_pa / 2.5), log(chamber_pressure_pa / 1.2)
-        first, second = high - golden * (high - low), low + golden * (high - low)
-        f_first, f_second = self.flux(exp(first)), self.flux(exp(second))
-        while high - low > tolerance:
-            if f_first > f_second:
-                high, second, f_second = second, first, f_first
-                first = high - golden * (high - low)
-                f_first = self.flux(exp(first))
-            else:
-                low, first, f_first = first, second, f_second
-                second = low + golden * (high - low)
-                f_second = self.flux(exp(second))
-        pressure = exp(0.5 * (low + high))
-        return pressure, self.flux(pressure)
-
-    def log_pressure_at_area(self, log_throat, flux, area_ratio):
-        """Return ``ln p`` of the supersonic equilibrium station with ``A/A_t = area_ratio``."""
-
-        def residual(value):
-            return log(flux / self.flux(exp(value)) / area_ratio)
-
-        high = log_throat - 1.0e-3
-        low = log_throat - 1.6 * log(area_ratio) - 0.2
-        while residual(low) < 0.0:
-            low -= 0.5
-        return _illinois(residual, low, high, residual(low), residual(high), 1.0e-12)
+    def at_area(self, flux: float, area_ratio: float) -> EquilibriumState:
+        """Return the supersonic equilibrium station with ``A/A_t = area_ratio``."""
+        return self.path.at_flux(flux / area_ratio, supersonic=True)
 
 
 def bray_sudden_freezing(
@@ -1190,8 +1136,8 @@ def bray_sudden_freezing(
     ``r_De = (1/rho) sum_j |dn_j| R_j,diss`` with ``R_j,diss`` the one-way rate
     in the mole-increasing direction. This generalization is the present
     model's choice, not Bray's. The equilibrium isentrope uses the
-    repository's equilibrium provider over the mechanism species; the throat
-    maximizes ``rho V`` (golden section on ``ln p``), the divergent stations
+    repository's equilibrium provider over the mechanism species; the gas
+    passes the throat at its speed of sound, the divergent stations
     follow from ``A = mdot/(rho V)``, and ``d sigma_m/dt = V d sigma_m/dx`` by
     central differences. After the freezing point the composition is frozen
     and the expansion isentropic (Bray's ``Phi = 0`` solution, eq. (30)).
@@ -1212,16 +1158,18 @@ def bray_sudden_freezing(
     expansion = _Expansion(reactants, chamber_pressure_pa, active_mechanism,
                            provider or LocalEquilibriumProvider())
     path = _EquilibriumPath(expansion)
-    throat_pressure, flux = path.throat(chamber_pressure_pa)
+    throat, flux = path.throat()
+    outlet = path.at_area(flux, nozzle.exit_area_ratio)
 
-    log_throat = log(throat_pressure)
-    log_exit = path.log_pressure_at_area(log_throat, flux, nozzle.exit_area_ratio)
+    log_throat, log_exit = log(throat.pressure_pa), log(outlet.pressure_pa)
     levels = [log_throat - 1.0e-3 + (log_exit - log_throat + 1.0e-3) * i / (stations - 1)
               for i in range(stations)]
     compiled = expansion.compiled
     rows = []
     for level in levels:
-        temperature, density, velocity, sigma = path.isentrope(exp(level))
+        state = path.path.at_pressure(exp(level))
+        temperature, density, velocity, sigma = (state.temperature_k, state.density_kg_m3, path.path.velocity(state),
+                                                 path.moles_per_kg(state))
         area = flux / (density * velocity)
         x = nozzle.position(max(area, 1.0), divergent=True)
         concentrations = [density * value for value in sigma]
@@ -1251,8 +1199,7 @@ def bray_sudden_freezing(
         code="bray_generalized_criterion",
         message=("Bray's single-reaction criterion applied to total moles per kg; "
                  "the generalization is a model choice."), severity="info")]
-    exit_temperature, exit_density, exit_velocity, _ = path.isentrope(exp(log_exit))
-    equilibrium_isp = (exit_velocity + exp(log_exit) * nozzle.exit_area_ratio / flux) \
+    equilibrium_isp = (path.path.velocity(outlet) + outlet.pressure_pa * nozzle.exit_area_ratio / flux) \
         / STANDARD_GRAVITY_M_S2
     if freezing_index is None:
         warnings.append(WarningMessage(code="bray_no_freezing",
@@ -1273,14 +1220,14 @@ def bray_sudden_freezing(
                 level = levels[freezing_index - 1] + weight * (
                     levels[freezing_index] - levels[freezing_index - 1])
         pressure_f = exp(level)
-        temperature_f, density_f, velocity_f, sigma_f = path.isentrope(pressure_f)
-        area_f = flux / (density_f * velocity_f)
+        freezing = path.path.at_pressure(pressure_f)
+        temperature_f = freezing.temperature_k
+        area_f = flux / path.path.flux(freezing)
         x_f = nozzle.position(max(area_f, 1.0), divergent=True)
         expansion.last_temperature.clear()
-        state = expansion.closure(sigma_f, expansion.s0, flux / nozzle.exit_area_ratio, "sup")
-        isp = (state.velocity_m_s + state.pressure_pa * nozzle.exit_area_ratio / flux) \
+        frozen = expansion.closure(path.moles_per_kg(freezing), expansion.s0, flux / nozzle.exit_area_ratio, "sup")
+        isp = (frozen.velocity_m_s + frozen.pressure_pa * nozzle.exit_area_ratio / flux) \
             / STANDARD_GRAVITY_M_S2
-    del exit_temperature, exit_density
     return BrayFreezingResult(
         freezing_constant=freezing_constant,
         freezing_x_m=x_f,

@@ -58,6 +58,7 @@ from .equilibrium import (
     EquilibriumSpeciesAmount,
     ReactantAmount,
 )
+from .isentrope import _bracket, _illinois, _maximize_bounded
 from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import (
     UNIVERSAL_GAS_CONSTANT_J_MOL_K,
@@ -70,9 +71,6 @@ from .rocket_performance import (
     RocketExit,
     RocketPerformance,
     RocketStation,
-    _bracket,
-    _illinois,
-    _maximize_bounded,
 )
 from .species import (
     CondensedReactant,

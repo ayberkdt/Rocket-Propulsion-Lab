@@ -1,0 +1,796 @@
+{
+ "about": "Parts of the RL10A-3-3A from NASA TM-107318 (TM) and from T. M. Tomsik's paper on the program RECOP, NTRS 19950002773 (RECOP). Maps are read from figures of the maker's data; the last digit is uncertain.",
+ "chamber": {
+  "throat_radius_in": 2.47,
+  "chamber_radius_in": 5.13,
+  "area_ratio": 61.0,
+  "throat_curvature_over_radius": 1.1,
+  "flow_area_in2": 18.85,
+  "throat_area_in2": 19.19,
+  "statement": "TM Table 2.5.1, p. 6, calls the two radii diameters; the throat area of p. 16 and Fig. 4.2.1 show that they are radii. Flow area against throat area gives a discharge coefficient of 0.982, p. 16. Curvature: 2 and 0.2 throat radii in front of and behind the throat, RECOP Fig. 4; the mean is taken.",
+  "characteristic_velocity_efficiency": [
+   [
+    4.4,
+    0.989
+   ],
+   [
+    5.0,
+    0.989
+   ],
+   [
+    7.8,
+    0.9767
+   ]
+  ],
+  "efficiency_source": "maker's map at 500 psia over the mixture ratio, TM Fig. 4.2.8, p. 59"
+ },
+ "wall": {
+  "source": "RECOP Fig. 5, design values",
+  "columns": [
+   "x from the throat, in",
+   "radius, in"
+  ],
+  "rows": [
+   [
+    -12.0,
+    5.13
+   ],
+   [
+    -7.0,
+    4.93
+   ],
+   [
+    -5.0,
+    4.5
+   ],
+   [
+    -4.0,
+    4.08
+   ],
+   [
+    -3.0,
+    3.57
+   ],
+   [
+    -2.0,
+    3.05
+   ],
+   [
+    -1.0,
+    2.72
+   ],
+   [
+    0.0,
+    2.47
+   ],
+   [
+    1.0,
+    2.96
+   ],
+   [
+    2.0,
+    3.57
+   ],
+   [
+    3.0,
+    4.37
+   ],
+   [
+    4.0,
+    5.12
+   ],
+   [
+    5.0,
+    5.63
+   ],
+   [
+    6.5,
+    6.53
+   ],
+   [
+    8.0,
+    7.32
+   ],
+   [
+    9.0,
+    7.84
+   ],
+   [
+    10.2,
+    8.45
+   ],
+   [
+    11.4,
+    9.01
+   ],
+   [
+    12.5,
+    9.58
+   ],
+   [
+    13.7,
+    10.05
+   ],
+   [
+    15.4,
+    10.8
+   ],
+   [
+    17.4,
+    11.55
+   ],
+   [
+    19.8,
+    12.49
+   ],
+   [
+    22.0,
+    13.24
+   ],
+   [
+    25.0,
+    14.18
+   ],
+   [
+    27.0,
+    14.84
+   ],
+   [
+    29.3,
+    15.54
+   ],
+   [
+    31.6,
+    16.2
+   ],
+   [
+    34.2,
+    16.85
+   ],
+   [
+    36.6,
+    17.46
+   ],
+   [
+    40.0,
+    18.22
+   ],
+   [
+    42.3,
+    18.69
+   ],
+   [
+    45.0,
+    19.2
+   ],
+   [
+    46.1,
+    19.29
+   ]
+  ],
+  "statement": "At x = 0 the silver insert, 2.47 in; the tubes there have 2.55. The last radius is that of the area ratio."
+ },
+ "tubes": {
+  "source": "RECOP Fig. 10, design values of the outside, and Fig. 4",
+  "count": 180,
+  "wall_in": 0.013,
+  "roughness_in": 4.6e-05,
+  "material": "347 stainless steel",
+  "conductivity_w_m_k": 20.0,
+  "conductivity_source": "16.3 W/(m K) at 100 deg C and 21.5 at 500 deg C, data sheet of the alloy, https://www.aerospacemetals.com/wp-content/uploads/2023/07/AISI-Type-347-Stainless-Steel-annealed-sheet.pdf",
+  "exposed_arc_deg": 112.0,
+  "arc_source": "maker's value, TM p. 123; RECOP Fig. 4 has 150",
+  "columns": [
+   "x, in",
+   "height, in",
+   "width, in"
+  ],
+  "long": [
+   [
+    -12.0,
+    0.21,
+    0.183
+   ],
+   [
+    -7.0,
+    0.1945,
+    0.171
+   ],
+   [
+    -5.0,
+    0.191,
+    0.158
+   ],
+   [
+    -4.0,
+    0.181,
+    0.147
+   ],
+   [
+    -3.0,
+    0.17,
+    0.132
+   ],
+   [
+    -2.0,
+    0.156,
+    0.112
+   ],
+   [
+    -1.0,
+    0.145,
+    0.099
+   ],
+   [
+    0.0,
+    0.141,
+    0.088
+   ],
+   [
+    1.0,
+    0.132,
+    0.105
+   ],
+   [
+    2.0,
+    0.156,
+    0.127
+   ],
+   [
+    3.0,
+    0.17,
+    0.151
+   ],
+   [
+    4.0,
+    0.187,
+    0.174
+   ],
+   [
+    5.0,
+    0.203,
+    0.192
+   ],
+   [
+    6.5,
+    0.234,
+    0.219
+   ],
+   [
+    8.0,
+    0.26,
+    0.234
+   ],
+   [
+    9.0,
+    0.281,
+    0.252
+   ],
+   [
+    10.2,
+    0.302,
+    0.27
+   ],
+   [
+    11.4,
+    0.322,
+    0.292
+   ],
+   [
+    12.5,
+    0.378,
+    0.307
+   ]
+  ],
+  "nozzle": [
+   [
+    13.7,
+    0.416,
+    0.18
+   ],
+   [
+    15.4,
+    0.416,
+    0.191
+   ],
+   [
+    17.4,
+    0.403,
+    0.206
+   ],
+   [
+    20.0,
+    0.396,
+    0.22
+   ],
+   [
+    22.0,
+    0.389,
+    0.234
+   ],
+   [
+    25.0,
+    0.377,
+    0.252
+   ],
+   [
+    27.0,
+    0.371,
+    0.26
+   ],
+   [
+    29.3,
+    0.364,
+    0.276
+   ],
+   [
+    31.6,
+    0.359,
+    0.287
+   ],
+   [
+    34.0,
+    0.352,
+    0.298
+   ],
+   [
+    36.6,
+    0.346,
+    0.309
+   ],
+   [
+    40.0,
+    0.341,
+    0.321
+   ],
+   [
+    46.1,
+    0.345,
+    0.345
+   ]
+  ],
+  "statement": "180 long tubes run from the nozzle exit to the injector, 180 short ones lie between them behind x = 12.5 in and carry the hydrogen to the exit first."
+ },
+ "fuel_pump": {
+  "tip_diameter_in": 7.07,
+  "exit_widths_in": [
+   0.23,
+   0.22
+  ],
+  "design_speed_rpm": 30000.0,
+  "efficiency_correction": 1.03,
+  "source": "TM Table 2.2.1, p. 4; maps Figs. 4.1.1 to 4.1.5, pp. 46-48",
+  "head": [
+   [
+    [
+     0.02,
+     0.635
+    ],
+    [
+     0.03,
+     0.612
+    ],
+    [
+     0.035,
+     0.596
+    ],
+    [
+     0.04,
+     0.579
+    ],
+    [
+     0.045,
+     0.563
+    ],
+    [
+     0.05,
+     0.543
+    ],
+    [
+     0.054,
+     0.527
+    ],
+    [
+     0.06,
+     0.502
+    ],
+    [
+     0.07,
+     0.458
+    ]
+   ],
+   [
+    [
+     0.02,
+     0.657
+    ],
+    [
+     0.03,
+     0.64
+    ],
+    [
+     0.035,
+     0.628
+    ],
+    [
+     0.04,
+     0.614
+    ],
+    [
+     0.045,
+     0.602
+    ],
+    [
+     0.05,
+     0.588
+    ],
+    [
+     0.054,
+     0.576
+    ],
+    [
+     0.06,
+     0.558
+    ],
+    [
+     0.07,
+     0.525
+    ]
+   ]
+  ],
+  "efficiency": [
+   [
+    [
+     0.02,
+     0.39
+    ],
+    [
+     0.03,
+     0.488
+    ],
+    [
+     0.035,
+     0.523
+    ],
+    [
+     0.04,
+     0.55
+    ],
+    [
+     0.045,
+     0.567
+    ],
+    [
+     0.05,
+     0.577
+    ],
+    [
+     0.054,
+     0.578
+    ],
+    [
+     0.06,
+     0.573
+    ],
+    [
+     0.07,
+     0.543
+    ]
+   ],
+   [
+    [
+     0.02,
+     0.365
+    ],
+    [
+     0.03,
+     0.455
+    ],
+    [
+     0.035,
+     0.495
+    ],
+    [
+     0.04,
+     0.53
+    ],
+    [
+     0.045,
+     0.563
+    ],
+    [
+     0.05,
+     0.585
+    ],
+    [
+     0.054,
+     0.595
+    ],
+    [
+     0.06,
+     0.601
+    ],
+    [
+     0.07,
+     0.58
+    ]
+   ]
+  ],
+  "speed_factor": [
+   [
+    0.8,
+    0.963
+   ],
+   [
+    0.9,
+    0.982
+   ],
+   [
+    1.0,
+    0.995
+   ],
+   [
+    1.1,
+    1.01
+   ],
+   [
+    1.2,
+    1.03
+   ],
+   [
+    1.3,
+    1.03
+   ]
+  ],
+  "leakage_lb_s": [
+   0.043,
+   0.036
+  ],
+  "leakage_source": "differences of the flows in TM Table 6.1.1, p. 37"
+ },
+ "oxygen_pump": {
+  "tip_diameter_in": 4.2,
+  "speed_ratio": 0.4,
+  "flow_coefficient_gpm_rpm": 5.495,
+  "design_speed_rpm": 12000.0,
+  "source": "TM Table 2.3.1, p. 5; polynomials in Figs. 4.1.6 to 4.1.8, pp. 48-49",
+  "head": [
+   0.7450449,
+   0.01101499,
+   -0.08732523,
+   -0.03159956
+  ],
+  "head_statement": "y = 14.81481 phi - 1. The second coefficient is printed as 0.1101499, but the curve and its points need a tenth of that.",
+  "efficiency": [
+   0.6588653,
+   0.1174736,
+   -0.2918502,
+   0.01262444,
+   -0.1447448,
+   0.06897107
+  ],
+  "speed_factor": [
+   0.9027903,
+   0.276326,
+   -0.099587,
+   -0.05919291,
+   -0.310033,
+   0.2675501
+  ],
+  "point": {
+   "head_ft": 1212.0,
+   "flow_gpm": 199.9,
+   "speed_rpm": 12598.0,
+   "source": "TM Table 6.1.1; fixes the unit of the head coefficient"
+  }
+ },
+ "turbine": {
+  "mean_diameter_in": 5.9,
+  "stages": 2,
+  "efficiency": [
+   0.0,
+   3.99912,
+   -8.26206,
+   8.41619,
+   -3.90371
+  ],
+  "source": "TM Table 2.2.1, p. 4; Figs. 4.1.16 and 4.1.17, p. 54. The velocity ratio is made with half the drop of the enthalpy, which the numbers of TM Table 6.1.1 show.",
+  "area_in2": [
+   [
+    1.2,
+    [
+     [
+      0.3,
+      1.18
+     ],
+     [
+      0.35,
+      1.15
+     ],
+     [
+      0.4,
+      1.13
+     ],
+     [
+      0.45,
+      1.105
+     ],
+     [
+      0.5,
+      1.087
+     ],
+     [
+      0.55,
+      1.075
+     ],
+     [
+      0.6,
+      1.07
+     ]
+    ]
+   ],
+   [
+    1.4,
+    [
+     [
+      0.3,
+      1.227
+     ],
+     [
+      0.35,
+      1.197
+     ],
+     [
+      0.4,
+      1.172
+     ],
+     [
+      0.45,
+      1.153
+     ],
+     [
+      0.5,
+      1.135
+     ],
+     [
+      0.55,
+      1.12
+     ],
+     [
+      0.6,
+      1.113
+     ]
+    ]
+   ],
+   [
+    1.8,
+    [
+     [
+      0.3,
+      1.292
+     ],
+     [
+      0.35,
+      1.267
+     ],
+     [
+      0.4,
+      1.25
+     ],
+     [
+      0.45,
+      1.232
+     ],
+     [
+      0.5,
+      1.213
+     ],
+     [
+      0.55,
+      1.2
+     ],
+     [
+      0.6,
+      1.185
+     ]
+    ]
+   ]
+  ]
+ },
+ "drag_torque_lbf_in": 20.0,
+ "lines": {
+  "source": "TM Table 6.1.1, p. 37: calculated state of the engine with the maker's resistances",
+  "columns": [
+   "total pressure drop, psi",
+   "flow, lb/s",
+   "density at the inlet, lb/ft3"
+  ],
+  "fuel_inlet": [
+   0.49,
+   6.161,
+   4.337
+  ],
+  "pump_to_jacket": [
+   40.7,
+   6.082,
+   4.22
+  ],
+  "jacket_to_turbine": [
+   17.1,
+   6.082,
+   0.3855
+  ],
+  "turbine_to_injector": [
+   42.7,
+   6.082,
+   0.2868
+  ],
+  "fuel_injector": [
+   62.4,
+   6.082,
+   0.2742
+  ],
+  "oxidizer_inlet": [
+   2.39,
+   30.76,
+   69.07
+  ],
+  "oxidizer_injector": [
+   63.8,
+   30.75,
+   68.31
+  ]
+ },
+ "velocity_heads": {
+  "source": "TM Table 6.1.1: total minus static pressure",
+  "columns": [
+   "difference, psi",
+   "flow, lb/s",
+   "density, lb/ft3"
+  ],
+  "fuel pump discharge": [
+   8.4,
+   6.082,
+   4.22
+  ],
+  "jacket outlet": [
+   14.1,
+   6.082,
+   0.3855
+  ],
+  "oxidizer pump discharge": [
+   19.6,
+   30.75,
+   69.02
+  ],
+  "oxidizer plenum": [
+   9.9,
+   30.75,
+   68.31
+  ]
+ },
+ "calculated_state": {
+  "source": "TM Table 6.1.1, p. 37, for the check of the balance",
+  "chamber_psia": 475.5,
+  "fuel_flow_lb_s": 6.161,
+  "oxygen_flow_lb_s": 30.76,
+  "fuel_tank": [
+   38.6,
+   27.68
+  ],
+  "oxygen_tank": [
+   174.7,
+   42.35
+  ],
+  "heat_btu_s": 7714.2,
+  "jacket_flow_lb_s": 6.082,
+  "jacket_drop_psi": 195.7,
+  "speed_rpm": 31494.0,
+  "fuel_discharge_psia": 1067.3,
+  "oxygen_discharge_psia": 621.1,
+  "turbine_inlet_psia": 813.8,
+  "turbine_exit_psia": 580.6,
+  "turbine_efficiency": 0.7353,
+  "bypass_lb_s": 0.02634
+ }
+}

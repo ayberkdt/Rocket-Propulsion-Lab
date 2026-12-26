@@ -23,7 +23,7 @@ class EquilibriumJacobianAttacks(unittest.TestCase):
                     model = IdealGasEquilibrium(
                         {element: Fraction(inventory[element]) for element in order}, candidates
                     )
-                    vertex = next(vertex for vertex in model.vertices if min(vertex.amounts) > 0)
+                    vertex = next(vertex for vertex in model.mixtures.corners if min(vertex.amounts) > 0)
                     moment = _MomentSystem(vertex)
                     atoms = mp.matrix([
                         [dict(species.formula).get(element, 0) for species in model.species]

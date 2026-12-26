@@ -1,0 +1,8 @@
+place,total_pressure_drop_pa,mass_flow_kg_s,inlet_density_kg_m3
+fuel inlet,3378.43,2.79458,69.4721
+pump to jacket,280617,2.75875,67.5979
+jacket to turbine,117900,2.75875,6.17512
+turbine to injector,294406,2.75875,4.5941
+fuel injector,430233,2.75875,4.39226
+oxidizer inlet,16478.5,13.9525,1106.4
+oxidizer injector,439886,13.948,1094.22

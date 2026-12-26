@@ -177,6 +177,29 @@ class SymmetricAndBanded(unittest.TestCase):
                 self.assertAlmostEqual(found, float(value), places=13)
 
 
+    def test_profile(self):
+        """Random sparse matrices ``L L^T`` whose rows begin at different places."""
+        rng = random.Random(8)
+        for _ in range(60):
+            size = rng.randint(1, 14)
+            first = [rng.randint(max(0, row - rng.randint(0, 6)), row) for row in range(size)]
+            lower = [[rng.choice((0.0, rng.uniform(-1.0, 1.0))) if first[i] <= j < i else rng.uniform(0.7, 2.0) if i == j else 0.0 for j in range(size)]
+                     for i in range(size)]
+            matrix = [[fsum(a * b for a, b in zip(lower[i], lower[j], strict=True)) for j in range(size)] for i in range(size)]
+            rhs = [rng.gauss(0.0, 1.0) for _ in range(size)]
+            starts = [min(next(j for j in range(size) if matrix[i][j] or i == j), i) for i in range(size)]
+            found = linalg.solve_profile([row[start:i + 1] for i, (row, start) in enumerate(zip(matrix, starts, strict=True))], rhs)
+            exact = [float(value) for value in exact_solution(matrix, rhs)]
+            for value, other in zip(found, exact, strict=True):
+                self.assertAlmostEqual(value, other, delta=1e-15 * exact_condition(matrix) * max(map(abs, exact)))
+
+    def test_profile_of_an_indefinite_matrix(self):
+        self.assertIsNone(linalg.solve_profile([[1.0], [2.0, 1.0]], [1.0, 1.0]))
+        self.assertIsNone(linalg.solve_profile([[0.0]], [1.0]))
+        self.assertIsNone(linalg.solve_profile([[float("nan")]], [1.0]))
+        self.assertEqual(linalg.solve_profile([[4.0], [2.0]], [2.0, 3.0]), [0.5, 1.5])
+
+
 class SingularValues(unittest.TestCase):
     def test_against_numpy(self):
         numpy = __import__("numpy")

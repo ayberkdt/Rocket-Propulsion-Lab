@@ -116,7 +116,7 @@ class InternalShock(unittest.TestCase):
         self.assertEqual(found.regime, "internal-normal-shock")
         return found.shock, back / 7e6
 
-    @pytest.mark.ykn_claim("rpl.nozzle_off_design#internal_shock",
+    @pytest.mark.ykn_claim("rpl.nozzle_off_design#internal_shock", scope={"case": {"set": ["closed-form relations"]}},
                            oracle={"kind": "exact_solution", "revision": "relations that start at the exit, with forty digits"})
     def test_relations_that_start_at_the_exit(self) -> None:
         for gamma in (1.12, 1.22, 1.4, 5.0 / 3.0):
@@ -130,7 +130,7 @@ class InternalShock(unittest.TestCase):
                         with self.subTest(gamma=gamma, area_ratio=area_ratio, share=share, name=name):
                             self.assertAlmostEqual(found[name] / value, 1.0, delta=1e-8)
 
-    @pytest.mark.ykn_claim("rpl.nozzle_off_design#internal_shock",
+    @pytest.mark.ykn_claim("rpl.nozzle_off_design#internal_shock", scope={"case": {"set": ["unsteady Euler equations on 300 cells"]}},
                            oracle={"kind": "independent_implementation", "revision": "unsteady Euler equations of a slender nozzle on 300 cells"})
     def test_the_euler_equations_put_it_at_the_same_place(self) -> None:
         for gamma, area_ratio, share in ((1.4, 3.0, 0.4), (1.22, 6.0, 0.6)):

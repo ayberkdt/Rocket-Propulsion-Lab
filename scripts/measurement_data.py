@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 from collections.abc import Callable
@@ -31,6 +32,7 @@ REFERENCE = "tests/reference_data/"
 
 INCH, FOOT, PSI, POUND, RANKINE = 0.0254, 0.3048, 6894.757293168361, 0.45359237, 5.0 / 9.0
 ATMOSPHERE, BTU = 101325.0, 1055.05585262
+GALLON, POUND_FORCE, RPM = 231.0 * INCH**3, POUND * 9.80665, math.pi / 30.0
 
 TYPED, WORDS, FIGURE = "typed from a printed table", "typed from tables and text", "read from a figure"
 Row = tuple[object, ...]
@@ -286,6 +288,9 @@ def _cvrc() -> list[Row]:
             for number, item in enumerate(_read(FIRED)["cvrc_2011"]["tests"], 1)]
 
 
+CHOKED = "validation/cryogenic_choked_flow/data/measurements.json"
+BLENDS = "validation/lng_density/data/densities.json"
+CYLINDERS = "validation/cooled_cylinder_life/data/cylinders.json"
 RING, LINER = "validation/cold_absorber/data/measurements.json", "validation/ct57/data/impedance.json"
 
 
@@ -307,6 +312,96 @@ def _liner() -> list[Row]:
             for name in ("2D-FEM", "Q3D-FEM") for k, frequency in enumerate(stored["frequency_hz"])]
 
 
+SCREECH, SCREECH_ELEMENTS = "validation/nasa_screech/data/tests.json", "validation/nasa_screech_elements/data/firings.json"
+
+
+def _screech() -> list[Row]:
+    stored, rows = _read(SCREECH), []
+    engine = stored["engine"]
+    for item in stored["injectors"]:
+        shared = (item["name"], engine["elements"], item["oxygen_diameter_in"] * INCH, item["hydrogen_area_in2"] * INCH**2, engine["contraction_ratio_of_the_first_report"])
+        rows += [("NASA TN D-3373", str(number), *shared, heat * RANKINE, pressure * PSI, hydrogen * POUND, oxygen * POUND, outcome)
+                 for number, heat, pressure, hydrogen, oxygen, _, _, _, outcome in item["rows"]]
+    first = stored["injectors"][2]
+    for series in stored["operating_points"]:
+        shared = (first["name"], engine["elements"], first["oxygen_diameter_in"] * INCH, first["hydrogen_area_in2"] * INCH**2, series["contraction_ratio"])
+        rows += [("NASA TN D-4733", str(number), *shared, heat * RANKINE, pressure * PSI, hydrogen * POUND, oxygen * POUND, outcome)
+                 for number, heat, pressure, _, _, hydrogen, oxygen, _, outcome in series["rows"]]
+    for report in _read(SCREECH_ELEMENTS)["reports"]:
+        rows += [(report["report"], f"cross plot {number}" if "cross" in report["values"] else f"row {number}", item["configuration"].split(", firing")[0], item["elements"], item["oxygen_bore_in"] * INCH,
+                  item["hydrogen_area_in2"] * INCH**2, engine["contraction_ratio_of_the_first_report"], item["hydrogen_temperature_k"], item["pressure_pa"], item["hydrogen_flow_kg_s"],
+                  item["oxygen_flow_kg_s"], item["outcome"]) for number, item in enumerate(report["rows"], 1)]
+    return rows
+
+
+RL10 = "validation/rl10_engine/data/"
+#: Factors of the ten measured quantities, in the order of the report.
+_RL10_UNITS = (PSI, GALLON / 60.0, PSI, RANKINE, PSI, PSI, RPM, GALLON / 60.0, PSI, PSI)
+
+
+def _rl10_points() -> list[Row]:
+    rows = []
+    for item in _read(RL10 + "tests.json")["points"]:
+        thrust, ratio, fuel_pressure, fuel_temperature, oxygen_pressure, oxygen_temperature = item["given"]
+        rows.append((item["point"], thrust * POUND_FORCE, float(ratio), fuel_pressure * PSI, fuel_temperature * RANKINE, oxygen_pressure * PSI, oxygen_temperature * RANKINE,
+                     *(value * factor for value, factor in zip(item["measured"], _RL10_UNITS, strict=True))))
+    return rows
+
+
+def _rl10_shape() -> list[Row]:
+    stored = _read(RL10 + "engine.json")
+    rows: list[Row] = [("wall on the side of the gas", x * INCH, radius * INCH, None, None) for x, radius in stored["wall"]["rows"]]
+    for part, name in (("180 long tubes", "long"), ("180 long and 180 short tubes", "nozzle")):
+        rows += [(part, x * INCH, None, height * INCH, width * INCH) for x, height, width in stored["tubes"][name]]
+    return rows
+
+
+def _rl10_shape_fixed() -> dict[str, object]:
+    stored = _read(RL10 + "engine.json")
+    chamber, tubes = stored["chamber"], stored["tubes"]
+    return {"throat_radius_m": chamber["throat_radius_in"] * INCH, "chamber_radius_m": chamber["chamber_radius_in"] * INCH, "area_ratio": chamber["area_ratio"], "tube_wall_m": tubes["wall_in"] * INCH,
+            "tube_roughness_m": tubes["roughness_in"] * INCH, "tube_material": tubes["material"], "exposed_arc_deg": tubes["exposed_arc_deg"]}
+
+
+def _rl10_maps() -> list[Row]:
+    """Points of the maps in their order, then the coefficients of the polynomials with their powers."""
+    stored = _read(RL10 + "engine.json")
+    fuel, oxygen, turbine = stored["fuel_pump"], stored["oxygen_pump"], stored["turbine"]
+    points = [(f"hydrogen pump, stage {stage}: {name}", at, value) for name, key in (("head coefficient", "head"), ("efficiency", "efficiency")) for stage, rows in enumerate(fuel[key], 1) for at, value in rows]
+    points += [("hydrogen pump: factor on the efficiency over the speed", at, value) for at, value in fuel["speed_factor"]]
+    rows = [(name, None, None, at, value, None) for name, at, value in points]
+    for name, coefficients in (("oxygen pump: head coefficient", oxygen["head"]), ("oxygen pump: efficiency", oxygen["efficiency"]), ("oxygen pump: factor on the efficiency over the speed", oxygen["speed_factor"]),
+                               ("turbine: efficiency", turbine["efficiency"])):
+        rows += [(name, power, None, None, value, None) for power, value in enumerate(coefficients)]
+    rows += [("turbine: effective area", None, ratio, at, None, area * INCH**2) for ratio, found in turbine["area_in2"] for at, area in found]
+    return [(number, *row) for number, row in enumerate(rows, 1)]
+
+
+def _rl10_maps_fixed() -> dict[str, object]:
+    stored = _read(RL10 + "engine.json")
+    fuel, oxygen, turbine = stored["fuel_pump"], stored["oxygen_pump"], stored["turbine"]
+    return {"hydrogen_pump_tip_diameter_m": fuel["tip_diameter_in"] * INCH, "hydrogen_pump_exit_width_1_m": fuel["exit_widths_in"][0] * INCH, "hydrogen_pump_exit_width_2_m": fuel["exit_widths_in"][1] * INCH,
+            "hydrogen_pump_design_speed_rad_s": fuel["design_speed_rpm"] * RPM, "oxygen_pump_tip_diameter_m": oxygen["tip_diameter_in"] * INCH, "oxygen_pump_design_speed_rad_s": oxygen["design_speed_rpm"] * RPM,
+            "oxygen_pump_speed_over_turbine_speed": oxygen["speed_ratio"], "turbine_mean_diameter_m": turbine["mean_diameter_in"] * INCH}
+
+
+def _rl10_lines() -> list[Row]:
+    cubic = POUND / FOOT**3
+    return [(name.replace("_", " "), drop * PSI, flow * POUND, density * cubic) for name, (drop, flow, density) in
+            ((name, row) for name, row in _read(RL10 + "engine.json")["lines"].items() if name not in ("source", "columns"))]
+
+
+SUPERSONIC_FLAME = "validation/supersonic_hydrogen_flame/data/profiles.json"
+
+
+def _supersonic_flame() -> list[Row]:
+    return [(profile["x_over_d"], *row) for profile in _read(SUPERSONIC_FLAME)["profiles"] for row in profile["rows"]]
+
+
+def _supersonic_flame_fixed() -> dict[str, object]:
+    return dict(_read(SUPERSONIC_FLAME)["burner"])
+
+
 def _ring_fixed() -> dict[str, object]:
     return {name: _read(RING)["experiment"][name] for name in ("gas", "chamber_diameter_m", "absorber_count", "absorber_diameter_m", "not_stated")}
 
@@ -314,6 +409,36 @@ def _ring_fixed() -> dict[str, object]:
 def _liner_fixed() -> dict[str, object]:
     stored = _read(LINER)
     return {**{name: stored["liner"][name] for name in ("tube_diameter_m", "tube_depth_m", "open_area_fraction")}, "sound_level_db": stored["conditions"]["source_level_db"]}
+
+
+def _choked() -> list[Row]:
+    data = _read(CHOKED)
+    return [(fluid, reading, temperature, pressure * 1.0e4, ratio, flux * 10.0)
+            for source, fluids in (("nasa_tp_1484", ("nitrogen", "methane", "hydrogen")), ("nasa_tn_d_8169", ("oxygen",))) for fluid in fluids
+            for reading, temperature, pressure, ratio, flux in data[source][fluid]]
+
+
+def _blends() -> list[Row]:
+    masses = {"methane": 16.0428e-3, "ethane": 30.06904e-3, "propane": 44.09562e-3, "nitrogen": 28.01348e-3}
+    rows: list[Row] = []
+    for series in _read(BLENDS)["series"]:
+        shares = [series["composition"].get(name, 0.0) for name in masses]
+        molar = math.fsum(share * mass for share, mass in zip(shares, masses.values(), strict=True))
+        rows += [(series["name"], number, *shares, temperature, 1000.0 * density * molar, None if pressure is None else 1.0e6 * pressure)
+                 for number, (temperature, density, pressure) in enumerate(series["rows"], start=1)]
+    return rows
+
+
+def _cylinders() -> list[Row]:
+    return [(number, metal, length / 100.0, cycles, failed, float(hot), float(reach)) for number, metal, length, cycles, failed, hot, reach in _read(CYLINDERS)["rows"]]
+
+
+def _cylinder_fixed() -> dict[str, Any]:
+    stored = _read(CYLINDERS)
+    shape, run = stored["geometry"], stored["operation"]
+    return {"channels": shape["channels"], "channel_width_m": shape["channel_width_cm"] / 100.0, "channel_height_m": shape["channel_height_cm"] / 100.0,
+            "wall_thickness_m": shape["wall_thickness_cm"] / 100.0, "rib_width_m": shape["rib_width_cm"] / 100.0, "inside_diameter_m": shape["inside_diameter_cm"] / 100.0,
+            "chamber_pressure_pa": run["chamber_pressure_mpa"] * 1.0e6, "throat_heat_flux_w_m2": run["throat_heat_flux_mw_m2"] * 1.0e6, "cycle_s": run["cycle_s"], "hot_s": run["hot_s"]}
 
 
 def _nitrous() -> list[Row]:
@@ -469,6 +594,32 @@ TABLES = (
           _ring, ("cold_absorber", ("frequency", "decay_rate")), reading="1.5 Hz for a sign, 2.5 Hz for a peak of a spectrum, 0.3 1/s and 0.002 in the length over the radius",
           remarks=("The source is open access under CC BY-NC 3.0, stated on its first page.",),
           used_by=("validation/cold_absorber",), fixed=_ring_fixed),
+    Table("supersonic_hydrogen_flame", "Supersonic flame of a hydrogen jet in hot, wet air: means and fluctuations of mixture fraction, temperature and five species across the jet at seven distances", (SUPERSONIC_FLAME,),
+          (("NASA-CR-189544-CHENG-1991", "Appendix B, pp. 156-172; burner Table 6, p. 103"),), TYPED, ("distance_over_diameter", "place_over_diameter"),
+          (Field("distance_over_diameter", "distance from the nozzle over the inner diameter of the fuel tube, 2.36 mm", "1"), Field("place_over_diameter", "place across the jet over that diameter", "1"),
+           Field("mixture_fraction", "mean share of the mass that comes from the hydrogen jet", "1"), Field("mixture_fraction_deviation", "standard deviation of it over the shots", "1"),
+           Field("temperature_k", "mean temperature", "K"), Field("temperature_deviation_k", "standard deviation of it over the shots", "K"),
+           *(field for name, label in (("oxygen", "oxygen"), ("nitrogen", "nitrogen"), ("water", "water"), ("hydrogen", "hydrogen"), ("hydroxyl", "hydroxyl, OH"))
+             for field in (Field(f"{name}_mole_fraction", f"mean mole fraction of {label}", "1"), Field(f"{name}_mole_fraction_deviation", "standard deviation of it over the shots", "1")))),
+          _supersonic_flame, ("supersonic_hydrogen_flame", ("mean temperature", "mean mole fraction of H2O")), used_by=("validation/supersonic_hydrogen_flame",), fixed=_supersonic_flame_fixed,
+          remarks=("Only places with a mean mixture fraction above about 0.0005 were typed; the report goes on into the unmixed air.", "The printed sums of the mole fractions lie between 0.97 and 1.04.",
+                   "The place across the jet is counted from the largest mean mixture fraction.")),
+    Table("coaxial_injector_screech", "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition", (SCREECH, SCREECH_ELEMENTS),
+          (("NASA-TN-D-3373-WANHAINEN-1966", "Tables I and II, pp. 6, 12-13"), ("NASA-TN-D-4733-WANHAINEN-1968", "Table II (a), pp. 12-13"), ("NASA-TM-X-2982-HANNUM-1974", "Table II, p. 23; elements Fig. 4, p. 29"),
+           ("NASA-TN-D-4851-SALMI-1968", "Tables I and II, pp. 9 and 14")), TYPED, ("report", "firing"),
+          (Field("report", "report that gives the firing", kind="string"), Field("firing", "number of the test, row of the table, or row of the cross plots", kind="string"),
+           Field("injector", "bores of oxygen and hydrogen in inches with the form of the element, or what is special about it", kind="string"), Field("elements", "number of elements", kind="integer"),
+           Field("oxygen_bore_m", "diameter of the oxygen tube at its end", "m"), Field("hydrogen_area_m2", "section of all hydrogen annuli at their end", "m^2"),
+           Field("contraction_ratio", "section of the chamber over that of the throat", "1"), Field("hydrogen_temperature_k", "temperature of the hydrogen in the injector at the transition, or while it was stable or unstable", "K"),
+           Field("chamber_pressure_pa", "pressure at the injector", "Pa"), Field("hydrogen_flow_kg_s", "hydrogen flow", "kg/s"), Field("oxygen_flow_kg_s", "oxygen flow", "kg/s"),
+           Field("outcome", "transition: screech began at this state; stable or unstable: no change was seen", kind="string")),
+          _screech, ("nasa_screech", ("hydrogen temperature at the transition",)), used_by=("validation/nasa_screech", "validation/nasa_screech_elements"),
+          remarks=("The cylinder was 0.324 m long in the first two reports, 0.305 m in NASA TN D-4851 and 0.432 m in NASA TM X-2982.",
+                   "The rows of NASA TM X-2982 are its cross plots at a mixture ratio of 5, not single firings.",
+                   "The oxygen flow of test 432 is printed as 53.34 lb/s; the mixture ratio and the velocity of the same row belong to 58.34, which is given here.",
+                   "The firings of NASA TN D-4733 with warmed oxygen are left out because its authors found the stability limit of that injector shifted.",
+                   "NASA TN D-4851 prints total flow and mixture ratio, from which the two flows follow here."),
+          fixed=lambda: {"propellants": "liquid oxygen and hydrogen", "chamber_diameter_m": _read(SCREECH)["engine"]["chamber_diameter_in"] * INCH}),
     Table("ct57_liner_impedance", "Ceramic liner of narrow tubes without mean flow: impedance", (LINER,), (("JONES-WATSON-PARROTT-2005", "Table 9, p. 18; liner p. 6"),), TYPED,
           ("frequency_hz", "evaluation"),
           (Field("frequency_hz", "frequency", "Hz"), Field("evaluation", "program of the authors that finds the impedance from the sound pressure along the duct", kind="string"),
@@ -476,6 +627,63 @@ TABLES = (
            Field("reactance_over_rho_c", "imaginary part over rho c, for the time factor exp(i omega t)", "1")),
           _liner, ("ct57", ("resistance", "reactance")), used_by=("validation/ct57",),
           fixed=_liner_fixed),
+    Table("cryogenic_choked_flow", "Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure", (CHOKED,),
+          (("NASA-TP-1484", "Tables VI, X and XI; venturis in Tables I to III"), ("NASA-TN-D-8169", "Table IV (a) to (d)")), TYPED, ("fluid", "reading"),
+          (Field("fluid", "fluid", kind="string"), Field("reading", "number of the reading in the report", kind="string"),
+           Field("stagnation_temperature_k", "temperature in front of the nozzle", "K"), Field("stagnation_pressure_pa", "pressure in front of the nozzle", "Pa"),
+           Field("throat_pressure_over_stagnation_pressure", "static pressure at the throat over that in front", "1"),
+           Field("critical_mass_flux_kg_m2_s", "mass flow over the area of the throat, independent of the back pressure", "kg/(m^2*s)")),
+          _choked, ("cryogenic_choked_flow", ("critical mass flux", "throat pressure over stagnation pressure")),
+          remarks=("Throat of 3.6 mm (conical, nitrogen and oxygen) or 2.9 mm (elliptical inlet, methane and hydrogen).",
+                   "Reading 117-1011 prints a throat ratio of 0.991; the two pressures printed in the same row give 0.090, which is given here.",
+                   "Reading 687 is printed as a second 683.",
+                   "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."),
+          used_by=("validation/cryogenic_choked_flow",)),
+    Table("liquid_blend_densities", "Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure", (BLENDS,),
+          (("NBS-MONOGRAPH-172", "pp. 72-73, 109 and 111"),), TYPED, ("blend", "reading"),
+          (Field("blend", "name of the blend; mixtures A to G as in the source, binary blends numbered here", kind="string"), Field("reading", "number of the reading of this blend", kind="integer"),
+           *(Field(f"{name}_mole_fraction", f"moles of {name} over all", "1") for name in ("methane", "ethane", "propane", "nitrogen")),
+           Field("temperature_k", "temperature on the scale of 1968", "K"), Field("density_kg_m3", "density of the liquid: the printed amount density times the molar mass of the blend", "kg/m^3"),
+           Field("pressure_pa", "approximate vapor pressure; empty where none is printed", "Pa")),
+          _blends, ("lng_density", ("liquid density", "bubble pressure")), remarks=("Blends with butanes are left out.",), used_by=("validation/lng_density",)),
+    Table("cooled_cylinder_life", "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures", (CYLINDERS,),
+          (("NASA-TM-X-73665", "Table I, p. 7; Figs. 15 to 17 and 19"),), "cycles typed from a printed table, temperatures read from figures", ("cylinder",),
+          (Field("cylinder", "serial number of the cylinder", kind="integer"), Field("metal", "metal of the inner wall", kind="string"), Field("length_m", "length of the cylinder", "m"),
+           Field("cycles", "firings until coolant leaked, or until the tests ended", kind="integer"), Field("failed", "false for the cylinder that did not fail", kind="boolean"),
+           Field("hot_side_temperature_k", "largest temperature of the wall on the side of the gas", "K"),
+           Field("largest_temperature_range_k", "range of the difference between hot side and back side in one cycle", "K")),
+          _cylinders, ("cooled_cylinder_life", ("cycles to failure",)), reading="about 1 % of a temperature",
+          remarks=("The marks 2000 and 4000 on the axes in kelvin of the report are misplaced. The scale in degrees Rankine agrees with the other figures and was used.",),
+          used_by=("validation/cooled_cylinder_life",), fixed=_cylinder_fixed),
+    Table("rl10_engine", "Engine RL10A-3-3A on a ground test stand: ten measured values at five operating points", (RL10 + "tests.json",),
+          (("NASA-CR-190786-BINDER-1993", "Tables 1 to 5"), ("NASA-TM-107318-BINDER", "engine and run, p. 25")), TYPED, ("point",),
+          (Field("point", "number of the table", kind="integer"), Field("thrust_n", "thrust; the comparison takes it for the thrust in vacuum", "N"), Field("mixture_ratio", "oxygen over hydrogen by mass at the inlets of the engine", "1"),
+           Field("hydrogen_tank_pressure_pa", "total pressure in the hydrogen tank", "Pa"), Field("hydrogen_tank_temperature_k", "temperature there", "K"),
+           Field("oxygen_tank_pressure_pa", "total pressure in the oxygen tank", "Pa"), Field("oxygen_tank_temperature_k", "temperature there", "K"),
+           Field("hydrogen_pump_discharge_pressure_pa", "static pressure behind the hydrogen pump", "Pa"), Field("hydrogen_pump_inlet_flow_m3_s", "volume flow into the hydrogen pump", "m^3/s"),
+           Field("venturi_inlet_pressure_pa", "static pressure in front of the venturi behind the cooling jacket", "Pa"), Field("turbine_inlet_temperature_k", "temperature in front of the turbine", "K"),
+           Field("hydrogen_manifold_pressure_pa", "static pressure in the manifold of the hydrogen injector", "Pa"), Field("oxygen_pump_discharge_pressure_pa", "static pressure behind the oxygen pump", "Pa"),
+           Field("oxygen_pump_speed_rad_s", "speed of the oxygen pump; the turbine turns 2.5 times as fast", "rad/s"), Field("oxygen_pump_inlet_flow_m3_s", "volume flow into the oxygen pump", "m^3/s"),
+           Field("oxygen_plenum_pressure_pa", "static pressure in front of the oxygen injector", "Pa"), Field("chamber_pressure_pa", "static pressure in the chamber", "Pa")),
+          _rl10_points, "The report gives no error for these values.", used_by=("validation/rl10_engine",), remarks=("The original also holds what NASA's simulation program calculated for the same points.",)),
+    Table("rl10_wall_and_tubes", "The same engine: radius of the wall and outside dimensions of the cooling tubes", (RL10 + "engine.json",),
+          (("TOMSIK-1994-RECOP", "Figs. 4, 5 and 10"), ("NASA-TM-107318-BINDER", "Table 2.5.1, p. 6")), FIGURE, ("part", "axial_distance_m"),
+          (Field("part", "wall, or the tubes that lie side by side at this place", kind="string"), Field("axial_distance_m", "distance from the throat, negative upstream", "m"),
+           Field("wall_radius_m", "radius of the wall", "m"), Field("tube_height_m", "outside height of a tube, away from the gas", "m"), Field("tube_width_m", "outside width of a tube around the circumference", "m")),
+          _rl10_shape, "Design values without a tolerance.", reading="about 1 % of the height and width of a tube", used_by=("validation/rl10_engine",), fixed=_rl10_shape_fixed),
+    Table("rl10_pumps_and_turbine", "The same engine: characteristics of pumps and turbine as its maker gave them to NASA", (RL10 + "engine.json",),
+          (("NASA-TM-107318-BINDER", "Tables 2.2.1 and 2.3.1, pp. 4-5; Figs. 4.1.1 to 4.1.8, 4.1.16 and 4.1.17, pp. 46-49 and 54"),), "points read from figures, polynomials typed from the text beside them", ("number",),
+          (Field("number", "order of the rows here", kind="integer"), Field("characteristic", "part and quantity", kind="string"), Field("power", "power that a coefficient belongs to; empty for a point of a curve", kind="integer"),
+           Field("pressure_ratio", "of the turbine, for its area", "1"),
+           Field("place", "flow coefficient Q/(pi D b U) of a hydrogen stage, speed over design speed, or blade speed over the velocity of an ideal stage", "1"),
+           Field("value", "head coefficient g H/U^2, efficiency, factor, or the coefficient of a polynomial", "1"), Field("area_m2", "effective area of the turbine", "m^2")),
+          _rl10_maps, "Not stated.", reading="about 0.003 in a coefficient or an efficiency", used_by=("validation/rl10_engine",), fixed=_rl10_maps_fixed,
+          remarks=("Variables of the polynomials: 14.81481 phi - 1 with phi = 5.495 Q/N in gal/min and rev/min for the head of the oxygen pump, 2.105263 Q N_d/N - 1.021052 in ft3/s for its efficiency.",
+                   "N/7500 - 1 in rev/min for the factor on that efficiency, and the velocity ratio for the turbine.", "The second coefficient of the head of the oxygen pump is printed ten times as large; the printed curve and its points need the value given here.")),
+    Table("rl10_lines", "The same engine: loss of total pressure in lines and injectors", (RL10 + "engine.json",), (("NASA-TM-107318-BINDER", "Table 6.1.1, p. 37"),), TYPED, ("place",),
+          (Field("place", "from where to where", kind="string"), Field("total_pressure_drop_pa", "loss of total pressure", "Pa"), Field("mass_flow_kg_s", "mass flow", "kg/s"),
+           Field("inlet_density_kg_m3", "density at the inlet", "kg/m^3")),
+          _rl10_lines, "Calculated state of the engine with the resistances of its maker, not a measurement.", used_by=("validation/rl10_engine",)),
     Table("nitrous_oxide_critical_flow", "Saturated nitrous oxide through one hole: critical flow", (FIRED,), (("AEROSPACE-2021-N2O", "single injectors, critical point of the flow curve"),), WORDS,
           ("orifice_diameter_m",),
           (Field("orifice_diameter_m", "diameter of the hole", "m"), Field("orifice_length_m", "length of the hole", "m"), Field("upstream_pressure_pa", "pressure in front, saturated liquid", "Pa"),

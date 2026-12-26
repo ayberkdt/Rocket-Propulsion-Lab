@@ -1,0 +1,1409 @@
+{
+ "case": "rl10_engine",
+ "declaration": {
+  "revision": 1,
+  "sha256": "b4e0610e5c692a0a30d5cf76d2f061a6ef6dc0ad4774be1a2e9628da6713d957",
+  "commit": "b6a24d47c22df6764b633805c8999eab103b4c78"
+ },
+ "data": {
+  "data/engine.json": "3b139ab60f1582b3b431fa6eba043ba591c179cdd8d8f1fe4815e91611da69d2",
+  "data/tests.json": "4b598ee88300beea6d9b69ad0d6e7747deab1c77b8ee973ca8f437f0063e9961"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.13.0",
+  "models": {
+   "expander-engine-balance": 1,
+   "nozzle-layer": 2,
+   "regen-chamber": 2,
+   "combustion-losses": 2,
+   "nozzle-contour": 5,
+   "consistency-of-parts": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [
+  {
+   "reason": "Library with faster solvers for stations of a nozzle, equilibria and cooled walls; the result also holds the quantities for the pressure loss of the tubes that the tests show. No declared quantity, limit or model was changed.",
+   "changed": [
+    "computed values"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "b4e0610e5c692a0a30d5cf76d2f061a6ef6dc0ad4774be1a2e9628da6713d957",
+    "commit": "b6a24d47c22df6764b633805c8999eab103b4c78"
+   },
+   "calculated": {
+    "on": "2026-12-26",
+    "library": "0.12.0",
+    "models": {
+     "expander-engine-balance": 1,
+     "nozzle-layer": 2,
+     "regen-chamber": 2,
+     "combustion-losses": 2,
+     "nozzle-contour": 5,
+     "consistency-of-parts": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "fuel pump discharge pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1100960779,
+      "median": -0.1001895831,
+      "largest": -0.09682633739
+     }
+    },
+    {
+     "quantity": "fuel pump inlet volume flow",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.003867258228,
+      "median": 0.006548782215,
+      "largest": 0.01188177781
+     }
+    },
+    {
+     "quantity": "venturi inlet pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.04552802828,
+      "median": -0.04150966136,
+      "largest": -0.03193922847
+     }
+    },
+    {
+     "quantity": "turbine inlet temperature",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.04191952417,
+      "median": -0.03185912487,
+      "largest": -0.02622486261
+     }
+    },
+    {
+     "quantity": "fuel injector manifold pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.003564067509,
+      "median": -0.00213951545,
+      "largest": -3.871957353e-05
+     }
+    },
+    {
+     "quantity": "oxygen pump discharge pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1497847025,
+      "median": -0.1476798054,
+      "largest": -0.1373192534
+     }
+    },
+    {
+     "quantity": "oxygen pump speed",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.06750497053,
+      "median": -0.06633835114,
+      "largest": -0.06526670226
+     }
+    },
+    {
+     "quantity": "oxygen pump inlet volume flow",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.001895198052,
+      "median": 0.00465316461,
+      "largest": 0.009502959177
+     }
+    },
+    {
+     "quantity": "oxygen injector plenum pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.001627106392,
+      "median": -0.001619729191,
+      "largest": -0.001116919637
+     }
+    },
+    {
+     "quantity": "chamber pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.003173308767,
+      "median": 0.003588376883,
+      "largest": 0.004341751187
+     }
+    },
+    {
+     "quantity": "fuel pump discharge pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.08327725852,
+      "median": -0.0817824123,
+      "largest": -0.07918594369
+     }
+    },
+    {
+     "quantity": "fuel pump inlet volume flow",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.001530298063,
+      "median": 0.005618651342,
+      "largest": 0.01130565498
+     }
+    },
+    {
+     "quantity": "venturi inlet pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.035785209,
+      "median": -0.03447051224,
+      "largest": -0.02765461415
+     }
+    },
+    {
+     "quantity": "turbine inlet temperature",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.003268705701,
+      "median": 0.02920641479,
+      "largest": 0.081994045
+     }
+    },
+    {
+     "quantity": "fuel injector manifold pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.002634915663,
+      "median": 0.003441239866,
+      "largest": 0.009426431769
+     }
+    },
+    {
+     "quantity": "oxygen pump discharge pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1350423833,
+      "median": -0.1315114406,
+      "largest": -0.1099396566
+     }
+    },
+    {
+     "quantity": "oxygen pump speed",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.05867833282,
+      "median": -0.05765490344,
+      "largest": -0.05275153948
+     }
+    },
+    {
+     "quantity": "oxygen pump inlet volume flow",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.0004367951074,
+      "median": 0.003724875494,
+      "largest": 0.008928238643
+     }
+    },
+    {
+     "quantity": "oxygen injector plenum pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.002403705289,
+      "median": -0.001877854243,
+      "largest": -0.00131768173
+     }
+    },
+    {
+     "quantity": "chamber pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.002743233807,
+      "median": 0.003444220941,
+      "largest": 0.004150757086
+     }
+    }
+   ]
+  },
+  {
+   "reason": "The isentrope and the speed of the balance come from Newton steps now, and the wall from Anderson mixing. The rows move by less than 1e-7 of their value.",
+   "changed": [
+    "computed values"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "b4e0610e5c692a0a30d5cf76d2f061a6ef6dc0ad4774be1a2e9628da6713d957",
+    "commit": "b6a24d47c22df6764b633805c8999eab103b4c78"
+   },
+   "calculated": {
+    "on": "2026-12-26",
+    "library": "0.12.0",
+    "models": {
+     "expander-engine-balance": 1,
+     "nozzle-layer": 2,
+     "regen-chamber": 2,
+     "combustion-losses": 2,
+     "nozzle-contour": 5,
+     "consistency-of-parts": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "fuel pump discharge pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1100960778,
+      "median": -0.1001895831,
+      "largest": -0.09682633738
+     }
+    },
+    {
+     "quantity": "fuel pump inlet volume flow",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.00386725823,
+      "median": 0.006548782182,
+      "largest": 0.01188177781
+     }
+    },
+    {
+     "quantity": "venturi inlet pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.04552802823,
+      "median": -0.04150966136,
+      "largest": -0.03193922847
+     }
+    },
+    {
+     "quantity": "turbine inlet temperature",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.04191952351,
+      "median": -0.0318591248,
+      "largest": -0.02622486193
+     }
+    },
+    {
+     "quantity": "fuel injector manifold pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.003564067437,
+      "median": -0.002139515395,
+      "largest": -3.871956841e-05
+     }
+    },
+    {
+     "quantity": "oxygen pump discharge pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1497847025,
+      "median": -0.1476798054,
+      "largest": -0.1373192533
+     }
+    },
+    {
+     "quantity": "oxygen pump speed",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.06750497049,
+      "median": -0.06633835115,
+      "largest": -0.06526670226
+     }
+    },
+    {
+     "quantity": "oxygen pump inlet volume flow",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.001895198054,
+      "median": 0.004653164576,
+      "largest": 0.009502959176
+     }
+    },
+    {
+     "quantity": "oxygen injector plenum pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.001627106397,
+      "median": -0.001619729194,
+      "largest": -0.001116919639
+     }
+    },
+    {
+     "quantity": "chamber pressure",
+     "model": "layer",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.003173308763,
+      "median": 0.003588376878,
+      "largest": 0.004341751169
+     }
+    },
+    {
+     "quantity": "fuel pump discharge pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.08327732995,
+      "median": -0.0817824792,
+      "largest": -0.07918601474
+     }
+    },
+    {
+     "quantity": "fuel pump inlet volume flow",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.001530228553,
+      "median": 0.005618584439,
+      "largest": 0.01130560076
+     }
+    },
+    {
+     "quantity": "venturi inlet pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.03578528271,
+      "median": -0.03447058764,
+      "largest": -0.02765467375
+     }
+    },
+    {
+     "quantity": "turbine inlet temperature",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.003268715356,
+      "median": 0.02920642705,
+      "largest": 0.08199405789
+     }
+    },
+    {
+     "quantity": "fuel injector manifold pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.002634845558,
+      "median": 0.003441186966,
+      "largest": 0.009426363277
+     }
+    },
+    {
+     "quantity": "oxygen pump discharge pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.1350424461,
+      "median": -0.1315114999,
+      "largest": -0.1099397233
+     }
+    },
+    {
+     "quantity": "oxygen pump speed",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.05867837263,
+      "median": -0.05765494069,
+      "largest": -0.05275157926
+     }
+    },
+    {
+     "quantity": "oxygen pump inlet volume flow",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.0004368644693,
+      "median": 0.003724808724,
+      "largest": 0.008928184559
+     }
+    },
+    {
+     "quantity": "oxygen injector plenum pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": -0.002403781371,
+      "median": -0.001877933208,
+      "largest": -0.001317741333
+     }
+    },
+    {
+     "quantity": "chamber pressure",
+     "model": "formula",
+     "split": "all",
+     "points": 5,
+     "not_decidable": 5,
+     "relative_difference": {
+      "smallest": 0.002743164102,
+      "median": 0.003444149161,
+      "largest": 0.004150689946
+     }
+    }
+   ]
+  }
+ ],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "fuel pump discharge pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.110096078,
+    "median": -0.1001895831,
+    "largest": -0.09682633737
+   }
+  },
+  {
+   "quantity": "fuel pump inlet volume flow",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.00386725823,
+    "median": 0.006548782184,
+    "largest": 0.01188177782
+   }
+  },
+  {
+   "quantity": "venturi inlet pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.04552802849,
+    "median": -0.04150966134,
+    "largest": -0.03193922847
+   }
+  },
+  {
+   "quantity": "turbine inlet temperature",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.0419195239,
+    "median": -0.03185912466,
+    "largest": -0.02622486191
+   }
+  },
+  {
+   "quantity": "fuel injector manifold pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.003564067436,
+    "median": -0.002139515413,
+    "largest": -3.871956874e-05
+   }
+  },
+  {
+   "quantity": "oxygen pump discharge pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.149784746,
+    "median": -0.1476798501,
+    "largest": -0.1373192842
+   }
+  },
+  {
+   "quantity": "oxygen pump speed",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.06750497109,
+    "median": -0.06633835168,
+    "largest": -0.06526670285
+   }
+  },
+  {
+   "quantity": "oxygen pump inlet volume flow",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.001895198054,
+    "median": 0.004653164579,
+    "largest": 0.009502959181
+   }
+  },
+  {
+   "quantity": "oxygen injector plenum pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.001627106373,
+    "median": -0.001619729178,
+    "largest": -0.001116919611
+   }
+  },
+  {
+   "quantity": "chamber pressure",
+   "model": "layer",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.003173308762,
+    "median": 0.003588376876,
+    "largest": 0.004341751168
+   }
+  },
+  {
+   "quantity": "fuel pump discharge pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.08327732998,
+    "median": -0.0817824792,
+    "largest": -0.07918601452
+   }
+  },
+  {
+   "quantity": "fuel pump inlet volume flow",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.001530228537,
+    "median": 0.00561858445,
+    "largest": 0.01130560078
+   }
+  },
+  {
+   "quantity": "venturi inlet pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.03578528267,
+    "median": -0.03447058744,
+    "largest": -0.02765467429
+   }
+  },
+  {
+   "quantity": "turbine inlet temperature",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.003268715202,
+    "median": 0.02920642696,
+    "largest": 0.081994059
+   }
+  },
+  {
+   "quantity": "fuel injector manifold pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.002634845516,
+    "median": 0.003441186917,
+    "largest": 0.009426363326
+   }
+  },
+  {
+   "quantity": "oxygen pump discharge pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.1350424875,
+    "median": -0.1315115393,
+    "largest": -0.1099397503
+   }
+  },
+  {
+   "quantity": "oxygen pump speed",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.05867837322,
+    "median": -0.0576549412,
+    "largest": -0.05275157915
+   }
+  },
+  {
+   "quantity": "oxygen pump inlet volume flow",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.0004368644862,
+    "median": 0.003724808734,
+    "largest": 0.008928184573
+   }
+  },
+  {
+   "quantity": "oxygen injector plenum pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.002403781362,
+    "median": -0.00187793318,
+    "largest": -0.001317741302
+   }
+  },
+  {
+   "quantity": "chamber pressure",
+   "model": "formula",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": 0.002743164096,
+    "median": 0.003444149163,
+    "largest": 0.004150689947
+   }
+  }
+ ],
+ "extra": {
+  "check_of_the_balance": {
+   "shaft speed, rpm": [
+    31204.5764,
+    31494.0
+   ],
+   "fuel pump discharge, psia": [
+    1061.866406,
+    1067.3
+   ],
+   "oxygen pump discharge, psia": [
+    611.6402269,
+    621.1
+   ],
+   "turbine inlet, psia": [
+    808.5128512,
+    813.8
+   ],
+   "turbine exit, psia": [
+    579.9471474,
+    580.6
+   ],
+   "turbine efficiency": [
+    0.7345817881,
+    0.7353
+   ]
+  },
+  "within_the_limits": {
+   "layer": {
+    "fuel pump discharge pressure": 0,
+    "fuel pump inlet volume flow": 5,
+    "venturi inlet pressure": 5,
+    "turbine inlet temperature": 5,
+    "fuel injector manifold pressure": 5,
+    "oxygen pump discharge pressure": 0,
+    "oxygen pump speed": 0,
+    "oxygen pump inlet volume flow": 5,
+    "oxygen injector plenum pressure": 5,
+    "chamber pressure": 5
+   },
+   "formula": {
+    "fuel pump discharge pressure": 0,
+    "fuel pump inlet volume flow": 5,
+    "venturi inlet pressure": 5,
+    "turbine inlet temperature": 5,
+    "fuel injector manifold pressure": 5,
+    "oxygen pump discharge pressure": 0,
+    "oxygen pump speed": 0,
+    "oxygen pump inlet volume flow": 5,
+    "oxygen injector plenum pressure": 5,
+    "chamber pressure": 5
+   }
+  },
+  "inside_the_range": {
+   "layer": [
+    46,
+    50
+   ],
+   "formula": [
+    50,
+    50
+   ]
+  },
+  "heat_w": {
+   "layer, point 1": 8459933.896,
+   "layer, point 2": 8409725.782,
+   "layer, point 3": 8024395.387,
+   "layer, point 4": 7782186.808,
+   "layer, point 5": 8322440.07,
+   "formula, point 1": 8789095.296,
+   "formula, point 2": 8810226.023,
+   "formula, point 3": 8915324.131,
+   "formula, point 4": 8941192.423,
+   "formula, point 5": 8838067.364
+  },
+  "bypass_share": {
+   "layer, point 1": 0.0592816276,
+   "layer, point 2": 0.05577276288,
+   "layer, point 3": 0.02872091611,
+   "layer, point 4": 0.009384367634,
+   "layer, point 5": 0.05022787354,
+   "formula, point 1": 0.07078863918,
+   "formula, point 2": 0.07043962749,
+   "formula, point 3": 0.06573679363,
+   "formula, point 4": 0.05975396287,
+   "formula, point 5": 0.07004291531
+  },
+  "chamber": {
+   "layer, point 1": {
+    "impulse_s": 441.7949127,
+    "finite rates": 0.993983461,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9762097479,
+    "combustion": 0.9859112552
+   },
+   "layer, point 2": {
+    "impulse_s": 442.3956473,
+    "finite rates": 0.9942207106,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9762765045,
+    "combustion": 0.9862672485
+   },
+   "layer, point 3": {
+    "impulse_s": 445.8163509,
+    "finite rates": 0.9957494017,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9768348131,
+    "combustion": 0.9887592018
+   },
+   "layer, point 4": {
+    "impulse_s": 446.5633662,
+    "finite rates": 0.9965288673,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9772307405,
+    "combustion": 0.989
+   },
+   "layer, point 5": {
+    "impulse_s": 443.3110849,
+    "finite rates": 0.9945934359,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9763911299,
+    "combustion": 0.9868457377
+   },
+   "formula, point 1": {
+    "impulse_s": 442.0465646,
+    "finite rates": 0.9939487697,
+    "divergence": 0.987084129,
+    "boundary layer": 0.976191177,
+    "combustion": 0.9859112552
+   },
+   "formula, point 2": {
+    "impulse_s": 442.706484,
+    "finite rates": 0.9941792094,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9762545694,
+    "combustion": 0.9862672485
+   },
+   "formula, point 3": {
+    "impulse_s": 446.5788757,
+    "finite rates": 0.9956710137,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9767873944,
+    "combustion": 0.9887592018
+   },
+   "formula, point 4": {
+    "impulse_s": 447.6051109,
+    "finite rates": 0.9964395315,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9771675689,
+    "combustion": 0.989
+   },
+   "formula, point 5": {
+    "impulse_s": 443.7210548,
+    "finite rates": 0.9945415952,
+    "divergence": 0.987084129,
+    "boundary layer": 0.9763636719,
+    "combustion": 0.9868457377
+   }
+  },
+  "start_of_the_last_pass": {
+   "layer, point 1": [
+    3306064.113,
+    16706.16857,
+    3270193.377,
+    0.9762097479
+   ],
+   "layer, point 2": [
+    3253963.491,
+    16745.09079,
+    3272936.101,
+    0.9762765045
+   ],
+   "layer, point 3": [
+    2882073.047,
+    17061.66456,
+    3289264.869,
+    0.9768348131
+   ],
+   "layer, point 4": [
+    2662464.161,
+    17293.1355,
+    3298129.046,
+    0.9772307405
+   ],
+   "layer, point 5": [
+    3168280.267,
+    16804.82761,
+    3275877.287,
+    0.9763911299
+   ],
+   "formula, point 1": [
+    3437248.502,
+    16792.11565,
+    3269814.142,
+    0.976191177
+   ],
+   "formula, point 2": [
+    3412020.993,
+    16840.46369,
+    3272463.388,
+    0.9762545694
+   ],
+   "formula, point 3": [
+    3208979.441,
+    17228.08726,
+    3288142.068,
+    0.9767873944
+   ],
+   "formula, point 4": [
+    3067964.307,
+    17500.75506,
+    3296703.563,
+    0.9771675689
+   ],
+   "formula, point 5": [
+    3368578.318,
+    16916.283,
+    3275250.333,
+    0.9763636719
+   ]
+  },
+  "with_the_measured_jacket_loss": {
+   "layer, point 1": {
+    "loss_over_calculated": 1.54222685,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01018867828,
+     "fuel pump inlet volume flow": 0.01188177782,
+     "venturi inlet pressure": -0.0135102294,
+     "turbine inlet temperature": -0.02720714753,
+     "fuel injector manifold pressure": -0.0001298217241,
+     "oxygen pump discharge pressure": -0.06836069108,
+     "oxygen pump speed": -0.02473388207,
+     "oxygen pump inlet volume flow": 0.009502959181,
+     "oxygen injector plenum pressure": -0.000966783361,
+     "chamber pressure": 0.004041644381
+    }
+   },
+   "layer, point 2": {
+    "loss_over_calculated": 1.531257651,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01480966987,
+     "fuel pump inlet volume flow": 0.007548647242,
+     "venturi inlet pressure": -0.01957808464,
+     "turbine inlet temperature": -0.02671887128,
+     "fuel injector manifold pressure": -0.001698768493,
+     "oxygen pump discharge pressure": -0.0726667292,
+     "oxygen pump speed": -0.02670447354,
+     "oxygen pump inlet volume flow": 0.006192185056,
+     "oxygen injector plenum pressure": -0.00148040341,
+     "chamber pressure": 0.003588376876
+    }
+   },
+   "layer, point 3": {
+    "loss_over_calculated": 1.567855881,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01749794475,
+     "fuel pump inlet volume flow": 0.005382968933,
+     "venturi inlet pressure": -0.02318733522,
+     "turbine inlet temperature": -0.02766458775,
+     "fuel injector manifold pressure": -0.002241014085,
+     "oxygen pump discharge pressure": -0.06412232865,
+     "oxygen pump speed": -0.0261901807,
+     "oxygen pump inlet volume flow": 0.003309246898,
+     "oxygen injector plenum pressure": -0.00146688443,
+     "chamber pressure": 0.00325194041
+    }
+   },
+   "layer, point 4": {
+    "loss_over_calculated": 1.594482051,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.018342526,
+     "fuel pump inlet volume flow": 0.00386725823,
+     "venturi inlet pressure": -0.02435655625,
+     "turbine inlet temperature": -0.03638936784,
+     "fuel injector manifold pressure": -0.003674978379,
+     "oxygen pump discharge pressure": -0.05596476948,
+     "oxygen pump speed": -0.02462430594,
+     "oxygen pump inlet volume flow": 0.001895198054,
+     "oxygen injector plenum pressure": -0.001456228463,
+     "chamber pressure": 0.003173308762
+    }
+   },
+   "layer, point 5": {
+    "loss_over_calculated": 1.51734227,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01820858606,
+     "fuel pump inlet volume flow": 0.006548782184,
+     "venturi inlet pressure": -0.02399807407,
+     "turbine inlet temperature": -0.02171034038,
+     "fuel injector manifold pressure": -0.002737444153,
+     "oxygen pump discharge pressure": -0.07387960994,
+     "oxygen pump speed": -0.02798622393,
+     "oxygen pump inlet volume flow": 0.004653164579,
+     "oxygen injector plenum pressure": -0.001118306352,
+     "chamber pressure": 0.004341751168
+    }
+   },
+   "formula, point 1": {
+    "loss_over_calculated": 1.422899229,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.009253258499,
+     "fuel pump inlet volume flow": 0.01130560078,
+     "venturi inlet pressure": -0.01226985892,
+     "turbine inlet temperature": 0.007233614123,
+     "fuel injector manifold pressure": 0.003364159406,
+     "oxygen pump discharge pressure": -0.06749119844,
+     "oxygen pump speed": -0.02435168576,
+     "oxygen pump inlet volume flow": 0.008928184573,
+     "oxygen injector plenum pressure": -0.00119088249,
+     "chamber pressure": 0.003925679008
+    }
+   },
+   "formula, point 2": {
+    "loss_over_calculated": 1.402550938,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01369562795,
+     "fuel pump inlet volume flow": 0.006841062807,
+     "venturi inlet pressure": -0.01810534373,
+     "turbine inlet temperature": 0.01528599013,
+     "fuel injector manifold pressure": 0.002560702453,
+     "oxygen pump discharge pressure": -0.07164087664,
+     "oxygen pump speed": -0.02625092707,
+     "oxygen pump inlet volume flow": 0.005485615999,
+     "oxygen injector plenum pressure": -0.001756679916,
+     "chamber pressure": 0.003444149163
+    }
+   },
+   "formula, point 3": {
+    "loss_over_calculated": 1.366370454,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01545669447,
+     "fuel pump inlet volume flow": 0.003665860004,
+     "venturi inlet pressure": -0.02048238015,
+     "turbine inlet temperature": 0.06676193499,
+     "fuel injector manifold pressure": 0.007536549143,
+     "oxygen pump discharge pressure": -0.06235664916,
+     "oxygen pump speed": -0.02541137284,
+     "oxygen pump inlet volume flow": 0.001595904407,
+     "oxygen injector plenum pressure": -0.002110644827,
+     "chamber pressure": 0.002912067602
+    }
+   },
+   "formula, point 4": {
+    "loss_over_calculated": 1.351812513,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01614615987,
+     "fuel pump inlet volume flow": 0.001530228537,
+     "venturi inlet pressure": -0.02144005965,
+     "turbine inlet temperature": 0.08590908756,
+     "fuel injector manifold pressure": 0.00935026612,
+     "oxygen pump discharge pressure": -0.0541562826,
+     "oxygen pump speed": -0.02384008212,
+     "oxygen pump inlet volume flow": -0.0004368644862,
+     "oxygen injector plenum pressure": -0.002290818321,
+     "chamber pressure": 0.002743164096
+    }
+   },
+   "formula, point 5": {
+    "loss_over_calculated": 1.373549827,
+    "relative_difference": {
+     "fuel pump discharge pressure": -0.01681313087,
+     "fuel pump inlet volume flow": 0.00561858445,
+     "venturi inlet pressure": -0.02215892867,
+     "turbine inlet temperature": 0.03283953555,
+     "fuel injector manifold pressure": 0.002777315712,
+     "oxygen pump discharge pressure": -0.07260875349,
+     "oxygen pump speed": -0.02742255641,
+     "oxygen pump inlet volume flow": 0.003724808734,
+     "oxygen injector plenum pressure": -0.001480583274,
+     "chamber pressure": 0.004150689947
+    }
+   }
+  },
+  "explanation": {
+   "layer": {
+    "share_of_the_bounds": 1.576103116,
+    "errors": {
+     "heat": 0.02847433119,
+     "jacket_loss": 0.4728309348,
+     "fuel_head": -0.02143967389,
+     "fuel_efficiency": -0.06304412463,
+     "oxygen_head": 0.03152206232,
+     "oxygen_efficiency": 0.06304412463,
+     "turbine_efficiency": 0.03152206232,
+     "turbine_area": -0.006146642864,
+     "fuel_lines": 0.1576103116,
+     "oxygen_injector": 0.03150037045,
+     "thrust": 0.01576103116,
+     "combustion": -0.01435120566,
+     "throat": -0.00310256699
+    },
+    "decisive": [
+     [
+      "fuel pump discharge pressure, point 4 not below the measured value",
+      21.52702578
+     ],
+     [
+      "venturi inlet pressure, point 1 not above the measured value",
+      19.62008624
+     ],
+     [
+      "jacket_loss at most +30 %",
+      3.075510262
+     ],
+     [
+      "chamber pressure, point 4 not below the measured value",
+      1.885355877
+     ],
+     [
+      "fuel pump inlet volume flow, point 1 not above the measured value",
+      1.800124398
+     ],
+     [
+      "fuel_lines at most +10 %",
+      0.6264038618
+     ],
+     [
+      "fuel_efficiency at least -4 %",
+      0.2760964211
+     ],
+     [
+      "turbine inlet temperature, point 4 not below the measured value",
+      0.1579800613
+     ],
+     [
+      "oxygen pump discharge pressure, point 2 not below the measured value",
+      0.1270541152
+     ],
+     [
+      "oxygen_head at most +2 %",
+      0.08070121389
+     ],
+     [
+      "oxygen_efficiency at most +4 %",
+      0.04387412458
+     ],
+     [
+      "thrust at most +1 %",
+      0.02936890553
+     ]
+    ],
+    "largest_difference_in_the_full_balance": [
+     0.01194628655,
+     "venturi inlet pressure, point 1"
+    ]
+   },
+   "formula": {
+    "share_of_the_bounds": null,
+    "errors": null,
+    "decisive": [
+     [
+      "turbine inlet temperature, point 3 not above the measured value",
+      5.747984702
+     ],
+     [
+      "turbine inlet temperature, point 1 not below the measured value",
+      5.620945319
+     ],
+     [
+      "oxygen pump discharge pressure, point 4 not below the measured value",
+      4.744425889
+     ],
+     [
+      "oxygen pump discharge pressure, point 3 not above the measured value",
+      4.741136583
+     ],
+     [
+      "venturi inlet pressure, point 3 not above the measured value",
+      1.659397564
+     ],
+     [
+      "venturi inlet pressure, point 2 not below the measured value",
+      1.0
+     ],
+     [
+      "venturi inlet pressure, point 1 not below the measured value",
+      0.6565279949
+     ],
+     [
+      "fuel pump inlet volume flow, point 1 not above the measured value",
+      0.2837573272
+     ],
+     [
+      "oxygen pump speed, point 1 not below the measured value",
+      0.2504679929
+     ],
+     [
+      "chamber pressure, point 3 not below the measured value",
+      0.04427758177
+     ],
+     [
+      "fuel injector manifold pressure, point 3 not above the measured value",
+      0.03072855654
+     ],
+     [
+      "fuel pump discharge pressure, point 2 not below the measured value",
+      0.01621993814
+     ]
+    ]
+   }
+  }
+ },
+ "rows": [
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 1061.4, "computed": 958.6285255, "band": [839.1842456, 1087.518209], "relative_difference": -0.09682633737, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 580.6, "computed": 587.4985602, "band": [572.4990652, 602.0348735], "relative_difference": 0.01188177782, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 800.45, "computed": 774.8842446, "band": [705.8101757, 853.0032147], "relative_difference": -0.03193922847, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 439.32, "computed": 425.3236494, "band": [307.9938298, 561.8671033], "relative_difference": -0.03185912466, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 534.19, "computed": 534.1693164, "band": [502.0850009, 563.6275125], "relative_difference": -3.871956874e-05, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 613.8, "computed": 523.154108, "band": [438.1262886, 613.2493313], "relative_difference": -0.1476798501, "beyond_band": 0.0008971467564, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 12697.0, "computed": 11868.30867, "band": [11044.35898, 12745.52582], "relative_difference": -0.06526670285, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 205.82, "computed": 207.7758991, "band": [202.471591, 212.916411], "relative_difference": 0.009502959181, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 532.5, "computed": 531.9052403, "band": [506.1313281, 552.011958], "relative_difference": -0.001116919611, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "layer"}, "measured": 472.35, "computed": 474.2590707, "band": [458.3577409, 484.5676401], "relative_difference": 0.004041644381, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 1068.9, "computed": 962.7420841, "band": [842.7578221, 1092.320941], "relative_difference": -0.09931510516, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 588.9, "computed": 593.3453984, "band": [578.1797019, 608.0408929], "relative_difference": 0.007548647242, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 808.56, "computed": 778.1800024, "band": [708.719213, 856.8395717], "relative_difference": -0.03757296621, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 432.92, "computed": 419.3696099, "band": [304.2396407, 553.3491262], "relative_difference": -0.03129998641, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 535.67, "computed": 534.8080408, "band": [502.7110479, 564.272097], "relative_difference": -0.001609123545, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 619.1, "computed": 526.3682638, "band": [441.0284156, 616.834958], "relative_difference": -0.149784746, "beyond_band": 0.003658604363, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 12747.0, "computed": 11902.29022, "band": [11076.51916, 12782.03081], "relative_difference": -0.06626733941, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 205.59, "computed": 206.8630513, "band": [201.5761762, 211.9860105], "relative_difference": 0.006192185056, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 532.67, "computed": 531.8032892, "band": [506.0832383, 551.8498692], "relative_difference": -0.001627106373, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "layer"}, "measured": 472.96, "computed": 474.6571587, "band": [458.7289975, 484.9859387], "relative_difference": 0.003588376876, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 1112.5, "computed": 994.3256834, "band": [871.2004653, 1128.002908], "relative_difference": -0.1062241048, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 634.9, "computed": 638.317647, "band": [621.901253, 654.2138027], "relative_difference": 0.005382968933, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 839.53, "computed": 803.401109, "band": [731.9505326, 885.045211], "relative_difference": -0.0430346635, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 390.35, "computed": 377.5271277, "band": [277.9016097, 493.4428359], "relative_difference": -0.03284967914, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 540.2, "computed": 539.0442338, "band": [506.8237076, 568.594303], "relative_difference": -0.002139515413, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 647.7, "computed": 554.6458682, "band": [467.3794578, 647.4202463], "relative_difference": -0.1436685685, "beyond_band": 0.0004319185733, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 13040.1, "computed": 12159.82843, "band": [11330.1188, 13047.24868], "relative_difference": -0.06750497109, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 199.61, "computed": 200.2705588, "band": [195.1206342, 205.2572813], "relative_difference": 0.003309246898, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 531.5, "computed": 530.6374453, "band": [505.3383172, 550.2276319], "relative_difference": -0.001622868593, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "layer"}, "measured": 475.48, "computed": 477.0262326, "band": [460.9433637, 487.471029], "relative_difference": 0.00325194041, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 1143.1, "computed": 1017.249173, "band": [891.1919594, 1154.742838], "relative_difference": -0.110096078, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 667.4, "computed": 669.9810081, "band": [652.7164593, 686.6947297], "relative_difference": 0.00386725823, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 860.85, "computed": 821.6571967, "band": [748.1385034, 906.2787768], "relative_difference": -0.04552802849, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 368.93, "computed": 353.46463, "band": [262.5506702, 459.2311267], "relative_difference": -0.0419195239, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 543.65, "computed": 541.7123947, "band": [509.3086271, 571.4401983], "relative_difference": -0.003564067436, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 665.9, "computed": 574.4590887, "band": [485.1661533, 669.6688267], "relative_difference": -0.1373192842, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 13236.5, "computed": 12349.22768, "band": [11510.885, 13249.21507], "relative_difference": -0.06703224533, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 196.34, "computed": 196.7121032, "band": [191.6439065, 201.6185985], "relative_difference": 0.001895198054, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 530.93, "computed": 530.0700372, "band": [505.0067003, 549.4085119], "relative_difference": -0.001619729178, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "layer"}, "measured": 476.8, "computed": 478.3130336, "band": [462.1629558, 488.8064264], "relative_difference": 0.003173308762, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 1076.9, "computed": 969.005838, "band": [848.4000943, 1099.352432], "relative_difference": -0.1001895831, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 598.4, "computed": 602.3187913, "band": [586.8976382, 617.2589136], "relative_difference": 0.006548782184, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 817.1, "computed": 783.1824557, "band": [713.331774, 862.3845582], "relative_difference": -0.04150966134, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 420.63, "computed": 409.5990363, "band": [298.0636205, 539.3888496], "relative_difference": -0.02622486191, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 537.03, "computed": 535.6071355, "band": [503.50148, 565.0704491], "relative_difference": -0.002649506504, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 624.5, "computed": 531.8615063, "band": [446.1255036, 622.7832675], "relative_difference": -0.1483402621, "beyond_band": 0.002748971134, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 12798.0, "computed": 11949.00178, "band": [11122.01381, 12830.53913], "relative_difference": -0.06633835168, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 204.33, "computed": 205.2807811, "band": [200.0254935, 210.372141], "relative_difference": 0.004653164579, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 532.04, "computed": 531.3694072, "band": [505.754394, 551.3035682], "relative_difference": -0.001260418098, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "layer"}, "measured": 473.03, "computed": 475.0837786, "band": [459.1207949, 485.4394188], "relative_difference": 0.004341751168, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 1061.4, "computed": 974.1204583, "band": [845.3986622, 1103.265206], "relative_difference": -0.08223058386, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 580.6, "computed": 587.1640318, "band": [573.4927638, 602.7560424], "relative_difference": 0.01130560078, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 800.45, "computed": 778.313816, "band": [704.6389611, 854.6714441], "relative_difference": -0.02765467429, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 439.32, "computed": 440.756012, "band": [277.7007651, 524.0104124], "relative_difference": 0.003268715202, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 534.19, "computed": 536.0282476, "band": [498.9409725, 559.768394], "relative_difference": 0.003441186917, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 613.8, "computed": 531.4147354, "band": [441.1942162, 621.7665562], "relative_difference": -0.1342216759, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 12697.0, "computed": 11956.06912, "band": [11085.19459, 12832.73349], "relative_difference": -0.05835479908, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 205.82, "computed": 207.6575989, "band": [202.8229945, 213.1714405], "relative_difference": 0.008928184573, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 532.5, "computed": 531.7983028, "band": [507.3481919, 552.9623413], "relative_difference": -0.001317741302, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 1, "mixture_ratio": 5.63, "model": "formula"}, "measured": 472.35, "computed": 474.2042945, "band": [459.3703701, 485.3707753], "relative_difference": 0.003925679008, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 1068.9, "computed": 979.884862, "band": [850.5466969, 1109.829107], "relative_difference": -0.08327732998, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 588.9, "computed": 592.9287019, "band": [579.0974204, 608.7253242], "relative_difference": 0.006841062807, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 808.56, "computed": 782.0899839, "band": [708.2872109, 858.768047], "relative_difference": -0.03273723174, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 432.92, "computed": 437.883202, "band": [276.3189876, 520.3690925], "relative_difference": 0.01146447832, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 535.67, "computed": 537.0814077, "band": [499.8053632, 560.9547455], "relative_difference": 0.002634845516, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 619.1, "computed": 535.495196, "band": [444.9941494, 626.2421646], "relative_difference": -0.1350424875, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 12747.0, "computed": 11999.02678, "band": [11127.54906, 12877.43695], "relative_difference": -0.05867837322, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 205.59, "computed": 206.7177878, "band": [201.8960989, 212.2246094], "relative_difference": 0.005485615999, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 532.67, "computed": 531.6696813, "band": [507.2655025, 552.8071138], "relative_difference": -0.00187793318, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 2, "mixture_ratio": 5.55, "model": "formula"}, "measured": 472.96, "computed": 474.5889448, "band": [459.7223958, 485.8056674], "relative_difference": 0.003444149163, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 1112.5, "computed": 1023.12394, "band": [885.6930261, 1162.551428], "relative_difference": -0.08033803101, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 634.9, "computed": 637.2274545, "band": [622.1752243, 654.5790184], "relative_difference": 0.003665860004, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 839.53, "computed": 810.5909077, "band": [732.3553677, 893.1522589], "relative_difference": -0.03447058744, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 390.35, "computed": 414.9005096, "band": [264.6971816, 491.7732527], "relative_difference": 0.06289358178, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 540.2, "computed": 544.311422, "band": [505.6980011, 569.1380692], "relative_difference": 0.007610925667, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 647.7, "computed": 569.7388794, "band": [474.2800751, 666.277887], "relative_difference": -0.1203660963, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 13040.1, "computed": 12317.7799, "band": [11416.71038, 13233.9852], "relative_difference": -0.05539222074, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 199.61, "computed": 199.9285585, "band": [195.2065775, 205.3718553], "relative_difference": 0.001595904407, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 531.5, "computed": 530.3173399, "band": [506.2603735, 551.2380677], "relative_difference": -0.002225136529, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 3, "mixture_ratio": 4.99, "model": "formula"}, "measured": 475.48, "computed": 476.8646299, "band": [461.7868248, 488.4150774], "relative_difference": 0.002912067602, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 1143.1, "computed": 1052.582467, "band": [910.4532307, 1197.840566], "relative_difference": -0.07918601452, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 667.4, "computed": 668.4212745, "band": [652.5300013, 686.8262968], "relative_difference": 0.001530228537, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 860.85, "computed": 830.4417834, "band": [749.7990896, 916.5677653], "relative_difference": -0.03532347862, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 368.93, "computed": 399.1800682, "band": [256.8835789, 472.1019496], "relative_difference": 0.081994059, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 543.65, "computed": 548.7746424, "band": [509.3240399, 574.2025749], "relative_difference": 0.009426363326, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 665.9, "computed": 592.6911202, "band": [494.730419, 692.4051292], "relative_difference": -0.1099397503, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 13236.5, "computed": 12538.25372, "band": [11626.27962, 13471.90667], "relative_difference": -0.05275157915, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 196.34, "computed": 196.254226, "band": [191.5891642, 201.6572273], "relative_difference": -0.0004368644862, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 530.93, "computed": 529.6537604, "band": [505.7789315, 550.4586305], "relative_difference": -0.002403781362, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 4, "mixture_ratio": 4.67, "model": "formula"}, "measured": 476.8, "computed": 478.1079406, "band": [462.9180317, 489.8340873], "relative_difference": 0.002743164096, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump discharge pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 1076.9, "computed": 988.8284482, "band": [857.7397233, 1120.760271], "relative_difference": -0.0817824792, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel pump inlet volume flow", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 598.4, "computed": 601.7621609, "band": [587.6826954, 617.8782987], "relative_difference": 0.00561858445, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "venturi inlet pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 817.1, "computed": 787.8598455, "band": [713.1021687, 865.7445086], "relative_difference": -0.03578528267, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "turbine inlet temperature", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 420.63, "computed": 432.9150994, "band": [273.7840856, 514.1925046], "relative_difference": 0.02920642696, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "fuel injector manifold pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 537.03, "computed": 538.559068, "band": [500.9908102, 562.6399913], "relative_difference": 0.002847267401, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump discharge pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 624.5, "computed": 542.3710437, "band": [450.8678022, 634.2662595], "relative_difference": -0.1315115393, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump speed", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 12798.0, "computed": 12060.13206, "band": [11182.48695, 12946.15621], "relative_difference": -0.0576549412, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen pump inlet volume flow", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 204.33, "computed": 205.0910902, "band": [200.2930274, 210.5832192], "relative_difference": 0.003724808734, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "oxygen injector plenum pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 532.04, "computed": 531.1921695, "band": [506.8781443, 552.2716033], "relative_difference": -0.001593546572, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "chamber pressure", "condition": {"point": 5, "mixture_ratio": 5.42, "model": "formula"}, "measured": 473.03, "computed": 474.9934009, "band": [460.0810063, 486.2860344], "relative_difference": 0.004150689947, "beyond_band": 0.0, "outcome": "not_decidable"}
+ ]
+}

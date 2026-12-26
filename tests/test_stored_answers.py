@@ -97,6 +97,12 @@ class RulesForTwoMachines(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(len(unequal(self.ROUTE, self.ANSWER, self.changed(**values))), 1)
 
+    def test_a_difference_that_ought_to_be_zero(self) -> None:
+        """Liquid and vapour have one Gibbs energy at saturation, about 1e5 J/kg away from its zero. What is left of their difference is rounding."""
+        route, water = "/api/v1/water-equilibrium", {"saturation": {"gibbs_difference_j_kg": -2.4e-9}}
+        for left, count in ((-4.2e-9, 0), (3.0e-6, 1)):
+            self.assertEqual(len(unequal(route, water, {"saturation": {"gibbs_difference_j_kg": left}})), count)
+
     def test_a_search_shares_fewer_digits(self) -> None:
         near, far = self.changed(thrust_n=1200.0 * (1.0 + 9e-6)), self.changed(thrust_n=1200.0 * (1.0 + 2e-5))
         self.assertEqual(unequal(self.SOLVER, self.ANSWER, near), [])

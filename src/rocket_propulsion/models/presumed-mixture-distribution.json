@@ -1,0 +1,117 @@
+{
+ "id": "presumed-mixture-distribution",
+ "revision": 1,
+ "title": "means in a gas whose mixture fluctuates, with a beta distribution of the mixture fraction",
+ "level": "statistical",
+ "capability": "C-87",
+ "guide": "TURBULENT_COMBUSTION.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.presumed_pdf.MixtureDistribution"
+ ],
+ "equations": [
+  {
+   "statement": "beta distribution with given mean and variance; integral of a piecewise linear quantity by incomplete beta functions",
+   "source": "PETERS-1984-FLAMELETS",
+   "locator": "presumed distribution"
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "the shape of the distribution is presumed"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "beta-shape": "mean and variance of the mixture fraction fix its distribution",
+  "state-follows-mixture": "temperature and composition are functions of the mixture fraction alone"
+ },
+ "range": [
+  {
+   "quantity": "mean",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "segregation",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a third stream, such as ambient air",
+   "behaviour": "not represented; one mixture fraction does not describe it"
+  }
+ ],
+ "units": {
+  "mean": "of the averaged quantity"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "mean",
+   "kind": "independent_code",
+   "statement": "Simpson integration of the density for three distributions: 1e-7; mean and variance return for 40 random ones: 1e-12",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_presumed_pdf.py"
+  },
+  {
+   "output": "mean",
+   "kind": "experiment",
+   "statement": "unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6; 80 % of the places were asked",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/supersonic_hydrogen_flame/result.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "PETERS-1984-FLAMELETS",
+   "role": "equations"
+  },
+  {
+   "key": "DLMF-8.17",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-CR-189544-CHENG-1991",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact for a quantity that is linear between the places; rounding",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the shape is presumed; compared in validation/supersonic_hydrogen_flame"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

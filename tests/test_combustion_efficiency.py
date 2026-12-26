@@ -76,7 +76,7 @@ class FiniteAreaCombustorTests(unittest.TestCase):
         self.assertEqual(len(FAC["reference"]["thermo_lib_sha256"]), 64)
         self.assertEqual({point["pair"] for point in FAC["points"]}, {"LOX_LH2", "LOX_CH4", "LOX_RP1"})
 
-    @pytest.mark.ykn_claim("rpl.combustion_losses#finite_area_chamber", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.combustion_losses#finite_area_chamber", scope={"case": {"set": ["finite-area points of NASA CEA 3.3.4"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4, stored", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_matches_cea_334_fac_points_within_declared_tolerances(self) -> None:
         tolerance = FAC["declared_relative_tolerance"]
@@ -230,6 +230,16 @@ class ProductCompositionTests(unittest.TestCase):
                 self.assertGreater(summary.dissociation_energy_j_kg, 0.0)
                 self.assertGreater(summary.exit_recombination_j_kg, summary.throat_recombination_j_kg)
                 self.assertGreater(summary.throat_recombination_j_kg, 0.0)
+
+    def test_a_cold_mixture_has_nothing_to_recover(self) -> None:
+        """Oxygen and hydrogen at a mixture ratio of 0.6 stay below 600 K. The exit lies just above the 200 K at which the species data begin, and beyond it no answer is given."""
+        report = ce.combustion_product_report(chamber_pressure_pa=7.0e6, area_ratio=4.0, propellant_pair="LOX_LH2", oxidizer_fuel_ratio=0.6)
+        chamber, throat, exit_ = report.stations
+        self.assertTrue(200.0 < exit_.temperature_k < 230.0 < throat.temperature_k < chamber.temperature_k < 600.0)
+        self.assertLess(abs(report.dissociation.dissociation_energy_j_kg), 1.0e-3)
+        self.assertIsNone(report.dissociation.exit_recovered_fraction)
+        with self.assertRaises(DomainError):
+            ce.combustion_product_report(chamber_pressure_pa=7.0e6, area_ratio=25.0, propellant_pair="LOX_LH2", oxidizer_fuel_ratio=0.6)
 
     def test_assigned_enthalpy_at_298_equals_heat_of_formation(self) -> None:
         # RP-1311 Part I eq. (4.2): H(298.15) = Delta_f H(298.15); polynomial fits agree to a few J/mol.

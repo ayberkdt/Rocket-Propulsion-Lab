@@ -6,6 +6,10 @@
    "model": "acoustics-nozzle-admittance",
    "output": "compact_admittance",
    "statement": "The admittance agrees with M (gamma - 1)/2 for long waves within 1e-10 and with the closed form of a nozzle whose velocity rises linearly within 1e-7.",
+   "cases": [
+    "waves long against the nozzle",
+    "velocity that rises linearly along the nozzle"
+   ],
    "requires": "code_test",
    "references": [
     "CROCCO-SIRIGNANO-1967"
@@ -16,6 +20,9 @@
    "model": "acoustics-nozzle-admittance",
    "output": "*",
    "statement": "The admittance of transverse modes agrees with a separate integration in primitive variables within 1e-7.",
+   "cases": [
+    "transverse modes in conical nozzles"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-CR-121129-BELL-ZINN-1973"
@@ -26,6 +33,9 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/frequency_hz",
    "statement": "In a closed cylinder every mode of the window is found, none is added, and the frequencies are exact within 1e-11.",
+   "cases": [
+    "closed cylinder without flow"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-SP-194-1972"
@@ -36,6 +46,9 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "With combustion at the face and a nozzle of constant admittance the modes agree with the closed form of two waves within 1e-10.",
+   "cases": [
+    "longitudinal modes, flame at the face, constant admittance"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-SP-194-1972"
@@ -46,6 +59,11 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "In uniform gas with spread combustion, driven locally or from the face, the difference from the linearised Euler equations falls with the squared Mach number.",
+   "cases": [
+    "flame along the chamber, driven by the pressure at its place",
+    "flame along the chamber, driven from the face",
+    "flame at the face"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -56,6 +74,12 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "In layered gas the difference from the complete linearised Euler equations falls with the squared Mach number, for gases of equal and of different rho c^2.",
+   "cases": [
+    "cold gas in front of a flame along the chamber",
+    "50 random chambers",
+    "gases of equal and of different rho c^2",
+    "layered gas, flame driven from the face"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -66,6 +90,11 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "Absorbers in a wall slot shift and damp the modes as in finite volumes for (r, z) without flow and as in the linearised Euler equations with flow.",
+   "cases": [
+    "slot without flow",
+    "slot in the middle and at the face, with flow",
+    "two rings of absorbers"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "ZWIKKER-KOSTEN-1949"
@@ -76,6 +105,10 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "The list holds every mode of the window: shown in ball arithmetic for chambers without absorbers, and by the count of a separate program for others.",
+   "cases": [
+    "a chamber with layered gas, in ball arithmetic",
+    "50 random chambers, counted by a second program"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "JOHNSON-TUCKER-2009"
@@ -86,6 +119,10 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "No mode grows in a chamber whose flame does not answer.",
+   "cases": [
+    "uniform gas",
+    "layered gas"
+   ],
    "requires": "code_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -96,6 +133,10 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/growth_rate_s",
    "statement": "The energy fluxes of the mode shape add up to the growth rate within 1e-9.",
+   "cases": [
+    "without absorbers",
+    "with absorbers"
+   ],
    "requires": "code_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -106,6 +147,10 @@
    "model": "acoustics-chamber-modes",
    "output": "least_stable/frequency_hz",
    "statement": "The frequency of a trapped mode of a chosen gas profile converges with the second order in the number of planes.",
+   "cases": [
+    "chosen gas profile, stored errors",
+    "chosen gas profile, solved again"
+   ],
    "requires": "code_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -116,6 +161,9 @@
    "model": "acoustics-chamber-modes",
    "output": "derivatives/inputs/*/growth_rate_s_per_unit",
    "statement": "The derivatives with respect to twelve inputs equal differences of complete solutions within 1e-6.",
+   "cases": [
+    "random chambers"
+   ],
    "requires": "code_test",
    "references": [
     "CANTRELL-HART-1964"
@@ -126,6 +174,10 @@
    "model": "acoustics-neutral-curve",
    "output": "curves/*/minimum_interaction_index",
    "statement": "The interaction index and time lag of a neutral point give a mode that neither grows nor decays, within 1e-5 1/s, and the smallest index tends to (gamma + 1)/(4 gamma).",
+   "cases": [
+    "first longitudinal mode, short nozzle, small Mach number",
+    "points along neutral curves"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-SP-194-1972"
@@ -136,6 +188,11 @@
    "model": "wall-absorbers",
    "output": "*",
    "statement": "The impedance of a tube agrees with a high-precision solution within 1e-10, with Poiseuille's resistance at low and Kirchhoff's attenuation at high frequency.",
+   "cases": [
+    "ratio of Bessel functions",
+    "low frequency",
+    "wide tube"
+   ],
    "requires": "code_test",
    "references": [
     "ZWIKKER-KOSTEN-1949"
@@ -146,6 +203,10 @@
    "model": "flame-transfer-function",
    "output": "*",
    "statement": "A table made from a known flame gives back its modes, and the stated standard error holds over repeated scatter.",
+   "cases": [
+    "table of a known flame",
+    "24 tables with scatter"
+   ],
    "requires": "code_test",
    "references": [
     "GOLUB-HEATH-WAHBA-1979"
@@ -156,6 +217,10 @@
    "model": "combustion-stability",
    "output": "chugging/critical_time_lag_s",
    "statement": "Zeros of the transverse modes and the worked example of low-frequency instability are those printed in SP-194.",
+   "cases": [
+    "Table 3.5.1",
+    "low-frequency example, case b"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-SP-194-1972"
@@ -166,6 +231,9 @@
    "model": "feed-coupled-stability",
    "output": "*",
    "statement": "The number of growing roots of a feed system with a finite tank equals that of its polynomial.",
+   "cases": [
+    "finite tank, line without length"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-SP-194-1972"
@@ -176,6 +244,9 @@
    "model": "injection-gas-post",
    "output": "inlet_reflection",
    "statement": "The admittance of a gas post agrees with the marched equations of its flow within 1e-7.",
+   "cases": [
+    "posts with a choked and with an open inlet"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "YU-2011-CVRC"
@@ -186,6 +257,10 @@
    "model": "injection-flashing",
    "output": "critical/mass_flux_kg_m2_s",
    "statement": "At the largest flux the mixture flows with its equilibrium sound speed, and the critical flow of a published test lies within the measured uncertainty.",
+   "cases": [
+    "largest flux of the mixture",
+    "published test with nitrous oxide"
+   ],
    "requires": "code_test",
    "references": [
     "AEROSPACE-2021-N2O"
@@ -196,6 +271,9 @@
    "model": "injection-impinging",
    "output": "sheet/sheet_thickness_at_breakup_m",
    "statement": "The sheet carries the mass and the momentum of both jets within 1e-9.",
+   "cases": [
+    "equal jets"
+   ],
    "requires": "code_test",
    "references": [
     "HASSON-PECK-1964"
@@ -206,6 +284,10 @@
    "model": "acoustics-limit-cycle",
    "output": "peak_to_peak",
    "statement": "The limit cycle agrees with the closed form of two modes within 1e-8 and with the sawtooth of equally growing modes within 3 %.",
+   "cases": [
+    "two modes",
+    "equal growth of all modes"
+   ],
    "requires": "code_test",
    "references": [
     "CULICK-1976",
@@ -217,6 +299,10 @@
    "model": "regen-chamber",
    "output": "total_heat_load_w",
    "statement": "The coolant takes up exactly the heat that the gas gives off, station by station and in total, within 1e-9.",
+   "cases": [
+    "whole march",
+    "every station"
+   ],
    "requires": "code_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -227,6 +313,10 @@
    "model": "regen-chamber",
    "output": "total_heat_load_w",
    "statement": "The heat load for a chosen wall flux converges with the first order in the distance of the stations.",
+   "cases": [
+    "chosen wall flux, stored errors",
+    "chosen wall flux, solved again"
+   ],
    "requires": "code_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -237,6 +327,9 @@
    "model": "regen-chamber",
    "output": "numerical_error/total_heat_load_w",
    "statement": "The stated numerical errors of heat load, pressure drop, wall and coolant temperature hold in at least 95 % of 200 random chambers.",
+   "cases": [
+    "200 random chambers"
+   ],
    "requires": "code_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -247,6 +340,9 @@
    "model": "regen-chamber",
    "output": "derivatives/*/total_heat_load_w_per_unit",
    "statement": "The derivatives with respect to twelve inputs equal differences of complete solutions within 1.5e-6.",
+   "cases": [
+    "cooled chamber with Bartz's heat flux"
+   ],
    "requires": "code_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -257,6 +353,10 @@
    "model": "channel-wall-section",
    "output": "*",
    "statement": "The heat through the wall section agrees with a separate sparse assembly within 1e-9 and converges to its finer solution.",
+   "cases": [
+    "section without a closeout",
+    "section with a closeout"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -267,6 +367,11 @@
    "model": "heat-convection",
    "output": "*",
    "statement": "Nusselt numbers and friction factors reproduce worked examples and tables of Lienhard's textbook within their printed digits.",
+   "cases": [
+    "Example 7.1",
+    "Example 7.3",
+    "Table 7.4"
+   ],
    "requires": "code_test",
    "references": [
     "LIENHARD-AHTT-6.00"
@@ -277,6 +382,10 @@
    "model": "transpiration-cooling",
    "output": "required/coolant_mass_flux_kg_m2_s",
    "statement": "The coolant flux and the blown film coefficients reproduce the printed example and table of their sources.",
+   "cases": [
+    "table of film theory",
+    "worked example"
+   ],
    "requires": "code_test",
    "references": [
     "NACA-TN-3208-MICKLEY-1954"
@@ -287,6 +396,10 @@
    "model": "variable-wall-layer",
    "output": "skin_friction_coefficient",
    "statement": "The boundary layer reduces to Blasius' solution for constant properties and agrees with a published table for air of variable properties within its stated difference.",
+   "cases": [
+    "constant properties, Prandtl number one",
+    "air of variable properties, NACA TM 1275"
+   ],
    "requires": "code_test",
    "references": [
     "NACA-TM-1275"
@@ -297,6 +410,10 @@
    "model": "nozzle-off-design",
    "output": "exit_mach",
    "statement": "A normal shock inside the nozzle stands where closed-form relations put it within 1e-8 of the area, and within one and a half cells of where the unsteady Euler equations put it on 300 cells.",
+   "cases": [
+    "closed-form relations",
+    "unsteady Euler equations on 300 cells"
+   ],
    "requires": "code_test",
    "references": [
     "NACA-TR-1135"
@@ -307,6 +424,10 @@
    "model": "nozzle-contour",
    "output": "exit_flow/divergence_efficiency",
    "statement": "The axisymmetric flow solver converges to the flow from a point source, and gives a cone the divergence factor (1 + cos a)/2.",
+   "cases": [
+    "flow from a point source",
+    "cones"
+   ],
    "requires": "code_test",
    "references": [
     "KURGANOV-TADMOR-2000"
@@ -317,6 +438,10 @@
    "model": "equilibrium",
    "output": "temperature_k",
    "statement": "Chamber states of nine points agree with NASA CEA within 2e-5, and example 8 of RP-1311 within its printed digits.",
+   "cases": [
+    "nine chamber states",
+    "example 8 of RP-1311"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-RP-1311-PART-1",
@@ -328,6 +453,10 @@
    "model": "equilibrium",
    "output": "total_moles",
    "statement": "No composition with less Gibbs energy exists that a general optimiser finds, and the element potentials fit every species within 1e-6.",
+   "cases": [
+    "element potentials",
+    "a general optimiser"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-RP-1311-PART-1"
@@ -338,6 +467,10 @@
    "model": "rocket-performance",
    "output": "result/characteristic_velocity_m_s",
    "statement": "Energy, entropy and the definitions of c* and of the thrust coefficient hold at every station.",
+   "cases": [
+    "energy and entropy",
+    "characteristic velocity, thrust coefficient and impulse"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-RP-1311-PART-1"
@@ -348,6 +481,9 @@
    "model": "combustion-losses",
    "output": "finite_area_combustor/stagnation_pressure_ratio",
    "statement": "States of a chamber of finite area agree with NASA CEA within the declared tolerances.",
+   "cases": [
+    "finite-area points of NASA CEA 3.3.4"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-RP1311-P1-FAC"
@@ -358,6 +494,10 @@
    "model": "combustion-finite-rate",
    "output": "integrator_steps",
    "statement": "Histories of a reactor agree with a separate integrator within 2e-6, and long times lead to the state of smallest Gibbs energy.",
+   "cases": [
+    "histories of reactors",
+    "long times"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "GRI-MECH-3.0"
@@ -368,6 +508,9 @@
    "model": "equilibrium-transport",
    "output": "*",
    "statement": "Viscosity and conductivity of chamber and throat gases agree with NASA CEA within 1e-3.",
+   "cases": [
+    "gases of chamber and throat"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-RP-1311-PART-1"
@@ -378,6 +521,10 @@
    "model": "nozzle-layer",
    "output": "*",
    "statement": "Laminar layers on plates, wedges and at stagnation points, with cold and hot walls and up to Mach 3, have the shear and the heat flux of the similar solutions within 1e-3; a cone is a plate of a third of its length.",
+   "cases": [
+    "plates, wedges and stagnation points",
+    "cone"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-TM-83207"
@@ -388,6 +535,10 @@
    "model": "nozzle-layer",
    "output": "*",
    "statement": "Heat flux, shear and momentum thickness along eight nozzles agree with a separate program in other coordinates within 0.7 % in the median and 2 % everywhere.",
+   "cases": [
+    "eight nozzles, stored",
+    "laminar nozzle, solved again"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-TM-83207",
@@ -399,6 +550,10 @@
    "model": "nozzle-layer",
    "output": "loss/loss_s",
    "statement": "The heat into the wall is missing in the layer at the exit within 0.5 %, and the loss of thrust taken from the profiles is that of the forces on the walls within 3 %.",
+   "cases": [
+    "heat at the exit",
+    "thrust"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-TM-83207"
@@ -409,6 +564,9 @@
    "model": "regen-chamber",
    "output": "total_heat_load_w",
    "statement": "With the boundary layer as gas side every station takes the heat flux of a layer solved anew on the wall of the result, within 2e-3.",
+   "cases": [
+    "cooled chamber with oxygen and hydrogen"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-TM-83207"
@@ -419,6 +577,11 @@
    "model": "robust-cooling-channels",
    "output": "robust/pressure_drop_pa",
    "statement": "The wall holds at both ends of the band and between them, no design beside the result loses less pressure without breaking a limit, and the price of a kelvin agrees with a second design within 12 %.",
+   "cases": [
+    "band of the heat flux",
+    "neighbouring designs",
+    "a wall that may be ten kelvin hotter"
+   ],
    "requires": "code_test",
    "references": [
     "FLETCHER-1987"
@@ -429,6 +592,10 @@
    "model": "constrained-optimisation",
    "output": "*",
    "statement": "Four problems of Hock and Schittkowski reach their published values within 2e-6 at the points that SciPy finds, and the conditions of an optimum hold for 80 random problems with up to three scenarios.",
+   "cases": [
+    "four problems of Hock and Schittkowski",
+    "80 random problems"
+   ],
    "requires": "code_test",
    "references": [
     "HOCK-SCHITTKOWSKI-1981"
@@ -439,6 +606,10 @@
    "model": "pogo",
    "output": "margin/first_order_damping_ratio",
    "statement": "The design numbers of the worked example in NASA TN D-5394 come out to the last digit or 2 % where its table is free of contradictions, and the contradictions follow from its own inputs.",
+   "cases": [
+    "columns at 0 and 80 s",
+    "contradictions of the table"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-TN-D-5394"
@@ -449,6 +620,9 @@
    "model": "pogo",
    "output": "worst/growth_rate_1_s",
    "statement": "The modes of 15 random vehicles are the eigenvalues of the same system in time with its lines cut into cells, within 1e-4, none missing and none too many.",
+   "cases": [
+    "15 random vehicles"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-TN-D-5394"
@@ -459,6 +633,10 @@
    "model": "pogo",
    "output": "worst/growth_rate_1_s",
    "statement": "Without thrust and with pumps that add nothing no mode grows, and without losses none grows or decays.",
+   "cases": [
+    "without thrust",
+    "without losses"
+   ],
    "requires": "code_test",
    "references": [
     "NASA-TN-D-5394"
@@ -469,6 +647,10 @@
    "model": "coaxial-flame",
    "output": "flame/length_m",
    "statement": "Every step from the injected densities to the length of the flame agrees with the relations written out for oxygen and hydrogen, and the constant is the mean of twelve laboratory flames.",
+   "cases": [
+    "constant of the length",
+    "liquid oxygen in hydrogen"
+   ],
    "requires": "code_test",
    "references": [
     "SCHUMAKER-2008-COAX"
@@ -478,7 +660,10 @@
    "id": "rpl.nozzle_contour#step_solid",
    "model": "nozzle-contour",
    "output": "*",
-   "statement": "A STEP file of a nozzle is one closed shell, and OpenCASCADE reads it as a valid solid with the volume of the library within 1e-6.",
+   "statement": "OpenCASCADE reads the STEP file of a nozzle or of its wall as a valid solid with the volume of the library within 1e-6.",
+   "cases": [
+    "ten bodies, stored"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "ISO-10303-21"
@@ -489,9 +674,247 @@
    "model": "condensed-equilibrium",
    "output": "*",
    "statement": "Nine rocket cases and seven equilibria with graphite, water and alumina as products, and with paraffin and HTPB as fuels, agree with NASA CEA 3.3.4 within 3e-5.",
+   "cases": [
+    "seven equilibria",
+    "nine rocket cases"
+   ],
    "requires": "independent_numerical_test",
    "references": [
     "NASA-RP-1311-PART-1"
+   ]
+  },
+  {
+   "id": "rpl.nozzle_contour#step_closed_shell",
+   "model": "nozzle-contour",
+   "output": "*",
+   "statement": "The surface in a STEP file of a nozzle or of its wall is one closed shell: every edge belongs to two faces in opposite directions.",
+   "cases": [
+    "bodies and walls of nozzles"
+   ],
+   "requires": "code_test",
+   "references": [
+    "ISO-10303-21"
+   ]
+  },
+  {
+   "id": "rpl.propellant_critical_flow#largest_flux",
+   "model": "propellant-critical-flow",
+   "output": "equilibrium_flow_kg_s",
+   "statement": "In equilibrium the critical flow is the largest flux along the isentrope, which CoolProp gives within 3e-6 for nitrogen, oxygen, methane and hydrogen.",
+   "cases": [
+    "eight inlets of each of four fluids"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-TP-1484"
+   ]
+  },
+  {
+   "id": "rpl.propellant_critical_flow#equations",
+   "model": "propellant-critical-flow",
+   "output": "mass_flow_kg_s",
+   "statement": "Delayed boiling solves the momentum balance and the flux relation of NASA TP-1484, and a gas of low pressure flows like a perfect gas within 1e-4.",
+   "cases": [
+    "nitrogen at 1 kPa",
+    "cold liquids of four fluids"
+   ],
+   "requires": "code_test",
+   "references": [
+    "NASA-TP-1484"
+   ]
+  },
+  {
+   "id": "rpl.fluid_mixture#coolprop",
+   "model": "fluid-mixture",
+   "output": "state/density_kg_m3",
+   "statement": "Pressure, heat capacity, sound speed and fugacities of blends agree with CoolProp within 1e-4, and bubble and dew pressures within 1e-5.",
+   "cases": [
+    "states of four blends",
+    "bubble and dew points of four blends"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "KUNZ-WAGNER-2012"
+   ]
+  },
+  {
+   "id": "rpl.fluid_mixture#split",
+   "model": "fluid-mixture",
+   "output": "split/vapor_fraction",
+   "statement": "Liquid and vapor together hold every component that was put in, within 1e-10, and each component has the same fugacity in both.",
+   "cases": [
+    "four blends between bubble and dew point"
+   ],
+   "requires": "code_test",
+   "references": [
+    "KUNZ-WAGNER-2012"
+   ]
+  },
+  {
+   "id": "rpl.wall_life#printed_examples",
+   "model": "wall-life",
+   "output": "life/cycles",
+   "statement": "Three worked examples of two NASA reports come out within their printed digits: bulge, thinning, necking, fatigue and creep.",
+   "cases": [
+    "example of copper",
+    "example of NARloy-Z",
+    "example with creep"
+   ],
+   "requires": "code_test",
+   "references": [
+    "NASA-CR-165585",
+    "NASA-CR-168261"
+   ]
+  },
+  {
+   "id": "rpl.wall_life#yield_surface",
+   "model": "wall-life",
+   "output": "life/bulge_per_cycle_m",
+   "statement": "The bulge of one firing agrees within 3 % with the yield surface of a strip integrated with moment and shear.",
+   "cases": [
+    "strip of the first example"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-CR-165585"
+   ]
+  },
+  {
+   "id": "rpl.acoustics_spray_response#closed_forms",
+   "model": "acoustics-spray-response",
+   "output": "*",
+   "statement": "The sum over drops tends to its closed forms when the temperature of the drops follows at once and when it never changes.",
+   "cases": [
+    "drops that follow at once, and drops of fixed temperature"
+   ],
+   "requires": "code_test",
+   "references": [
+    "NASA-TN-D-3424-HEIDMANN-WIEBER-1966"
+   ]
+  },
+  {
+   "id": "rpl.acoustics_spray_response#single_drops",
+   "model": "acoustics-spray-response",
+   "output": "*",
+   "statement": "The linear response of a spray agrees within 3e-4 with drops that are followed one by one at an amplitude of 1e-4.",
+   "cases": [
+    "twelve random sprays"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-TN-D-3424-HEIDMANN-WIEBER-1966"
+   ]
+  },
+  {
+   "id": "rpl.acoustics_triggering#two_modes",
+   "model": "acoustics-triggering",
+   "output": "trigger_amplitude",
+   "statement": "For two modes the branch of steady oscillations, its turning point, its stability and the smallest pulse agree with their closed forms, the pulse within 2e-5.",
+   "cases": [
+    "branch and turning point of two modes",
+    "pulse of the shape of the unstable oscillation",
+    "stability of two modes"
+   ],
+   "requires": "code_test",
+   "references": [
+    "CULICK-1976"
+   ]
+  },
+  {
+   "id": "rpl.injection_gas_dome#elimination",
+   "model": "injection-gas-dome",
+   "output": "curve/magnitude",
+   "statement": "The response of dome, annuli and metering ends agrees with the elimination of the four balances of NASA TN D-4040 within 1e-9.",
+   "cases": [
+    "50 random injectors"
+   ],
+   "requires": "code_test",
+   "references": [
+    "NASA-TN-D-4040-FEILER-HEIDMANN-1967"
+   ]
+  },
+  {
+   "id": "rpl.presumed_mixture_distribution#moments",
+   "model": "presumed-mixture-distribution",
+   "output": "*",
+   "statement": "Averages over the distribution agree with a second integration within 1e-7, and its mean and variance come back.",
+   "cases": [
+    "smooth distributions",
+    "40 random distributions"
+   ],
+   "requires": "code_test",
+   "references": [
+    "PETERS-1984-FLAMELETS"
+   ]
+  },
+  {
+   "id": "rpl.hydrogen_flamelet#cantera",
+   "model": "hydrogen-flamelet",
+   "output": "profile/flamelet_k",
+   "statement": "Reaction rates agree with Cantera within 2e-3, the hottest place of a counterflow flame within 5 K, and gas that does not mix with its reactors within 1e-3.",
+   "cases": [
+    "rates at three temperatures",
+    "counterflow of hydrogen and air",
+    "gas that does not mix"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "PETERS-1984-FLAMELETS",
+    "GRI-MECH-3.0"
+   ]
+  },
+  {
+   "id": "rpl.expander_engine_balance#rocets",
+   "model": "expander-engine-balance",
+   "output": "balance/speed_rpm",
+   "statement": "With the same characteristics the speed lies within 1.2 % and the pressures within 2 % of the state that NASA's program ROCETS found.",
+   "cases": [
+    "the state of NASA TM-107318, Table 6.1.1"
+   ],
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-TM-107318-BINDER"
+   ]
+  },
+  {
+   "id": "rpl.expander_engine_balance#conservation",
+   "model": "expander-engine-balance",
+   "output": "stations/temperature_k",
+   "statement": "The heat of the jacket and the work of the pumps leave with the hydrogen, and no flow is lost.",
+   "cases": [
+    "an engine with flat maps"
+   ],
+   "requires": "code_test",
+   "references": [
+    "NASA-TM-107318-BINDER"
+   ]
+  },
+  {
+   "id": "rpl.consistency_of_parts#largest_value",
+   "model": "consistency-of-parts",
+   "output": "*",
+   "statement": "The largest value of a sum under linear inequalities is that of the solver HiGHS, and the smallest share of the bounds that explains one measurement is the one written down by hand.",
+   "cases": [
+    "60 random sets of inequalities",
+    "one part and one measurement"
+   ],
+   "requires": "code_test",
+   "references": [
+    "SCHRIJVER-1986"
+   ]
+  },
+  {
+   "id": "rpl.model_error#new_experiments",
+   "model": "model-error",
+   "output": "factor/upper",
+   "statement": "In invented campaigns with three to eight experiments, ranges for 90 % hold 86 to 99 % of new experiments, and the elimination of the experiments agrees with dense algebra.",
+   "cases": [
+    "three rigs with a curve",
+    "five kinds of invented campaigns"
+   ],
+   "requires": "code_test",
+   "references": [
+    "RASMUSSEN-WILLIAMS-2006"
    ]
   }
  ]

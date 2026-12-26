@@ -1,0 +1,426 @@
+{
+ "about": "Factor between measured and computed value in an experiment that has not been made. Written by scripts/model_error_study.py from the results in validation/.",
+ "coverage": 0.9,
+ "liquid_critical_flow": {
+  "case": "cryogenic_choked_flow",
+  "model": "propellant-critical-flow",
+  "experiments": [
+   "nitrogen",
+   "methane",
+   "hydrogen",
+   "oxygen"
+  ],
+  "values": 227,
+  "place": "saturation pressure on the isentrope over the inlet pressure",
+  "constant": {
+   "median": 0.991198,
+   "lower": 0.896726,
+   "upper": 1.09567
+  },
+  "deviations": {
+   "between_experiments": 0.0273438,
+   "curve_of_an_experiment": 0.0252695,
+   "readings": 0.0268735
+  },
+  "places": [
+   0.0256169,
+   0.981592
+  ],
+  "varying": [
+   {
+    "place": 0.03,
+    "median": 0.968335,
+    "lower": 0.8964,
+    "upper": 1.04653
+   },
+   {
+    "place": 0.1,
+    "median": 0.970912,
+    "lower": 0.899847,
+    "upper": 1.04798
+   },
+   {
+    "place": 0.2,
+    "median": 0.974597,
+    "lower": 0.902646,
+    "upper": 1.05258
+   },
+   {
+    "place": 0.3,
+    "median": 0.975241,
+    "lower": 0.904063,
+    "upper": 1.05274
+   },
+   {
+    "place": 0.4,
+    "median": 0.975261,
+    "lower": 0.903362,
+    "upper": 1.05418
+   },
+   {
+    "place": 0.45,
+    "median": 0.986256,
+    "lower": 0.914184,
+    "upper": 1.06558
+   },
+   {
+    "place": 0.5,
+    "median": 0.999505,
+    "lower": 0.926874,
+    "upper": 1.07969
+   },
+   {
+    "place": 0.55,
+    "median": 1.01293,
+    "lower": 0.939121,
+    "upper": 1.09471
+   },
+   {
+    "place": 0.6,
+    "median": 1.02682,
+    "lower": 0.951235,
+    "upper": 1.11096
+   },
+   {
+    "place": 0.65,
+    "median": 1.05963,
+    "lower": 0.98254,
+    "upper": 1.14578
+   },
+   {
+    "place": 0.7,
+    "median": 1.09348,
+    "lower": 1.0139,
+    "upper": 1.18283
+   },
+   {
+    "place": 0.75,
+    "median": 1.1284,
+    "lower": 1.04529,
+    "upper": 1.22228
+   },
+   {
+    "place": 0.8,
+    "median": 1.15814,
+    "lower": 1.07172,
+    "upper": 1.25622
+   },
+   {
+    "place": 0.85,
+    "median": 1.16181,
+    "lower": 1.07638,
+    "upper": 1.25902
+   },
+   {
+    "place": 0.9,
+    "median": 1.16551,
+    "lower": 1.07925,
+    "upper": 1.26387
+   },
+   {
+    "place": 0.95,
+    "median": 1.16925,
+    "lower": 1.08032,
+    "upper": 1.27074
+   },
+   {
+    "place": 0.98,
+    "median": 1.17152,
+    "lower": 1.08012,
+    "upper": 1.27574
+   }
+  ],
+  "unseen": {
+   "constant": {
+    "values": 227,
+    "inside": 207,
+    "score": 0.0278085,
+    "score_of_the_model_alone": 0.036489,
+    "interval_upper_over_lower": 1.23537,
+    "interval_score": 0.294598,
+    "outside_places": 0,
+    "experiments": [
+     {
+      "name": "nitrogen",
+      "values": 87,
+      "inside": 76,
+      "score": 0.0322056,
+      "score_of_the_model_alone": 0.0411061,
+      "interval_upper_over_lower": 1.20395,
+      "interval_score": 0.385717,
+      "outside_places": 0
+     },
+     {
+      "name": "methane",
+      "values": 42,
+      "inside": 42,
+      "score": 0.0192537,
+      "score_of_the_model_alone": 0.0240116,
+      "interval_upper_over_lower": 1.26955,
+      "interval_score": 0.238664,
+      "outside_places": 0
+     },
+     {
+      "name": "hydrogen",
+      "values": 22,
+      "inside": 21,
+      "score": 0.0229451,
+      "score_of_the_model_alone": 0.0229719,
+      "interval_upper_over_lower": 1.25158,
+      "interval_score": 0.282531,
+      "outside_places": 0
+     },
+     {
+      "name": "oxygen",
+      "values": 76,
+      "inside": 68,
+      "score": 0.0368297,
+      "score_of_the_model_alone": 0.0578666,
+      "interval_upper_over_lower": 1.21639,
+      "interval_score": 0.271481,
+      "outside_places": 0
+     }
+    ]
+   },
+   "varying": {
+    "values": 218,
+    "inside": 212,
+    "score": 0.0201268,
+    "score_of_the_model_alone": 0.0357429,
+    "interval_upper_over_lower": 1.20709,
+    "interval_score": 0.220168,
+    "outside_places": 9,
+    "experiments": [
+     {
+      "name": "nitrogen",
+      "values": 87,
+      "inside": 83,
+      "score": 0.0221716,
+      "score_of_the_model_alone": 0.0411061,
+      "interval_upper_over_lower": 1.23284,
+      "interval_score": 0.262571,
+      "outside_places": 0
+     },
+     {
+      "name": "methane",
+      "values": 35,
+      "inside": 35,
+      "score": 0.0142136,
+      "score_of_the_model_alone": 0.0227193,
+      "interval_upper_over_lower": 1.23571,
+      "interval_score": 0.211645,
+      "outside_places": 7
+     },
+     {
+      "name": "hydrogen",
+      "values": 22,
+      "inside": 21,
+      "score": 0.020151,
+      "score_of_the_model_alone": 0.0229719,
+      "interval_upper_over_lower": 1.14206,
+      "interval_score": 0.191166,
+      "outside_places": 0
+     },
+     {
+      "name": "oxygen",
+      "values": 74,
+      "inside": 73,
+      "score": 0.023971,
+      "score_of_the_model_alone": 0.0561742,
+      "interval_upper_over_lower": 1.21775,
+      "interval_score": 0.215291,
+      "outside_places": 2
+     }
+    ]
+   }
+  }
+ },
+ "heat_flux_two_layer_wall": {
+  "case": "jpl_nozzle_layer, nasa_heat_sink_layer, nasa_plug_chamber",
+  "model": "nozzle-layer",
+  "experiments": [
+   "cooled nozzle, heated air",
+   "heat-sink chamber, oxygen and hydrogen",
+   "water-cooled chamber, oxygen and hydrogen"
+  ],
+  "values": 65,
+  "place": "area ratio, negative in front of the throat",
+  "constant": {
+   "median": 0.927336,
+   "lower": 0.502619,
+   "upper": 1.70643
+  },
+  "deviations": {
+   "between_experiments": 0.295566,
+   "curve_of_an_experiment": 0.171742,
+   "readings": 0.0924463
+  },
+  "places": [
+   -1.85473,
+   1.20338
+  ],
+  "varying": [
+   {
+    "place": -6.0,
+    "median": 0.861847,
+    "lower": 0.514762,
+    "upper": 1.43529
+   },
+   {
+    "place": -4.5,
+    "median": 0.86779,
+    "lower": 0.524675,
+    "upper": 1.4305
+   },
+   {
+    "place": -3.0,
+    "median": 0.891636,
+    "lower": 0.537251,
+    "upper": 1.46749
+   },
+   {
+    "place": -2.0,
+    "median": 0.944786,
+    "lower": 0.561685,
+    "upper": 1.55246
+   },
+   {
+    "place": -1.5,
+    "median": 0.947439,
+    "lower": 0.566459,
+    "upper": 1.54615
+   },
+   {
+    "place": -1.2,
+    "median": 0.941784,
+    "lower": 0.562953,
+    "upper": 1.53913
+   },
+   {
+    "place": 1.0,
+    "median": 0.934912,
+    "lower": 0.555391,
+    "upper": 1.53812
+   },
+   {
+    "place": 1.2,
+    "median": 0.90827,
+    "lower": 0.547147,
+    "upper": 1.48317
+   },
+   {
+    "place": 1.5,
+    "median": 0.876849,
+    "lower": 0.530352,
+    "upper": 1.43589
+   },
+   {
+    "place": 2.0,
+    "median": 0.84377,
+    "lower": 0.51022,
+    "upper": 1.39367
+   },
+   {
+    "place": 2.4,
+    "median": 0.830208,
+    "lower": 0.5043,
+    "upper": 1.37047
+   }
+  ],
+  "unseen": null
+ },
+ "heat_flux_two_layer": {
+  "case": "jpl_nozzle_layer, nasa_heat_sink_layer, nasa_plug_chamber",
+  "model": "nozzle-layer",
+  "experiments": [
+   "cooled nozzle, heated air",
+   "heat-sink chamber, oxygen and hydrogen",
+   "water-cooled chamber, oxygen and hydrogen"
+  ],
+  "values": 65,
+  "place": "area ratio, negative in front of the throat",
+  "constant": {
+   "median": 1.0734,
+   "lower": 0.439719,
+   "upper": 2.61672
+  },
+  "deviations": {
+   "between_experiments": 0.45124,
+   "curve_of_an_experiment": 0.218706,
+   "readings": 0.0871439
+  },
+  "places": [
+   -1.85473,
+   1.20338
+  ],
+  "varying": [
+   {
+    "place": -6.0,
+    "median": 1.07897,
+    "lower": 0.533625,
+    "upper": 2.19642
+   },
+   {
+    "place": -4.5,
+    "median": 1.07788,
+    "lower": 0.536179,
+    "upper": 2.1789
+   },
+   {
+    "place": -3.0,
+    "median": 1.08232,
+    "lower": 0.536824,
+    "upper": 2.18239
+   },
+   {
+    "place": -2.0,
+    "median": 1.09708,
+    "lower": 0.539975,
+    "upper": 2.20737
+   },
+   {
+    "place": -1.5,
+    "median": 1.08237,
+    "lower": 0.535675,
+    "upper": 2.16695
+   },
+   {
+    "place": -1.2,
+    "median": 1.06561,
+    "lower": 0.528271,
+    "upper": 2.13599
+   },
+   {
+    "place": 1.0,
+    "median": 1.05187,
+    "lower": 0.520162,
+    "upper": 2.11908
+   },
+   {
+    "place": 1.2,
+    "median": 1.03669,
+    "lower": 0.516035,
+    "upper": 2.0802
+   },
+   {
+    "place": 1.5,
+    "median": 1.01839,
+    "lower": 0.507472,
+    "upper": 2.04807
+   },
+   {
+    "place": 2.0,
+    "median": 1.00067,
+    "lower": 0.498043,
+    "upper": 2.02223
+   },
+   {
+    "place": 2.4,
+    "median": 0.995866,
+    "lower": 0.496841,
+    "upper": 2.00983
+   }
+  ],
+  "unseen": null
+ }
+}

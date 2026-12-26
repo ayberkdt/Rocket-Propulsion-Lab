@@ -35,7 +35,7 @@ from verification.step_export import tables as step_export
 
 from . import certified_modes as certificates
 from . import firing_comparison as firing
-from . import knowledge, measurement_data
+from . import knowledge, measurement_data, model_error_study
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
@@ -418,13 +418,16 @@ def bounded_states() -> str:
 
 
 def benchmark_times() -> str:
-    """Calls and median time of every case."""
+    """Calls and median time of every case, with the time of the last release."""
     work, times = _benchmark("work.json")["cases"], _benchmark("timing.json")
-    rows = [(name, f"{item['calls']:,}", f"{times['cases'][name]['median_s']:.2f}" if name in times["cases"] else "")
-            for name, item in work.items()]
-    return (_table(("Calculation", "Function calls", "Median time, s"), rows)
-            + f"\n\nLibrary {times['library']}, Python {times['python']} on {times['system']} ({times['machine']}), one processor "
-              "of a virtual machine, empty caches.")
+    before = times["other"]
+    rows = []
+    for name, item in work.items():
+        old, now = before["cases"][name]["median_s"], times["cases"][name]["median_s"]
+        rows.append((name, f"{item['calls']:,}", f"{old:.3g}", f"{now:.3g}", f"{old / now:.1f}"))
+    return (_table(("Calculation", "Function calls", f"Release {before['library']}, s", "Now, s", "Times faster"), rows)
+            + f"\n\nMedian times of five runs. Python {times['python']} on {times['system']} ({times['machine']}), one processor of a virtual machine, empty caches. The runs "
+              "of both versions took turns.")
 
 
 def benchmark_start() -> str:
@@ -533,7 +536,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "benchmark-many": benchmark_many, "benchmark-ideas": benchmark_ideas, "benchmark-densities": benchmark_densities, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
     "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "changed-faults": changed_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
-    **validation.SECTIONS, **euler_modes.SECTIONS, **nozzle_layer.SECTIONS, **step_export.SECTIONS, **research.SECTIONS,
+    **validation.SECTIONS, **euler_modes.SECTIONS, **nozzle_layer.SECTIONS, **step_export.SECTIONS, **model_error_study.SECTIONS, **research.SECTIONS,
     **measurement_data.SECTIONS,
 }
 

@@ -3,6 +3,7 @@
  "/api/v1/acoustics/limit-cycle": {},
  "/api/v1/acoustics/neutral-curve": {},
  "/api/v1/acoustics/nozzle-admittance": {},
+ "/api/v1/acoustics/oscillation-branch": {},
  "/api/v1/acoustics/pogo": {},
  "/api/v1/airfoil": {},
  "/api/v1/burn/export/sidera": {
@@ -515,7 +516,10 @@
   "temperature_k": 500,
   "volume_m3": 0.05
  },
+ "/api/v1/expander-engine": {},
  "/api/v1/flat-plate": {},
+ "/api/v1/fluctuating-flame": {},
+ "/api/v1/fluid-mixture": {},
  "/api/v1/frozen-gas-process": {
   "composition": {
    "N2": 1.0
@@ -543,6 +547,7 @@
  },
  "/api/v1/injection/coaxial-flame": {},
  "/api/v1/injection/flashing": {},
+ "/api/v1/injection/gas-dome": {},
  "/api/v1/injection/gas-post": {},
  "/api/v1/injection/impinging": {},
  "/api/v1/injection/passage": {},
@@ -580,6 +585,7 @@
   "ideal_specific_impulse_s": 450.0,
   "ideal_thrust_n": 100000.0
  },
+ "/api/v1/model-error": {},
  "/api/v1/normal-shock": {
   "upstream_mach": 1.25
  },
@@ -675,6 +681,7 @@
   "inlet_temperature_k": 300.0,
   "outlet_pressure_pa": 400000.0
  },
+ "/api/v1/propellant-critical-flow": {},
  "/api/v1/propellant-vaporization": {},
  "/api/v1/propellants": {},
  "/api/v1/real-fluid": {},
@@ -768,6 +775,7 @@
  "/api/v1/variable-wall-layer": {},
  "/api/v1/variable-wall-tube": {},
  "/api/v1/verification/cavity": {},
+ "/api/v1/wall-life": {},
  "/api/v1/wall-transport": {},
  "/api/v1/water-equilibrium": {
   "temperature_k": 400.0

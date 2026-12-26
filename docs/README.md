@@ -24,6 +24,19 @@
 - [Flame of a coaxial element](COAXIAL_FLAME.md): its length from the entrainment of the fuel, and what measurements say.
 - [Pogo](POGO.md): modes of structure, feed lines, pumps, accumulators and chamber together.
 - [Nozzles and cooled walls for other programs](EXPORTS.md): STEP solids and tables for a structural model.
+- [Balance of an expander engine](ENGINE_BALANCE.md): speed, pressures and bypass flow from the characteristics of pumps,
+  turbine and lines, compared with five firings of an RL10A-3-3A.
+- [Error of a model in an experiment nobody has made](MODEL_ERRORS.md): from the experiments it was compared with, worked out
+  for the critical flow of cryogens and the heat flux of the boundary layer.
+- [Critical flow of cryogens](CRYOGENIC_CRITICAL_FLOW.md): choked flow of a liquid that boils late, compared with 289 runs.
+- [Mixtures of cryogenic fluids](FLUID_MIXTURES.md): density, boiling and sound speed of natural gas and of blends with nitrogen
+  and oxygen.
+- [Life of a cooled wall](WALL_LIFE.md): necking, fatigue and creep together, compared with fired cylinders.
+- [Hydrogen flames in a fluctuating mixture](TURBULENT_COMBUSTION.md): equilibrium, flamelets and extinction, compared with a
+  supersonic flame.
+- [When an oscillation is no longer small](NONLINEAR_OSCILLATIONS.md): triggered oscillations, sprays at finite amplitude and
+  limit cycles.
+- [Screech of coaxial injectors](SCREECH.md): the response of the gas dome, and why no rule for a new injector is offered.
 - [Paraffin and HTPB](HYBRID_FUELS.md): their thermochemistry, and how far the published values lie apart.
 - [Measurements from public reports, in one form](../data/README.md): the digitised values of all comparisons as open data.
 - [Research questions](../research/README.md): six studies whose question and rule were fixed before the calculation,

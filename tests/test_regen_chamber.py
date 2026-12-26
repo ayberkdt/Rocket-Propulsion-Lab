@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import unittest
 from functools import cache
+from unittest import mock
 
 import pytest
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.geometry import generate_nozzle_contour
+from rocket_propulsion.heat_transfer import regen_chamber
 from rocket_propulsion.heat_transfer.regen_chamber import (
     Coolant,
     CoolingChannels,
@@ -66,13 +68,35 @@ class GasSideConsistencyTests(unittest.TestCase):
                 self.assertAlmostEqual(recovery / reference.adiabatic_wall_temperature_k, 1.0, delta=1.0e-12)
 
 
+class WallTemperatureTests(unittest.TestCase):
+    """The secant from the last station and the search between coolant and gas find the same wall."""
+
+    def test_both_ways_give_the_same_march(self) -> None:
+        quick = _solve()
+        with mock.patch.object(regen_chamber, "_near_the_last_wall", return_value=None) as asked:
+            slow = _solve.__wrapped__()
+        self.assertEqual(asked.call_count, len(slow.stations) - 1)
+        for one, two in zip(quick.stations, slow.stations, strict=True):
+            for name in ("hot_wall_temperature_k", "heat_flux_w_m2", "coolant_temperature_k", "coolant_pressure_pa"):
+                self.assertAlmostEqual(getattr(one, name) / getattr(two, name), 1.0, delta=1e-10)
+
+    def test_steps_that_lead_away_are_left_to_the_search(self) -> None:
+        near = regen_chamber._near_the_last_wall
+        self.assertAlmostEqual(near(lambda x: 700.0 - x, 650.0, -1.0, 300.0)[0], 700.0, places=9)
+        self.assertEqual(near(lambda x: 700.0 - x, 650.0, -1.0, 300.0)[1], -1.0)
+        self.assertIsNone(near(lambda x: 700.0 - x, 400.0, -1.0, 300.0))  # more than a quarter away
+        self.assertIsNone(near(lambda x: 250.0 - x, 320.0, -1.0, 300.0))  # colder than the coolant
+        self.assertIsNone(near(lambda x: x - 640.0, 650.0, -1.0, 300.0))  # the balance rises
+        self.assertIsNone(near(lambda x: 1.0 if x < 700.0 else -1.0, 690.0, -0.05, 300.0))  # a jump, no zero
+
+
 class ConservationTests(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance", oracle={"kind": "hand_derivation", "revision": "first law"})
+    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance", scope={"case": {"set": ["whole march"]}}, oracle={"kind": "hand_derivation", "revision": "first law"})
     def test_coolant_enthalpy_rise_equals_absorbed_heat(self) -> None:
         result = _solve()
         self.assertLess(abs(result.energy_balance_residual_w), 1.0e-9 * result.total_heat_load_w)
 
-    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance",
+    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance", scope={"case": {"set": ["every station"]}},
                            oracle={"kind": "hand_derivation", "revision": "thermal resistances in series"})
     def test_every_station_satisfies_its_series_resistance_network(self) -> None:
         result = _solve()

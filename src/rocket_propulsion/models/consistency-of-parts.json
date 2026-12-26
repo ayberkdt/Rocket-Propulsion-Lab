@@ -1,0 +1,99 @@
+{
+ "id": "consistency-of-parts",
+ "revision": 1,
+ "title": "whether bounded errors of the parts explain the measurements of the whole, with a proof",
+ "level": "statistical",
+ "capability": "C-90",
+ "guide": "ENGINE_BALANCE.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.studies.consistency.explain",
+  "rocket_propulsion.studies.consistency.reach"
+ ],
+ "equations": [
+  {
+   "statement": "smallest share s with s low_i <= e_i <= s high_i for which every result y_j (1 + sum S_ji e_i) lies within its tolerance",
+   "source": "FEELEY-2004-CONSISTENCY",
+   "locator": "consistency measure"
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "results linear in the errors of the parts"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "linear-results": "slopes at zero error hold over the bounds"
+ },
+ "range": [
+  {
+   "quantity": "parts",
+   "lower": 1.0,
+   "upper": 100.0,
+   "unit": "1",
+   "basis": "time of the exact arithmetic",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no errors of any size give the measurements",
+   "behaviour": "no share is given; the proof names the measurements that contradict each other"
+  }
+ ],
+ "units": {
+  "share": "1",
+  "errors": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "share",
+   "kind": "exact_solution",
+   "statement": "every answer is proved by multipliers that are checked in rational arithmetic; the same numbers as the block of YKN it came from",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_consistency.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "FEELEY-2004-CONSISTENCY",
+   "role": "equations"
+  },
+  {
+   "key": "SCHRIJVER-1986",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "slopes and bounds are rounded to six digits, the rest is exact",
+    "form": "difference",
+    "value": 1e-05,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "straight lines in place of the calculation; to be checked by calculating again with the errors found"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "the tolerance of the measurements is an input"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

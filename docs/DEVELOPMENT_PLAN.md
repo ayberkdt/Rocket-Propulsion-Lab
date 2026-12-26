@@ -31,8 +31,9 @@ elements and flight certification are outside `1.0.0`. This limit is stated so t
 
 Injector design and combustion instability were outside the first plan and came in with phase 6b in
 December 2026. The scope is the flow and the dynamics of a single injector element and the linear
-stability of the chamber. A model that predicts the response of a coaxial flame, chambers with baffles and
-instability triggered by a large disturbance are still outside.
+stability of the chamber. A model that predicts the response of a coaxial flame and chambers with baffles are
+still outside. An instability that only a large disturbance starts can be followed since phase 6e, but only with a
+given gain of the growth rate over the amplitude.
 
 ## 2. Principles
 
@@ -319,6 +320,23 @@ packages correct outputs, state errors, and let others repeat and question a res
 | Digitised measurements as open data | one form with units, sources and errors: [data](../data/README.md) |
 
 The equilibrium solver was left alone. It agrees with NASA CEA within 2e-5, and the models that use its gas are off by some to some tens of per cent.
+
+### Phase 6e, `0.13.0`: seven open questions, and faster solvers
+
+**State:** done (2026-12-26). Each question was asked to measurements that can be read freely, with the limits committed before the calculation. **Most limits were missed.** What remains open is research, not software.
+
+| Question | Result |
+|---|---|
+| How wrong is a model in an experiment that nobody has made? | answered for the critical flow of cryogens, where each fluid was predicted from the others: 212 of 218 values inside ranges for 90 %. For heat flux only stated: three experiments do not allow a test. [MODEL_ERRORS.md](MODEL_ERRORS.md) |
+| Real fluids that are blends, or boil on the way | densities of natural gas: limit met. Critical flow: met for two of four fluids. [FLUID_MIXTURES.md](FLUID_MIXTURES.md), [CRYOGENIC_CRITICAL_FLOW.md](CRYOGENIC_CRITICAL_FLOW.md) |
+| Life of a cooled wall by strain, thinning, creep and fatigue together | missed: 7 of 16 cylinders within a factor of three. [WALL_LIFE.md](WALL_LIFE.md) |
+| Oscillations that are no longer small | methods checked. Limit cycles of a combustor missed. No pulse test was compared. [NONLINEAR_OSCILLATIONS.md](NONLINEAR_OSCILLATIONS.md) |
+| When does an injector screech that was never fired? | no rule carries over from one injector series to the next, neither three published ones nor one of our own. None is offered. [SCREECH.md](SCREECH.md) |
+| Flames in a fluctuating mixture, with finite reaction rates | missed in a supersonic hydrogen flame. [TURBULENT_COMBUSTION.md](TURBULENT_COMBUSTION.md) |
+| A whole engine from its parts | seven of ten quantities at five firings, so missed; the measurements point to the pressure loss of the cooling tubes. [ENGINE_BALANCE.md](ENGINE_BALANCE.md) |
+
+Eight blocks came from two packages of the same author, Uncertis and YKN, each with its origin and a test against it ([record](../verification/borrowed_blocks.json)). Solvers were measured and rebuilt
+where the time went ([benchmarks](../benchmarks/README.md)).
 
 ### Phase 7, `1.0.0`: verification and a stable release (8–12 days)
 

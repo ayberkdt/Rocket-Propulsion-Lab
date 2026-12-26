@@ -14,7 +14,7 @@ GAMMA, F1 = 1.2, 1000.0
 
 
 class ClosedForms(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "two modes"})
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", scope={"case": {"set": ["two modes"]}}, oracle={"kind": "exact_solution", "revision": "two modes"})
     def test_two_modes(self) -> None:
         """``|z_1| = sqrt(-a_1 a_2)/beta``, ``|z_2| = a_1/beta``, second mode a quarter turn behind."""
         beta = wave_steepening_rate(GAMMA, F1)
@@ -48,7 +48,7 @@ class ClosedForms(unittest.TestCase):
             for a, b in zip(moved.amplitudes, plain.amplitudes, strict=True):
                 self.assertAlmostEqual(a / b, 1.0, places=6)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "sawtooth"})
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", scope={"case": {"set": ["equal growth of all modes"]}}, oracle={"kind": "exact_solution", "revision": "sawtooth"})
     def test_sawtooth_of_equal_growth(self) -> None:
         """Equal growth ``a`` of every mode and weak diffusion: ``f_t + k f f_x = a f + nu f_xx``.
 
@@ -64,7 +64,7 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(cycle.amplitudes[0] / first, 1.0, delta=0.02)
         for n in (2, 3, 4):
             self.assertAlmostEqual(cycle.amplitudes[n - 1] * n / cycle.amplitudes[0], 1.0, delta=0.03)
-        self.assertEqual(cycle.warnings, ())
+        self.assertEqual([warning.code for warning in cycle.warnings], ["flame_saturation_left_out"])
 
     def test_waveform_agrees_with_its_harmonics(self) -> None:
         cycle = longitudinal_limit_cycle(growth_rates_s=(80.0, -200.0, -700.0), gamma=GAMMA,
@@ -93,7 +93,7 @@ class Behaviour(unittest.TestCase):
     def test_warnings(self) -> None:
         cycle = longitudinal_limit_cycle(growth_rates_s=(200.0, -600.0), gamma=GAMMA, fundamental_frequency_hz=F1)
         self.assertEqual({warning.code for warning in cycle.warnings},
-                         {"truncated_spectrum", "outside_weakly_nonlinear_range"})
+                         {"flame_saturation_left_out", "truncated_spectrum", "outside_weakly_nonlinear_range"})
         # The amplitude is proportional to the growth rates; the limit is 0.3 from peak to peak.
         unit = longitudinal_limit_cycle(growth_rates_s=(100.0, -1200.0), gamma=GAMMA, fundamental_frequency_hz=F1).peak_to_peak
         for size, noted in ((0.299, False), (0.301, True)):

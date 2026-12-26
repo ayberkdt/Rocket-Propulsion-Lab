@@ -1,0 +1,29 @@
+{
+ "about": "Mechanical properties of copper alloys for cooled chamber walls, read from the figures of a NASA report in its units. Reading error about 1 ksi, 0.2 million psi and 3 per cent of a strain range.",
+ "units": {"temperature": "F", "stress": "ksi", "modulus": "10^6 psi", "expansion": "per cent from 70 F", "strain_range": "per cent"},
+ "source": {"key": "NASA-CR-134806", "address": "https://ntrs.nasa.gov/citations/19750021165"},
+ "expansion": {"locator": "Fig. 21; Figs. 2 and 12 agree within the line", "points": [[-400, -0.40], [0, -0.063], [70, 0.0], [500, 0.405], [1000, 0.95]]},
+ "metals": {
+  "ofhc_copper": {
+   "name": "OFHC copper, annealed", "locator": "Figs. 24, 25 and 27; table of properties at 70 F", "poisson_ratio": 0.33, "thermal_conductivity_w_m_k": 390.0,
+   "yield": [[-400, 9.3], [0, 7.7], [500, 6.4], [1000, 4.4]],
+   "ultimate": [[-400, 60.0], [-300, 49.5], [-126, 40.0], [0, 34.2], [100, 30.6], [200, 27.5], [300, 25.0], [400, 22.9], [500, 21.1], [700, 16.5], [1000, 8.6]],
+   "modulus": [[-400, 17.5], [0, 16.8], [500, 16.0], [900, 15.3]],
+   "fatigue": {"temperature_f": 1000, "points": [[100, 2.27], [200, 1.64], [1000, 0.826], [10000, 0.445]]}
+  },
+  "narloy_z": {
+   "name": "NARloy-Z, solution treated and aged", "locator": "Figs. 15, 16 and 19; table of properties at 70 F", "poisson_ratio": 0.34, "thermal_conductivity_w_m_k": 295.0,
+   "yield": [[-400, 32.2], [0, 28.6], [500, 24.1], [700, 22.3], [800, 21.3], [900, 19.8], [1000, 17.3]],
+   "ultimate": [[-400, 63.0], [-200, 54.3], [0, 47.9], [200, 42.8], [400, 38.9], [500, 37.7], [600, 35.2], [700, 32.5], [800, 29.4], [900, 25.9], [1000, 21.9]],
+   "modulus": [[-400, 20.9], [0, 18.8], [500, 16.4], [700, 15.0], [1000, 12.5]],
+   "fatigue": {"temperature_f": 1000, "points": [[100, 5.86], [1000, 1.97], [4000, 1.0], [10000, 0.653]]}
+  },
+  "amzirc_half_hard": {
+   "name": "Amzirc (copper with zirconium), half hard", "locator": "Figs. 5, 6 and 10; table of properties at 70 F", "poisson_ratio": 0.34, "thermal_conductivity_w_m_k": 339.0,
+   "yield": [[-400, 51.0], [-200, 49.7], [0, 47.1], [200, 43.5], [400, 38.8], [500, 36.8], [700, 32.0], [1000, 25.6]],
+   "ultimate": [[-400, 67.8], [-200, 59.0], [0, 52.0], [200, 46.0], [400, 40.4], [500, 37.6], [700, 32.8], [1000, 26.2]],
+   "modulus": [[-400, 18.9], [0, 17.1], [500, 15.0], [800, 13.2], [1000, 11.6]],
+   "fatigue": {"temperature_f": null, "points": [[100, 7.49], [200, 5.13], [400, 3.56], [1000, 2.29], [2000, 1.68], [4000, 1.24], [10000, 0.917]]}
+  }
+ }
+}

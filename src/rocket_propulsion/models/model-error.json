@@ -1,0 +1,249 @@
+{
+ "id": "model-error",
+ "revision": 1,
+ "title": "error of a model in an experiment that nobody has made, from the experiments compared with it",
+ "level": "statistical",
+ "capability": "C-58",
+ "guide": "MODEL_ERRORS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/model-error"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.model_error.fit_model_error",
+  "rocket_propulsion.studies.model_error.leave_one_experiment_out",
+  "rocket_propulsion.studies.model_error.weigh_descriptions",
+  "rocket_propulsion.core.predictive.StudentMixture"
+ ],
+ "equations": [
+  {
+   "statement": "logarithm of measured over computed = common level + common curve + level and curve of the experiment + scatter",
+   "source": "NASA-20150006032",
+   "locator": null
+  },
+  {
+   "statement": "covariance of the curves",
+   "source": "RASMUSSEN-WILLIAMS-2006",
+   "locator": "Eq. (4.17)"
+  },
+  {
+   "statement": "scores of a predicted distribution and of an interval",
+   "source": "GNEITING-RAFTERY-2007",
+   "locator": null
+  },
+  {
+   "statement": "weights of several descriptions",
+   "source": "YAO-2018-STACKING",
+   "locator": "Section 2.1"
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [
+  "unknown standard deviations on a grid with a ratio of 1.8 between neighbours",
+  "at most twenty components in a predicted distribution, which moves a probability by less than 0.001"
+ ],
+ "assumptions": {
+  "exchangeable-experiments": "nobody could say beforehand which experiment has the larger error",
+  "factor": "the error is a factor whose logarithm is normally distributed",
+  "common-scatter": "the readings of all experiments scatter alike",
+  "smooth-curves": "the error changes smoothly between a few knots"
+ },
+ "range": [
+  {
+   "quantity": "experiments",
+   "lower": 3,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "coverage",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "knots",
+   "lower": 3,
+   "upper": 12,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "fewer than three experiments",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "a place where nothing was compared",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "factor": "1"
+ },
+ "inputs": [
+  {
+   "name": "comparison_table",
+   "unit": "1",
+   "meaning": "Rows of experiment number, computed value, measured value and place"
+  },
+  {
+   "name": "computed_value",
+   "unit": "1",
+   "meaning": "What the model gives for the new experiment"
+  },
+  {
+   "name": "coverage",
+   "unit": "1",
+   "meaning": "Probability that the range holds the measurement"
+  },
+  {
+   "name": "new_place",
+   "unit": "1",
+   "meaning": "Where the new value lies"
+  },
+  {
+   "name": "varying",
+   "unit": "1",
+   "meaning": "Whether the error may change over the place, true or false"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "factor/median",
+   "unit": "1",
+   "meaning": "Measured over computed in a new experiment"
+  },
+  {
+   "name": "factor/lower",
+   "unit": "1",
+   "meaning": "Lower end of its range"
+  },
+  {
+   "name": "factor/upper",
+   "unit": "1",
+   "meaning": "Upper end of its range"
+  },
+  {
+   "name": "measured_value/lower",
+   "unit": "1",
+   "meaning": "Lower end for the measured value, in the unit of the table"
+  },
+  {
+   "name": "measured_value/upper",
+   "unit": "1",
+   "meaning": "Upper end for the measured value"
+  },
+  {
+   "name": "inside_share",
+   "unit": "1",
+   "meaning": "Compared values inside the range predicted from the other experiments"
+  },
+  {
+   "name": "deviations/between_experiments",
+   "unit": "1",
+   "meaning": "Standard deviation of the logarithm between experiments"
+  },
+  {
+   "name": "deviations/readings",
+   "unit": "1",
+   "meaning": "Standard deviation of the logarithm inside an experiment"
+  },
+  {
+   "name": "curve/place",
+   "unit": "1",
+   "meaning": "Place in the domain"
+  },
+  {
+   "name": "curve/median",
+   "unit": "1",
+   "meaning": "Measured over computed there"
+  },
+  {
+   "name": "curve/lower",
+   "unit": "1",
+   "meaning": "Lower end"
+  },
+  {
+   "name": "curve/upper",
+   "unit": "1",
+   "meaning": "Upper end"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "factor",
+   "kind": "exact_solution",
+   "statement": "likelihood, centre and spread equal those of the full covariance matrix; Student's interval for many readings",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_model_error.py"
+  },
+  {
+   "output": "factor",
+   "kind": "synthetic_truth",
+   "statement": "1,500 invented campaigns with 3 to 8 experiments: intervals for 90 % hold 86 to 99 % of new experiments",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_model_error.py"
+  },
+  {
+   "output": "factor",
+   "kind": "experiment",
+   "statement": "critical flow of four liquids, each predicted from the other three: 212 of 218 values inside intervals for 90 %, score 44 % smaller than that of the model alone",
+   "outcome": "no_limit_declared",
+   "artifact": "verification/model_errors.json"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-20150006032",
+   "role": "method"
+  },
+  {
+   "key": "RASMUSSEN-WILLIAMS-2006",
+   "role": "equations"
+  },
+  {
+   "key": "GNEITING-RAFTERY-2007",
+   "role": "equations"
+  },
+  {
+   "key": "YAO-2018-STACKING",
+   "role": "equations"
+  },
+  {
+   "key": "DLMF-8.17",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change of the ends of an interval with a grid twice as fine",
+    "form": "interval",
+    "lower": -0.002,
+    "upper": 0.002,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

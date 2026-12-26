@@ -273,7 +273,7 @@ class PhysicalFeeds(unittest.TestCase):
         self.assertEqual(sweep[1].admittance,
                          ox.admittance(2j * pi * 112.5, total_mass_flow_kg_s=10.0, chamber_pressure_pa=PC))
 
-    @pytest.mark.ykn_claim("rpl.feed_coupled_stability#polynomial_roots",
+    @pytest.mark.ykn_claim("rpl.feed_coupled_stability#polynomial_roots", scope={"case": {"set": ["finite tank, line without length"]}},
                            oracle={"kind": "exact_solution", "revision": "roots of the polynomial"})
     def test_finite_tank_zero_length_line_against_polynomial_roots(self) -> None:
         # G_ox=G_f=0.01*s/(1+0.01*s), including the finite tank DC limit.

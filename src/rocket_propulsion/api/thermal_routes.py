@@ -40,6 +40,7 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
     Coolant,
     CoolingChannels,
     HotGas,
+    RegenChamberResult,
     cooling_grid_error,
     hot_gas_from_propellant,
     solve_regen_chamber,
@@ -340,6 +341,7 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         totals from a second march over every second station. ``derivatives`` (or null) holds the change of the highest
         wall temperature, heat load, outlet temperature and pressure drop per unit of each input with the others held.
         ``layer`` (or null) says what the boundary layer adds: its share of Bartz's heat flux and its loss of specific impulse.
+        ``hottest_station`` holds what the life of the wall asks for: temperature, drop through the wall, channel, rib and pressure difference.
 
     References
     ----------
@@ -379,7 +381,19 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
     table = {"table": cooled_wall_table(result, arguments["channels"])} if _flag(payload, "include_table") else {}
     return _clean({"gas": arguments["gas"], "fuel_flow_kg_s": fuel_flow,
                    "coolant_flow_kg_s": arguments["coolant"].mass_flow_kg_s, **asdict(result),
-                   "numerical_error": asdict(cooling_grid_error(result, **arguments)), "derivatives": slopes, "layer": layer, **table})
+                   "numerical_error": asdict(cooling_grid_error(result, **arguments)), "derivatives": slopes, "layer": layer,
+                   "hottest_station": _hottest(result, arguments["channels"], arguments["gas"]), **table})
+
+
+def _hottest(result: RegenChamberResult, channels: CoolingChannels, gas: HotGas) -> dict[str, float]:
+    """Wall, channel and pressures where the side of the gas is hottest."""
+    place = max(result.stations, key=lambda station: station.hot_wall_temperature_k)
+    pitch = 2.0 * pi * (place.radius_m + place.hot_wall_thickness_m) * cos(radians(channels.helix_angle_deg)) / channels.count
+    pressure = gas.chamber_pressure_pa * (1.0 + 0.5 * (gas.gamma - 1.0) * place.mach**2) ** (gas.gamma / (1.0 - gas.gamma))
+    return {"x_m": place.x_m, "hot_wall_temperature_k": place.hot_wall_temperature_k,
+            "temperature_drop_k": place.hot_wall_temperature_k - place.cold_wall_temperature_k, "channel_width_m": place.channel_width_m,
+            "rib_width_m": pitch - place.channel_width_m, "hot_wall_thickness_m": place.hot_wall_thickness_m,
+            "pressure_difference_pa": place.coolant_pressure_pa - pressure}
 
 
 #: Inputs and results of the derivatives of the cooling route.

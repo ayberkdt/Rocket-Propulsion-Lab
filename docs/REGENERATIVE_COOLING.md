@@ -52,9 +52,9 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
   two-dimensional finite-volume solution of the half-pitch wall cross-section
   at every station (`heat_transfer.channel_wall.solve_channel_wall_section`):
   hot face with Bartz film and gas radiation, coolant film on the channel
-  floor and side, adiabatic symmetry planes and land top, banded Cholesky
-  solve, Bartz and coolant coefficients iterated on the field's mean wall
-  temperatures. Stations then report the peak hot-wall temperature (above
+  floor and side, adiabatic symmetry planes and land top, elimination within
+  the profile of the matrix, Bartz and coolant coefficients iterated on the
+  field's mean wall temperatures. Stations then report the peak hot-wall temperature (above
   the channel centre) and its mean. For the methane example the peak is
   912.6 K against 894.2 K from the fin model, and the heat load 1 % lower.
   `closeout_thickness_m` (and `closeout_conductivity_w_m_k`) adds the

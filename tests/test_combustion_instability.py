@@ -36,7 +36,7 @@ def jn_prime(n: int, x: float) -> float:
 
 
 class TransverseEigenvalues(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.combustion_stability#sp194_examples", oracle={"kind": "hand_derivation", "revision": "SP-194, Table 3.5.1"})
+    @pytest.mark.ykn_claim("rpl.combustion_stability#sp194_examples", scope={"case": {"set": ["Table 3.5.1"]}}, oracle={"kind": "hand_derivation", "revision": "SP-194, Table 3.5.1"})
     def test_table_3_5_1(self) -> None:
         table = DATA["table_3_5_1"]
         misprint = tuple(table["misprint"]["mode"])
@@ -127,7 +127,7 @@ class ChuggingExample(unittest.TestCase):
         self.assertTrue(result.unconditionally_stable)
         self.assertTrue(result.stable)
 
-    @pytest.mark.ykn_claim("rpl.combustion_stability#sp194_examples",
+    @pytest.mark.ykn_claim("rpl.combustion_stability#sp194_examples", scope={"case": {"set": ["low-frequency example, case b"]}},
                            oracle={"kind": "hand_derivation", "revision": "SP-194, example of Sect. 5"})
     def test_case_b_limit(self) -> None:
         e = DATA["example_5_5_1_1"]

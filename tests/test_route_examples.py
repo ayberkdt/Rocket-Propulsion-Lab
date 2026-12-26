@@ -15,13 +15,15 @@ from rocket_propulsion.api.routes import ROUTES, dispatch_calculation
 from rocket_propulsion.core.equality import same
 from scripts import model_revisions
 
-#: Routes state a value where the library leaves an effect out, and take tubes with some roughness: default of the route and of the library.
+#: Routes state a value where the library leaves an effect out, take tubes with some roughness and an engine with a gear between its pumps:
+#: default of the route and of the library.
 OTHER_DEFAULTS = {
     ("integrate_planar_entry", "nose_radius_m"): (1.0, None),
     ("solve_kit_water_transient", "angular_mixing_model"): ("kit_calibrated", None),
     ("WallLayer", "volumetric_heat_capacity"): (3.5e6, None),
     ("CoolingChannels", "roughness_m"): (1.0e-6, 0.0),
     ("solve_finite_area_combustor", "contraction_ratio"): (2.5, None),
+    ("ExpanderEngine", "oxidizer_speed_ratio"): (0.4, 1.0),
 }
 EXAMPLES = json.loads((Path(__file__).parent / "reference_data" / "route_examples.json").read_text("utf-8"))
 

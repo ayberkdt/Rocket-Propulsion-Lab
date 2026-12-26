@@ -171,6 +171,11 @@ def changed_lines(commit: str) -> dict[str, set[int]]:
     return found
 
 
+def _names(text: str, word: str) -> bool:
+    """Whether a test names a function or a route. Tests with a helper of their own leave the first part of a route out."""
+    return bool(re.search(rf"{re.escape(word)}\b", text)) or word.startswith("/api/v1/") and f'"{word.removeprefix("/api/v1/")}"' in text
+
+
 def name_tests(faults: list[dict[str, Any]]) -> None:
     """Give every fault at most eight test files that ought to find it.
 
@@ -193,8 +198,7 @@ def name_tests(faults: list[dict[str, Any]]) -> None:
                 Path(item["artifact"]).stem for item in described.evidence if str(item["artifact"]).removeprefix("tests/") in files)
     for path, function in ROUTES.items():
         routes.setdefault(function.__name__, []).append(path)
-        short = f'"{path.removeprefix("/api/v1/")}"'  # tests with a helper of their own leave the first part of the route out
-        found.setdefault(home_of(function.__module__, function.__name__), set()).update(name for name, text in texts.items() if path in text or short in text)
+        found.setdefault(home_of(function.__module__, function.__name__), set()).update(name for name, text in texts.items() if _names(text, path))
     for name, modules in imports.items():
         for module in modules:
             found.setdefault(module, set()).add(name)
@@ -213,7 +217,7 @@ def name_tests(faults: list[dict[str, Any]]) -> None:
         names, first = [*around, *(path for name in around for path in routes.get(name, ()))], listed.get(fault["file"], ())
         words = set(Path(fault["file"]).stem.split("_"))
         fault["tests"] = tuple(sorted({*first, *found.get(fault["file"], ())}, key=lambda name: (
-            -sum(bool(re.search(rf"{re.escape(word)}\b", texts[name])) for word in names),
+            -sum(_names(texts[name], word) for word in names),
             first.index(name) if name in first else len(first), -len(words & set(name.split("_"))), len(imports[name]), name)))[:8]
         if fault["file"].startswith("api/"):  # this one holds the defaults of all routes against those of the library
             fault["tests"] = tuple(dict.fromkeys([*fault["tests"][:7], "test_route_examples"]))

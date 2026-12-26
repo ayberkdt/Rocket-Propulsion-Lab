@@ -61,7 +61,7 @@ class Estimates(unittest.TestCase):
 
 
 class Calibration(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.regen_chamber#numerical_error",
+    @pytest.mark.ykn_claim("rpl.regen_chamber#numerical_error", scope={"case": {"set": ["200 random chambers"]}},
                            oracle={"kind": "manufactured_universe", "revision": "the same chambers with 161 stations"})
     def test_all_six_kinds_hold_their_error_in_95_percent_of_200_cases(self) -> None:
         self.assertEqual(set(STORED), set(calibration.CHECKS))

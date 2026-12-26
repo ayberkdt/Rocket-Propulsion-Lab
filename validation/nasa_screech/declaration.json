@@ -1,0 +1,109 @@
+{
+ "schema": 1,
+ "id": "nasa_screech",
+ "title": "Hydrogen temperature at which an engine with 421 concentric elements begins to screech, for injectors and operating points that a model has not seen",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-TN-D-3373-WANHAINEN-1966",
+   "locator": "Tables I and II, pp. 6, 12-13; engine pp. 4-8"
+  },
+  {
+   "key": "NASA-TN-D-4733-WANHAINEN-1968",
+   "locator": "Table II (a), pp. 12-13; chamber p. 6"
+  },
+  {
+   "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "locator": "Table I and Fig. 5, dome and annulus"
+  }
+ ],
+ "data": [
+  "data/tests.json"
+ ],
+ "transcription": "Typed from the page images on 2026-12-26 and checked against the mixture ratios and oxygen velocities printed in the same rows. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "acoustics-chamber-modes",
+   "role": "first tangential mode of the chamber with its nozzle"
+  },
+  {
+   "id": "acoustics-spray-response",
+   "role": "response of the oxygen drops"
+  },
+  {
+   "id": "injection-gas-dome",
+   "role": "response of the hydrogen flow"
+  }
+ ],
+ "inputs": {
+  "reference_injector": "0.052 / 0.172 in",
+  "limit": 0.2,
+  "statement": "Flows, pressures and dimensions as printed; the hydrogen is parahydrogen. The question is how well a model whose constants come from some injectors foretells the transition of others. Four models: a constant ratio of the injection velocities, the rule of the first report; a constant value of the correlation of the second report without its discharge coefficient; the sum of responses of Feiler and Heidmann with their values for oxygen and nozzle and one fitted time lag; and the first tangential mode of this library with the nozzle, the dome-fed hydrogen, drops of oxygen and two fitted constants, the time lag of the hydrogen and the half-life of the drops. The drops are those of oxygen in NASA TN D-3749 at 300 psi, injected at 140 R, with a transfer number of 24. Their half-life grows with the bore to the power 3/2 and falls with the root of pressure over contraction ratio, as the heat transfer to a drop of a size proportional to the bore does. Propellants burn evenly along the cylinder, and the gas enters at its flame temperature."
+ },
+ "fit": {
+  "lag_us": [
+   40,
+   201,
+   10
+  ],
+  "half_life_us": [
+   50,
+   100,
+   150,
+   200,
+   300,
+   450,
+   700,
+   1000
+  ],
+  "rule": "The constants with the smallest median relative difference of the transition temperature, on the grid given here. The limits of the two empirical rules are the medians of the values at the measured transitions."
+ },
+ "quantities": [
+  {
+   "name": "hydrogen temperature at the transition",
+   "unit": "K",
+   "points": "every firing with a transition; firings that stayed stable or were unstable from the start only have to lie on the right side",
+   "model": [
+    "velocity ratio",
+    "correlation",
+    "feed coupling",
+    "chamber"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error of the temperature is given. Tests of one injector at nearly equal mixture ratio scatter by 5 to 20 %. The first report says that hydrogen stored in the lines makes flow and mixture ratio uncertain during the ramp.",
+    "locator": "NASA-TN-D-3373-WANHAINEN-1966, pp. 14, 20"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "reference injector",
+   "fitted": "the constants of every model to the sixteen transitions of the injector with bores of 0.052 and 0.172 in at 300 psi",
+   "predicted": "all other injectors, and the same injector at other pressures and contraction ratios"
+  },
+  {
+   "name": "all other injectors",
+   "fitted": "the constants to the transitions of all injectors but one",
+   "predicted": "the one left out, in turn"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "drop size, burning of the hydrogen",
+   "treatment": "two fitted constants; the bore stands for the size of the drops"
+  },
+  {
+   "name": "curvature of the nozzle, place of the burning",
+   "treatment": "radii of half the throat radius at throat and entrance, the largest round value that fits the smallest contraction, and even burning; no band"
+  }
+ ],
+ "numerical_error": "None carried: the growth rate over a uniform response is a parabola through three solutions of the mode, the response is taken on the axis of steady oscillations, and the temperature is bisected.",
+ "judgement": "A model counts as general if at least 80 % of the transitions that it has not seen lie within 20 % of the measured temperature, separately for the injectors and for the operating points, with the constants of the reference injector. The number of firings without a transition on the right side is reported beside it.",
+ "known_before": [
+  "The first report found a constant velocity ratio of 6.5 for its injectors, with three quarters of the values between 5.5 and 7.5. The second found that the transition temperature does not depend on the pressure, which a constant velocity ratio cannot give, and grows with the contraction ratio; its correlation has a scatter of 9 and 17.5 % and its exponents were fitted to all these tests.",
+  "Feiler and Heidmann compared their sum with three of the injectors: fitted to the one with 4.62 square inches, too high a density by about 50 % for 1.41, and a stable engine for 0.77. Their sum with their constants was repeated here for these three at nominal conditions while the program was written.",
+  "The program of the comparison was tried with invented firings only. No transition of any measured firing had been calculated with the fourth model when this file was committed."
+ ]
+}

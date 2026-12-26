@@ -53,7 +53,7 @@ def design():
 
 
 class Band(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "definition of the limits"})
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", scope={"case": {"set": ["band of the heat flux"]}}, oracle={"kind": "hand_derivation", "revision": "definition of the limits"})
     def test_the_wall_holds_at_both_ends_and_between(self):
         """The upper end decides, and it stands at the limit."""
         found = design()
@@ -100,7 +100,7 @@ class Band(unittest.TestCase):
             again = solve_regen_chamber(**{**arguments(), "channels": channels}, film_factors=factor)
             self.assertAlmostEqual(result.maximum_hot_wall_temperature_k, again.maximum_hot_wall_temperature_k, delta=1e-6)
 
-    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "every neighbouring design"})
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", scope={"case": {"set": ["neighbouring designs"]}}, oracle={"kind": "hand_derivation", "revision": "every neighbouring design"})
     def test_no_neighbour_is_better(self):
         """Every small change of the six dimensions costs pressure or breaks a limit."""
         found, tried = design(), 0
@@ -120,7 +120,7 @@ class Band(unittest.TestCase):
                     self.assertTrue(loss > best - 1.0 or walls.maximum_hot_wall_temperature_k > 900.05 or slender > 8.0 * (1.0 + 1e-4), (name, place, share))
         self.assertGreater(tried, 7)
 
-    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "second design with a hotter wall"})
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", scope={"case": {"set": ["a wall that may be ten kelvin hotter"]}}, oracle={"kind": "hand_derivation", "revision": "second design with a hotter wall"})
     def test_price_of_a_kelvin(self):
         """The multiplier against a second design whose wall may be ten kelvin hotter."""
         warmer = design_cooling_channels(arguments(), RANGES, replace(LIMITS, wall_temperature_k=910.0), heat_flux_band=BAND)

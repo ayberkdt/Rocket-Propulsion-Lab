@@ -180,7 +180,7 @@ class UniformLimit(unittest.TestCase):
 
 
 class AgainstEuler(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", scope={"case": {"set": ["gases of equal and of different rho c^2"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "collocation of the linearised Euler equations, equal rho c^2", "shared_dependencies": []})
     def test_the_error_falls_with_the_square_of_the_mach_number(self) -> None:
         for order, longitudinal, admittance in ((0, 1, 0.2 + 0j), (1, 0, 0.2 + 0.5j), (1, 1, 0.3 + 0j)):
@@ -195,7 +195,7 @@ class AgainstEuler(unittest.TestCase):
                     self.assertLess(errors[0], 0.002 * abs(ours))
                     self.assertLess(errors[1], 0.32 * errors[0])
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", scope={"case": {"set": ["layered gas, flame driven from the face"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "collocation of the linearised Euler equations, equal rho c^2", "shared_dependencies": []})
     def test_combustion_driven_from_the_face(self) -> None:
         coupled = InjectionCoupledResponse((InjectionStream(lambda s: 0.8 + 0j, 1.2e-4, axial_velocity_m_s=400.0),))
@@ -368,7 +368,7 @@ def random_chamber(source: random.Random, slotted: bool, planes: int = 12) -> Ac
 
 
 class Passivity(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#passive_chamber",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#passive_chamber", scope={"case": {"set": ["layered gas"]}},
                            oracle={"kind": "hand_derivation", "revision": "energy leaves such a chamber and none enters"})
     def test_no_mode_grows_without_a_response_and_the_budget_closes(self) -> None:
         source, seen = random.Random(20), 0

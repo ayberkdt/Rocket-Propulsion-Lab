@@ -48,7 +48,7 @@ def marched(case: GasPost, s: complex, sigma: float, steps: int = 3000) -> tuple
 
 
 class Admittance(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.injection_gas_post#marched_equations", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.injection_gas_post#marched_equations", scope={"case": {"set": ["posts with a choked and with an open inlet"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "integration along the post", "shared_dependencies": []})
     def test_against_the_marched_equations(self) -> None:
         for inlet, loss in (("choked", 0.0), ("plenum", 0.0), ("plenum", 2.0)):

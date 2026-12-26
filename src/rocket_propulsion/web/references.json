@@ -16,6 +16,11 @@
    "url": "https://ntrs.nasa.gov/citations/19930091020",
    "text": "H. J. Allen and A. J. Eggers Jr., A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds, NACA Report 1381 (supersedes NACA TN 4047, 1957) — Eqs. (1)-(51). Accessed 2026-10-25."
   },
+  "ALLGOWER-GEORG-2003": {
+   "key": "ALLGOWER-GEORG-2003",
+   "url": "",
+   "text": "E. L. Allgower and K. Georg, Introduction to Numerical Continuation Methods, Classics in Applied Mathematics 45, SIAM, 2003 — curves followed by their arc length (bibliographic citation; not read)."
+  },
   "ANDERSON-FOA-2017": {
    "key": "ANDERSON-FOA-2017",
    "url": "",
@@ -51,6 +56,11 @@
    "url": "https://authors.library.caltech.edu/records/pay03-6qt22",
    "text": "C. E. Brennen, A Review of the Dynamics of Cavitating Pumps, Journal of Fluids Engineering 135, 061301, 2013: transfer matrix of a cavitating pump with cavitation compliance and mass flow gain factor, Eqs. (1)-(3)."
   },
+  "BUECKER-WAGNER-2006": {
+   "key": "BUECKER-WAGNER-2006",
+   "url": "https://doi.org/10.1063/1.1859286",
+   "text": "D. Bücker and W. Wagner, A Reference Equation of State for the Thermodynamic Properties of Ethane for Temperatures from the Melting Line to 675 K and Pressures up to 900 MPa, Journal of Physical and Chemical Reference Data 35, 205-266, 2006."
+  },
   "CANTERA-32-IDEAL-MIXTURE": {
    "key": "CANTERA-32-IDEAL-MIXTURE",
    "url": "https://cantera.org/3.2/cxx/d7/dfa/classCantera_1_1IdealGasPhase.html",
@@ -81,6 +91,16 @@
    "url": "",
    "text": "F. E. C. Culick, Nonlinear Behavior of Acoustic Waves in Combustion Chambers, Acta Astronautica 3, 715-757, 1976 — time-averaged amplitude equations (bibliographic citation; not read; derived in ACOUSTICSTABILITY.md from the steepening of a simple wave)."
   },
+  "DLMF-8.17": {
+   "key": "DLMF-8.17",
+   "url": "https://dlmf.nist.gov/8.17",
+   "text": "NIST Digital Library of Mathematical Functions, Section 8.17: incomplete beta functions, Eqs. (8.17.4) and (8.17.22)."
+  },
+  "DOWLING-1997": {
+   "key": "DOWLING-1997",
+   "url": "https://doi.org/10.1017/S0022112097006484",
+   "text": "A. P. Dowling, Nonlinear self-excited oscillations of a ducted flame, Journal of Fluid Mechanics 346, 271-290, 1997 — the heat release saturates and sets the amplitude of the limit cycle; a describing function gives a good estimate of it (abstract)."
+  },
   "DREWNIAK-TWO-PHASE-2022": {
    "key": "DREWNIAK-TWO-PHASE-2022",
    "url": "https://ntrs.nasa.gov/citations/20220006969",
@@ -106,10 +126,20 @@
    "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_th/flu_th_atomizer_plain_orifice.html",
    "text": "ANSYS Fluent Theory Guide, The Plain-Orifice Atomizer Model. Used: discharge coefficients of the attached, cavitating and flipped regimes, inception and flip numbers. An older edition of the guide gives the same relations. Accessed 2026-12-22."
   },
+  "GERNERT-2013": {
+   "key": "GERNERT-2013",
+   "url": "",
+   "text": "J. Gernert, A New Helmholtz Energy Model for Humid Gases and CCS Mixtures, thesis, Ruhr-Universität Bochum, 2013 (bibliographic): constants for nitrogen with oxygen."
+  },
   "GHIA-GHIA-SHIN-1982": {
    "key": "GHIA-GHIA-SHIN-1982",
    "url": "https://doi.org/10.1016/0021-9991(82)90058-4",
    "text": "U. Ghia, K. N. Ghia, and C. T. Shin, \"High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method\", Journal of Computational Physics 48(3), 387–411, 1982. Tables I and II provide the square cavity centerline reference data."
+  },
+  "GNEITING-RAFTERY-2007": {
+   "key": "GNEITING-RAFTERY-2007",
+   "url": "https://doi.org/10.1198/016214506000001437",
+   "text": "T. Gneiting and A. E. Raftery, Strictly Proper Scoring Rules, Prediction, and Estimation, Journal of the American Statistical Association 102, 359-378, 2007: continuous ranked probability score and interval score."
   },
   "GRI-MECH-3.0": {
    "key": "GRI-MECH-3.0",
@@ -186,6 +216,11 @@
    "url": "https://ntrs.nasa.gov/citations/20100036816",
    "text": "L. G. Delgado, Expendable Launch Vehicles Briefing and Basic Rocketry Physics, NASA Kennedy Space Center, KSC-2010-233, 2010, NTRS 20100036816, PDF p.46 \"Examples of Specific Impulse\": LH2/LOX 455 s, kerosene (RP-1)/LOX 358 s, hydrazine/N2O4 305 s, solid motor 250 s; vacuum or sea-level condition not stated. Accessed 2026-10-25."
   },
+  "KUNZ-WAGNER-2012": {
+   "key": "KUNZ-WAGNER-2012",
+   "url": "https://doi.org/10.1021/je300655b",
+   "text": "O. Kunz and W. Wagner, The GERG-2008 Wide-Range Equation of State for Natural Gases and Other Mixtures: An Expansion of GERG-2004, Journal of Chemical and Engineering Data 57, 3032-3091, 2012."
+  },
   "KURGANOV-TADMOR-2000": {
    "key": "KURGANOV-TADMOR-2000",
    "url": "https://doi.org/10.1006/jcph.2000.6459",
@@ -195,6 +230,11 @@
    "key": "LEACHMAN-2009-H2",
    "url": "https://srd.nist.gov/jpcrdreprint/1.3160306.pdf",
    "text": "J. W. Leachman, R. T Jacobsen, S. G. Penoncello and E. W. Lemmon, Fundamental Equations of State for Parahydrogen, Normal Hydrogen, and Orthohydrogen, J. Phys. Chem. Ref. Data 38(3), 721-748, 2009, doi:10.1063/1.3160306 — R on p. 724; Table 3 p. 728; Table 4 p. 729; Tables 5-6 and Eqs. (31)-(32) p. 730; Table 7 p. 731; Table 8 p. 732; Eq. (33) p. 733; validity (13.8033/13.957-1000 K, 2000 MPa) in "
+  },
+  "LEMMON-2009-PROPANE": {
+   "key": "LEMMON-2009-PROPANE",
+   "url": "https://doi.org/10.1021/je900217v",
+   "text": "E. W. Lemmon, M. O. McLinden and W. Wagner, Thermodynamic Properties of Propane. III. A Reference Equation of State for Temperatures from the Melting Line to 650 K and Pressures up to 1000 MPa, Journal of Chemical and Engineering Data 54, 3141-3180, 2009."
   },
   "LICHTAROWICZ-1965": {
    "key": "LICHTAROWICZ-1965",
@@ -301,6 +341,11 @@
    "url": "https://ntrs.nasa.gov/citations/20090004685",
    "text": "NASA, NASA's Evolutionary Xenon Thruster (NEXT) Ion Propulsion System Information Summary — electric-thruster throttle tables (input power, thrust, specific impulse, efficiency):"
   },
+  "NASA-20150006032": {
+   "key": "NASA-20150006032",
+   "url": "https://ntrs.nasa.gov/citations/20150006032",
+   "text": "NASA, Calibration of Predictor Models Using Multiple Validation Experiments — multiple validation cases, referent uncertainty and model-form uncertainty in predictor calibration:"
+  },
   "NASA-20160007073": {
    "key": "NASA-20160007073",
    "url": "https://ntrs.nasa.gov/citations/20160007073",
@@ -341,10 +386,35 @@
    "url": "https://ntrs.nasa.gov/citations/19730012094",
    "text": "NASA CR-131400, Reliability Model of a Monopropellant Auxiliary Propulsion System — performance time histories for an unregulated hydrazine blowdown system:"
   },
+  "NASA-CR-134806": {
+   "key": "NASA-CR-134806",
+   "url": "https://ntrs.nasa.gov/citations/19750021165",
+   "text": "J. J. Esposito and R. F. Zabora, Thrust Chamber Life Prediction, Volume I: Mechanical and Physical Properties of High Performance Rocket Nozzle Materials, NASA CR-134806, 1975: strength, modulus, expansion and low-cycle fatigue of copper alloys."
+  },
+  "NASA-CR-165585": {
+   "key": "NASA-CR-165585",
+   "url": "https://ntrs.nasa.gov/citations/19820013379",
+   "text": "J. S. Porowski, M. Badlani, B. Kasraie, W. J. O'Donnell and D. Peterson, Development of a Simplified Procedure for Thrust Chamber Life Prediction, NASA CR-165585, 1981: Eqs. (1)-(57), examples in Appendix A."
+  },
   "NASA-CR-168066-AEROJET-1983": {
    "key": "NASA-CR-168066-AEROJET-1983",
    "url": "https://ntrs.nasa.gov/citations/19830023615",
    "text": "J. Fang, LOX/Hydrocarbon Fuel Carbon Formation and Mixing Data Analysis, Aerojet Liquid Rocket Company, NASA CR-168066, 1983. Used: generalized-length eq. (1) (p. 38, attributed to Priem and Heidmann, NASA TR R-67, 1960, which is not on NTRS and was not read), Fig. 26 (p. 39), program listing with DATA LG/EV, the CVO statement and SUBROUTINE SINTP (pp. C-6 to C-8). Accessed 2026-10-25."
+  },
+  "NASA-CR-168261": {
+   "key": "NASA-CR-168261",
+   "url": "https://ntrs.nasa.gov/citations/19840011404",
+   "text": "M. Badlani, J. S. Porowski, W. J. O'Donnell and D. B. Peterson, Development of a Simplified Procedure for Rocket Engine Thrust Chamber Life Prediction with Creep, NASA CR-168261, 1983: Eqs. (1)-(35), Table I, examples in Appendix A."
+  },
+  "NASA-CR-189544-CHENG-1991": {
+   "key": "NASA-CR-189544-CHENG-1991",
+   "url": "https://ntrs.nasa.gov/citations/19920006781",
+   "text": "T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species)."
+  },
+  "NASA-CR-190786-BINDER-1993": {
+   "key": "NASA-CR-190786-BINDER-1993",
+   "url": "https://ntrs.nasa.gov/citations/19950017370",
+   "text": "M. Binder, An RL10A-3-3A Rocket Engine Model Using the Rocket Engine Transient Simulator (ROCETS) Software, NASA CR-190786, July 1993 — Tables 1 to 5: ten measured values of the engine at five operating points."
   },
   "NASA-CR-2000-210110": {
    "key": "NASA-CR-2000-210110",
@@ -516,6 +586,11 @@
    "url": "https://ntrs.nasa.gov/citations/19730000233",
    "text": "Computer Program to Determine the Irrotational Nozzle Admittance, NASA Tech Brief B73-10233, NASA Lewis Research Center, November 1973 (NTRS 19730000233). Used: definition of the irrotational nozzle admittance. Accessed 2026-12-22."
   },
+  "NASA-TM-107318-BINDER": {
+   "key": "NASA-TM-107318-BINDER",
+   "url": "https://ntrs.nasa.gov/citations/19970010379",
+   "text": "M. Binder, T. Tomsik and J. P. Veres, RL10A-3-3A Rocket Engine Modeling Project, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1)."
+  },
   "NASA-TM-1998-206313-WADEL": {
    "key": "NASA-TM-1998-206313-WADEL",
    "url": "https://ntrs.nasa.gov/citations/19980017619",
@@ -531,6 +606,21 @@
    "url": "https://ntrs.nasa.gov/citations/19730016059",
    "text": "R. H. Schmucker, 1973, equivalent cycle power balances and whole pumped mass flows. Theory source, not selected hardware validation. Accessed 2026-10-24."
   },
+  "NASA-TN-D-3373-WANHAINEN-1966": {
+   "key": "NASA-TN-D-3373-WANHAINEN-1966",
+   "url": "https://ntrs.nasa.gov/citations/19660011747",
+   "text": "J. P. Wanhainen, H. C. Parish and E. W. Conrad, Effect of Propellant Injection Velocity on Screech in 20,000-Pound Hydrogen-Oxygen Rocket Engine, NASA TN D-3373, April 1966 — Tables I and II, 102 firings of 13 injectors."
+  },
+  "NASA-TN-D-4040-FEILER-HEIDMANN-1967": {
+   "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "url": "https://ntrs.nasa.gov/citations/19670019411",
+   "text": "C. E. Feiler and M. F. Heidmann, Dynamic Response of Gaseous-Hydrogen Flow System and Its Application to High-Frequency Combustion Instability, NASA TN D-4040, June 1967 — equations (5)-(19) of dome, annulus and orifice, the sum of responses (eq. (2)), Table I and Fig. 5."
+  },
+  "NASA-TN-D-4733-WANHAINEN-1968": {
+   "key": "NASA-TN-D-4733-WANHAINEN-1968",
+   "url": "https://ntrs.nasa.gov/citations/19680021046",
+   "text": "J. P. Wanhainen, C. E. Feiler and C. J. Morgan, Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation."
+  },
   "NASA-TN-D-5394": {
    "key": "NASA-TN-D-5394",
    "url": "https://ntrs.nasa.gov/citations/19690023941",
@@ -540,6 +630,11 @@
    "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
    "url": "https://ntrs.nasa.gov/citations/19710021262",
    "text": "R. L. Schacht and R. J. Quentmeyer, Axial and Circumferential Variations of Hot-Gas-Side Heat-Transfer Rates in a Hydrogen-Oxygen Rocket, NASA TN D-6396, July 1971. Used: Fig. 1 geometry (p. 3), Table I measured coefficients, wall and adiabatic-wall temperatures (pp. 10-11). Accessed 2026-10-25."
+  },
+  "NASA-TP-1484": {
+   "key": "NASA-TP-1484",
+   "url": "https://ntrs.nasa.gov/citations/19790021297",
+   "text": "R. J. Simoneau and R. C. Hendricks, Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles, NASA TP-1484, 1979: critical flow of nitrogen, methane and hydrogen in Tables VI, X and XI, errors in Table IV, both flow models in the Appendix, Eqs. (A11)-(A22)."
   },
   "NASA-TP-2002-211556": {
    "key": "NASA-TP-2002-211556",
@@ -626,6 +721,11 @@
    "url": "https://doi.org/10.6028/jres.087.022",
    "text": "R. C. Paule and J. Mandel, Consensus Values and Weighting Factors, J. Res. Natl. Bur. Stand. 87(5), 377–385, 1982 — Mandel–Paule between-group variance. doi:10.6028/jres.087.022"
   },
+  "PETERS-1984-FLAMELETS": {
+   "key": "PETERS-1984-FLAMELETS",
+   "url": "https://doi.org/10.1016/0360-1285(84)90114-X",
+   "text": "N. Peters, Laminar Diffusion Flamelet Models in Non-Premixed Turbulent Combustion, Progress in Energy and Combustion Science 10, 319-339, 1984 — flamelet equations over the mixture fraction, scalar dissipation in a layer between opposed streams, presumed distribution."
+  },
   "PYTHON-THREADING": {
    "key": "PYTHON-THREADING",
    "url": "https://docs.python.org/3.12/library/threading.html",
@@ -635,6 +735,11 @@
    "key": "RAO-1958",
    "url": "https://doi.org/10.2514/8.7324",
    "text": "G. V. R. Rao, Exhaust Nozzle Contour for Optimum Thrust, Jet Propulsion 28(6), 377–382, 1958. doi:10.2514/8.7324"
+  },
+  "RASMUSSEN-WILLIAMS-2006": {
+   "key": "RASMUSSEN-WILLIAMS-2006",
+   "url": "https://gaussianprocess.org/gpml/",
+   "text": "C. E. Rasmussen and C. K. I. Williams, Gaussian Processes for Machine Learning, MIT Press, 2006, Sections 2.2 and 4.2, Eq. (4.17)."
   },
   "RFC-8259": {
    "key": "RFC-8259",
@@ -730,6 +835,11 @@
    "key": "VIECHTBAUER-2007",
    "url": "https://doi.org/10.1002/sim.2514",
    "text": "W. Viechtbauer, Confidence intervals for the amount of heterogeneity in meta-analysis, Statistics in Medicine 26(1), 37-52, 2007: every value of the weighted sum of squares stands for one variance between groups."
+  },
+  "YAO-2018-STACKING": {
+   "key": "YAO-2018-STACKING",
+   "url": "https://arxiv.org/abs/1704.02030",
+   "text": "Y. Yao, A. Vehtari, D. Simpson and A. Gelman, Using Stacking to Average Bayesian Predictive Distributions, Bayesian Analysis 13, 917-1007, 2018, Section 2.1."
   },
   "YU-2011-CVRC": {
    "key": "YU-2011-CVRC",

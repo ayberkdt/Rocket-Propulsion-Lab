@@ -66,6 +66,18 @@ class ClaimTests(unittest.TestCase):
             self.assertIn("tests/test_stray.py::test_it: there is no claim called rpl.regen_chamber#other", knowledge.problems(root))
 
 
+    def test_a_case_that_no_test_runs_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = project(folder, {"wall-absorbers"}, ("test_absorbers.py",))
+            self.assertEqual(knowledge.problems(root), [])
+            path = root / "tests" / "test_absorbers.py"
+            path.write_text(path.read_text("utf-8").replace('{"set": ["low frequency"]}', '{"set": ["high frequency"]}'), "utf-8")
+            knowledge.marks.cache_clear()
+            self.assertEqual(knowledge.problems(root), [
+                "rpl.wall_absorbers#tube_losses: no test of the kind code_test runs the case: low frequency",
+                "tests/test_absorbers.py::TubeLosses::test_poiseuille_resistance_at_low_frequency: rpl.wall_absorbers#tube_losses does not name the case: high frequency"])
+
+
 class QuestionTests(unittest.TestCase):
     def test_seven_questions_about_every_model(self):
         for name in model_ids():

@@ -1,0 +1,92 @@
+{
+ "schema": 1,
+ "id": "cryogenic_choked_flow",
+ "title": "Critical flow of subcooled and supercritical nitrogen, oxygen, methane and hydrogen through venturis",
+ "revision": 2,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-TP-1484",
+   "locator": "Tables IV, VI, X and XI; Appendix"
+  },
+  {
+   "key": "NASA-TN-D-8169",
+   "locator": "Table IV"
+  }
+ ],
+ "data": [
+  "data/measurements.json"
+ ],
+ "transcription": "Typed from the page images of the two reports on 2026-12-26, in their units. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "propellant-critical-flow",
+   "role": "critical mass flux and throat pressure from the stagnation state alone: homogeneous equilibrium, and delayed boiling after Henry and Fauske as changed for subcooled cryogens"
+  }
+ ],
+ "inputs": {
+  "statement": "Stagnation temperature and pressure of each run, the equations of state of the library, and one nozzle coefficient of 0.97 for all runs. Hydrogen is taken as parahydrogen. No value is adjusted to the flows of the liquids."
+ },
+ "quantities": [
+  {
+   "name": "critical mass flux",
+   "unit": "kg/(m^2 s)",
+   "points": "117 runs with nitrogen, 48 with methane, 22 with hydrogen and 102 with oxygen, each with the recommended model; below the critical temperature the equilibrium flow stands beside it",
+   "model": [
+    "recommended",
+    "homogeneous equilibrium"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "Per cent of the average value, and the same error as an absolute value: nitrogen 1.4 % or 75 g/(cm2 s) up to 125 K and 2.1 % or 80 at 130 K, methane 2.5 % or 100, hydrogen 3.0 % or 30. A run is judged with the smaller and the larger of the two. For oxygen the report states none.",
+    "locator": "NASA-TP-1484, Table IV, p. 35"
+   }
+  },
+  {
+   "name": "throat pressure over stagnation pressure",
+   "unit": "1",
+   "points": "the same runs with the recommended model",
+   "model": [
+    "recommended"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "0.9 % of the throat pressure for nitrogen. None was found for methane, hydrogen and oxygen.",
+    "locator": "NASA-TP-1484, Table IV, p. 35"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "nozzle coefficient",
+   "treatment": "0.97, the mean of the runs with gas at room temperature that both reports give as 0.96 to 0.98 of the ideal flow; band 0.96 to 0.98"
+  },
+  {
+   "name": "stagnation state",
+   "treatment": "the errors that the reports state for temperature and pressure widen the band, the larger of the relative and the absolute one: the flux is largest for the smallest temperature with the largest pressure, and the other way round. A pressure below the vapor pressure counts as the vapor pressure."
+  },
+  {
+   "name": "ortho- and parahydrogen",
+   "treatment": "parahydrogen, the form of the stored liquid"
+  }
+ ],
+ "numerical_error": "0.1 % of the computed flux and 0.5 % of the computed throat pressure.",
+ "judgement": "Outcome of each run by validation/protocol.py. In addition a limit is declared for the recommended model: for each fluid at least 95 % of the runs must lie within 10 % of the measured mass flux. No limit is declared for the throat pressure, because both reports found that no model of this kind predicts it.",
+ "known_before": [
+  "The reports compare their own calculations with these runs: delayed boiling within 10 % for all flows below the critical temperature and about 7 % too high at strong subcooling, equilibrium better at and above the critical temperature, throat pressures poor with both. The rule for the recommended model is theirs.",
+  "The measured values were typed by the author of this declaration, who had therefore seen them. Nothing had been calculated for any of these runs when this file was committed. The only check made with the inlet states was that each lies above the vapor pressure."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "The table of errors gives per cent of the average value beside an absolute error. Revision 1 took the per cent of each run. For a small flow the absolute error is several times larger, so revision 2 judges each run with both. Written after the first result. No computed flow, no measured value and no declared limit changed; the band of the computed flow is wider at low pressure."
+  }
+ ]
+}

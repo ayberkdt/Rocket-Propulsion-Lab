@@ -70,5 +70,9 @@
  "nozzle-layer": [
   {"propellant_pair": "LOX_LH2", "oxidizer_fuel_ratio": "", "chamber_pressure_pa": "7000000", "throat_area_m2": "0.01", "area_ratio": "10", "contour": "conical", "chamber_radius_ratio": "2", "chamber_length_m": "0.15", "wall": "temperature", "wall_temperature_k": "800", "closure": "two_layer_wall", "chemistry": "equilibrium"},
   {"propellant_pair": "LOX_CH4", "oxidizer_fuel_ratio": "3.3", "chamber_pressure_pa": "7000000", "throat_area_m2": "0.007", "area_ratio": "40", "contour": "preliminary", "chamber_radius_ratio": "1.7", "chamber_length_m": "0.2", "wall": "adiabatic", "closure": "two_layer_wall", "chemistry": "frozen"}
+ ],
+ "regen-chamber": [
+  {"propellant_pair": "LOX_CH4", "chamber_pressure_pa": "7000000", "throat_area_m2": "0.01", "area_ratio": "10", "coolant": "methane", "coolant_inlet_temperature_k": "120", "coolant_inlet_pressure_pa": "15000000"},
+  {"propellant_pair": "LOX_LH2", "chamber_pressure_pa": "4000000", "throat_area_m2": "0.01", "area_ratio": "10", "coolant": "parahydrogen", "coolant_inlet_temperature_k": "50", "coolant_inlet_pressure_pa": "12000000"}
  ]
 }

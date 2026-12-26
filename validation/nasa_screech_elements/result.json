@@ -1,0 +1,437 @@
+{
+ "case": "nasa_screech_elements",
+ "declaration": {
+  "revision": 2,
+  "sha256": "c09883385c934d9d47ff10ecd438c48d6ac439e1e7aa2f5799b0ad24f2e8ab72",
+  "commit": "6c398cfc5281a0c43ef2ffeb932f3f6ac22a84c3"
+ },
+ "data": {
+  "data/firings.json": "9c2bd1a36fb3c88973efec3e4fd52df5013249f5ef8309d697a9df308b4a22d9",
+  "data/rule.json": "f65adbe0a38c55c1d49cbf80ed346b5ef1c6af8987e0d3ff1ddc6da781aea76b"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.12.0",
+  "models": {
+   "real-fluid": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [
+  {
+   "reason": "Revision 2 of the declaration: the file of the rule moved, the error for a new injector series is new",
+   "changed": [
+    "declaration",
+    "data"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "dd2f73c45f18be9d85fb3f458e1adc609b62982d8731a9da017f9c4d920e1f86",
+    "commit": "458aec7a2a8036e2dbf0d894c5e69e9c891ff351"
+   },
+   "calculated": {
+    "on": "2026-12-26",
+    "library": "0.12.0",
+    "models": {
+     "real-fluid": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "bore",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": -0.4703626492,
+      "median": 2.125367961,
+      "largest": 4.734532892
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "oxygen area",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": 0.147826837,
+      "median": 0.5965642217,
+      "largest": 5.790759857
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "velocity ratio",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": 0.3037722839,
+      "median": 0.8283320545,
+      "largest": 6.77288428
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "correlation",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": -0.418688085,
+      "median": 1.733994693,
+      "largest": 5.593363678
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "bore",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.5983790218,
+      "median": -0.3335415496,
+      "largest": 1.961584881
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "oxygen area",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.1296094649,
+      "median": 0.4443446898,
+      "largest": 1.961584881
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "velocity ratio",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": 0.0709674682,
+      "median": 0.7771863472,
+      "largest": 2.177496008
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "correlation",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.5591944948,
+      "median": -0.2685179066,
+      "largest": 2.073597035
+     }
+    }
+   ]
+  }
+ ],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "bore",
+   "group": "usual elements",
+   "split": "all",
+   "points": 15,
+   "not_decidable": 15,
+   "relative_difference": {
+    "smallest": -0.4703626492,
+    "median": 2.125367961,
+    "largest": 4.734532892
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "oxygen area",
+   "group": "usual elements",
+   "split": "all",
+   "points": 15,
+   "not_decidable": 15,
+   "relative_difference": {
+    "smallest": 0.147826837,
+    "median": 0.5965642217,
+    "largest": 5.790759857
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "velocity ratio",
+   "group": "usual elements",
+   "split": "all",
+   "points": 15,
+   "not_decidable": 15,
+   "relative_difference": {
+    "smallest": 0.3037722839,
+    "median": 0.8283320545,
+    "largest": 6.77288428
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "correlation",
+   "group": "usual elements",
+   "split": "all",
+   "points": 15,
+   "not_decidable": 15,
+   "relative_difference": {
+    "smallest": -0.418688085,
+    "median": 1.733994693,
+    "largest": 5.593363678
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "bore",
+   "group": "other elements",
+   "split": "all",
+   "points": 11,
+   "not_decidable": 11,
+   "relative_difference": {
+    "smallest": -0.5983790218,
+    "median": -0.3335415496,
+    "largest": 1.961584881
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "oxygen area",
+   "group": "other elements",
+   "split": "all",
+   "points": 11,
+   "not_decidable": 11,
+   "relative_difference": {
+    "smallest": -0.1296094649,
+    "median": 0.4443446898,
+    "largest": 1.961584881
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "velocity ratio",
+   "group": "other elements",
+   "split": "all",
+   "points": 11,
+   "not_decidable": 11,
+   "relative_difference": {
+    "smallest": 0.0709674682,
+    "median": 0.7771863472,
+    "largest": 2.177496008
+   }
+  },
+  {
+   "quantity": "hydrogen velocity at the transition",
+   "model": "correlation",
+   "group": "other elements",
+   "split": "all",
+   "points": 11,
+   "not_decidable": 11,
+   "relative_difference": {
+    "smallest": -0.5591944948,
+    "median": -0.2685179066,
+    "largest": 2.073597035
+   }
+  }
+ ],
+ "extra": {
+  "usual_elements_inside_the_range": {
+   "NASA TM X-2982": {
+    "bore": {
+     "inside": 0,
+     "of": 3,
+     "right_side": 0,
+     "stable": 3
+    },
+    "oxygen area": {
+     "inside": 3,
+     "of": 3,
+     "right_side": 0,
+     "stable": 3
+    },
+    "velocity ratio": {
+     "inside": 0,
+     "of": 3,
+     "right_side": 0,
+     "stable": 3
+    },
+    "correlation": {
+     "inside": 0,
+     "of": 3,
+     "right_side": 0,
+     "stable": 3
+    }
+   },
+   "NASA TN D-4851": {
+    "bore": {
+     "inside": 0,
+     "of": 12,
+     "right_side": 7,
+     "stable": 16
+    },
+    "oxygen area": {
+     "inside": 1,
+     "of": 12,
+     "right_side": 2,
+     "stable": 16
+    },
+    "velocity ratio": {
+     "inside": 1,
+     "of": 12,
+     "right_side": 2,
+     "stable": 16
+    },
+    "correlation": {
+     "inside": 0,
+     "of": 12,
+     "right_side": 5,
+     "stable": 16
+    }
+   }
+  },
+  "range": [
+   0.752385223,
+   1.332307254
+  ],
+  "factor_for_a_new_series": {
+   "bore": {
+    "series": 5,
+    "median": 0.5063555349,
+    "lower": 0.05881823971,
+    "upper": 4.340617214
+   },
+   "oxygen area": {
+    "series": 5,
+    "median": 0.4404784617,
+    "lower": 0.05977590658,
+    "upper": 3.211762355
+   }
+  }
+ },
+ "rows": [
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "parallel hydrogen", "elements": 157, "group": "usual elements", "model": "bore"}, "measured": 292.8983276, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4703626492, "beyond_band": 0.2943603153, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "parallel hydrogen", "elements": 157, "group": "usual elements", "model": "oxygen area"}, "measured": 292.8983276, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.147826837, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "parallel hydrogen", "elements": 157, "group": "usual elements", "model": "velocity ratio"}, "measured": 292.8983276, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.4123375106, "beyond_band": 0.06262187294, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "parallel hydrogen", "elements": 157, "group": "usual elements", "model": "correlation"}, "measured": 292.8983276, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.418688085, "beyond_band": 0.2255139185, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 15 degrees", "elements": 157, "group": "usual elements", "model": "bore"}, "measured": 265.1403143, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4149139687, "beyond_band": 0.220485636, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 15 degrees", "elements": 157, "group": "usual elements", "model": "oxygen area"}, "measured": 265.1403143, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.2679948793, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 15 degrees", "elements": 157, "group": "usual elements", "model": "velocity ratio"}, "measured": 265.1403143, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.5601976479, "beyond_band": 0.1738696553, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 15 degrees", "elements": 157, "group": "usual elements", "model": "correlation"}, "measured": 265.1403143, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.357829502, "beyond_band": 0.1444315869, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 30 degrees", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 217.7921548, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.2877158758, "beyond_band": 0.05101869414, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 30 degrees", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 217.7921548, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.5436578105, "beyond_band": 0.1614253261, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 30 degrees", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 217.7921548, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.8993856556, "beyond_band": 0.4290697002, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 30 degrees", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 217.7921548, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.2182212081, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 45 degrees", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 181.0523339, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.1431765011, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 45 degrees", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 181.0523339, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.8569026622, "beyond_band": 0.3971061237, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 45 degrees", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 181.0523339, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 1.28481614, "beyond_band": 0.7190619013, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "hydrogen inclined by 45 degrees", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 181.0523339, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.05957971381, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "with washers that center the tube", "elements": 157, "group": "usual elements", "model": "bore"}, "measured": 265.1403143, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4149139687, "beyond_band": 0.220485636, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "with washers that center the tube", "elements": 157, "group": "usual elements", "model": "oxygen area"}, "measured": 265.1403143, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.2679948793, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "with washers that center the tube", "elements": 157, "group": "usual elements", "model": "velocity ratio"}, "measured": 265.1403143, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.5601976479, "beyond_band": 0.1738696553, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "with washers that center the tube", "elements": 157, "group": "usual elements", "model": "correlation"}, "measured": 265.1403143, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.357829502, "beyond_band": 0.1444315869, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thick tube end", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 221.931841, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.3010020846, "beyond_band": 0.06872000641, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thick tube end", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 221.931841, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.51486402, "beyond_band": 0.1397613035, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thick tube end", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 221.931841, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.8639564871, "beyond_band": 0.4024133173, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thick tube end", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 221.931841, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.2328036982, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thin tube end", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 236.7622976, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.3447863286, "beyond_band": 0.1270540723, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thin tube end", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 236.7622976, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.4199750734, "beyond_band": 0.06836826232, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thin tube end", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 236.7622976, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.7472008805, "beyond_band": 0.3145681242, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "thin tube end", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 236.7622976, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.280859793, "beyond_band": 0.04188428519, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 0.6 mm in front of the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 282.534292, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4509342808, "beyond_band": 0.2684757592, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 0.6 mm in front of the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 282.534292, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.1899318785, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 0.6 mm in front of the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 282.534292, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.4641454381, "beyond_band": 0.101601392, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 0.6 mm in front of the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 282.534292, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.3973641696, "beyond_band": 0.1971039114, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 6.4 mm in front of the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 275.7524998, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4374306875, "beyond_band": 0.2504848238, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 6.4 mm in front of the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 275.7524998, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.2191967836, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 6.4 mm in front of the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 275.7524998, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.5001542871, "beyond_band": 0.1286939179, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 6.4 mm in front of the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 275.7524998, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.3825430856, "beyond_band": 0.1773576736, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 12.7 mm in front of the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 360.8307745, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.5700757662, "beyond_band": 0.4272088244, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 12.7 mm in front of the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 360.8307745, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": -0.06827082199, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 12.7 mm in front of the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 360.8307745, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.1464412797, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 12.7 mm in front of the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 360.8307745, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.5281298056, "beyond_band": 0.3713239168, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 19 mm in front of the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 386.2594403, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.5983790218, "beyond_band": 0.4649174571, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 19 mm in front of the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 386.2594403, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": -0.1296094649, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 19 mm in front of the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 386.2594403, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.0709674682, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 19 mm in front of the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 386.2594403, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.5591944948, "beyond_band": 0.4127116276, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 2.5 mm behind the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 232.7675404, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.3335415496, "beyond_band": 0.1120725717, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 2.5 mm behind the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 232.7675404, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.4443446898, "beyond_band": 0.08670360157, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 2.5 mm behind the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 232.7675404, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 0.7771863472, "beyond_band": 0.3371287462, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 2.5 mm behind the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 232.7675404, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.2685179066, "beyond_band": 0.02544110048, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 5.1 mm behind the face", "elements": 157, "group": "other elements", "model": "bore"}, "measured": 197.7944013, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.2157012878, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 5.1 mm behind the face", "elements": 157, "group": "other elements", "model": "oxygen area"}, "measured": 197.7944013, "computed": 336.1965609, "band": [252.9493244, 447.917117], "relative_difference": 0.6997273867, "beyond_band": 0.2788497689, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 5.1 mm behind the face", "elements": 157, "group": "other elements", "model": "velocity ratio"}, "measured": 197.7944013, "computed": 413.6712948, "band": [311.2401694, 551.137267], "relative_difference": 1.091420647, "beyond_band": 0.5735539899, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "tube 5.1 mm behind the face", "elements": 157, "group": "other elements", "model": "correlation"}, "measured": 197.7944013, "computed": 170.2652877, "band": [128.1050865, 226.845678], "relative_difference": -0.1391804493, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "421 elements, tube 7.6 mm behind the face", "elements": 421, "group": "other elements", "model": "bore"}, "measured": 69.0183576, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 1.961584881, "beyond_band": 1.228252701, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "421 elements, tube 7.6 mm behind the face", "elements": 421, "group": "other elements", "model": "oxygen area"}, "measured": 69.0183576, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 1.961584881, "beyond_band": 1.228252701, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "421 elements, tube 7.6 mm behind the face", "elements": 421, "group": "other elements", "model": "velocity ratio"}, "measured": 69.0183576, "computed": 219.3055558, "band": [165.0022595, 292.1823829], "relative_difference": 2.177496008, "beyond_band": 1.390701043, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "421 elements, tube 7.6 mm behind the face", "elements": 421, "group": "other elements", "model": "correlation"}, "measured": 69.0183576, "computed": 212.1346193, "band": [159.6069528, 282.6284922], "relative_difference": 2.073597035, "beyond_band": 1.312528991, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 2", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 124.640064, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 3.210984573, "beyond_band": 2.168282567, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 2", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 124.640064, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 1.150382659, "beyond_band": 0.6179161369, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 2", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 124.640064, "computed": 308.2030834, "band": [231.8874457, 410.6212039], "relative_difference": 1.472744907, "beyond_band": 0.8604567281, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 2", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 124.640064, "computed": 460.4577815, "band": [346.4416306, 613.4712426], "relative_difference": 2.694299944, "beyond_band": 1.779536687, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 3", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 219.7071566, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 1.388895268, "beyond_band": 0.7973694993, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 3", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 219.7071566, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 0.2199139824, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 3", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 219.7071566, "computed": 286.4481013, "band": [215.5193186, 381.6368834], "relative_difference": 0.3037722839, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 3", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 219.7071566, "computed": 405.3736933, "band": [304.9971766, 540.0823123], "relative_difference": 0.845063673, "beyond_band": 0.3881986431, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 4", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 123.5769684, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 3.247210411, "beyond_band": 2.195538353, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 4", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 123.5769684, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 1.168881757, "beyond_band": 0.6318345845, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 4", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 123.5769684, "computed": 322.1140903, "band": [242.3538817, 429.1549392], "relative_difference": 1.606586765, "beyond_band": 0.9611573646, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 4", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 123.5769684, "computed": 480.6254361, "band": [361.6154759, 640.3407552], "relative_difference": 2.889280036, "beyond_band": 1.926236827, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 5", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 167.9345899, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 2.125367961, "beyond_band": 1.351480671, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 5", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 167.9345899, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 0.5960013512, "beyond_band": 0.2008078326, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 5", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 167.9345899, "computed": 285.0538228, "band": [214.470284, 379.779276], "relative_difference": 0.697409825, "beyond_band": 0.2771060698, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 5", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 167.9345899, "computed": 390.1420111, "band": [293.537084, 519.7890316], "relative_difference": 1.323178396, "beyond_band": 0.7479250955, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 6", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 200.5972038, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 1.616474093, "beyond_band": 0.9685964439, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 6", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 200.5972038, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 0.336129454, "beyond_band": 0.005284057236, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 6", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 200.5972038, "computed": 297.9810225, "band": [224.196518, 397.0022779], "relative_difference": 0.4854694725, "beyond_band": 0.1176452804, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 6", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 200.5972038, "computed": 425.2554858, "band": [319.9559435, 566.5709687], "relative_difference": 1.119947227, "beyond_band": 0.595016967, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 7", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 184.2926088, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 1.84795679, "beyond_band": 1.142760605, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 7", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 184.2926088, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 0.4543384785, "beyond_band": 0.09422278052, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 7", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 184.2926088, "computed": 328.9093775, "band": [247.4665553, 438.2083496], "relative_difference": 0.7847127974, "beyond_band": 0.3427915362, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 7", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 184.2926088, "computed": 513.1408868, "band": [386.0796205, 683.661326], "relative_difference": 1.784381262, "beyond_band": 1.094927317, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 8", "elements": 992, "group": "usual elements", "model": "bore"}, "measured": 167.8753843, "computed": 524.8573867, "band": [394.894942, 699.2713039], "relative_difference": 2.126470202, "beyond_band": 1.35230998, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 8", "elements": 992, "group": "usual elements", "model": "oxygen area"}, "measured": 167.8753843, "computed": 268.0238323, "band": [201.6571709, 357.0900962], "relative_difference": 0.5965642217, "beyond_band": 0.201231328, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 8", "elements": 992, "group": "usual elements", "model": "velocity ratio"}, "measured": 167.8753843, "computed": 306.9319463, "band": [230.9310609, 408.9276587], "relative_difference": 0.8283320545, "beyond_band": 0.3756100206, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "992 elements, firing 8", "elements": 992, "group": "usual elements", "model": "correlation"}, "measured": 167.8753843, "computed": 438.9048362, "band": [330.225513, 584.7560972], "relative_difference": 1.614468094, "beyond_band": 0.9670871603, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 2", "elements": 397, "group": "usual elements", "model": "bore"}, "measured": 44.95523599, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 3.546827969, "beyond_band": 2.420966176, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 2", "elements": 397, "group": "usual elements", "model": "oxygen area"}, "measured": 44.95523599, "computed": 214.0311297, "band": [161.0338593, 285.1552268], "relative_difference": 3.760983343, "beyond_band": 2.582093515, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 2", "elements": 397, "group": "usual elements", "model": "velocity ratio"}, "measured": 44.95523599, "computed": 250.8105984, "band": [188.706188, 334.1567798], "relative_difference": 4.579118714, "beyond_band": 3.197646478, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 2", "elements": 397, "group": "usual elements", "model": "correlation"}, "measured": 44.95523599, "computed": 208.4907571, "band": [156.8653648, 277.7737482], "relative_difference": 3.637741356, "beyond_band": 2.489368064, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 3", "elements": 397, "group": "usual elements", "model": "bore"}, "measured": 67.86301488, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 2.012004767, "beyond_band": 1.266187879, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 3", "elements": 397, "group": "usual elements", "model": "oxygen area"}, "measured": 67.86301488, "computed": 214.0311297, "band": [161.0338593, 285.1552268], "relative_difference": 2.153870044, "beyond_band": 1.372925217, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 3", "elements": 397, "group": "usual elements", "model": "velocity ratio"}, "measured": 67.86301488, "computed": 231.9729693, "band": [174.5330342, 309.0592698], "relative_difference": 2.418253222, "beyond_band": 1.571843213, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 3", "elements": 397, "group": "usual elements", "model": "correlation"}, "measured": 67.86301488, "computed": 185.5371226, "band": [139.5953893, 247.1924544], "relative_difference": 1.733994693, "beyond_band": 1.057017207, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 4", "elements": 397, "group": "usual elements", "model": "bore"}, "measured": 38.46276, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 4.31432805, "beyond_band": 2.998421895, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 4", "elements": 397, "group": "usual elements", "model": "oxygen area"}, "measured": 38.46276, "computed": 214.0311297, "band": [161.0338593, 285.1552268], "relative_difference": 4.56463264, "beyond_band": 3.18674737, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 4", "elements": 397, "group": "usual elements", "model": "velocity ratio"}, "measured": 38.46276, "computed": 261.9050615, "band": [197.0534981, 348.9380134], "relative_difference": 5.809315335, "beyond_band": 4.123228237, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 4", "elements": 397, "group": "usual elements", "model": "correlation"}, "measured": 38.46276, "computed": 225.6588028, "band": [169.7823487, 300.64686], "relative_difference": 4.866942538, "beyond_band": 3.41420087, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 5", "elements": 397, "group": "usual elements", "model": "bore"}, "measured": 35.64435468, "computed": 204.4037244, "band": [153.7903417, 272.3285648], "relative_difference": 4.734532892, "beyond_band": 3.314577809, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 5", "elements": 397, "group": "usual elements", "model": "oxygen area"}, "measured": 35.64435468, "computed": 214.0311297, "band": [161.0338593, 285.1552268], "relative_difference": 5.00462911, "beyond_band": 3.517794212, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 5", "elements": 397, "group": "usual elements", "model": "velocity ratio"}, "measured": 35.64435468, "computed": 277.0594442, "band": [208.4554317, 369.1283074], "relative_difference": 6.77288428, "beyond_band": 4.848203272, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "397 elements, firing 5", "elements": 397, "group": "usual elements", "model": "correlation"}, "measured": 35.64435468, "computed": 235.0161935, "band": [176.8227112, 313.1137795], "relative_difference": 5.593363678, "beyond_band": 3.960749402, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "201 elements, firing 3", "elements": 201, "group": "usual elements", "model": "bore"}, "measured": 40.78899522, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": 2.803229117, "beyond_band": 1.861493387, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "201 elements, firing 3", "elements": 201, "group": "usual elements", "model": "oxygen area"}, "measured": 40.78899522, "computed": 276.9882713, "band": [208.4018823, 369.0334833], "relative_difference": 5.790759857, "beyond_band": 4.109267369, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "201 elements, firing 3", "elements": 201, "group": "usual elements", "model": "velocity ratio"}, "measured": 40.78899522, "computed": 308.0997577, "band": [231.8097049, 410.4835422], "relative_difference": 6.553502017, "beyond_band": 4.6831433, "outcome": "not_decidable"},
+  {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TN D-4851", "configuration": "201 elements, firing 3", "elements": 201, "group": "usual elements", "model": "correlation"}, "measured": 40.78899522, "computed": 164.7256942, "band": [123.9371781, 219.4652373], "relative_difference": 3.038483745, "beyond_band": 2.038495493, "outcome": "not_decidable"}
+ ]
+}

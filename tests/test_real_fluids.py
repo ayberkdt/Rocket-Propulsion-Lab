@@ -289,6 +289,21 @@ class ValidityTests(unittest.TestCase):
         with self.assertRaises(DomainError):
             f.state_tp(90.0, sat.pressure_pa)
 
+    def test_states_just_below_the_critical_temperature(self) -> None:
+        """Where liquid and vapor cannot be told apart any more, a pressure away from the critical one still has its density."""
+        for name in ("parahydrogen", "nitrogen", "oxygen", "methane"):
+            fluid = reference_fluid(name)
+            critical, pressure = fluid.model.t_crit_k, fluid.model.p_crit_pa
+            for share in (0.9, 1.1, 1.6):
+                with self.subTest(name=name, share=share):
+                    below, at, above = (fluid.state_tp(critical * (1.0 + step), share * pressure).density_kg_m3 for step in (-2e-4, -1e-6, 2e-4))
+                    self.assertGreater(below, at)
+                    self.assertGreater(at, above)
+                    self.assertAlmostEqual(at / (0.5 * (below + above)), 1.0, delta=1e-4)
+        hydrogen = reference_fluid("parahydrogen")
+        with self.assertRaises(ConvergenceError):
+            hydrogen.state_tp(32.937803, 0.9999 * hydrogen.model.p_crit_pa)
+
     def test_near_critical_saturation_fails_closed(self) -> None:
         f = fluid("nitrogen")
         try:

@@ -71,6 +71,10 @@ _TERM_KINDS = ("power", "exponential", "gaussian")
 _DENSITY_REL_TOL = 1e-14
 _SAT_STEP_TOL = 1e-12
 _SAT_RESIDUAL_TOL = 1e-13
+#: How far a saturation state may lie from the ancillary equations that started its calculation, as a fraction.
+_ANCILLARY_LIQUID, _ANCILLARY_PRESSURE = 0.03, 0.03
+#: Reduced density above that of every liquid at its vapor pressure, where a search from above starts.
+_DENSE_LIQUID = 3.0
 _SCAN_LOG_FACTOR = 1.15
 _SCAN_LINEAR_START = 0.05
 _SCAN_LINEAR_STEP = 0.01
@@ -947,6 +951,10 @@ class RealFluid:
         anc_p = None
         if m.ancillary is not None and temperature < m.ancillary.t_c_k:
             anc_p = m.ancillary.pressure(temperature)
+            direct = self._near_ancillaries(temperature, tau, anc_p)
+            if direct is not None:
+                self._sat_cache[temperature] = direct
+                return direct
         scan = self._scan(temperature, min(m.p_max_pa, max(100.0 * m.p_crit_pa,
                                                          2.0 * (anc_p or 0.0))))
         pressures = [p for _, p in scan]
@@ -981,6 +989,63 @@ class RealFluid:
         out = (result[0], result[1], anc_p, result[2], result[3], result[4])
         self._sat_cache[temperature] = out
         return out
+
+    def _newton_density(self, temperature: float, pressure: float, start: float, low: float, high: float) -> float | None:
+        """Reduced density of ``pressure`` by plain Newton steps, or None as soon as a step leaves the stable states or the interval."""
+        delta = start
+        for _ in range(60):
+            p, dp = self._p_of_delta(temperature, delta)
+            if dp <= 0.0 or not isfinite(dp):
+                return None
+            step = (pressure - p) / dp
+            delta += step
+            if not low < delta < high:
+                return None
+            if abs(step) <= 1e-6 * delta:
+                return delta
+        return None
+
+    def _above_the_critical_pressure(self, temperature: float, pressure: float) -> float | None:
+        """Reduced density of a liquid above its critical pressure, or None where the saturation line has to be asked.
+
+        The liquid is the only stable state there, so the vapor pressure is not needed. Newton's steps come down from a dense liquid,
+        where the pressure rises ever faster with the density, and so cannot pass its root. Close to the critical point they give up.
+        """
+        m = self.model
+        limit = m.residual.reduced_density_limit
+        if pressure <= m.p_crit_pa or limit <= _DENSE_LIQUID:
+            return None
+        delta = self._newton_density(temperature, pressure, _DENSE_LIQUID, 1.0, limit)
+        if delta is None or self._p_of_delta(temperature, delta)[1] <= 0.0:
+            return None
+        return self._solve_branch(temperature, pressure, delta * (1.0 - 1e-3), delta * (1.0 + 1e-3), start=delta)
+
+    def _near_ancillaries(self, temperature: float, tau: float, pressure: float) -> tuple[float, float, float | None, int, float, float] | None:
+        """Saturation densities started from the published ancillary equations, or None where only the search over the isotherm is safe.
+
+        The start depends on the temperature alone, so an answer does not depend on what was asked before. The result counts only if it is
+        the pair of roots that the ancillary equations describe: one on each side of the critical density, both stable, and close to them.
+        Without an equation for the liquid its density is found from above, where the pressure rises ever faster with the density.
+        """
+        m = self.model
+        vapor = self._newton_density(temperature, pressure, pressure / (m.gas_constant_j_mol_k * temperature) / m.rho_reduce_mol_m3, 0.0, 1.0)
+        known = m.liquid_ancillary is not None and temperature < m.liquid_ancillary.t_c_k
+        if known:
+            assert m.liquid_ancillary is not None
+            liquid: float | None = m.liquid_ancillary.density(temperature) / m.rho_reduce_mol_m3
+        else:
+            limit = m.residual.reduced_density_limit
+            liquid = self._newton_density(temperature, pressure, _DENSE_LIQUID, 1.0, limit) if limit > _DENSE_LIQUID else None
+        if vapor is None or liquid is None:
+            return None
+        try:
+            found = self._maxwell(temperature, tau, liquid, vapor)
+        except ConvergenceError:
+            return None
+        if not (found[1] < 1.0 < found[0] and abs(found[0] - liquid) <= _ANCILLARY_LIQUID * liquid
+                and abs(self._p_of_delta(temperature, found[1])[0] - pressure) <= _ANCILLARY_PRESSURE * pressure):
+            return None
+        return found[0], found[1], pressure, found[2], found[3], found[4]
 
     def _maxwell(self, temperature: float, tau: float, delta_l: float,
                  delta_v: float) -> tuple[float, float, int, float, float]:
@@ -1217,13 +1282,15 @@ class RealFluid:
         DomainError
             Outside the validity range, or exactly on the saturation curve.
         ConvergenceError
-            If the density solve fails, or below ``T_c`` within the range
-            where the saturation solve cannot classify the phase.
+            If the density solve fails, or within 1e-4 of ``T_c`` and 0.1 % of
+            the vapor pressure, where liquid and vapor cannot be told apart.
 
         Notes
         -----
         Below ``T_c`` the vapor pressure decides the branch and the saturated
         densities bound the root, so metastable roots are never returned.
+        Above the critical pressure only the liquid is left, and its density
+        is found from above.
         Above ``T_c`` the isotherm is searched upward from the ideal-gas
         density.
 
@@ -1239,7 +1306,20 @@ class RealFluid:
         m = self.model
         rho_ig = pressure / (m.gas_constant_j_mol_k * temperature) / m.rho_reduce_mol_m3
         if temperature < m.t_crit_k:
-            delta_l, delta_v, *_ = self._saturation_deltas(temperature)
+            dense = self._above_the_critical_pressure(temperature, pressure)
+            if dense is not None:
+                return self._build(temperature, dense, "liquid")
+            try:
+                delta_l, delta_v, *_ = self._saturation_deltas(temperature)
+            except ConvergenceError:
+                # Within some 1e-5 of T_c the two saturated densities can no longer be told apart. Away from the vapor
+                # pressure there is one density all the same.
+                near = m.ancillary.pressure(temperature) if m.ancillary is not None and temperature < m.ancillary.t_c_k else m.p_crit_pa
+                if temperature < (1.0 - 1e-4) * m.t_crit_k or abs(pressure / near - 1.0) < 1e-3:
+                    raise
+                hi = self._upper_bracket(temperature, pressure, rho_ig)
+                delta = self._solve_branch(temperature, pressure, rho_ig * 1e-3, hi, start=rho_ig)
+                return self._build(temperature, delta, "liquid" if pressure > near else "vapor")
             p_sat, _ = self._p_of_delta(temperature, delta_v)
             if abs(pressure - p_sat) <= 1e-12 * p_sat:
                 raise DomainError(
@@ -1348,6 +1428,41 @@ class RealFluid:
             compressibility_factor=z, enthalpy_j_mol=rt * (tau * ar_t + delta * ar_d),
             entropy_j_mol_k=r * (tau * ar_t - ar + log(z)), gibbs_energy_j_mol=rt * ln_phi,
             ln_fugacity_coefficient=ln_phi, cv_j_mol_k=-r * tau * tau * ar_tt)
+
+    def state_metastable(self, density_kg_m3: float, temperature_k: float) -> FluidState:
+        """Return the state of one phase at ``(rho, T)`` without asking whether it is the stable one.
+
+        For expansions along one phase up to the saturation line, and for liquids that have not boiled yet. The label of the phase only
+        says on which side of the critical density the state lies.
+
+        Parameters
+        ----------
+        density_kg_m3, temperature_k : float
+            Positive density, and a temperature in the validity range.
+
+        Returns
+        -------
+        FluidState
+
+        Raises
+        ------
+        DomainError
+            Outside the validity range, or where the state is mechanically or thermally unstable.
+
+        References
+        ----------
+        .. [1] SPAN-2000-N2. Span et al., J. Phys. Chem. Ref. Data 29, 1361
+               (2000), Eqs. (56)-(64), p. 1385,
+               https://srd.nist.gov/jpcrdreprint/1.1349047.pdf
+        """
+
+        temperature = self._temperature(temperature_k)
+        m = self.model
+        delta = _positive(density_kg_m3, "density_kg_m3") / m.molar_mass_kg_mol / m.rho_reduce_mol_m3
+        if delta >= m.residual.reduced_density_limit:
+            raise DomainError(f"{m.name}: density exceeds the model's limit.", field="density_kg_m3")
+        side: Phase = "supercritical" if temperature >= m.t_crit_k else "liquid" if delta > 1.0 else "vapor"
+        return self._build(temperature, delta, side)
 
     def pressure_unchecked(self, density_kg_m3: float, temperature_k: float) -> float:
         """Return ``p(rho, T)`` without phase or range checks (diagnostics).

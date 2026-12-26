@@ -2,9 +2,10 @@
 
 * Lumped limit: as ``k -> inf`` the wall is isothermal and the heat balance
   ``h_g (T_aw - T) W/2 + q_rad W/2 = h_c (T - T_b)(w/2 + h)`` fixes ``T``.
-* An independent discretization written here (uniform cells, vectorized
-  assembly, ``scipy.sparse.linalg.spsolve``) must converge to the same heat
-  per length as the library's banded-Cholesky solver.
+* An independent discretization written here (``scipy.sparse.linalg.spsolve``
+  with the surface temperatures as unknowns) must give the same temperatures
+  on the same cells, of one size or of a size for each zone, and converge to
+  the same heat per length.
 * Every solve must conserve energy to round-off; the hottest point of the hot
   face must lie above the channel centre; stronger cooling, higher
   conductivity and wider lands must lower the peak.
@@ -33,21 +34,23 @@ BASE = {"pitch_m": 4e-3, "channel_width_m": 1.5e-3, "channel_height_m": 5e-3, "h
         "coolant_coefficient_w_m2_k": 6.0e4, "coolant_temperature_k": 200.0}
 
 
-def independent_section(p: dict, cell: float) -> tuple[float, np.ndarray]:
+def independent_section(p: dict, cell: float | None = None, *, cells: tuple[int, int, int, int, int] | None = None) -> tuple[float, np.ndarray]:
     """Sparse solve with explicit hot-surface unknowns, not an eliminated Robin source.
 
-    Uniform square cells; geometry must be a multiple of ``cell`` and the
-    closeout has the same conductivity. At each hot face, the two equations
-    separately impose Fourier conduction and the surface heat balance.
+    Square cells of one size, of which the geometry must be a multiple, or numbers of cells under half the channel, under half the land,
+    in the wall, the land and the closeout. At each hot face, the two equations separately impose Fourier conduction and the surface heat
+    balance.
     """
     k, hg, hc = p["thermal_conductivity_w_m_k"], p["gas_coefficient_w_m2_k"], p["coolant_coefficient_w_m2_k"]
     taw, tb, qr = p["recovery_temperature_k"], p["coolant_temperature_k"], p.get("radiative_heat_flux_w_m2", 0.0)
     source = qr + p.get("imposed_heat_flux_w_m2", 0.0)
-    ny = round(p["pitch_m"] / 2 / cell)
-    nch = round(p["channel_width_m"] / 2 / cell)
-    nw = round(p["hot_wall_thickness_m"] / cell)
-    nh = round(p["channel_height_m"] / cell)
-    nc = round(p.get("closeout_thickness_m", 0.0) / cell)
+    lengths = (p["channel_width_m"] / 2, (p["pitch_m"] - p["channel_width_m"]) / 2, p["hot_wall_thickness_m"], p["channel_height_m"],
+               p.get("closeout_thickness_m", 0.0))
+    nch, nland, nw, nh, nc = cells or [round(length / cell) for length in lengths]
+    ny = nch + nland
+    dy = np.repeat([lengths[0] / nch, lengths[1] / nland], [nch, nland])
+    dz = np.repeat([lengths[2] / nw, lengths[3] / nh, lengths[4] / max(nc, 1)], [nw, nh, nc])
+    kz = np.repeat([k, p.get("closeout_conductivity_w_m_k", k)], [nw + nh, nc])
     solid = np.zeros((nw + nh + nc, ny), dtype=bool)
     solid[:nw, :] = True
     solid[nw:nw + nh, nch:] = True
@@ -57,34 +60,38 @@ def independent_section(p: dict, cell: float) -> tuple[float, np.ndarray]:
     size = int(solid.sum())
     a = lil_matrix((size + ny, size + ny))
     b = np.zeros(size + ny)
-    g_half = 2 * k  # k * face area / half-cell distance
-    g_cool = 1.0 / (cell / (2 * k) + 1 / hc) * cell
+
+    def film(n: int, half: float, conductivity: float, coefficient: float, area: float, temperature: float) -> None:
+        g = area / (half / conductivity + 1 / coefficient)
+        a[n, n] += g
+        b[n] += g * temperature
+
     for j, i in zip(*np.nonzero(solid), strict=True):
         n = ids[j, i]
         for dj, di in ((0, 1), (1, 0), (0, -1), (-1, 0)):
             jj, ii = j + dj, i + di
             if 0 <= jj < solid.shape[0] and 0 <= ii < ny and solid[jj, ii]:
-                a[n, n] += k
-                a[n, ids[jj, ii]] -= k
+                g = dz[j] / ((dy[i] + dy[ii]) / 2 / kz[j]) if di else dy[i] / (dz[j] / 2 / kz[j] + dz[jj] / 2 / kz[jj])
+                a[n, n] += g
+                a[n, ids[jj, ii]] -= g
         if j == 0:
-            face = size + i
+            face, g_half = size + i, 2 * k * dy[i] / dz[0]  # k * face area / half-cell distance
             a[n, n] += g_half
             a[n, face] -= g_half
             a[face, n] -= g_half
-            a[face, face] += g_half + hg * cell
-            b[face] += (hg * taw + source) * cell
+            a[face, face] += g_half + hg * dy[i]
+            b[face] += (hg * taw + source) * dy[i]
         if j == nw - 1 and i < nch:
-            a[n, n] += g_cool
-            b[n] += g_cool * tb
+            film(n, dz[j] / 2, k, hc, dy[i], tb)
         if nw <= j < nw + nh and i == nch:
-            a[n, n] += g_cool
-            b[n] += g_cool * tb
+            film(n, dy[i] / 2, k, hc, dz[j], tb)
         if nc and j == nw + nh and i < nch:  # channel ceiling
-            a[n, n] += g_cool
-            b[n] += g_cool * tb
+            film(n, dz[j] / 2, kz[j], hc, dy[i], tb)
+        if nc and j == nw + nh + nc - 1 and p.get("outer_coefficient_w_m2_k"):
+            film(n, dz[j] / 2, kz[j], p["outer_coefficient_w_m2_k"], dy[i], p["outer_temperature_k"])
     temps = spsolve(a.tocsr(), b)
     surface = temps[size:]
-    return float(np.sum((hg * (taw - surface) + source) * cell)), surface
+    return float(np.sum((hg * (taw - surface) + source) * dy)), surface
 
 
 def independent_heat(p: dict, cell: float) -> float:
@@ -101,21 +108,22 @@ class ImposedSurfaceFlux(unittest.TestCase):
                 "cells_channel": 2, "cells_land": 1, "cells_wall": 1, "cells_height": 2}
         for radiation, imposed in ((0.0, 0.0), (2e6, 0.0), (0.0, 2e6), (0.0, -2e6), (3e6, -1e6)):
             captured = []
-            original = channel_wall._banded_cholesky_solve
+            original = channel_wall.solve_profile
 
-            def capture(diagonal, bands, rhs, original=original, captured=captured):
-                temperatures = original(diagonal, bands, rhs)
+            def capture(matrix, rhs, original=original, captured=captured):
+                temperatures = original(matrix, rhs)
                 captured.extend(temperatures)
                 return temperatures
 
             with self.subTest(radiation=radiation, imposed=imposed):
-                with patch.object(channel_wall, "_banded_cholesky_solve", side_effect=capture):
+                with patch.object(channel_wall, "solve_profile", side_effect=capture):
                     result = solve_channel_wall_section(**base, radiative_heat_flux_w_m2=radiation,
                                                         imposed_heat_flux_w_m2=imposed)
+                cells = [cell for cell, _ in channel_wall._pattern(2, 1, 1, 2, 0).hot]
                 face_fluxes = []
                 for i, (_, surface) in enumerate(result.hot_surface):
                     film = base["gas_coefficient_w_m2_k"] * (base["recovery_temperature_k"] - surface)
-                    conduction = base["thermal_conductivity_w_m_k"] * (surface - captured[i]) / (
+                    conduction = base["thermal_conductivity_w_m_k"] * (surface - captured[cells[i]]) / (
                         base["hot_wall_thickness_m"] / 2)
                     self.assertAlmostEqual(film + radiation + imposed, conduction, delta=1e-6)
                     face_fluxes.append(conduction)
@@ -140,6 +148,19 @@ class ImposedSurfaceFlux(unittest.TestCase):
                     self.assertAlmostEqual(actual, expected, delta=1e-8)
 
 
+    def test_cells_of_different_widths(self) -> None:
+        """Under the channel, under the land, in the wall, the land and the closeout the cells have widths of their own, and two materials meet."""
+        for closeout in ({}, {"closeout_thickness_m": 1.1e-3, "closeout_conductivity_w_m_k": 22.0, "outer_coefficient_w_m2_k": 800.0, "outer_temperature_k": 290.0}):
+            p = {**BASE, "channel_width_m": 1.0e-3, "thermal_conductivity_w_m_k": 60.0, "radiative_heat_flux_w_m2": 1e6, **closeout}
+            cells = (3, 5, 4, 7, 2 if closeout else 0)
+            with self.subTest(closeout=bool(closeout)):
+                heat, surfaces = independent_section(p, cells=cells)
+                result = solve_channel_wall_section(**p, cells_channel=3, cells_land=5, cells_wall=4, cells_height=7, **({"cells_closeout": 2} if closeout else {}))
+                self.assertAlmostEqual(result.heat_per_length_w_m, heat, delta=1e-11 * heat)
+                for (_, actual), expected in zip(result.hot_surface, surfaces, strict=True):
+                    self.assertAlmostEqual(actual, expected, delta=1e-8)
+
+
 class LimitsAndOracles(unittest.TestCase):
     def test_lumped_limit(self) -> None:
         for q_rad in (0.0, 3.0e6):
@@ -151,7 +172,7 @@ class LimitsAndOracles(unittest.TestCase):
                 self.assertLess(abs(r.mean_coolant_wall_temperature_k - t), 1e-5 * t)
                 self.assertLess(r.peak_hot_wall_temperature_k - r.minimum_hot_wall_temperature_k, 1e-4)
 
-    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", scope={"case": {"set": ["section without a closeout"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "sparse assembly of the test (SciPy)", "shared_dependencies": []})
     def test_independent_discretization_converges_to_the_same_heat(self) -> None:
         p = {**BASE, "pitch_m": 4.0e-3, "channel_width_m": 1.6e-3, "channel_height_m": 4.0e-3,
@@ -173,7 +194,7 @@ class LimitsAndOracles(unittest.TestCase):
 
 
 class Closeout(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.channel_wall_section#separate_assembly", scope={"case": {"set": ["section with a closeout"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "sparse assembly of the test (SciPy)", "shared_dependencies": []})
     def test_independent_assembly_with_a_closeout(self) -> None:
         p = {**BASE, "pitch_m": 4.0e-3, "channel_width_m": 1.6e-3, "channel_height_m": 4.0e-3,
@@ -254,7 +275,7 @@ class HostileInputs(unittest.TestCase):
     def test_wide_grid_attack_is_refused_before_matrix_solution(self) -> None:
         # Only 20,000 rectangular-grid cells, but ~100 million entries per
         # band matrix and ~10^12 factorization work units without a guard.
-        with patch.object(channel_wall, "_banded_cholesky_solve") as solve:
+        with patch.object(channel_wall, "solve_profile") as solve:
             with self.assertRaises(InputError) as raised:
                 solve_channel_wall_section(**BASE, cells_channel=9999, cells_land=1,
                                            cells_wall=1, cells_height=1)

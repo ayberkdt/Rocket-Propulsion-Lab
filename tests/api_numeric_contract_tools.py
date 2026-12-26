@@ -9,7 +9,7 @@ import ast
 import inspect
 import textwrap
 
-from rocket_propulsion.api import pogo_routes
+from rocket_propulsion.api import pogo_routes, propellant_routes
 from rocket_propulsion.api import transient_routes as transient
 
 NUMBER_READERS = frozenset({'_number', '_optional_number', '_positive', '_integer',
@@ -34,6 +34,7 @@ def dynamic_number_fields(path):
         '/api/v1/transient/pulse-mode': (set(transient._PULSE_NUMBERS), {'plan_pulse_mode_route'}),
         '/api/v1/sass/mission': (set(transient._SASS_OVERRIDES), {'size_sass_mission_route'}),
         '/api/v1/acoustics/pogo': (set(pogo_routes._NUMBERS), {'pogo_route'}),
+        '/api/v1/fluid-mixture': (set(propellant_routes.MIXTURE_COMPONENTS), {'fluid_mixture_route'}),
     }.get(path, (set(), set()))
 
 

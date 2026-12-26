@@ -47,7 +47,7 @@ def rel(a: float, b: float) -> float:
 
 
 class LienhardInternalFlowExamples(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", oracle={"kind": "hand_derivation", "revision": "example 7.1"})
+    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", scope={"case": {"set": ["Example 7.1"]}}, oracle={"kind": "hand_derivation", "revision": "example 7.1"})
     def test_example_7_1_fully_developed_uniform_flux(self) -> None:
         e = EX["example_7_1"]
         nu = cv.laminar_fully_developed_nusselt("circular", "uniform_heat_flux").value
@@ -60,7 +60,7 @@ class LienhardInternalFlowExamples(unittest.TestCase):
         nu = cv.laminar_entry_nusselt(e["graetz"], "uniform_heat_flux").value
         self.assertLess(rel(nu, e["nusselt_local_uniform_flux"]), e["printed_rel_tol"])
 
-    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", oracle={"kind": "hand_derivation", "revision": "example 7.3"})
+    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", scope={"case": {"set": ["Example 7.3"]}}, oracle={"kind": "hand_derivation", "revision": "example 7.3"})
     def test_example_7_3_gnielinski_with_property_corrections(self) -> None:
         e = EX["example_7_3"]
         f = cv.filonenko_friction_factor(e["reynolds"]).value
@@ -113,7 +113,7 @@ class LienhardInternalFlowExamples(unittest.TestCase):
 
 
 class LienhardTables(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", oracle={"kind": "hand_derivation", "revision": "table 7.4"})
+    @pytest.mark.ykn_claim("rpl.heat_convection#textbook_examples", scope={"case": {"set": ["Table 7.4"]}}, oracle={"kind": "hand_derivation", "revision": "table 7.4"})
     def test_table_7_4_laminar_values(self) -> None:
         t = DATA["lienhard_tables"]["table_7_4"]
         for wall in ("uniform_temperature", "uniform_heat_flux"):

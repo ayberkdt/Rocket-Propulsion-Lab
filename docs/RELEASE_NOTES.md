@@ -1,5 +1,65 @@
 # Release notes
 
+## 0.13.0 — engineering preview
+
+Seven questions that the library could not answer stand in this version, each with a calculation and, where measurements can be read freely, with a comparison whose limits were committed first. **Most of these limits were missed.** A missed
+limit says how far a model can be trusted; it does not come out better by more programming.
+
+**What the measurements say.**
+
+| Question | Compared with | Outcome |
+|---|---|---|
+| Density of natural gas and its blends | 47 densities with at least 60 % methane | **limit met**: all within 0.27 %, 0.5 % were allowed |
+| Largest flow of a cryogenic liquid that boils on the way | 289 runs with four fluids | 266 within 10 %. The limit, 95 % of the runs of every fluid, is met for methane and hydrogen and missed for nitrogen and oxygen |
+| Error of a model in an experiment that nobody has made | the same runs, each fluid predicted from the other three | 212 of 218 values inside ranges for 90 % |
+| Firings until a cooled wall fails | 17 fired cylinders | **missed**: 7 of 16 within a factor of three |
+| Amplitude at which an oscillation stops growing | seven tests of one combustor | **missed**: gas dynamics alone 0 of 7 within a factor of 1.5; with a burning rate that cannot become negative 3 of 7 |
+| When an injector begins to screech | 144 transitions of 17 injectors | **no rule carries over to another injector series**, neither three published ones nor one of our own. None is in the library |
+| Hydrogen flame in a fluctuating mixture | a supersonic flame in hot air | **missed**: temperature within 10 % at 7 of 18 places |
+| A whole engine from its parts | five operating points of an RL10A-3-3A | **missed**: seven of ten quantities within 5 %. The speed is 5 to 7 % and the pressure behind both pumps 8 to 15 % too low |
+
+**A whole engine.** `balance_expander_engine` finds the speed at which the turbine gives what pumps and drag need, from the characteristics of all parts and real fluids. The heat comes from the boundary layer of this library, and nothing was fitted.
+Which part is wrong can be asked of the measurements: `explain` looks for the smallest errors of the parts that give all fifty values, with a proof that smaller ones cannot. It points to the pressure loss of the cooling tubes, which is
+35 to 60 % larger than calculated. Form **System analysis → Expander engine**, route `/api/v1/expander-engine`, [ENGINE_BALANCE.md](ENGINE_BALANCE.md)
+
+**The error of a model in the next experiment.** A hundred readings of one chamber are one piece of evidence. `fit_model_error` separates what all experiments share from what belongs to one, and gives a range for a new one. For the heat flux of the
+boundary layer three chambers leave a factor of 0.5 to 1.7. Form **System analysis → Model error**, route `/api/v1/model-error`, [MODEL_ERRORS.md](MODEL_ERRORS.md)
+
+**Propellants that boil or are blends.** Critical flow with delayed boiling and in equilibrium, and mixtures of methane, ethane, propane, nitrogen and oxygen after GERG-2008. The same blends taken for pure methane came out 3 to 23 % too light.
+Forms **Real fluids → Choked flow** and **Blend**, routes `/api/v1/propellant-critical-flow` and `/api/v1/fluid-mixture`, [CRYOGENIC_CRITICAL_FLOW.md](CRYOGENIC_CRITICAL_FLOW.md), [FLUID_MIXTURES.md](FLUID_MIXTURES.md)
+
+**Life of a cooled wall.** Thermal strain, bulging, thinning, necking, fatigue and creep of the strip between channel and gas. The cooled wall hands its hottest place over. Form **Regenerative cooling → Wall life**, route `/api/v1/wall-life`,
+[WALL_LIFE.md](WALL_LIFE.md)
+
+**Oscillations that only a push starts.** Steady oscillations are followed by the length of their curve, so that the unstable ones between silence and noise are found too. A spray is
+followed drop by drop: drops that enter cold answer the pressure about twice as strongly as drops at their wet-bulb temperature. The chamber modes offer this as `response_model="spray"`. Form **Chamber acoustics → Triggering**, route `/api/v1/acoustics/oscillation-branch`, [NONLINEAR_OSCILLATIONS.md](NONLINEAR_OSCILLATIONS.md)
+
+**Hydrogen from a dome.** Why cold hydrogen follows the chamber more strongly, and why that does not yet say when an engine screeches. Form **Injector elements → Gas dome**, route `/api/v1/injection/gas-dome`, [SCREECH.md](SCREECH.md)
+
+**Flames in an uneven mixture.** Hydrogen flamelets with 28 reactions, steady or in time, their extinction, and averages over a fluctuating mixture. Form **Products and efficiency → Fluctuating flame**, route `/api/v1/fluctuating-flame`,
+[TURBULENT_COMBUSTION.md](TURBULENT_COMBUSTION.md)
+
+**Faster.** Equilibrium of mixtures with four elements 21 times, vaporising spray 13 times, rocket performance 9 times, saturation curve, states of fluids and losses of combustion 8 times, nozzle with finite reaction rates, march over a
+two-dimensional wall and sweep of the mixture ratio 5 times, cooling march 4 times. Contours, blowdown, Pogo and chamber modes with absorbers take as long as before. Both versions ran in turn on one machine. The results stay the same
+within 1e-11, except where a search had stopped earlier, see below. What was done, and what was tried and left out: [benchmarks](../benchmarks/README.md)
+
+**Blocks from two other packages.** Eight parts come from [Uncertis](https://github.com/ayberkdt/Uncertis) and [YKN](https://github.com/ayberkdt/YKN), packages of the same author under the BSD licence: distributions, kernels and scores for the error
+of models, a curve follower with eigenvalues, and linear inequalities whose answers carry a proof. Each is recorded with its file and commit, and a test compares it with the original where that is present
+([record](../verification/borrowed_blocks.json)).
+
+**Open data.** Nine new tables hold the measurements of these comparisons. [data/README.md](../data/README.md)
+
+**Changed results.**
+
+| Output | 0.12.0 | Now | Reason |
+|---|---|---|---|
+| Pressure in the throat of a nozzle in chemical equilibrium | place of the largest mass flux, known to 2e-6 | place where the gas moves at its speed of sound, known to 1e-10 | Results that rest on it move by up to 3e-6 of their value |
+| Nozzle of a very fuel-rich mixture whose exit stays above 200 K, such as oxygen and hydrogen at a mixture ratio of 0.6 | refused, because the search left the range of the species data | answered | Newton's method stays near the answer. An exit below 200 K is refused as before |
+| `dissociation.exit_recovered_fraction` of `/api/v1/combustion-products` | the ratio of two rounding errors where nothing is dissociated | null there | |
+| Largest flow of a flashing liquid, `/api/v1/injection/flashing` | | its pressure drop moves by 4e-7 | The flow has a flat maximum there, and the saturation curve is calculated in another way |
+| State of a fluid within 1e-4 of its critical temperature | sometimes refused as not converged | found | The liquid above the critical pressure no longer asks for the vapor pressure |
+| `/api/v1/acoustics/limit-cycle` | warnings on the gas dynamics | also `flame_saturation_left_out` | In the seven tests compared the flame ended the growth, not the steepening wave |
+
 ## 0.12.0 — engineering preview
 
 This version adds physics where the library was weakest: the heat that reaches the wall, the flame of an injector element and the vehicle around the engine. Every addition was

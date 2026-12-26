@@ -36,7 +36,7 @@ def mean_errors(fitted, response, decay: float) -> tuple[float, float]:
 
 
 class Recovery(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.flame_transfer_function#recovery", oracle={"kind": "exact_solution", "revision": "sensitive time lag"})
+    @pytest.mark.ykn_claim("rpl.flame_transfer_function#recovery", scope={"case": {"set": ["table of a known flame"]}}, oracle={"kind": "exact_solution", "revision": "sensitive time lag"})
     def test_modes_of_a_tabulated_flame_are_those_of_its_formula(self) -> None:
         chamber = engine(combustion=(CombustionPlane(0.02, 0.5), CombustionPlane(0.08, 0.5)))
         for name, response, tolerance in (("time lag", SensitiveTimeLag(1.2, 1.37e-4), 1.0),
@@ -84,7 +84,7 @@ class Recovery(unittest.TestCase):
         self.assertGreater(fits[late].minimum_growth_rate_s, 0.7 * fits[early].minimum_growth_rate_s)
         self.assertLess(mean_errors(fits[late], late, 300.0)[0], 0.06)
 
-    @pytest.mark.ykn_claim("rpl.flame_transfer_function#recovery",
+    @pytest.mark.ykn_claim("rpl.flame_transfer_function#recovery", scope={"case": {"set": ["24 tables with scatter"]}},
                            oracle={"kind": "manufactured_universe", "revision": "tables with known scatter"})
     def test_the_standard_error_holds(self) -> None:
         """Over 24 tables the true error is as large as stated, at steady and at decaying oscillation."""

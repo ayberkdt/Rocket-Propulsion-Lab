@@ -32,6 +32,13 @@ def _equilibrium() -> None:
             chemistry.reactants_for_mass_ratio(pair, ratio), pressure_pa=7e6))
 
 
+def _storable() -> None:
+    """Five mixtures of nitrogen tetroxide and monomethylhydrazine: four elements and 36 species, each mixture for the first time."""
+    chemistry = importlib.import_module("rocket_propulsion.thermochemistry")
+    for oxidizer in (1.0, 1.1, 1.2, 1.3, 1.4):
+        chemistry.LocalEquilibriumProvider().solve(chemistry.EquilibriumProblem.hp({"N2O4(L)": oxidizer, "CH6N2(L)": 1.0}, pressure_pa=1e6))
+
+
 def kinetic_impulse(tolerance: float) -> float:
     """Vacuum impulse in seconds of a small nozzle for hydrogen and oxygen, from the integrator for stiff equations."""
     chemistry = importlib.import_module("rocket_propulsion.thermochemistry")
@@ -73,6 +80,7 @@ def _channels() -> None:
 
 CASES: dict[str, Callable[[], object]] = {
     "equilibrium of three mixtures": _equilibrium,
+    "equilibrium of five storable mixtures": _storable,
     "rocket performance": _route("rocket-performance"),
     "combustion losses": _route("combustion-losses"),
     "cooling march": _route("regen-chamber"),

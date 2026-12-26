@@ -213,12 +213,12 @@
   {
    "id": "C-21",
    "group": "Thermochemistry and fluid properties",
-   "name": "Mixtures of real fluids",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "only pure fluids; a blend such as natural gas is treated as methane",
-   "guide": ""
+   "name": "Mixtures of real fluids: natural gas, and gas dissolved in a propellant",
+   "class": 2,
+   "evidence": "States, fugacities, bubble and dew points against CoolProp within the difference of the gas constants; every derivative against differences of the Helmholtz energy",
+   "measured": "yes, inside the declared limit of 0.5 %: 47 liquid densities of blends with at least 60 % methane, 95 to 140 K, within 0.27 %; 54 of other blends within 0.58 %",
+   "limit": "methane, ethane, propane, nitrogen and oxygen; no transport properties, no critical point of a mixture; high pressure, sound speed and heat capacity only against CoolProp",
+   "guide": "FLUID_MIXTURES.md"
   },
   {
    "id": "C-22",
@@ -456,14 +456,14 @@
    "name": "Limit cycle of longitudinal modes",
    "class": 1,
    "evidence": "Two-mode closed form and the sawtooth of Burgers' equation",
-   "measured": "not compared",
-   "limit": "no triggering, no transverse limit cycle",
+   "measured": "yes, seven tests of one combustor: gas dynamics alone gives amplitudes 1.8 to 10 times too large, and no end of the growth in one test; the declared limit of a factor of 1.5 is missed by every test",
+   "limit": "an upper bound where the flame drives strongly; no transverse limit cycle",
    "guide": "ACOUSTIC_STABILITY.md"
   },
   {
    "id": "C-46",
    "group": "Combustion stability",
-   "name": "Baffles, entropy waves in the chamber, droplet drag, triggering",
+   "name": "Baffles, entropy waves in the chamber, droplet drag",
    "class": 6,
    "evidence": "",
    "measured": "",
@@ -583,12 +583,12 @@
   {
    "id": "C-58",
    "group": "Statistics and uncertainty",
-   "name": "Discrepancy that varies over the domain",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "available in the separate package Uncertis",
-   "guide": ""
+   "name": "Error of a model in an experiment that nobody has made, constant or changing over the domain",
+   "class": 1,
+   "evidence": "Equal to the full covariance matrix of all readings; in 1,500 invented campaigns with 3 to 8 experiments intervals for 90 % hold 86 to 99 % of new experiments",
+   "measured": "yes: critical flow of each of four liquids predicted from the other three, 212 of 218 values inside intervals for 90 %, score 44 % below that of the model alone",
+   "limit": "at least three experiments that are exchangeable; heat flux in a fourth chamber is uncertain by a factor of 0.5 to 1.7 because only three were compared",
+   "guide": "MODEL_ERRORS.md"
   },
   {
    "id": "C-59",
@@ -809,6 +809,106 @@
    "measured": "not applicable",
    "limit": "bodies of revolution: no channels, flanges or tolerances",
    "guide": "EXPORTS.md"
+  },
+  {
+   "id": "C-81",
+   "group": "Injection",
+   "name": "Critical flow of cryogenic propellants through venturis and leaks",
+   "class": 1,
+   "evidence": "Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure",
+   "measured": "yes, 289 runs with four fluids: 266 within 10 %; the declared limit of 95 % of the runs holds for methane and hydrogen, not for nitrogen and oxygen; the throat pressure is not predicted",
+   "limit": "liquids close to saturation pass up to 20 % more than calculated; one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet",
+   "guide": "CRYOGENIC_CRITICAL_FLOW.md"
+  },
+  {
+   "id": "C-82",
+   "group": "Heat transfer",
+   "name": "Life of a cooled chamber wall: thermal strain, thinning, necking, creep and fatigue together",
+   "class": 1,
+   "evidence": "Every number of three worked examples of two NASA reports; bulge and strain against integrals along the strip",
+   "measured": "yes, 17 fired cylinders: 7 of 16 within the declared factor of three, so the limit is missed; rank correlation 0.70; none lived shorter than half the calculated life",
+   "limit": "not predictive: measured over calculated life between 0.5 and 18; the rule for the end of thinning makes the life jump",
+   "guide": "WALL_LIFE.md"
+  },
+  {
+   "id": "C-83",
+   "group": "Combustion stability",
+   "name": "Response of an evaporating spray, linear and at finite amplitude",
+   "class": 1,
+   "evidence": "Two closed forms; the linear equations against drops followed one by one, within 3e-4",
+   "measured": "not compared; against the more detailed calculation of NASA TN D-3424 the peak is a quarter lower and the driving region ends at 1.2 instead of 1.4 half-lives per period",
+   "limit": "drops below their critical pressure; constant properties and relative speed; the velocity of the wave has to be stated",
+   "guide": "NONLINEAR_OSCILLATIONS.md"
+  },
+  {
+   "id": "C-84",
+   "group": "Combustion stability",
+   "name": "Triggered longitudinal oscillations: branch, turning point, threshold of a pulse",
+   "class": 1,
+   "evidence": "Closed form of two modes; integration in time; pulses against the unstable oscillation",
+   "measured": "yes, seven tests of one combustor with a burning rate that cannot become negative: amplitudes 1.45 to 1.9 times too large in six, 6.3 in one; three of seven within the declared factor of 1.5, five were asked; no pulse test compared",
+   "limit": "longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model or from the clipped burning rate",
+   "guide": "NONLINEAR_OSCILLATIONS.md"
+  },
+  {
+   "id": "C-85",
+   "group": "Combustion stability",
+   "name": "Coupling of the chamber with gas injected from a dome",
+   "class": 1,
+   "evidence": "The four balances of the source solved as linear equations",
+   "measured": "only inside a stability limit, 118 transitions of one engine: with one fitted time lag 20 of 63 for other injectors within 20 %",
+   "limit": "one pressure in the dome; the time to burning is an input",
+   "guide": "SCREECH.md"
+  },
+  {
+   "id": "C-86",
+   "group": "Combustion stability",
+   "name": "Onset of screech for an injector that was never fired",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "four models and one rule compared with 144 transitions of 17 injectors; none carries over to another injector series",
+   "guide": "SCREECH.md"
+  },
+  {
+   "id": "C-87",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Mean temperature and composition of a mixture that fluctuates",
+   "class": 1,
+   "evidence": "Numerical integration of the distribution; exact cases with two streams and with a uniform mixture",
+   "measured": "yes, an unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6 of 11, so the declared limit of 80 % is missed",
+   "limit": "two streams; the shape of the distribution is presumed; mean and variance are inputs, and for a rocket chamber nobody has measured them",
+   "guide": "TURBULENT_COMBUSTION.md"
+  },
+  {
+   "id": "C-88",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Hydrogen flamelets with finite reaction rates: steady, in time, and their extinction",
+   "class": 1,
+   "evidence": "Counterflow flame of Cantera in physical space; Cantera's reactors; the turning point from two sides",
+   "measured": "yes, a supersonic flame in hot air: mean temperature within 10 % at 7 of 18 places, up to 585 K too hot, so the declared limit of 80 % is missed; 13 of 18 with flamelets in time that were chosen after that",
+   "limit": "hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 300 K or more",
+   "guide": "TURBULENT_COMBUSTION.md"
+  },
+  {
+   "id": "C-89",
+   "group": "Design chain and propulsion systems",
+   "name": "Whole expander engine from the maps of its parts",
+   "class": 1,
+   "evidence": "NASA's program ROCETS with the same maps at one operating point; balance of enthalpy",
+   "measured": "yes, five operating points of a fired RL10A-3-3A: seven of ten quantities within 5 % at every point, speed 5 to 7 % and the pressures behind both pumps 8 to 15 % too low, so the declared limit is missed; the cooling tubes lose 35 to 60 % more pressure than calculated",
+   "limit": "closed expander with one turbine; steady; maps, resistances and discharge coefficient come from tests of the parts",
+   "guide": "ENGINE_BALANCE.md"
+  },
+  {
+   "id": "C-90",
+   "group": "Statistics and uncertainty",
+   "name": "Do the known errors of the parts explain the measured whole?",
+   "class": 1,
+   "evidence": "Every answer carries a proof in rational arithmetic; the block of YKN it came from",
+   "measured": "not applicable",
+   "limit": "results linear in the errors; the errors found need not be the true ones",
+   "guide": "ENGINE_BALANCE.md"
   }
  ]
 }

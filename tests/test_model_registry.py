@@ -231,7 +231,16 @@ class SourceLock(unittest.TestCase):
             changed = model_revisions.changed_models(stored, model_revisions.build_lock())
         finally:
             registry.file_digest = original
-        self.assertEqual(changed, ["acoustics-limit-cycle"])
+        # The second model uses the amplitude equations of the first.
+        self.assertEqual(changed, ["acoustics-limit-cycle", "acoustics-triggering"])
+
+    def test_a_decision_leaves_the_others_open(self) -> None:
+        """Neither a changed model nor a new one counts as decided because another one was."""
+        old = {"files": ["a.py"], "models": {name: {"revision": 1, "digest": "old", "files": [0]} for name in ("raised", "changed")}}
+        new = {"files": ["a.py"], "models": {name: {"revision": 1, "digest": "new", "files": [0]} for name in ("raised", "changed", "added")}}
+        built = json.loads(json.dumps(new))
+        model_revisions.leave_open(new, old, {"changed", "added"})
+        self.assertEqual(model_revisions.changed_models(new, built), ["added", "changed"])
 
     def test_a_moved_number_blocks_the_decision_to_keep(self) -> None:
         stored = json.loads(model_revisions.ANSWERS.read_text("utf-8"))

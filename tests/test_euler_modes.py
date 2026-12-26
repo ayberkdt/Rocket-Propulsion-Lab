@@ -139,25 +139,25 @@ class TheLibraryAgainstIt(unittest.TestCase):
                 self.assertLess(abs(library.imag / euler.imag - 1.0), frequency)
                 self.assertLess(abs(library.real - euler.real), growth * abs(euler.real))
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", scope={"case": {"set": ["flame at the face"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "verification/euler_modes", "shared_dependencies": []})
     def test_uniform_gas_with_combustion_at_the_face(self) -> None:
         """The same equations, solved in two ways."""
         self.check(0, 1.0, 1e-9, 1e-7, (1.0, 9))
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", scope={"case": {"set": ["cold gas in front of a flame along the chamber"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "verification/euler_modes", "shared_dependencies": []})
     def test_layered_gas(self) -> None:
         self.check(1, 4.0, 1e-3, 1e-2, (1.0, 9))
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", scope={"case": {"set": ["slot in the middle and at the face, with flow"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "verification/euler_modes", "shared_dependencies": []})
     def test_absorbers_in_a_flow(self) -> None:
         """A slot in the middle of the chamber, and one at the face, where its near field sheds vorticity."""
         self.check(2, 4.0, 1e-3, 2e-2, (0.7, 9))
         self.check(14, 1.0, 1e-3, 1e-2, (0.7, 9))
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", scope={"case": {"set": ["two rings of absorbers"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "verification/euler_modes", "shared_dependencies": []})
     def test_two_rings_of_absorbers(self) -> None:
         """Two slots with tubes of different length feel each other; both programs give the same modes and as many."""
@@ -185,7 +185,7 @@ class TheLibraryAgainstIt(unittest.TestCase):
 
 
 class StoredComparison(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_layered_gas", scope={"case": {"set": ["50 random chambers"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "verification/euler_modes, 50 random chambers", "shared_dependencies": []})
     def test_limits_for_a_vanishing_mach_number(self) -> None:
         """The limits were set before the run. The two modes beyond them are explained in the report."""
@@ -203,7 +203,7 @@ class StoredComparison(unittest.TestCase):
             with self.subTest(chamber=item["chamber"], mode=item["mode"]):
                 self.assertLess(item["own_error"], 0.1 * tables.FREQUENCY_LIMIT)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#complete_list", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#complete_list", scope={"case": {"set": ["50 random chambers, counted by a second program"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "turns of the determinant of verification/euler_modes", "shared_dependencies": []})
     def test_both_programs_count_the_same_modes(self) -> None:
         for chamber in tables.stored()["chambers"]:

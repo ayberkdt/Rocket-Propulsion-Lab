@@ -1,0 +1,171 @@
+{
+ "case": "cooled_cylinder_life",
+ "declaration": {
+  "revision": 1,
+  "sha256": "07304ffc9a94e9220d97afcc640cc12373047ae5c2cb887483994cd07724cdb7",
+  "commit": "eef32fbf7fcd60e80b5cf85942e4fc609f7cf34f"
+ },
+ "data": {
+  "data/cylinders.json": "faf984ec0b831000812fde3aab983b7e31ca20b96f0485a2ed6f99086c887f7e"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.12.0",
+  "models": {
+   "wall-life": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "cycles to failure",
+   "model": "rule",
+   "group": "beyond the tables",
+   "split": "all",
+   "points": 7,
+   "not_decidable": 7,
+   "relative_difference": {
+    "smallest": -0.8679122449,
+    "median": -0.7296511913,
+    "largest": -0.2037115129
+   }
+  },
+  {
+   "quantity": "cycles to failure",
+   "model": "necking",
+   "group": "beyond the tables",
+   "split": "all",
+   "points": 7,
+   "not_decidable": 7,
+   "relative_difference": {
+    "smallest": -0.8679122449,
+    "median": -0.7094338069,
+    "largest": -0.1549088238
+   }
+  },
+  {
+   "quantity": "cycles to failure",
+   "model": "fatigue",
+   "group": "beyond the tables",
+   "split": "all",
+   "points": 7,
+   "not_decidable": 7,
+   "relative_difference": {
+    "smallest": -0.7467136139,
+    "median": -0.5398482278,
+    "largest": 0.8923564472
+   }
+  },
+  {
+   "quantity": "cycles to failure",
+   "model": "rule",
+   "group": "inside the tables",
+   "split": "all",
+   "points": 10,
+   "not_decidable": 10,
+   "relative_difference": {
+    "smallest": -0.947775811,
+    "median": -0.6985998426,
+    "largest": 0.871070811
+   }
+  },
+  {
+   "quantity": "cycles to failure",
+   "model": "necking",
+   "group": "inside the tables",
+   "split": "all",
+   "points": 10,
+   "not_decidable": 10,
+   "relative_difference": {
+    "smallest": -0.947775811,
+    "median": -0.9050179255,
+    "largest": -0.661508732
+   }
+  },
+  {
+   "quantity": "cycles to failure",
+   "model": "fatigue",
+   "group": "inside the tables",
+   "split": "all",
+   "points": 10,
+   "not_decidable": 10,
+   "relative_difference": {
+    "smallest": -0.9227553594,
+    "median": -0.4736765664,
+    "largest": 0.871070811
+   }
+  }
+ ],
+ "extra": {
+  "declared_limit": {
+   "factor": 3.0,
+   "declared_share": 0.8,
+   "cylinders": 16,
+   "within_the_limit": 7,
+   "holds": false
+  },
+  "survivor": {
+   "cylinder": 48,
+   "cycles_without_failure": 2044,
+   "calculated": 106.7462422,
+   "holds": false
+  },
+  "rank_correlation": 0.6970588235
+ },
+ "rows": [
+  {"quantity": "cycles to failure", "condition": {"cylinder": 19, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 905, "range_k": 738, "group": "beyond the tables", "model": "rule", "mode": "necking"}, "measured": 120.0, "computed": 52.90480885, "band": [45.9813978, 56.47326479], "relative_difference": -0.5591265929, "beyond_band": 0.5293894601, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 19, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 905, "range_k": 738, "group": "beyond the tables", "model": "necking", "mode": "necking"}, "measured": 120.0, "computed": 52.90480885, "band": [45.9813978, 59.90451208], "relative_difference": -0.5591265929, "beyond_band": 0.5007957327, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 19, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 905, "range_k": 738, "group": "beyond the tables", "model": "fatigue", "mode": "necking"}, "measured": 120.0, "computed": 55.21821266, "band": [53.1544879, 56.97085563], "relative_difference": -0.5398482278, "beyond_band": 0.5252428697, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 22, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 834, "range_k": 686, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 236.0, "computed": 58.11030561, "band": [50.52188162, 65.73076236], "relative_difference": -0.7537698915, "beyond_band": 0.7214798205, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 22, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 834, "range_k": 686, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 236.0, "computed": 58.11030561, "band": [50.52188162, 65.73076236], "relative_difference": -0.7537698915, "beyond_band": 0.7214798205, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 22, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 834, "range_k": 686, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 236.0, "computed": 64.856615, "band": [62.29309399, 66.84756565], "relative_difference": -0.7251838347, "beyond_band": 0.7167476032, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 23, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 1045, "range_k": 893, "group": "beyond the tables", "model": "rule", "mode": "fatigue"}, "measured": 150.0, "computed": 37.99295791, "band": [36.58677069, 39.14160215], "relative_difference": -0.7467136139, "beyond_band": 0.7390559857, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 23, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 1045, "range_k": 893, "group": "beyond the tables", "model": "necking", "mode": "fatigue"}, "measured": 150.0, "computed": 43.58492896, "band": [38.47143504, 48.65811527], "relative_difference": -0.7094338069, "beyond_band": 0.6756125649, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 23, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 1045, "range_k": 893, "group": "beyond the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 150.0, "computed": 37.99295791, "band": [36.58677069, 39.14160215], "relative_difference": -0.7467136139, "beyond_band": 0.7390559857, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 24, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 978, "range_k": 815, "group": "beyond the tables", "model": "rule", "mode": "fatigue"}, "measured": 168.0, "computed": 45.41859987, "band": [41.87802475, 46.77746547], "relative_difference": -0.7296511913, "beyond_band": 0.7215627055, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 24, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 978, "range_k": 815, "group": "beyond the tables", "model": "necking", "mode": "fatigue"}, "measured": 168.0, "computed": 47.77682473, "band": [41.87802475, 53.6907495], "relative_difference": -0.7156141385, "beyond_band": 0.6804122054, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 24, "metal": "ofhc_copper", "length_cm": 10.16, "failed": true, "hot_side_k": 978, "range_k": 815, "group": "beyond the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 168.0, "computed": 45.41859987, "band": [43.71912007, 46.81907315], "relative_difference": -0.7296511913, "beyond_band": 0.7213150408, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 34, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 823, "range_k": 729, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 210.0, "computed": 55.50489984, "band": [48.59597971, 59.88862387], "relative_difference": -0.7356909532, "beyond_band": 0.7148160768, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 34, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 823, "range_k": 729, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 210.0, "computed": 55.50489984, "band": [48.59597971, 62.23944043], "relative_difference": -0.7356909532, "beyond_band": 0.7036217122, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 34, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 823, "range_k": 729, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 210.0, "computed": 59.24475045, "band": [57.19382979, 60.50084309], "relative_difference": -0.7178821407, "beyond_band": 0.7119007472, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 35, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 746, "range_k": 544, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 220.0, "computed": 74.46807897, "band": [63.59712367, 85.75829681], "relative_difference": -0.661508732, "beyond_band": 0.61018956, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 35, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 746, "range_k": 544, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 220.0, "computed": 74.46807897, "band": [63.59712367, 85.75829681], "relative_difference": -0.661508732, "beyond_band": 0.61018956, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 35, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 746, "range_k": 544, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 220.0, "computed": 98.73726825, "band": [92.97810139, 102.8826262], "relative_difference": -0.5511942352, "beyond_band": 0.5323516991, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 42, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 1011, "range_k": 815, "group": "beyond the tables", "model": "rule", "mode": "fatigue"}, "measured": 56.0, "computed": 44.59215528, "band": [41.51321177, 46.05988841], "relative_difference": -0.2037115129, "beyond_band": 0.1775019927, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 42, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 1011, "range_k": 815, "group": "beyond the tables", "model": "necking", "mode": "fatigue"}, "measured": 56.0, "computed": 47.32510587, "band": [41.51321177, 53.20460161], "relative_difference": -0.1549088238, "beyond_band": 0.04991782846, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 42, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 1011, "range_k": 815, "group": "beyond the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 56.0, "computed": 44.59215528, "band": [42.92656284, 46.05988841], "relative_difference": -0.2037115129, "beyond_band": 0.1775019927, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 43, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 901, "range_k": 735, "group": "beyond the tables", "model": "rule", "mode": "necking"}, "measured": 177.0, "computed": 53.14673121, "band": [46.17327154, 56.97382207], "relative_difference": -0.6997359818, "beyond_band": 0.6781139996, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 43, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 901, "range_k": 735, "group": "beyond the tables", "model": "necking", "mode": "necking"}, "measured": 177.0, "computed": 53.14673121, "band": [46.17327154, 60.1943266], "relative_difference": -0.6997359818, "beyond_band": 0.6599190588, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 43, "metal": "ofhc_copper", "length_cm": 15.24, "failed": true, "hot_side_k": 901, "range_k": 735, "group": "beyond the tables", "model": "fatigue", "mode": "necking"}, "measured": 177.0, "computed": 55.6982718, "band": [53.61691117, 57.46327406], "relative_difference": -0.6853204983, "beyond_band": 0.6753487341, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 48, "metal": "ofhc_copper", "length_cm": 10.16, "failed": false, "hot_side_k": 514, "range_k": 459, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 2044.0, "computed": 106.7462422, "band": [92.78885443, 120.1359474], "relative_difference": -0.947775811, "beyond_band": 0.9412250747, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 48, "metal": "ofhc_copper", "length_cm": 10.16, "failed": false, "hot_side_k": 514, "range_k": 459, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 2044.0, "computed": 106.7462422, "band": [92.78885443, 120.1359474], "relative_difference": -0.947775811, "beyond_band": 0.9412250747, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 48, "metal": "ofhc_copper", "length_cm": 10.16, "failed": false, "hot_side_k": 514, "range_k": 459, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 2044.0, "computed": 157.8880454, "band": [150.155794, 162.0385331], "relative_difference": -0.9227553594, "beyond_band": 0.9207247881, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 27, "metal": "amzirc_half_hard", "length_cm": 10.16, "failed": true, "hot_side_k": 668, "range_k": 565, "group": "inside the tables", "model": "rule", "mode": "fatigue"}, "measured": 944.0, "computed": 1253.928973, "band": [1085.434971, 1415.945782], "relative_difference": 0.3283145896, "beyond_band": 0.149825181, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 27, "metal": "amzirc_half_hard", "length_cm": 10.16, "failed": true, "hot_side_k": 668, "range_k": 565, "group": "inside the tables", "model": "necking", "mode": "fatigue"}, "measured": 944.0, "computed": 50.12864866, "band": [47.26493208, 52.06540128], "relative_difference": -0.9468976179, "beyond_band": 0.9448459732, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 27, "metal": "amzirc_half_hard", "length_cm": 10.16, "failed": true, "hot_side_k": 668, "range_k": 565, "group": "inside the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 944.0, "computed": 1253.928973, "band": [1085.434971, 1415.945782], "relative_difference": 0.3283145896, "beyond_band": 0.149825181, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 39, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 705, "range_k": 601, "group": "inside the tables", "model": "rule", "mode": "fatigue"}, "measured": 505.0, "computed": 930.0940413, "band": [820.0125167, 1029.763298], "relative_difference": 0.8417703789, "beyond_band": 0.6237871617, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 39, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 705, "range_k": 601, "group": "inside the tables", "model": "necking", "mode": "fatigue"}, "measured": 505.0, "computed": 41.48054652, "band": [39.51399457, 42.45161806], "relative_difference": -0.9178603039, "beyond_band": 0.91593739, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 39, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 705, "range_k": 601, "group": "inside the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 505.0, "computed": 930.0940413, "band": [820.0125167, 1029.763298], "relative_difference": 0.8417703789, "beyond_band": 0.6237871617, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 40, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 814, "range_k": 616, "group": "inside the tables", "model": "rule", "mode": "fatigue"}, "measured": 381.0, "computed": 712.877979, "band": [627.9260469, 803.7686908], "relative_difference": 0.871070811, "beyond_band": 0.6480998608, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 40, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 814, "range_k": 616, "group": "inside the tables", "model": "necking", "mode": "fatigue"}, "measured": 381.0, "computed": 35.34343404, "band": [33.77991173, 36.47768307], "relative_difference": -0.9072350812, "beyond_band": 0.9042580497, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 40, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 814, "range_k": 616, "group": "inside the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 381.0, "computed": 712.877979, "band": [627.9260469, 803.7686908], "relative_difference": 0.871070811, "beyond_band": 0.6480998608, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 44, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1130, "range_k": 946, "group": "beyond the tables", "model": "rule", "mode": "necking"}, "measured": 119.0, "computed": 15.71844285, "band": [15.31619599, 16.03186045], "relative_difference": -0.8679122449, "beyond_band": 0.8652784836, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 44, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1130, "range_k": 946, "group": "beyond the tables", "model": "necking", "mode": "necking"}, "measured": 119.0, "computed": 15.71844285, "band": [15.31619599, 16.03186045], "relative_difference": -0.8679122449, "beyond_band": 0.8652784836, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 44, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1130, "range_k": 946, "group": "beyond the tables", "model": "fatigue", "mode": "necking"}, "measured": 119.0, "computed": 121.807456, "band": [112.9281979, 130.5980827], "relative_difference": 0.02359206759, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 45, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 762, "range_k": 655, "group": "inside the tables", "model": "rule", "mode": "fatigue"}, "measured": 340.0, "computed": 624.220389, "band": [555.3489994, 683.5600202], "relative_difference": 0.8359423207, "beyond_band": 0.6333794099, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 45, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 762, "range_k": 655, "group": "inside the tables", "model": "necking", "mode": "fatigue"}, "measured": 340.0, "computed": 33.04773827, "band": [31.75173103, 33.65930066], "relative_difference": -0.9028007698, "beyond_band": 0.9010020569, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 45, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 762, "range_k": 655, "group": "inside the tables", "model": "fatigue", "mode": "fatigue"}, "measured": 340.0, "computed": 624.220389, "band": [555.3489994, 683.5600202], "relative_difference": 0.8359423207, "beyond_band": 0.6333794099, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 46, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1023, "range_k": 832, "group": "beyond the tables", "model": "rule", "mode": "necking"}, "measured": 106.0, "computed": 19.41284909, "band": [18.85000292, 19.84077891], "relative_difference": -0.8168599143, "beyond_band": 0.8128228405, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 46, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1023, "range_k": 832, "group": "beyond the tables", "model": "necking", "mode": "necking"}, "measured": 106.0, "computed": 19.41284909, "band": [18.85000292, 19.84077891], "relative_difference": -0.8168599143, "beyond_band": 0.8128228405, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 46, "metal": "amzirc_half_hard", "length_cm": 15.24, "failed": true, "hot_side_k": 1023, "range_k": 832, "group": "beyond the tables", "model": "fatigue", "mode": "necking"}, "measured": 106.0, "computed": 200.5897834, "band": [183.9068814, 217.4668655], "relative_difference": 0.8923564472, "beyond_band": 0.7349705791, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 8, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 733, "range_k": 601, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 556.0, "computed": 54.26428823, "band": [50.42302694, 56.86983581], "relative_difference": -0.9024023593, "beyond_band": 0.8977161226, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 8, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 733, "range_k": 601, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 556.0, "computed": 54.26428823, "band": [50.42302694, 56.86983581], "relative_difference": -0.9024023593, "beyond_band": 0.8977161226, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 8, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 733, "range_k": 601, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 556.0, "computed": 335.735653, "band": [302.9241641, 355.8639002], "relative_difference": -0.3961588975, "beyond_band": 0.359957014, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 9, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 890, "range_k": 732, "group": "inside the tables", "model": "rule", "mode": "necking"}, "measured": 688.0, "computed": 38.63866773, "band": [36.57479819, 40.35008885], "relative_difference": -0.9438391457, "beyond_band": 0.941351615, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 9, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 890, "range_k": 732, "group": "inside the tables", "model": "necking", "mode": "necking"}, "measured": 688.0, "computed": 38.63866773, "band": [36.57479819, 40.35008885], "relative_difference": -0.9438391457, "beyond_band": 0.941351615, "outcome": "not_decidable"},
+  {"quantity": "cycles to failure", "condition": {"cylinder": 9, "metal": "narloy_z", "length_cm": 10.16, "failed": true, "hot_side_k": 890, "range_k": 732, "group": "inside the tables", "model": "fatigue", "mode": "necking"}, "measured": 688.0, "computed": 134.752501, "band": [126.7049975, 141.1380853], "relative_difference": -0.8041388066, "beyond_band": 0.7948574342, "outcome": "not_decidable"}
+ ]
+}

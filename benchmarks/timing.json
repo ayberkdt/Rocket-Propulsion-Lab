@@ -1,116 +1,236 @@
 {
- "schema": 1,
- "library": "0.12.0",
+ "schema": 2,
+ "library": "0.13.0",
  "python": "3.12.3",
  "system": "Linux",
  "machine": "x86_64",
  "processors": 2,
- "statement": "Each run starts with empty caches. A virtual machine that shares its processor: times vary by tens of per cent.",
+ "statement": "Each run starts with empty caches. A virtual machine that shares its processor: times vary by tens of per cent. The runs of two versions take turns.",
  "cases": {
   "equilibrium of three mixtures": {
-   "median_s": 0.1176,
-   "fastest_s": 0.1152,
-   "slowest_s": 0.1505
+   "median_s": 0.0387,
+   "fastest_s": 0.0382,
+   "slowest_s": 0.0393
+  },
+  "equilibrium of five storable mixtures": {
+   "median_s": 0.1322,
+   "fastest_s": 0.1306,
+   "slowest_s": 0.1347
   },
   "rocket performance": {
-   "median_s": 0.4776,
-   "fastest_s": 0.4648,
-   "slowest_s": 0.4964
+   "median_s": 0.0509,
+   "fastest_s": 0.0505,
+   "slowest_s": 0.0518
   },
   "combustion losses": {
-   "median_s": 3.3255,
-   "fastest_s": 3.2499,
-   "slowest_s": 3.3609
+   "median_s": 0.4166,
+   "fastest_s": 0.4133,
+   "slowest_s": 0.4606
   },
   "cooling march": {
-   "median_s": 0.6963,
-   "fastest_s": 0.6742,
-   "slowest_s": 0.7228
+   "median_s": 0.182,
+   "fastest_s": 0.1759,
+   "slowest_s": 0.3308
   },
   "cooling march, two-dimensional wall": {
-   "median_s": 4.0827,
-   "fastest_s": 4.0289,
-   "slowest_s": 4.2154
+   "median_s": 0.8592,
+   "fastest_s": 0.8527,
+   "slowest_s": 0.8963
   },
   "contour with marched flow": {
-   "median_s": 0.1069,
-   "fastest_s": 0.1066,
-   "slowest_s": 0.1128
+   "median_s": 0.1086,
+   "fastest_s": 0.1076,
+   "slowest_s": 0.1118
   },
   "chamber modes, uniform gas": {
-   "median_s": 0.1399,
-   "fastest_s": 0.1386,
-   "slowest_s": 0.1729
+   "median_s": 0.0941,
+   "fastest_s": 0.0935,
+   "slowest_s": 0.1226
   },
   "chamber modes, layered gas": {
-   "median_s": 0.3704,
-   "fastest_s": 0.3668,
-   "slowest_s": 0.3969
+   "median_s": 0.3147,
+   "fastest_s": 0.3142,
+   "slowest_s": 0.3197
   },
   "chamber modes with absorbers": {
-   "median_s": 3.0128,
-   "fastest_s": 2.9971,
-   "slowest_s": 3.0431
+   "median_s": 2.9667,
+   "fastest_s": 2.9444,
+   "slowest_s": 3.2017
   },
   "neutral curve": {
-   "median_s": 0.1117,
-   "fastest_s": 0.1101,
-   "slowest_s": 0.1423
+   "median_s": 0.069,
+   "fastest_s": 0.0686,
+   "slowest_s": 0.1322
   },
   "vaporising spray": {
-   "median_s": 1.1062,
-   "fastest_s": 1.0948,
-   "slowest_s": 1.1639
+   "median_s": 0.0872,
+   "fastest_s": 0.0864,
+   "slowest_s": 0.1207
   },
   "sweep of the mixture ratio": {
-   "median_s": 0.4479,
-   "fastest_s": 0.4355,
-   "slowest_s": 0.4843
+   "median_s": 0.0985,
+   "fastest_s": 0.0978,
+   "slowest_s": 0.1352
   },
   "nozzle with finite reaction rates": {
-   "median_s": 0.9335,
-   "fastest_s": 0.9241,
-   "slowest_s": 0.9705
+   "median_s": 0.1922,
+   "fastest_s": 0.1883,
+   "slowest_s": 0.2686
   },
   "states of real fluids": {
-   "median_s": 0.0446,
-   "fastest_s": 0.0435,
-   "slowest_s": 0.0465
+   "median_s": 0.0053,
+   "fastest_s": 0.0053,
+   "slowest_s": 0.0054
   },
   "saturation curve": {
-   "median_s": 0.0272,
-   "fastest_s": 0.0265,
-   "slowest_s": 0.0282
+   "median_s": 0.0031,
+   "fastest_s": 0.0031,
+   "slowest_s": 0.0033
   },
   "blowdown of a tank": {
-   "median_s": 0.4346,
-   "fastest_s": 0.424,
-   "slowest_s": 0.4643
+   "median_s": 0.4125,
+   "fastest_s": 0.4114,
+   "slowest_s": 0.4516
   },
   "entry into an atmosphere": {
-   "median_s": 0.0443,
-   "fastest_s": 0.0432,
-   "slowest_s": 0.0453
+   "median_s": 0.0433,
+   "fastest_s": 0.0423,
+   "slowest_s": 0.0852
   },
   "limit cycle": {
-   "median_s": 0.0782,
-   "fastest_s": 0.0759,
-   "slowest_s": 0.081
+   "median_s": 0.0759,
+   "fastest_s": 0.0754,
+   "slowest_s": 0.0771
   },
   "boundary layer of a nozzle": {
-   "median_s": 1.8859,
-   "fastest_s": 1.8678,
-   "slowest_s": 1.9499
+   "median_s": 1.5739,
+   "fastest_s": 1.5315,
+   "slowest_s": 1.7564
   },
   "cooling channels for a band of the heat flux": {
-   "median_s": 2.6112,
-   "fastest_s": 2.549,
-   "slowest_s": 3.4073
+   "median_s": 2.1131,
+   "fastest_s": 2.0781,
+   "slowest_s": 2.1949
   },
   "modes of Pogo": {
-   "median_s": 1.074,
-   "fastest_s": 1.0614,
-   "slowest_s": 1.0848
+   "median_s": 0.5723,
+   "fastest_s": 0.5701,
+   "slowest_s": 0.5749
+  }
+ },
+ "other": {
+  "library": "0.12.0",
+  "cases": {
+   "equilibrium of three mixtures": {
+    "median_s": 0.1135,
+    "fastest_s": 0.1129,
+    "slowest_s": 0.1416
+   },
+   "equilibrium of five storable mixtures": {
+    "median_s": 2.7911,
+    "fastest_s": 2.7727,
+    "slowest_s": 2.8045
+   },
+   "rocket performance": {
+    "median_s": 0.446,
+    "fastest_s": 0.4432,
+    "slowest_s": 0.4725
+   },
+   "combustion losses": {
+    "median_s": 3.15,
+    "fastest_s": 3.109,
+    "slowest_s": 3.1804
+   },
+   "cooling march": {
+    "median_s": 0.6967,
+    "fastest_s": 0.6601,
+    "slowest_s": 1.1183
+   },
+   "cooling march, two-dimensional wall": {
+    "median_s": 4.0112,
+    "fastest_s": 3.9581,
+    "slowest_s": 4.0504
+   },
+   "contour with marched flow": {
+    "median_s": 0.108,
+    "fastest_s": 0.1077,
+    "slowest_s": 0.1109
+   },
+   "chamber modes, uniform gas": {
+    "median_s": 0.1351,
+    "fastest_s": 0.1342,
+    "slowest_s": 0.1657
+   },
+   "chamber modes, layered gas": {
+    "median_s": 0.3574,
+    "fastest_s": 0.3536,
+    "slowest_s": 0.3844
+   },
+   "chamber modes with absorbers": {
+    "median_s": 3.0093,
+    "fastest_s": 2.9933,
+    "slowest_s": 4.1715
+   },
+   "neutral curve": {
+    "median_s": 0.119,
+    "fastest_s": 0.1123,
+    "slowest_s": 0.2394
+   },
+   "vaporising spray": {
+    "median_s": 1.1338,
+    "fastest_s": 1.1174,
+    "slowest_s": 1.2039
+   },
+   "sweep of the mixture ratio": {
+    "median_s": 0.442,
+    "fastest_s": 0.4387,
+    "slowest_s": 0.477
+   },
+   "nozzle with finite reaction rates": {
+    "median_s": 0.9315,
+    "fastest_s": 0.9257,
+    "slowest_s": 0.9895
+   },
+   "states of real fluids": {
+    "median_s": 0.0427,
+    "fastest_s": 0.0419,
+    "slowest_s": 0.0429
+   },
+   "saturation curve": {
+    "median_s": 0.0268,
+    "fastest_s": 0.0267,
+    "slowest_s": 0.0271
+   },
+   "blowdown of a tank": {
+    "median_s": 0.4178,
+    "fastest_s": 0.4163,
+    "slowest_s": 0.45
+   },
+   "entry into an atmosphere": {
+    "median_s": 0.0409,
+    "fastest_s": 0.0407,
+    "slowest_s": 0.0824
+   },
+   "limit cycle": {
+    "median_s": 0.0745,
+    "fastest_s": 0.074,
+    "slowest_s": 0.1043
+   },
+   "boundary layer of a nozzle": {
+    "median_s": 1.8816,
+    "fastest_s": 1.8203,
+    "slowest_s": 1.9732
+   },
+   "cooling channels for a band of the heat flux": {
+    "median_s": 2.5882,
+    "fastest_s": 2.53,
+    "slowest_s": 2.6042
+   },
+   "modes of Pogo": {
+    "median_s": 0.5648,
+    "fastest_s": 0.5598,
+    "slowest_s": 0.5683
+   }
   }
  }
 }

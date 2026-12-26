@@ -79,11 +79,11 @@ The off-design pane shows the plume at the back pressure you set. Below, the sam
 | Area | Capabilities |
 | --- | --- |
 | **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and nozzle contours with the axisymmetric flow through them, the bell angles with the most thrust and export as STEP solids. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) · [Contour flow](docs/NOZZLE_CONTOUR_FLOW.md) · [Exports](docs/EXPORTS.md) |
-| **Injectors and stability** | Flows, throat and chamber for a thrust; plain, flashing, swirl and impinging elements, liquid passages and gas posts; the length of a coaxial flame; chamber acoustic modes with the cold propellant near the injector, nozzle damping, combustion response and absorbers; Pogo of the vehicle. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) · [Coaxial flame](docs/COAXIAL_FLAME.md) · [Pogo](docs/POGO.md) |
-| **Thermochemistry** | NASA9 species properties, gas equilibrium with six state constraints, multi-inlet combustion, optional NASA CEA, and finite-rate reactors with Cantera. [Thermochemistry guide](src/rocket_propulsion/thermochemistry/README.md) |
-| **Heat transfer and fluids** | Chamber and nozzle heat loads from a formula or a solved boundary layer, regenerative and transpiration cooling, cooling channels that hold although the heat flux is uncertain, wall conduction, and real-fluid properties. [Boundary layer](docs/NOZZLE_BOUNDARY_LAYER.md) · [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Channel design](docs/OPTIMISATION.md) · [Real fluids](docs/REAL_FLUIDS.md) |
+| **Injectors and stability** | Flows, throat and chamber for a thrust; plain, flashing, swirl and impinging elements, liquid passages and gas posts; the length of a coaxial flame; chamber acoustic modes with the cold propellant near the injector, nozzle damping, combustion response and absorbers; oscillations that only a push starts; Pogo of the vehicle. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) · [Strong oscillations](docs/NONLINEAR_OSCILLATIONS.md) · [Coaxial flame](docs/COAXIAL_FLAME.md) · [Pogo](docs/POGO.md) |
+| **Thermochemistry** | NASA9 species properties, gas equilibrium with six state constraints, multi-inlet combustion, optional NASA CEA, finite-rate reactors with Cantera, and hydrogen flames in an uneven mixture. [Thermochemistry guide](src/rocket_propulsion/thermochemistry/README.md) · [Flames](docs/TURBULENT_COMBUSTION.md) |
+| **Heat transfer and fluids** | Chamber and nozzle heat loads from a formula or a solved boundary layer, regenerative and transpiration cooling, cooling channels that hold although the heat flux is uncertain, the life of a cooled wall, wall conduction, real fluids, blends of natural gas and choked flow of boiling propellants. [Boundary layer](docs/NOZZLE_BOUNDARY_LAYER.md) · [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Channel design](docs/OPTIMISATION.md) · [Wall life](docs/WALL_LIFE.md) · [Real fluids](docs/REAL_FLUIDS.md) · [Blends](docs/FLUID_MIXTURES.md) · [Choked flow](docs/CRYOGENIC_CRITICAL_FLOW.md) |
 | **Aerodynamics** | Airfoil and wing calculations, supersonic bodies, launch-vehicle aerodynamics, and entry heating. [Aerothermodynamics](docs/AEROTHERMODYNAMICS.md) |
-| **Systems and finite burns** | Feed dynamics, blowdown, electric and pulse propulsion, staging, uncertainty, and force and mass-flow models for orbit propagators. [Integration guide](docs/ASTRODYNAMICS_INTEGRATION.md) · [Regulated feed](docs/REGULATED_FEED_DYNAMICS.md) |
+| **Systems and finite burns** | Balance of an expander engine, feed dynamics, blowdown, electric and pulse propulsion, staging, uncertainty, the error of a model in the next experiment, and force and mass-flow models for orbit propagators. [Engine balance](docs/ENGINE_BALANCE.md) · [Model errors](docs/MODEL_ERRORS.md) · [Integration guide](docs/ASTRODYNAMICS_INTEGRATION.md) · [Regulated feed](docs/REGULATED_FEED_DYNAMICS.md) |
 
 ### Optional solvers
 
@@ -107,19 +107,19 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->80<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->90<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 48 |
-| 2 | implemented and experimentally validated within a declared domain | 1 |
+| 1 | implemented and independently verified | 58 |
+| 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 6 |
+| 6 | missing | 5 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -131,7 +131,7 @@ for every one.
 
 ### Comparisons with measurements
 
-Eleven experiments are compared by [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
+<!-- evidence:validation-count -->21<!-- /evidence --> comparisons follow [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
 predicted and how large the errors of the source are, before anything is calculated. An input that nobody knows, such as the
 length of a flame before a firing, is varied over a range, and the range of the result is the prediction.
 
@@ -144,6 +144,16 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Ratios of its higher tangential modes [↗](validation/bkd/REPORT.md) | 3 | length of the flame | -4.2 (-5.7 … -2.4) | no | not decidable |
 | Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.5 (-4.0 … +5.2) | no | not decidable |
 | Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
+| Amplitude of its oscillation in the end, gas dynamics alone [↗](validation/cvrc_limit_cycle/REPORT.md) | 6 | – | +236 (+79 … +915) | no | not decidable |
+| The same, burning rate that cannot become negative, chosen after the first result [↗](validation/cvrc_limit_cycle/REPORT.md) | 7 | – | +64 (+45 … +526) | no | not decidable |
+| Hydrogen temperature at which an engine with 421 coaxial elements begins to screech, chamber model with the constants of one injector [↗](validation/nasa_screech/REPORT.md) | 63 | – | +68 (-30 … +184) | no | not decidable |
+| Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine [↗](validation/nasa_screech_elements/REPORT.md) | 15 | injector that is not among those of the rule | +213 (-60 … +664) | no | not decidable |
+| Mean temperature in a supersonic flame of hydrogen in hot air, steady flamelets with a presumed distribution of the mixture [↗](validation/supersonic_hydrogen_flame/REPORT.md) | 18 | scalar dissipation rate | +15 (-6.9 … +37) | yes | 2 consistent, 10 model error, 6 not decidable |
+| The same, flamelets in time from the measured state in front of the flame, chosen after the first result [↗](validation/supersonic_hydrogen_flame/REPORT.md) | 18 | cause of the hydroxyl in the air | +1.8 (-37 … +18) | yes | 11 consistent, 7 not decidable |
+| A whole expander engine, RL10A-3-3A, at five operating points, from the characteristics of its parts: chamber pressure [↗](validation/rl10_engine/REPORT.md) | 5 | – | +0.4 (-3.1 … +2.6) | no | not decidable |
+| Its temperature in front of the turbine [↗](validation/rl10_engine/REPORT.md) | 5 | – | -3.2 (-30 … +28) | no | not decidable |
+| Its speed [↗](validation/rl10_engine/REPORT.md) | 5 | – | -6.6 (-13 … +0.4) | no | not decidable |
+| Pressure behind its fuel pump [↗](validation/rl10_engine/REPORT.md) | 5 | – | -10 (-22 … +2.5) | no | not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow, formula of Bartz [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
@@ -164,6 +174,11 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Heat load of a dump-cooled engine with LOX and hydrogen [↗](validation/nasa_dump_cooled/REPORT.md) | 3 | wall temperature | +14 (-16 … +56) | no | not decidable |
 | Pressure drop of a heated water tube [↗](validation/kit_water/REPORT.md) | 59 | heating power | +1.3 (-17 … +25) | yes | 26 consistent, 33 model error |
 | Its wall temperature, related to the excess over the water [↗](validation/kit_water/REPORT.md) | 59 | heating power | +3.6 (-6.0 … +14) | no | not decidable |
+| Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model [↗](validation/cryogenic_choked_flow/REPORT.md) | 289 | nozzle coefficient and inlet state | +2.1 (-26 … +11) | yes | 146 consistent, 24 model error, 119 not decidable |
+| Its throat pressure [↗](validation/cryogenic_choked_flow/REPORT.md) | 289 | inlet state | +2.6 (-91 … +72) | yes | 29 consistent, 88 model error, 172 not decidable |
+| Density of liquid blends of methane, ethane, propane and nitrogen, 95 to 140 K [↗](validation/lng_density/REPORT.md) | 101 | – | -0.0 (-0.6 … +0.2) | yes | 85 consistent, 16 model error |
+| Blends with at least 60 % methane, taken for pure methane [↗](validation/lng_density/REPORT.md) | 47 | – | -16 (-23 … -2.6) | yes | model error |
+| Firings that a cooled cylinder survives, copper, NARloy-Z and Amzirc [↗](validation/cooled_cylinder_life/REPORT.md) | 17 | temperature drop, pressure difference and back side | -73 (-95 … +111) | no | not decidable |
 | Critical flow of nitrous oxide, equilibrium model [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -4.3 (-11 … +2.2) | yes | consistent |
 | Its critical pressure drop [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -28 (-30 … -26) | yes | model error |
 <!-- /evidence -->

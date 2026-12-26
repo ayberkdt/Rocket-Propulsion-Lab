@@ -5,7 +5,7 @@
 Run `rocket-propulsion` after an installation, or `scripts/run.ps1` in a checkout on Windows, then open
 <http://127.0.0.1:8765>. The server is local;
 no analysis input is sent to an external service. Each of the
-<!-- evidence:forms -->70<!-- /evidence --> forms uses SI units and shows its unit beside the field
+<!-- evidence:forms -->78<!-- /evidence --> forms uses SI units and shows its unit beside the field
 or result. The modules stand in the navigation on the left; a skip link leads past it with the keyboard.
 
 ## Recommended analysis chain
@@ -210,8 +210,28 @@ accumulator at a pump inlet does. [Pogo](POGO.md)
 A mode that decays is a statement about small oscillations with the stated
 response. It is not proof that an engine is stable: the lag is not known in
 advance, and strong disturbances can trigger oscillations that linear theory
-does not see. [Acoustic stability](ACOUSTIC_STABILITY.md) ·
-[Injector elements](INJECTOR_ELEMENTS.md)
+does not see. **Triggering** shows them: with a table of what the growth rate gains at an amplitude it finds
+the push that starts an oscillation and the damping that would rule it out. [Acoustic stability](ACOUSTIC_STABILITY.md) ·
+[Strong oscillations](NONLINEAR_OSCILLATIONS.md) · [Injector elements](INJECTOR_ELEMENTS.md)
+
+## A whole engine and how far to trust it
+
+**System analysis → Expander engine** closes the balance of an engine whose turbine is driven by the hydrogen that cooled the chamber.
+Enter the heat and the pressure loss of the cooling jacket and the characteristics of pumps and turbine. Read first
+whether fuel is left for the bypass: an engine that needs all of its hydrogen in the turbine cannot be controlled. The heat of the jacket is the
+least certain input, so the chart shows the bypass over it. [Comparison with a fired engine](ENGINE_BALANCE.md)
+
+**System analysis → Model error** answers how far a calculated value can lie from the next measurement. It needs values from at least three experiments. Ten readings of
+one test stand are one piece of evidence, not ten. [Method](MODEL_ERRORS.md)
+
+Four panes give inputs that such an engine depends on:
+
+| Pane | Question | Trust it |
+|---|---|---|
+| **Real fluids → Choked flow** | How much propellant passes a cavitating venturi or a short orifice? | Within 10 % for most measured flows; the pane shows the range |
+| **Real fluids → Blend** | How dense is a natural gas with ethane, propane and nitrogen, and when does it boil? | Densities within 0.3 % of measurements |
+| **Regenerative cooling → Wall life** | How many firings does the wall of a cooling channel survive? | For comparing two designs. Absolute numbers missed a factor of three for 9 of 16 cylinders |
+| **Products and efficiency → Fluctuating flame** | How much temperature does uneven mixing cost, and when does the flame go out? | For hydrogen only; missed its limit in the one flame compared |
 
 ## Fidelity labels
 

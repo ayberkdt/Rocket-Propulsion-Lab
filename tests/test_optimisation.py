@@ -85,7 +85,7 @@ class Quadratic(unittest.TestCase):
 
 
 class Published(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems",
+    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems", scope={"case": {"set": ["four problems of Hock and Schittkowski"]}},
                            oracle={"kind": "exact_solution", "revision": "published optima, and SLSQP of SciPy"})
     def test_hock_and_schittkowski(self):
         """The published values, and the same point as SciPy's program."""
@@ -254,7 +254,7 @@ class SecondDerivatives(unittest.TestCase):
 class Conditions(unittest.TestCase):
     """At the end of every run the conditions of an optimum hold, checked with derivatives on paper."""
 
-    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems",
+    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems", scope={"case": {"set": ["80 random problems"]}},
                            oracle={"kind": "hand_derivation", "revision": "conditions of Karush, Kuhn and Tucker with derivatives on paper"})
     def test_random_problems_with_scenarios(self):
         """80 curved problems with up to 6 unknowns, 5 limits and 3 scenarios."""

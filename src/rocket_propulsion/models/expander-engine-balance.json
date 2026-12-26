@@ -1,0 +1,344 @@
+{
+ "id": "expander-engine-balance",
+ "revision": 1,
+ "title": "steady state of a closed expander engine from the maps of its pumps, turbine and lines",
+ "level": "lumped",
+ "capability": "C-89",
+ "guide": "ENGINE_BALANCE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/expander-engine"
+ ],
+ "implementation": [
+  "rocket_propulsion.design.expander_engine.balance_expander_engine"
+ ],
+ "equations": [
+  {
+   "statement": "power of the turbine equals the powers of all pump stages and of the drag",
+   "source": "NASA-TM-107318-BINDER",
+   "locator": "Table 6.1.1"
+  },
+  {
+   "statement": "head of a stage is the work along the isentrope of the real fluid; loss of a line k m^2/rho",
+   "source": "NASA-TM-107318-BINDER",
+   "locator": "Sections 4.1 and 4.3"
+  }
+ ],
+ "boundary_conditions": [
+  "chamber pressure, flows into the pumps, states in the tanks"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "real fluids of the library",
+  "maps of head, efficiency and swallowing area from tests of the parts"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-engine": "nothing changes with time",
+  "adiabatic-lines": "heat enters only in the cooling jacket",
+  "no-cavitation": "the inlet pressure suffices for the maps to hold"
+ },
+ "range": [
+  {
+   "quantity": "flow_coefficient",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "range of the maps that are given; nothing is read beyond them",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a part leaves its map",
+   "behaviour": "DomainError with the code component_map_range, or no_power_balance if no speed is left"
+  },
+  {
+   "condition": "the turbine asks for more fuel than there is",
+   "behaviour": "negative bypass flow and the warning turbine_starved"
+  }
+ ],
+ "units": {
+  "shaft_speed_rad_s": "rad/s",
+  "stations": "SI",
+  "bypass_flow_kg_s": "kg/s"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Behind the injector"
+  },
+  {
+   "name": "fuel_exit_width_m",
+   "unit": "m",
+   "meaning": "Blade height at its exit"
+  },
+  {
+   "name": "fuel_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "At the inlet of the fuel pump"
+  },
+  {
+   "name": "fuel_injector_drop_pa",
+   "unit": "Pa",
+   "meaning": "Of the fuel injector"
+  },
+  {
+   "name": "fuel_line_drop_pa",
+   "unit": "Pa",
+   "meaning": "Between fuel pump and jacket"
+  },
+  {
+   "name": "fuel_pump_efficiency",
+   "unit": "1",
+   "meaning": "Rows of flow coefficient and efficiency"
+  },
+  {
+   "name": "fuel_pump_head",
+   "unit": "1",
+   "meaning": "Rows of flow coefficient and head coefficient"
+  },
+  {
+   "name": "fuel_stages",
+   "unit": "1",
+   "meaning": "Equal stages of the fuel pump"
+  },
+  {
+   "name": "fuel_tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Hydrogen in its tank"
+  },
+  {
+   "name": "fuel_tank_temperature_k",
+   "unit": "K",
+   "meaning": "Hydrogen in its tank"
+  },
+  {
+   "name": "fuel_tip_radius_m",
+   "unit": "m",
+   "meaning": "Impeller of the fuel pump"
+  },
+  {
+   "name": "jacket_heat_w",
+   "unit": "W",
+   "meaning": "Heat that the fuel takes up in the cooling jacket"
+  },
+  {
+   "name": "jacket_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Of the cooling jacket"
+  },
+  {
+   "name": "oxidizer_exit_width_m",
+   "unit": "m",
+   "meaning": "Blade height at its exit"
+  },
+  {
+   "name": "oxidizer_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "At the inlet of the oxygen pump"
+  },
+  {
+   "name": "oxidizer_injector_drop_pa",
+   "unit": "Pa",
+   "meaning": "Of the oxygen injector"
+  },
+  {
+   "name": "oxidizer_pump_efficiency",
+   "unit": "1",
+   "meaning": "Rows of flow coefficient and efficiency"
+  },
+  {
+   "name": "oxidizer_pump_head",
+   "unit": "1",
+   "meaning": "Rows of flow coefficient and head coefficient"
+  },
+  {
+   "name": "oxidizer_speed_ratio",
+   "unit": "1",
+   "meaning": "Speed of the oxygen pump over that of the turbine"
+  },
+  {
+   "name": "oxidizer_tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Oxygen in its tank"
+  },
+  {
+   "name": "oxidizer_tank_temperature_k",
+   "unit": "K",
+   "meaning": "Oxygen in its tank"
+  },
+  {
+   "name": "oxidizer_tip_radius_m",
+   "unit": "m",
+   "meaning": "Impeller of the oxygen pump"
+  },
+  {
+   "name": "turbine_area_m2",
+   "unit": "m^2",
+   "meaning": "Effective area of the turbine"
+  },
+  {
+   "name": "turbine_efficiency",
+   "unit": "1",
+   "meaning": "Rows of blade speed over spouting velocity and efficiency"
+  },
+  {
+   "name": "turbine_exit_drop_pa",
+   "unit": "Pa",
+   "meaning": "Between turbine and fuel injector"
+  },
+  {
+   "name": "turbine_mean_radius_m",
+   "unit": "m",
+   "meaning": "Mean radius of the blades"
+  },
+  {
+   "name": "turbine_stages",
+   "unit": "1",
+   "meaning": "Stages of the turbine"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "balance/speed_rpm",
+   "unit": "1/min",
+   "meaning": "Speed of the turbine"
+  },
+  {
+   "name": "balance/fuel_pump_power_w",
+   "unit": "W",
+   "meaning": "Power of the fuel pump"
+  },
+  {
+   "name": "balance/oxidizer_pump_power_w",
+   "unit": "W",
+   "meaning": "Power of the oxygen pump"
+  },
+  {
+   "name": "balance/turbine_power_w",
+   "unit": "W",
+   "meaning": "Power of the turbine"
+  },
+  {
+   "name": "balance/turbine_pressure_ratio",
+   "unit": "1",
+   "meaning": "Pressure in front of the turbine over that behind it"
+  },
+  {
+   "name": "balance/turbine_efficiency",
+   "unit": "1",
+   "meaning": "From its characteristic"
+  },
+  {
+   "name": "balance/bypass_share",
+   "unit": "1",
+   "meaning": "Fuel that flows past the turbine"
+  },
+  {
+   "name": "balance/control_valve_drop_pa",
+   "unit": "Pa",
+   "meaning": "Pressure that the valve behind the oxygen pump has to take"
+  },
+  {
+   "name": "stations/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Along both propellants"
+  },
+  {
+   "name": "stations/temperature_k",
+   "unit": "K",
+   "meaning": "Along both propellants"
+  },
+  {
+   "name": "stations/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Along both propellants"
+  },
+  {
+   "name": "curve/heat_w",
+   "unit": "W",
+   "meaning": "Heat of the jacket"
+  },
+  {
+   "name": "curve/speed_rpm",
+   "unit": "1/min",
+   "meaning": "Speed of the turbine"
+  },
+  {
+   "name": "curve/bypass_share",
+   "unit": "1",
+   "meaning": "Fuel that flows past the turbine"
+  },
+  {
+   "name": "curve/fuel_pump_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Behind the fuel pump"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "shaft_speed_rad_s",
+   "kind": "independent_code",
+   "statement": "NASA's program ROCETS with the same maps at one operating point: speed 0.9 % and discharge pressures 0.5 and 1.5 % lower here",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_expander_engine.py"
+  },
+  {
+   "output": "stations",
+   "kind": "conservation",
+   "statement": "enthalpy that leaves the pumps, takes up the heat and leaves the turbine: 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_expander_engine.py"
+  },
+  {
+   "output": "stations",
+   "kind": "experiment",
+   "statement": "five operating points of a fired RL10A-3-3A from its maps, with the heat of this library: seven of ten quantities within the declared 5 %, 10 % for the temperature in front of the turbine; speed 5 to 7 % and the pressures behind both pumps 8 to 15 % too low",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/rl10_engine/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-107318-BINDER",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-190786-BINDER-1993",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the speed between two passes over the jacket",
+    "form": "difference",
+    "value": 1e-06,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the maps carry it; validation/rl10_engine propagates bounds of thirteen parts"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters but the maps"
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid",
+  "engine-cycle"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

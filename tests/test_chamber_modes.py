@@ -88,7 +88,7 @@ def with_admittance(chamber: AcousticChamber, mach: float, admittance: complex) 
 
 
 class RigidChamber(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#closed_cylinder",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#closed_cylinder", scope={"case": {"set": ["closed cylinder without flow"]}},
                            oracle={"kind": "exact_solution", "revision": "zeros of the derivatives of Bessel functions"})
     def test_every_mode_of_the_closed_cylinder(self) -> None:
         """Frequencies are exact, none is missing and none is invented."""
@@ -145,7 +145,7 @@ class RigidChamber(unittest.TestCase):
 
 
 class ClosedForm(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#constant_admittance",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#constant_admittance", scope={"case": {"set": ["longitudinal modes, flame at the face, constant admittance"]}},
                            oracle={"kind": "exact_solution", "revision": "two plane waves"})
     def test_longitudinal_modes_with_constant_admittance(self) -> None:
         """Two waves, face combustion: ``s = (c/L) (ln(f_1 e_2/(f_2 e_1)) + 2 pi i j)/(l_1 - l_2)``."""
@@ -191,7 +191,7 @@ class ClosedForm(unittest.TestCase):
         expected = 0.5 * C / L * mach * (GAMMA * response.real - 0.5 * (GAMMA - 1.0) - 2.0)
         self.assertAlmostEqual(mode.growth_rate_s / expected, 1.0, delta=2e-3)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points",
+    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points", scope={"case": {"set": ["first longitudinal mode, short nozzle, small Mach number"]}},
                            oracle={"kind": "exact_solution", "revision": "Crocco's limit for a vanishing Mach number"})
     def test_crocco_minimum_interaction_index(self) -> None:
         """``n_min -> (gamma + 1)/(4 gamma)`` at ``omega tau = pi`` for 1L with a short nozzle, ``M -> 0``."""
@@ -270,7 +270,7 @@ class DistributedCombustion(unittest.TestCase):
         face = None if coupled is None else (lambda s, z: coupled.at_stations(s, (z,))[0])
         return s, spectral_euler(T1 if eigenvalue_order else 0.0, mach, admittance, response, s, face_response=face)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", scope={"case": {"set": ["flame along the chamber, driven by the pressure at its place"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "Chebyshev collocation of the linearised Euler equations", "shared_dependencies": []})
     def test_planes_approach_the_euler_equations(self) -> None:
         """The error of the potential between the planes is of second order in the Mach number."""
@@ -284,7 +284,7 @@ class DistributedCombustion(unittest.TestCase):
             with self.subTest(order=order, longitudinal=longitudinal):
                 self.assertLess(errors[1], 0.35 * errors[0])
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", scope={"case": {"set": ["flame along the chamber, driven from the face"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "Chebyshev collocation of the linearised Euler equations", "shared_dependencies": []})
     def test_injection_follows_the_pressure_at_the_face(self) -> None:
         """Spread combustion driven from the face, with and without travel to the flame, against Euler."""
@@ -361,7 +361,7 @@ def slotted_cavity(order: int, position: float, width: float, wall: object, gues
 
 
 class Absorbers(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", scope={"case": {"set": ["slot without flow"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "finite volumes in (r, z)", "shared_dependencies": []})
     def test_slot_against_finite_volumes(self) -> None:
         rigid = T1 * C / (2.0 * math.pi * R)
@@ -481,7 +481,7 @@ class Passivity(unittest.TestCase):
                             # The absorbers add at most one mode to those of the chamber.
                             self.assertLessEqual(len(modes), len(plain) + 1)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#passive_chamber",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#passive_chamber", scope={"case": {"set": ["uniform gas"]}},
                            oracle={"kind": "hand_derivation", "revision": "energy leaves such a chamber and none enters"})
     def test_no_mode_grows_in_a_bare_chamber(self) -> None:
         for mach_contraction in (1.6, 8.0):
@@ -495,7 +495,7 @@ class Passivity(unittest.TestCase):
 
 
 class EnergyBudget(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget", scope={"case": {"set": ["without absorbers"]}},
                            oracle={"kind": "hand_derivation", "revision": "balance of Cantrell and Hart"})
     def test_budget_closes(self) -> None:
         """The mode shape's energy fluxes reproduce the growth rate found from the frequency equation."""
@@ -519,7 +519,7 @@ class EnergyBudget(unittest.TestCase):
                         if response is None:
                             self.assertEqual(b.combustion_response, 0.0)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget", scope={"case": {"set": ["with absorbers"]}},
                            oracle={"kind": "hand_derivation", "revision": "balance of Cantrell and Hart with a slot"})
     def test_budget_with_absorbers(self) -> None:
         ring = AbsorberRing(tuned_resonator(3520.0, 0.003, 1.5), 24, 0.005, 0.010)
@@ -594,7 +594,7 @@ class SlotInAFlow(unittest.TestCase):
 
 
 class NeutralStability(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points",
+    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points", scope={"case": {"set": ["points along neutral curves"]}},
                            oracle={"kind": "hand_derivation", "revision": "the point inserted into the dispersion relation"})
     def test_neutral_points_are_neutral(self) -> None:
         """Inserting the ``n`` and ``tau`` of a neutral point gives a mode with ``alpha = 0``."""

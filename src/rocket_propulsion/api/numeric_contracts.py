@@ -44,6 +44,7 @@ NUMBER_FIELDS = MappingProxyType(
                 "combustion_planes",
                 "contraction_ratio",
                 "convergent_half_angle_deg",
+                "drop_size_deviation",
                 "element_count",
                 "entrance_curvature_ratio",
                 "flow_interaction_index",
@@ -53,6 +54,7 @@ NUMBER_FIELDS = MappingProxyType(
                 "generalized_length_m",
                 "heat_storage_ratio",
                 "injection_axial_velocity_m_s",
+                "injection_temperature_ratio",
                 "injection_time_lag_s",
                 "interaction_index",
                 "mass_flow_kg_s",
@@ -81,6 +83,8 @@ NUMBER_FIELDS = MappingProxyType(
                 "table_common_gain_error",
                 "table_common_phase_error_deg",
                 "throat_curvature_ratio",
+                "transfer_number",
+                "vapor_pressure_exponent",
                 "vapor_pressure_ratio",
                 "vaporization_half_life_s",
             }
@@ -496,6 +500,104 @@ NUMBER_FIELDS = MappingProxyType(
                 "oxidizer_fuel_ratio",
                 "point_count",
                 "throat_area_m2",
+            }
+        ),
+        "/api/v1/propellant-critical-flow": frozenset(
+            {
+                "pressure_pa",
+                "temperature_k",
+                "throat_diameter_m",
+            }
+        ),
+        "/api/v1/fluid-mixture": frozenset(
+            {
+                "ethane",
+                "methane",
+                "nitrogen",
+                "oxygen",
+                "pressure_pa",
+                "propane",
+                "temperature_k",
+            }
+        ),
+        "/api/v1/fluctuating-flame": frozenset(
+            {
+                "dissipation_1_s",
+                "fuel_temperature_k",
+                "mixture_ratio",
+                "oxidizer_temperature_k",
+                "pressure_pa",
+                "standard_deviation",
+            }
+        ),
+        "/api/v1/wall-life": frozenset(
+            {
+                "channel_width_m",
+                "cold_jacket_temperature_k",
+                "cold_strip_temperature_k",
+                "creep_exponent",
+                "creep_rate_at_100_mpa_1_h",
+                "hot_side_temperature_k",
+                "hot_time_s",
+                "jacket_temperature_k",
+                "pressure_difference_pa",
+                "rib_width_m",
+                "strip_thickness_m",
+                "temperature_drop_k",
+            }
+        ),
+        "/api/v1/expander-engine": frozenset(
+            {
+                "chamber_pressure_pa",
+                "fuel_exit_width_m",
+                "fuel_flow_kg_s",
+                "fuel_injector_drop_pa",
+                "fuel_line_drop_pa",
+                "fuel_stages",
+                "fuel_tank_pressure_pa",
+                "fuel_tank_temperature_k",
+                "fuel_tip_radius_m",
+                "jacket_heat_w",
+                "jacket_pressure_drop_pa",
+                "oxidizer_exit_width_m",
+                "oxidizer_flow_kg_s",
+                "oxidizer_injector_drop_pa",
+                "oxidizer_speed_ratio",
+                "oxidizer_tank_pressure_pa",
+                "oxidizer_tank_temperature_k",
+                "oxidizer_tip_radius_m",
+                "turbine_area_m2",
+                "turbine_exit_drop_pa",
+                "turbine_mean_radius_m",
+                "turbine_stages",
+            }
+        ),
+        "/api/v1/model-error": frozenset(
+            {
+                "computed_value",
+                "coverage",
+                "new_place",
+            }
+        ),
+        "/api/v1/acoustics/oscillation-branch": frozenset(
+            {
+                "fundamental_frequency_hz",
+                "gamma",
+            }
+        ),
+        "/api/v1/injection/gas-dome": frozenset(
+            {
+                "chamber_pressure_pa",
+                "density_kg_m3",
+                "dome_volume_m3",
+                "entrance_area_m2",
+                "exit_area_m2",
+                "fluid_temperature_k",
+                "mass_flow_kg_s",
+                "maximum_frequency_hz",
+                "passage_inertia_per_m",
+                "sound_speed_m_s",
+                "total_mass_flow_kg_s",
             }
         ),
         "/api/v1/acoustics/pogo": frozenset(
@@ -1026,6 +1128,14 @@ EXACT_INTEGER_FIELDS = MappingProxyType(
         "/api/v1/normal-shock": frozenset(),
         "/api/v1/nozzle": frozenset(),
         "/api/v1/nozzle-chemistry": frozenset(),
+        "/api/v1/propellant-critical-flow": frozenset(),
+        "/api/v1/fluid-mixture": frozenset(),
+        "/api/v1/fluctuating-flame": frozenset(),
+        "/api/v1/wall-life": frozenset(),
+        "/api/v1/expander-engine": frozenset(),
+        "/api/v1/model-error": frozenset(),
+        "/api/v1/acoustics/oscillation-branch": frozenset(),
+        "/api/v1/injection/gas-dome": frozenset(),
         "/api/v1/acoustics/pogo": frozenset(),
         "/api/v1/cooling-channels": frozenset(),
         "/api/v1/injection/coaxial-flame": frozenset(),

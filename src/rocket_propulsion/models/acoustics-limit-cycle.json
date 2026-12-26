@@ -1,6 +1,6 @@
 {
  "id": "acoustics-limit-cycle",
- "revision": 1,
+ "revision": 2,
  "title": "longitudinal limit cycle from second-order gas dynamics",
  "level": "reduced_order",
  "capability": "C-45",
@@ -30,7 +30,8 @@
  "assumptions": {
   "longitudinal-modes-nearly-harmonic-frequencies-closed": "Longitudinal modes with nearly harmonic frequencies in a closed uniform chamber",
   "quadratic-gas-dynamics-only-nonlinearity": "Quadratic gas dynamics is the only nonlinearity",
-  "growth-rates-change-little-over-one": "Growth rates change little over one period"
+  "growth-rates-change-little-over-one": "Growth rates change little over one period",
+  "flame-answers-a-strong-wave-like-a-weak-one": "The flame answers a strong wave like a weak one"
  },
  "range": [
   {
@@ -111,6 +112,13 @@
    "statement": "closed form of two modes and the sawtooth of Burgers' equation",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_limit_cycle.py"
+  },
+  {
+   "output": "amplitudes",
+   "kind": "experiment",
+   "statement": "limit cycles of the combustor CVRC: none of seven within a factor of 1.5, calculated amplitudes 1.8 to 10 times too large",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cvrc_limit_cycle/REPORT.md"
   }
  ],
  "references": [
@@ -133,8 +141,12 @@
     "relative": true
    },
    "model": {
-    "status": "unknown",
-    "basis": "not compared with a measured limit cycle"
+    "status": "quantified",
+    "basis": "calculated against measured amplitude in six tests of the combustor CVRC; in a seventh no limit cycle was found",
+    "form": "interval",
+    "lower": 0.78,
+    "upper": 9.2,
+    "relative": true
    },
    "measurement": {
     "status": "not_applicable",
@@ -151,6 +163,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.13.0",
+   "change": "Every oscillation carries the warning that the flame is taken to answer a strong wave like a weak one; the amplitudes are unchanged."
   }
  ]
 }

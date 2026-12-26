@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->111<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->122<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -65,9 +65,11 @@ stored in [`revisions.json`](../verification/revisions.json).
 | Model | What it is | Resolves | Revision | Capability |
 |---|---|---|---|---|
 | [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 6 | C-40 |
-| [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-45 |
+| [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 2 | C-45 |
 | [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 8 | C-41 |
 | [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 2 | C-39 |
+| [`acoustics-spray-response`](../src/rocket_propulsion/models/acoustics-spray-response.json) | [response of an evaporating spray to a pressure oscillation, linear and at finite amplitude, from drops of every age](NONLINEAR_OSCILLATIONS.md) | reduced order | 1 | C-83 |
+| [`acoustics-triggering`](../src/rocket_propulsion/models/acoustics-triggering.json) | [steady longitudinal oscillations with an amplitude-dependent response: branch, stability, turning point and the pulse that starts them](NONLINEAR_OSCILLATIONS.md) | reduced order | 1 | C-84 |
 | [`airfoil`](../src/rocket_propulsion/models/airfoil.json) | [thin airfoil theory and lifting panel method](AERODYNAMICS_SUBSONIC.md) | reduced order | 1 | C-61 |
 | [`burn-export-sidera`](../src/rocket_propulsion/models/burn-export-sidera.json) | [exact or explicitly reduced constant-burn Sidera adapter](SIDERA_PROPULSION_PROVIDER.md) | service | 2 | C-48 |
 | [`burn-report`](../src/rocket_propulsion/models/burn-report.json) | [standalone propulsion-burn HTML report](PROPAGATOR_PROPULSION_BRIDGE.md) | service | 1 | C-48 |
@@ -80,9 +82,10 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`combustion`](../src/rocket_propulsion/models/combustion.json) | [multi-inlet gas-phase equilibrium combustion](TOLERANCES.md) | lumped | 1 | C-12 |
 | [`combustion-finite-rate`](../src/rocket_propulsion/models/combustion-finite-rate.json) | [homogeneous closed finite-rate ideal-gas reactor](FINITE_RATE_KINETICS.md) | lumped | 1 | C-16 |
 | [`combustion-losses`](../src/rocket_propulsion/models/combustion-losses.json) | [JANNAF-style impulse loss chain with FAC and finite-rate kinetics](COMBUSTION_EFFICIENCY.md) | quasi 1d | 2 | C-16 |
-| [`combustion-products`](../src/rocket_propulsion/models/combustion-products.json) | [equilibrium product composition and dissociation](COMBUSTION_EFFICIENCY.md) | quasi 1d | 1 | C-14 |
+| [`combustion-products`](../src/rocket_propulsion/models/combustion-products.json) | [equilibrium product composition and dissociation](COMBUSTION_EFFICIENCY.md) | quasi 1d | 2 | C-14 |
 | [`combustion-stability`](../src/rocket_propulsion/models/combustion-stability.json) | [chamber acoustics and single-time-lag chugging (SP-194)](COMBUSTION_INSTABILITY.md) | analytical | 1 | C-38 |
 | [`condensed-equilibrium`](../src/rocket_propulsion/models/condensed-equilibrium.json) | [equilibrium with pure condensed products](CONDENSED_EQUILIBRIUM.md) | lumped | 1 | C-13 |
+| [`consistency-of-parts`](../src/rocket_propulsion/models/consistency-of-parts.json) | [whether bounded errors of the parts explain the measurements of the whole, with a proof](ENGINE_BALANCE.md) | statistical | 1 | C-90 |
 | [`constrained-optimisation`](../src/rocket_propulsion/models/constrained-optimisation.json) | [constrained optimisation whose limits hold in several scenarios](OPTIMISATION.md) | service | 1 | C-78 |
 | [`design-chamber-geometry`](../src/rocket_propulsion/models/design-chamber-geometry.json) | [cylindrical chamber with conical convergent from L*, contraction ratio and half-angle](DESIGN_CHAIN.md) | analytical | 1 | C-47 |
 | [`design-feed-network`](../src/rocket_propulsion/models/design-feed-network.json) | [steady series liquid feed line closed against the injector pressure ledger](DESIGN_CHAIN.md) | quasi 1d | 1 | C-47 |
@@ -96,18 +99,22 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`entry`](../src/rocket_propulsion/models/entry.json) | [planar point-mass entry with Tauber stagnation heating](AEROTHERMODYNAMICS.md) | lumped | 1 | C-62 |
 | [`equilibrium`](../src/rocket_propulsion/models/equilibrium.json) | [provider-neutral ideal-gas chemical equilibrium](TOLERANCES.md) | lumped | 2 | C-12 |
 | [`equilibrium-transport`](../src/rocket_propulsion/models/equilibrium-transport.json) | [transport properties and thermodynamic derivatives of an equilibrium gas](TRANSPORT_AND_DERIVATIVES.md) | correlation | 1 | C-15 |
+| [`expander-engine-balance`](../src/rocket_propulsion/models/expander-engine-balance.json) | [steady state of a closed expander engine from the maps of its pumps, turbine and lines](ENGINE_BALANCE.md) | lumped | 1 | C-89 |
 | [`feed-coupled-stability`](../src/rocket_propulsion/models/feed-coupled-stability.json) | [chugging coupled to the feed system](COMBUSTION_INSTABILITY.md) | lumped | 1 | C-38 |
 | [`flame-transfer-function`](../src/rocket_propulsion/models/flame-transfer-function.json) | [combustion response from a table of gain and phase](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-43 |
 | [`flat-plate`](../src/rocket_propulsion/models/flat-plate.json) | [reference-temperature and Van Driest II flat plate](AEROTHERMODYNAMICS.md) | correlation | 1 | C-62 |
 | [`flow-boiling-burnout`](../src/rocket_propulsion/models/flow-boiling-burnout.json) | [burnout heat flux of ethanol and MMH in heated tubes](HEAT_CONVECTION.md) | correlation | 1 | C-29 |
+| [`fluid-mixture`](../src/rocket_propulsion/models/fluid-mixture.json) | [mixtures of real fluids: one-phase states, bubble and dew points, and the split into two phases](FLUID_MIXTURES.md) | lumped | 1 | C-21 |
 | [`frozen-gas-process`](../src/rocket_propulsion/models/frozen-gas-process.json) | [variable-cp adiabatic frozen ideal-gas process](NASA9_CATALOGUE_REVIEW.md) | lumped | 1 | C-11 |
 | [`frozen-gas-state`](../src/rocket_propulsion/models/frozen-gas-state.json) | [NASA9 frozen ideal-gas state and response](NASA9_CATALOGUE_REVIEW.md) | analytical | 1 | C-11 |
 | [`gas-radiation`](../src/rocket_propulsion/models/gas-radiation.json) | [gas radiation of water, carbon dioxide and soot by weighted grey gases](HEAT_RADIATION.md) | correlation | 1 | C-31 |
 | [`heat-conduction`](../src/rocket_propulsion/models/heat-conduction.json) | [finite-volume transient conduction (theta method)](HEAT_CONDUCTION.md) | quasi 1d | 1 | C-22 |
 | [`heat-convection`](../src/rocket_propulsion/models/heat-convection.json) | [internal forced-convection correlations with real-fluid properties](HEAT_CONVECTION.md) | correlation | 1 | C-24 |
 | [`heat-radiation`](../src/rocket_propulsion/models/heat-radiation.json) | [gray diffuse enclosure and radiative equilibrium](HEAT_RADIATION.md) | lumped | 1 | C-30 |
+| [`hydrogen-flamelet`](../src/rocket_propulsion/models/hydrogen-flamelet.json) | [flames of hydrogen over the mixture fraction with finite reaction rates, steady or from an unreacted mixture, and their extinction](TURBULENT_COMBUSTION.md) | reduced order | 1 | C-88 |
 | [`ideal-gas`](../src/rocket_propulsion/models/ideal-gas.json) | [calorically perfect ideal gas](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`injection-flashing`](../src/rocket_propulsion/models/injection-flashing.json) | [flashing orifice flow: incompressible, equilibrium and nonequilibrium](INJECTOR_ELEMENTS.md) | lumped | 1 | C-33 |
+| [`injection-gas-dome`](../src/rocket_propulsion/models/injection-gas-dome.json) | [flow of a gas injected from a dome through short annuli while the chamber pressure oscillates](SCREECH.md) | lumped | 1 | C-85 |
 | [`injection-gas-post`](../src/rocket_propulsion/models/injection-gas-post.json) | [acoustics of gas posts with mean flow](INJECTOR_ELEMENTS.md) | quasi 1d | 1 | C-36 |
 | [`injection-impinging`](../src/rocket_propulsion/models/injection-impinging.json) | [impinging jets: inviscid sheet, linear breakup, momentum balance](INJECTOR_ELEMENTS.md) | analytical | 1 | C-35 |
 | [`injection-passage`](../src/rocket_propulsion/models/injection-passage.json) | [acoustics of injector passages](INJECTOR_ELEMENTS.md) | quasi 1d | 1 | C-36 |
@@ -122,9 +129,10 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`launch-vehicle-aero`](../src/rocket_propulsion/models/launch-vehicle-aero.json) | [slender-body, viscous crossflow and Barrowman drag build-up](LAUNCH_VEHICLE_AERODYNAMICS.md) | correlation | 1 | C-63 |
 | [`loss-budget`](../src/rocket_propulsion/models/loss-budget.json) | [declared operating-basis factor ratios and first-order covariance proxy](COMBUSTION_EFFICIENCY.md) | lumped | 2 | C-51 |
 | [`model-discrepancy`](../src/rocket_propulsion/models/model-discrepancy.json) | [model and flight discrepancy as a constant factor](MODEL_DISCREPANCY_TRANSFER.md) | statistical | 2 | C-57 |
+| [`model-error`](../src/rocket_propulsion/models/model-error.json) | [error of a model in an experiment that nobody has made, from the experiments compared with it](MODEL_ERRORS.md) | statistical | 1 | C-58 |
 | [`normal-shock`](../src/rocket_propulsion/models/normal-shock.json) | [perfect-gas normal shock](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle`](../src/rocket_propulsion/models/nozzle.json) | [ideal choked converging-diverging nozzle](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
-| [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
+| [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 2 | C-04 |
 | [`nozzle-contour`](../src/rocket_propulsion/models/nozzle-contour.json) | [multi-fidelity axisymmetric nozzle contour](NOZZLE_CONTOUR_FLOW.md) | multidimensional | 5 | C-06 |
 | [`nozzle-flow`](../src/rocket_propulsion/models/nozzle-flow.json) | [thermally perfect quasi-one-dimensional nozzle flow](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-02 |
 | [`nozzle-layer`](../src/rocket_propulsion/models/nozzle-layer.json) | [turbulent boundary layer along a cooled chamber and nozzle, from its differential equations](NOZZLE_BOUNDARY_LAYER.md) | multidimensional | 2 | C-75 |
@@ -135,14 +143,16 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`of-sweep`](../src/rocket_propulsion/models/of-sweep.json) | [experimental equilibrium chamber with frozen/equilibrium nozzle comparison](TOLERANCES.md) | quasi 1d | 2 | C-14 |
 | [`pogo`](../src/rocket_propulsion/models/pogo.json) | [longitudinal oscillation of a vehicle with its feed lines, pumps and thrust](POGO.md) | reduced order | 1 | C-77 |
 | [`polytropic`](../src/rocket_propulsion/models/polytropic.json) | [closed-system polytropic process](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
+| [`presumed-mixture-distribution`](../src/rocket_propulsion/models/presumed-mixture-distribution.json) | [means in a gas whose mixture fluctuates, with a beta distribution of the mixture fraction](TURBULENT_COMBUSTION.md) | statistical | 1 | C-87 |
 | [`propagator-bridge`](../src/rocket_propulsion/models/propagator-bridge.json) | [force, mass flow and partial derivatives for orbit propagators](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 1 | C-48 |
+| [`propellant-critical-flow`](../src/rocket_propulsion/models/propellant-critical-flow.json) | [critical flow of a boiling propellant through a nozzle: equilibrium and delayed boiling](CRYOGENIC_CRITICAL_FLOW.md) | quasi 1d | 1 | C-81 |
 | [`propellant-vaporization`](../src/rocket_propulsion/models/propellant-vaporization.json) | [Priem-Heidmann generalized length and TN 4219 c* efficiency](PROPELLANT_VAPORIZATION.md) | correlation | 1 | C-42 |
 | [`propellants`](../src/rocket_propulsion/models/propellants.json) | [preliminary propellant screening catalog](USER_GUIDE.md) | service | 1 | C-53 |
 | [`real-fluid`](../src/rocket_propulsion/models/real-fluid.json) | [reference Helmholtz equations of state](REAL_FLUIDS.md) | analytical | 1 | C-17 |
 | [`regen-chamber`](../src/rocket_propulsion/models/regen-chamber.json) | [RTE-class coupled regenerative cooling march](REGENERATIVE_COOLING.md) | quasi 1d | 2 | C-26 |
 | [`robust-cooling-channels`](../src/rocket_propulsion/models/robust-cooling-channels.json) | [cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | quasi 1d | 1 | C-79 |
 | [`rocket-equation`](../src/rocket_propulsion/models/rocket-equation.json) | [Tsiolkovsky ideal rocket equation](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 2 | C-48 |
-| [`rocket-performance`](../src/rocket_propulsion/models/rocket-performance.json) | [infinite-area-combustor rocket performance](TOLERANCES.md) | quasi 1d | 1 | C-14 |
+| [`rocket-performance`](../src/rocket_propulsion/models/rocket-performance.json) | [infinite-area-combustor rocket performance](TOLERANCES.md) | quasi 1d | 2 | C-14 |
 | [`sass-mission`](../src/rocket_propulsion/models/sass-mission.json) | [cited preliminary spacecraft propulsion sizing and weighted trade](SASS_PROJECT_PREPARATION.md) | lumped | 1 | C-53 |
 | [`species`](../src/rocket_propulsion/models/species.json) | [NASA Glenn thermodynamic species catalog](NASA9_CATALOGUE_REVIEW.md) | service | 1 | C-11 |
 | [`staging`](../src/rocket_propulsion/models/staging.json) | [conditional finite-grid multi-stage initial-mass optimizer](CYCLE_COMPONENT_REVIEW.md) | analytical | 2 | C-51 |
@@ -167,6 +177,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`variable-wall-tube`](../src/rocket_propulsion/models/variable-wall-tube.json) | [smooth-tube momentum and energy march with local wall properties](WALL_TRANSPORT.md) | quasi 1d | 1 | C-18 |
 | [`verification-cavity`](../src/rocket_propulsion/models/verification-cavity.json) | [2D incompressible square lid-driven cavity](CFD_CAVITY_BENCHMARK.md) | multidimensional | 9 | C-64 |
 | [`wall-absorbers`](../src/rocket_propulsion/models/wall-absorbers.json) | [Helmholtz and quarter-wave absorber impedance](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-72 |
+| [`wall-life`](../src/rocket_propulsion/models/wall-life.json) | [number of firings that a cooled chamber wall survives: thermal strain, thinning, creep and fatigue together](WALL_LIFE.md) | lumped | 1 | C-82 |
 | [`wall-transport`](../src/rocket_propulsion/models/wall-transport.json) | [NIST reference transport tables](WALL_TRANSPORT.md) | correlation | 1 | C-18 |
 | [`water-equilibrium`](../src/rocket_propulsion/models/water-equilibrium.json) | [IAPWS-95 ordinary-water liquid-vapor equilibrium](WATER_EQUILIBRIUM.md) | analytical | 4 | C-19 |
 | [`water-hammer`](../src/rocket_propulsion/models/water-hammer.json) | [water hammer in one pipe](DISTRIBUTED_FEED_DYNAMICS.md) | quasi 1d | 1 | C-50 |

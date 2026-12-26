@@ -1,0 +1,252 @@
+{
+ "id": "propellant-critical-flow",
+ "revision": 1,
+ "title": "critical flow of a boiling propellant through a nozzle: equilibrium and delayed boiling",
+ "level": "quasi_1d",
+ "capability": "C-81",
+ "guide": "CRYOGENIC_CRITICAL_FLOW.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/propellant-critical-flow"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.critical_flow.critical_flow"
+ ],
+ "equations": [
+  {
+   "statement": "homogeneous equilibrium flow is critical at G^2 = -1/(dv/dp)_s",
+   "source": "NASA-TP-1484",
+   "locator": "Eqs. (A11)-(A16)"
+  },
+  {
+   "statement": "rate of vapor formation at the throat of a subcooled liquid, G^2 = (sg - sl)/(N (vg - vl) dsl/dp)",
+   "source": "NASA-TP-1484",
+   "locator": "Eqs. (A17)-(A22)"
+  }
+ ],
+ "boundary_conditions": [
+  "stagnation state of one phase upstream",
+  "back pressure below the throat pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "Helmholtz equation of state of the fluid"
+ ],
+ "numerical_limits": [
+  "zeros of (u/c)^2 - 1 to 1e-12 of temperature or density",
+  "saturation line used up to 0.9999 of the critical temperature"
+ ],
+ "assumptions": {
+  "one-dimensional-isentropic": "one-dimensional flow without friction or heat transfer up to the critical section",
+  "one-velocity": "both phases have the same velocity",
+  "two-limits-of-boiling": "vapor forms either in equilibrium or only at the rate of Henry and Fauske at the throat",
+  "no-geometry": "size, length, wall roughness and dissolved gas have no influence"
+ },
+ "range": [
+  {
+   "quantity": "saturation_over_inlet_pressure",
+   "lower": null,
+   "upper": 0.6,
+   "unit": "1",
+   "basis": "measured flows of 289 runs",
+   "enforced": false
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "two-phase inlet",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "the expansion ends below the lowest temperature of the equation of state",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "mass_flux": "kg/(m^2 s)",
+  "pressure": "Pa",
+  "temperature": "K"
+ },
+ "inputs": [
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Name of a reference fluid"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "In front of the venturi, at rest"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "In front of the venturi, at rest"
+  },
+  {
+   "name": "throat_diameter_m",
+   "unit": "m",
+   "meaning": "Bore of the throat"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Largest flow by the recommended model"
+  },
+  {
+   "name": "equilibrium_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Largest flow if the liquid boils as soon as it can"
+  },
+  {
+   "name": "throat_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure in the throat by the recommended model"
+  },
+  {
+   "name": "recommended",
+   "unit": "1",
+   "meaning": "equilibrium or delayed_boiling"
+  },
+  {
+   "name": "measured_flow_kg_s/lower",
+   "unit": "kg/s",
+   "meaning": "Lower end of the range that measured flows of smooth venturis give"
+  },
+  {
+   "name": "measured_flow_kg_s/upper",
+   "unit": "kg/s",
+   "meaning": "Upper end of this range"
+  },
+  {
+   "name": "inlet/saturation_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure at which the liquid would begin to boil on the way"
+  },
+  {
+   "name": "curve/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure in front of the venturi"
+  },
+  {
+   "name": "curve/equilibrium_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow in equilibrium"
+  },
+  {
+   "name": "curve/delayed_boiling_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow with delayed boiling"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "equilibrium/mass_flux_kg_m2_s",
+   "kind": "independent_code",
+   "statement": "largest flux of the isentrope from CoolProp, 1,200 random inlets of four fluids: within 1e-5, within 1e-3 next to the critical point",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_critical_flow.py"
+  },
+  {
+   "output": "equilibrium/mass_flux_kg_m2_s",
+   "kind": "exact_solution",
+   "statement": "perfect gas at low pressure",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_critical_flow.py"
+  },
+  {
+   "output": "best/mass_flux_kg_m2_s",
+   "kind": "experiment",
+   "statement": "methane and hydrogen, 70 runs: 69 within the declared 10 %",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
+  },
+  {
+   "output": "best/mass_flux_kg_m2_s",
+   "kind": "experiment",
+   "statement": "nitrogen and oxygen, 219 runs: 197 within 10 %, fewer than the declared 95 %; the misses are liquids close to saturation and oxygen gas at low pressure",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
+  },
+  {
+   "output": "best/pressure_pa",
+   "kind": "experiment",
+   "statement": "throat pressure 91 % too low to 71 % too high",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-1484",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference from an independent search for the largest flux, reached next to the critical point",
+    "form": "interval",
+    "lower": -0.001,
+    "upper": 0.001,
+    "relative": true
+   }
+  },
+  "best/mass_flux_kg_m2_s": {
+   "model": {
+    "status": "quantified",
+    "basis": "289 measured runs in venturis of 3 to 4 mm with a nozzle coefficient of 0.97",
+    "form": "interval",
+    "lower": -0.26,
+    "upper": 0.09,
+    "relative": true
+   }
+  },
+  "best/pressure_pa": {
+   "model": {
+    "status": "quantified",
+    "basis": "the same runs",
+    "form": "interval",
+    "lower": -0.91,
+    "upper": 0.71,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

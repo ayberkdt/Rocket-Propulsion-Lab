@@ -1,10 +1,9 @@
-"""The 50-digit evaluation of a species record gives the bits of the exact one or hands over to it."""
+"""The evaluation of a species record in whole numbers gives the bits of the exact one or hands over to it."""
 
 from __future__ import annotations
 
 import random
 import unittest
-from decimal import Decimal
 from math import inf, nextafter
 from unittest import mock
 
@@ -42,40 +41,49 @@ class SameBits(unittest.TestCase):
 
     def test_a_radius_that_decides_nothing_hands_over(self):
         item = species_catalog()["H2O"]
-        with mock.patch.object(nasa_polynomials, "_BOUNDED_RADIUS", Decimal("1e-12")):
-            self.assertIsNone(nasa_polynomials._bounded_properties(item.intervals[0].coefficients, 517.3,
-                                                                   item.molecular_mass_kg_mol))
-            self.assertEqual(EVALUATE(item, 517.3), _exact_species_properties(item, 517.3))
+        nasa_polynomials._whole_coefficients.cache_clear()
+        try:
+            with mock.patch.object(nasa_polynomials, "_UNITS", 1 << 80):
+                self.assertIsNone(nasa_polynomials._bounded_properties(item.intervals[0].coefficients, 517.3,
+                                                                       item.molecular_mass_kg_mol))
+                self.assertEqual(EVALUATE(item, 517.3), _exact_species_properties(item, 517.3))
+        finally:
+            nasa_polynomials._whole_coefficients.cache_clear()
+
+    def test_coefficients_with_more_places_hand_over(self):
+        item = species_catalog()["H2O"]
+        for place in range(9):
+            coefficients = [*item.intervals[0].coefficients]
+            coefficients[place] = 2.0 ** -(nasa_polynomials._PLACES[place] + 1)
+            with self.subTest(place):
+                self.assertIsNone(nasa_polynomials._whole_coefficients(tuple(coefficients)))
+                self.assertIsNone(nasa_polynomials._bounded_properties(tuple(coefficients), 517.3, item.molecular_mass_kg_mol))
 
     def test_the_radius_covers_every_term(self):
-        """One coefficient at a time: each interval holds the value with eighty digits, and its half width is 1e-44 of it or little more."""
-        ends = []
-
-        def recorded(value):
-            ends.append(value)
-            return float(value)
-
-        t, mass = 731.25, 0.0280134
-        sizes = (1e3 * t**2, 1e3 * t, 1e3, 1e3 / t, 1e3 / t**2, 1e3 / t**3, 1e3 / t**4, 1e9, 1e5)
-        for place, size in enumerate(sizes):
-            coefficients = [0.0, 0.0, 2.5 if place > 6 else 0.0, *[0.0] * 6]
-            coefficients[place] = size
-            ends.clear()
-            with mock.patch.object(nasa_polynomials, "float", recorded, create=True):
-                nasa_polynomials._bounded_properties(tuple(coefficients), t, mass)
-            with mpmath.workdps(80):
-                a, b, c, d, e, f, g, h, s = map(mpmath.mpf, coefficients)
-                x, r, ln = mpmath.mpf(t), mpmath.mpf(nasa_polynomials.UNIVERSAL_GAS_CONSTANT_J_MOL_K), mpmath.log(mpmath.mpf(t))
-                cp = r * (a / x**2 + b / x + c + d * x + e * x**2 + f * x**3 + g * x**4)
-                enthalpy = r * (-a / x + b * ln + c * x + d * x**2 / 2 + e * x**3 / 3 + f * x**4 / 4 + g * x**5 / 5 + h)
-                entropy = r * (-a / x**2 / 2 - b / x + c * ln + d * x + e * x**2 / 2 + f * x**3 / 3 + g * x**4 / 4 + s)
-                exact = (cp, enthalpy, entropy, r / mass, cp / mass, (cp - r) / mass, cp / (cp - r), enthalpy / mass, entropy / mass)
-                self.assertEqual(len(ends), 2 * len(exact), place)
-                for field, (value, low, high) in enumerate(zip(exact, ends[::2], ends[1::2], strict=True)):
-                    low, high = mpmath.mpf(str(low)), mpmath.mpf(str(high))
-                    with self.subTest(coefficient=place, field=field):
-                        self.assertTrue(low < value < high)
-                        self.assertTrue(0.9e-44 < (high - low) / 2 / abs(value) < 1e-42)
+        """Powers and logarithm of the temperature against ninety digits. The radius is their largest error times the sum of the coefficients."""
+        rng = random.Random(7)
+        unit = nasa_polynomials._SUM_PLACES
+        places = nasa_polynomials._PLACES
+        worst = 0.0
+        for case in range(1500):
+            t = rng.choice((rng.uniform(200.0, 20000.0), rng.uniform(1e-2, 200.0), float(rng.randint(1, 20000)), 2.0 ** rng.randint(-6, 14),
+                            nextafter(2.0 ** rng.randint(0, 14), rng.choice((0.0, inf)))))
+            with mpmath.workdps(90):
+                x = mpmath.mpf(t)
+                ln = mpmath.log(x)
+                true = ((x**-2, 1 / x, 1, x, x**2, x**3, x**4), (1 / x, ln, x, x**2 / 2, x**3 / 3, x**4 / 4, x**5 / 5, 1),
+                        (x**-2 / 2, 1 / x, ln, x, x**2 / 2, x**3 / 3, x**4 / 4, 1))
+                order = (range(7), (*range(7), 7), (*range(7), 8))
+                for terms, whole, which in zip(true, nasa_polynomials._whole_powers(t), order, strict=True):
+                    for value, found, place in zip(terms, whole, which, strict=True):
+                        worst = max(worst, float(abs(found - mpmath.mpf(value) * mpmath.mpf(2) ** (unit - places[place]))))
+        self.assertLess(worst, nasa_polynomials._UNITS)
+        self.assertGreater(worst, 0.9)  # a floor division leaves up to one unit
+        coefficients = species_catalog()["H2O"].intervals[1].coefficients
+        whole, cp, enthalpy, entropy = nasa_polynomials._whole_coefficients(coefficients)
+        self.assertEqual([float(value) / 2.0**k for value, k in zip(whole, places, strict=True)], list(coefficients))
+        size = nasa_polynomials._UNITS * sum(map(abs, whole[:7]))
+        self.assertEqual((cp, enthalpy, entropy), (size, size + nasa_polynomials._UNITS * abs(whole[7]), size + nasa_polynomials._UNITS * abs(whole[8])))
 
     def test_the_context_of_the_caller_is_restored(self):
         from decimal import getcontext
@@ -85,7 +93,7 @@ class SameBits(unittest.TestCase):
         self.assertEqual(getcontext().prec, before)
 
     def test_a_heat_capacity_near_the_gas_constant_is_left_to_the_exact_evaluation(self):
-        """``cv = 0``: the bounded evaluation gives no sign, and the exact one refuses."""
+        """``cv = 0``: the evaluation in whole numbers gives no sign, and the exact one refuses."""
         interval = nasa_polynomials.NasaPolynomialInterval(200.0, 1000.0, (0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
         self.assertIsNone(nasa_polynomials._bounded_properties(interval.coefficients, 300.0, 0.03))
         item = species.Species("X", "test", (("X", 1.0),), 0.03, 0.0, (interval,), "test", "https://example.org")

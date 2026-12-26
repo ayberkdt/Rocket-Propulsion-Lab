@@ -1,0 +1,244 @@
+{
+ "id": "acoustics-triggering",
+ "revision": 1,
+ "title": "steady longitudinal oscillations with an amplitude-dependent response: branch, stability, turning point and the pulse that starts them",
+ "level": "reduced_order",
+ "capability": "C-84",
+ "guide": "NONLINEAR_OSCILLATIONS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/acoustics/oscillation-branch"
+ ],
+ "implementation": [
+  "rocket_propulsion.acoustics.triggering.oscillation_branch",
+  "rocket_propulsion.acoustics.triggering.pulse_threshold",
+  "rocket_propulsion.acoustics.triggering.tabulated_change",
+  "rocket_propulsion.acoustics.triggering.clipped_burning_rate"
+ ],
+ "equations": [
+  {
+   "statement": "amplitude equations of longitudinal modes with quadratic gas dynamics; the growth rate of a mode gains g(|z|)",
+   "source": "CULICK-1976",
+   "locator": null
+  },
+  {
+   "statement": "curve of steady states followed by its arc length, stability from the eigenvalues of the linearised equations",
+   "source": "ALLGOWER-GEORG-2003",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed chamber; growth rate and detuning of every mode stated"
+ ],
+ "initial_conditions": [
+  "pulse of a stated shape for the threshold"
+ ],
+ "constitutive_relations": [
+  "constant gamma",
+  "gain of the growth rate over the amplitude from a table or a function"
+ ],
+ "numerical_limits": [
+  "branch to 1e-10 of the unknowns",
+  "threshold bisected to 1e-3 unless stated"
+ ],
+ "assumptions": {
+  "longitudinal-modes-nearly-harmonic-frequencies-closed": "Longitudinal modes with nearly harmonic frequencies in a closed uniform chamber",
+  "own-amplitude": "the gain of a mode depends on its own amplitude alone",
+  "growth-rates-change-little-over-one": "Growth rates change little over one period"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "fundamental_frequency_hz",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Hz",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "largest_amplitude",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "amplitude",
+   "lower": 0.0,
+   "upper": 0.3,
+   "unit": "1",
+   "basis": "second-order gas dynamics",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a harmonic that grows by itself",
+   "behaviour": "refused with the code growing_harmonic"
+  },
+  {
+   "condition": "amplitude beyond the table of the gain",
+   "behaviour": "refused with the code beyond_table"
+  },
+  {
+   "condition": "amplitudes that neither die out nor settle",
+   "behaviour": "refused with the code no_limit_cycle"
+  }
+ ],
+ "units": {
+  "amplitude": "p'/p_mean",
+  "growth_rate": "1/s",
+  "frequency": "Hz"
+ },
+ "inputs": [
+  {
+   "name": "fundamental_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Of 1L"
+  },
+  {
+   "name": "gain_table",
+   "unit": "1",
+   "meaning": "Rows of pressure amplitude and gain of the growth rate of 1L"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Ratio of specific heats"
+  },
+  {
+   "name": "growth_rates_s",
+   "unit": "1/s",
+   "meaning": "Of small oscillations of 1L, 2L, ..."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "trigger_amplitude",
+   "unit": "1",
+   "meaning": "Pressure amplitude of 1L over the chamber pressure above which a push starts an oscillation"
+  },
+  {
+   "name": "loudest_stable_amplitude",
+   "unit": "1",
+   "meaning": "Largest amplitude of 1L that stays"
+  },
+  {
+   "name": "lowest_growth_rate_s",
+   "unit": "1/s",
+   "meaning": "Below it nothing starts an oscillation"
+  },
+  {
+   "name": "margin_s",
+   "unit": "1/s",
+   "meaning": "This growth rate less the given one; negative values are damping that is missing"
+  },
+  {
+   "name": "steepening_rate_s",
+   "unit": "1/s",
+   "meaning": "How fast the wave steepens at an amplitude of one"
+  },
+  {
+   "name": "branch/growth_rate_s",
+   "unit": "1/s",
+   "meaning": "Growth rate of a small oscillation of 1L"
+  },
+  {
+   "name": "branch/amplitude",
+   "unit": "1",
+   "meaning": "Of 1L over the chamber pressure"
+  },
+  {
+   "name": "branch/stable",
+   "unit": "1",
+   "meaning": "Whether the oscillation returns after a small disturbance"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "points",
+   "kind": "exact_solution",
+   "statement": "two modes with a saturating gain: branch, turning point and stability to nine digits",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_triggering.py"
+  },
+  {
+   "output": "points",
+   "kind": "independent_code",
+   "statement": "four modes, with and without detuning, against integration in time: 1e-5",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_triggering.py"
+  },
+  {
+   "output": "amplitude",
+   "kind": "identity",
+   "statement": "threshold of a pulse with the shape of the unstable oscillation against that oscillation: 2e-5",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_triggering.py"
+  },
+  {
+   "output": "points",
+   "kind": "experiment",
+   "statement": "limit cycles of the combustor CVRC with a burning rate that cannot become negative: three of seven within a factor of 1.5, five were asked",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cvrc_limit_cycle/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "CULICK-1976",
+   "role": "equations"
+  },
+  {
+   "key": "ALLGOWER-GEORG-2003",
+   "role": "background"
+  },
+  {
+   "key": "DOWLING-1997",
+   "role": "background"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form of two modes",
+    "form": "interval",
+    "lower": -1e-08,
+    "upper": 1e-08,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "calculated over measured amplitude 1.45 to 6.3 in seven tests of one combustor; no pulse test"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "acoustics-limit-cycle"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

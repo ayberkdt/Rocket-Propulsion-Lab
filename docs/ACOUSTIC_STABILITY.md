@@ -25,7 +25,8 @@ the damping is a result. Its results are compared
 | `chamber_modes` | all modes of a chamber in a frequency window, their energy budget and neutral curves |
 | `certify`, `certify_index` | proof that a list of modes is complete and that no smaller interaction index sustains a mode; needs `python-flint` |
 | `contour_roots` | counting and locating the zeros of an analytic function |
-| `limit_cycle` | amplitude of an unstable longitudinal mode |
+| `limit_cycle` | amplitude of an unstable longitudinal mode from gas dynamics alone |
+| `spray_response`, `triggering` | response of a spray at any amplitude, triggered oscillations: [guide](NONLINEAR_OSCILLATIONS.md) |
 
 HTTP routes: `POST /api/v1/acoustics/chamber-modes`, `neutral-curve`,
 `nozzle-admittance` and `limit-cycle` (fields in [API.md](API.md)).
@@ -607,8 +608,14 @@ which are Culick's amplitude equations in complex form. The unstable first
 mode feeds its harmonics, which are damped, and the growth stops. With two modes
 `|z_1| = sqrt(-alpha_1 alpha_2)/beta` and `|z_2| = alpha_1/beta`. The equations
 have no other nonlinearity: if every mode is damped the oscillation dies out,
-however strong it starts. Triggered instability needs a nonlinear response and
-is not covered.
+however strong it starts.
+
+**Read the amplitude as an upper bound.** In the combustor CVRC, the only one with
+measured limit cycles that was compared, it comes out 1.8 to 10 times too large, and in
+one test the calculation finds no end of the growth at all
+([report](../validation/cvrc_limit_cycle/REPORT.md)). There the flame ends the growth,
+not the steepening wave. A response that depends on the amplitude, and oscillations that
+only a pulse starts, are in [NONLINEAR_OSCILLATIONS.md](NONLINEAR_OSCILLATIONS.md).
 
 ## Verification
 
@@ -845,7 +852,7 @@ this chamber of 138 mm give 9.1 and 8.4 kHz.
 - No loss at the chamber wall. In a cold test without a nozzle that loss dominates.
 - The burning-rate response is an input, except for drops that evaporate below the critical
   pressure. Nothing here says which `n` and `tau` a coaxial injector has.
-- The limit cycle covers longitudinal modes with quadratic gas dynamics only.
+- The limit cycle covers longitudinal modes with quadratic gas dynamics only; the flame's own saturation is left out and matters more.
 
 ## References
 

@@ -3,7 +3,7 @@
  "name": "rocket-propulsion-measurements",
  "title": "Measurements of heat transfer, flames and oscillations in rocket chambers and nozzles, digitised from public reports",
  "description": "Every number was typed or read from a figure for a comparison with Rocket Propulsion Lab. Units are SI. The numbers belong to the reports that measured them: cite those.",
- "version": "0.12.0",
+ "version": "0.13.0",
  "homepage": "https://github.com/ayberkdt/Rocket-Propulsion-Lab/tree/main/data",
  "contributors": [
   {
@@ -1803,6 +1803,339 @@
    ]
   },
   {
+   "name": "supersonic-hydrogen-flame",
+   "title": "Supersonic flame of a hydrogen jet in hot, wet air: means and fluctuations of mixture fraction, temperature and five species across the jet at seven distances",
+   "path": "supersonic_hydrogen_flame.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 7423,
+   "hash": "sha256:1819815ea97abef571f03fb46ab3fdbae6b09c5138ddfd17de0e4c29e6601db8",
+   "schema": {
+    "fields": [
+     {
+      "name": "distance_over_diameter",
+      "type": "number",
+      "unit": "1",
+      "description": "distance from the nozzle over the inner diameter of the fuel tube, 2.36 mm",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "place_over_diameter",
+      "type": "number",
+      "unit": "1",
+      "description": "place across the jet over that diameter",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "mixture_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean share of the mass that comes from the hydrogen jet"
+     },
+     {
+      "name": "mixture_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "mean temperature"
+     },
+     {
+      "name": "temperature_deviation_k",
+      "type": "number",
+      "unit": "K",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "oxygen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of oxygen"
+     },
+     {
+      "name": "oxygen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "nitrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of nitrogen"
+     },
+     {
+      "name": "nitrogen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "water_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of water"
+     },
+     {
+      "name": "water_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "hydrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of hydrogen"
+     },
+     {
+      "name": "hydrogen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "hydroxyl_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of hydroxyl, OH"
+     },
+     {
+      "name": "hydroxyl_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     }
+    ],
+    "primaryKey": [
+     "distance_over_diameter",
+     "place_over_diameter"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species)",
+     "path": "https://ntrs.nasa.gov/citations/19920006781",
+     "key": "NASA-CR-189544-CHENG-1991",
+     "locator": "Appendix B, pp. 156-172; burner Table 6, p. 103"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "mean temperature",
+     "status": "stated",
+     "statement": "In flat calibration flames the temperature from the ratio of Stokes to anti-Stokes light lay between 5 % above and 10 % below the adiabatic one. At most 10 % is taken here; the smallest error is not known.",
+     "locator": "Table 3, p. 64"
+    },
+    {
+     "quantity": "mean mole fraction of H2O",
+     "status": "not_stated",
+     "statement": "Single shots scatter by 8 to 11 %. The error of the mean is not given.",
+     "locator": "Table 3, p. 64"
+    }
+   ],
+   "remarks": [
+    "Only places with a mean mixture fraction above about 0.0005 were typed; the report goes on into the unmixed air.",
+    "The printed sums of the mole fractions lie between 0.97 and 1.04.",
+    "The place across the jet is counted from the largest mean mixture fraction."
+   ],
+   "fixed": {
+    "source": "Table 6, p. 103",
+    "fuel_injector_inner_diameter_mm": 2.36,
+    "fuel_injector_outer_diameter_mm": 3.81,
+    "nozzle_exit_diameter_mm": 17.78,
+    "air": {
+     "pressure_kpa": 107,
+     "temperature_k": 1250,
+     "mach_number": 2.0,
+     "velocity_m_s": 1417,
+     "mole_fractions": {
+      "O2": 0.201,
+      "N2": 0.544,
+      "H2O": 0.255
+     }
+    },
+    "fuel": {
+     "pressure_kpa": 112,
+     "temperature_k": 545,
+     "mach_number": 1.0,
+     "velocity_m_s": 1780,
+     "mole_fractions": {
+      "H2": 1.0
+     }
+    }
+   },
+   "originals": [
+    "validation/supersonic_hydrogen_flame/data/profiles.json"
+   ],
+   "usedBy": [
+    "validation/supersonic_hydrogen_flame"
+   ]
+  },
+  {
+   "name": "coaxial-injector-screech",
+   "title": "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition",
+   "path": "coaxial_injector_screech.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 21584,
+   "hash": "sha256:cbcc5f79d8c6c726d0bd36a15d0cfa4d87daaaedbe3ce75df6bcb39bf88f3767",
+   "schema": {
+    "fields": [
+     {
+      "name": "report",
+      "type": "string",
+      "description": "report that gives the firing",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "firing",
+      "type": "string",
+      "description": "number of the test, row of the table, or row of the cross plots",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "injector",
+      "type": "string",
+      "description": "bores of oxygen and hydrogen in inches with the form of the element, or what is special about it"
+     },
+     {
+      "name": "elements",
+      "type": "integer",
+      "description": "number of elements"
+     },
+     {
+      "name": "oxygen_bore_m",
+      "type": "number",
+      "unit": "m",
+      "description": "diameter of the oxygen tube at its end"
+     },
+     {
+      "name": "hydrogen_area_m2",
+      "type": "number",
+      "unit": "m^2",
+      "description": "section of all hydrogen annuli at their end"
+     },
+     {
+      "name": "contraction_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "section of the chamber over that of the throat"
+     },
+     {
+      "name": "hydrogen_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the hydrogen in the injector at the transition, or while it was stable or unstable"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure at the injector"
+     },
+     {
+      "name": "hydrogen_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "hydrogen flow"
+     },
+     {
+      "name": "oxygen_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "oxygen flow"
+     },
+     {
+      "name": "outcome",
+      "type": "string",
+      "description": "transition: screech began at this state; stable or unstable: no change was seen"
+     }
+    ],
+    "primaryKey": [
+     "report",
+     "firing"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "J. P. Wanhainen, H. C. Parish and E. W. Conrad, Effect of Propellant Injection Velocity on Screech in 20,000-Pound Hydrogen-Oxygen Rocket Engine, NASA TN D-3373, April 1966 — Tables I and II, 102 firings of 13 injectors",
+     "path": "https://ntrs.nasa.gov/citations/19660011747",
+     "key": "NASA-TN-D-3373-WANHAINEN-1966",
+     "locator": "Tables I and II, pp. 6, 12-13"
+    },
+    {
+     "title": "J. P. Wanhainen, C. E. Feiler and C. J. Morgan, Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation",
+     "path": "https://ntrs.nasa.gov/citations/19680021046",
+     "key": "NASA-TN-D-4733-WANHAINEN-1968",
+     "locator": "Table II (a), pp. 12-13"
+    },
+    {
+     "title": "N. P. Hannum, L. M. Russell, D. W. Vincent and E. W. Conrad, Some Injector Element Detail Effects on Screech in Hydrogen-Oxygen Rockets, NASA TM X-2982, February 1974 — Table II and Fig. 4",
+     "path": "https://ntrs.nasa.gov/citations/19740009393",
+     "key": "NASA-TM-X-2982-HANNUM-1974",
+     "locator": "Table II, p. 23; elements Fig. 4, p. 29"
+    },
+    {
+     "title": "R. J. Salmi, J. P. Wanhainen and N. P. Hannum, Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines, NASA TN D-4851, October 1968 — Tables I and II",
+     "path": "https://ntrs.nasa.gov/citations/19680027043",
+     "key": "NASA-TN-D-4851-SALMI-1968",
+     "locator": "Tables I and II, pp. 9 and 14"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "hydrogen temperature at the transition",
+     "status": "not_stated",
+     "statement": "No error of the temperature is given. Tests of one injector at nearly equal mixture ratio scatter by 5 to 20 %. The first report says that hydrogen stored in the lines makes flow and mixture ratio uncertain during the ramp.",
+     "locator": "NASA-TN-D-3373-WANHAINEN-1966, pp. 14, 20"
+    }
+   ],
+   "remarks": [
+    "The cylinder was 0.324 m long in the first two reports, 0.305 m in NASA TN D-4851 and 0.432 m in NASA TM X-2982.",
+    "The rows of NASA TM X-2982 are its cross plots at a mixture ratio of 5, not single firings.",
+    "The oxygen flow of test 432 is printed as 53.34 lb/s; the mixture ratio and the velocity of the same row belong to 58.34, which is given here.",
+    "The firings of NASA TN D-4733 with warmed oxygen are left out because its authors found the stability limit of that injector shifted.",
+    "NASA TN D-4851 prints total flow and mixture ratio, from which the two flows follow here."
+   ],
+   "fixed": {
+    "propellants": "liquid oxygen and hydrogen",
+    "chamber_diameter_m": 0.273558
+   },
+   "originals": [
+    "validation/nasa_screech/data/tests.json",
+    "validation/nasa_screech_elements/data/firings.json"
+   ],
+   "usedBy": [
+    "validation/nasa_screech",
+    "validation/nasa_screech_elements"
+   ]
+  },
+  {
    "name": "ct57-liner-impedance",
    "title": "Ceramic liner of narrow tubes without mean flow: impedance",
    "path": "ct57_liner_impedance.csv",
@@ -1886,6 +2219,735 @@
    ],
    "usedBy": [
     "validation/ct57"
+   ]
+  },
+  {
+   "name": "cryogenic-choked-flow",
+   "title": "Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure",
+   "path": "cryogenic_choked_flow.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 11816,
+   "hash": "sha256:ddb1600daeb77044431490c313fce67e01aa4752ba54302ca9a447f1bb94569e",
+   "schema": {
+    "fields": [
+     {
+      "name": "fluid",
+      "type": "string",
+      "description": "fluid",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "reading",
+      "type": "string",
+      "description": "number of the reading in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "stagnation_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature in front of the nozzle"
+     },
+     {
+      "name": "stagnation_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in front of the nozzle"
+     },
+     {
+      "name": "throat_pressure_over_stagnation_pressure",
+      "type": "number",
+      "unit": "1",
+      "description": "static pressure at the throat over that in front"
+     },
+     {
+      "name": "critical_mass_flux_kg_m2_s",
+      "type": "number",
+      "unit": "kg/(m^2*s)",
+      "description": "mass flow over the area of the throat, independent of the back pressure"
+     }
+    ],
+    "primaryKey": [
+     "fluid",
+     "reading"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Simoneau and R. C. Hendricks, Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles, NASA TP-1484, 1979",
+     "path": "https://ntrs.nasa.gov/citations/19790021297",
+     "key": "NASA-TP-1484",
+     "locator": "Tables VI, X and XI; venturis in Tables I to III"
+    },
+    {
+     "title": "R. C. Hendricks, R. J. Simoneau and R. F. Barrows, Two-Phase Choked Flow of Subcooled Oxygen and Nitrogen, NASA TN D-8169, 1976",
+     "path": "https://ntrs.nasa.gov/citations/19760011288",
+     "key": "NASA-TN-D-8169",
+     "locator": "Table IV (a) to (d)"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "critical mass flux",
+     "status": "stated",
+     "statement": "Per cent of the average value, and the same error as an absolute value: nitrogen 1.4 % or 75 g/(cm2 s) up to 125 K and 2.1 % or 80 at 130 K, methane 2.5 % or 100, hydrogen 3.0 % or 30. A run is judged with the smaller and the larger of the two. For oxygen the report states none.",
+     "locator": "NASA-TP-1484, Table IV, p. 35"
+    },
+    {
+     "quantity": "throat pressure over stagnation pressure",
+     "status": "stated",
+     "statement": "0.9 % of the throat pressure for nitrogen. None was found for methane, hydrogen and oxygen.",
+     "locator": "NASA-TP-1484, Table IV, p. 35"
+    }
+   ],
+   "remarks": [
+    "Throat of 3.6 mm (conical, nitrogen and oxygen) or 2.9 mm (elliptical inlet, methane and hydrogen).",
+    "Reading 117-1011 prints a throat ratio of 0.991; the two pressures printed in the same row give 0.090, which is given here.",
+    "Reading 687 is printed as a second 683.",
+    "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."
+   ],
+   "originals": [
+    "validation/cryogenic_choked_flow/data/measurements.json"
+   ],
+   "usedBy": [
+    "validation/cryogenic_choked_flow"
+   ]
+  },
+  {
+   "name": "liquid-blend-densities",
+   "title": "Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure",
+   "path": "liquid_blend_densities.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 5295,
+   "hash": "sha256:c6e6fbe32c64802ebf9b7264346fad05a62b9a58592657241db0e456b012cca8",
+   "schema": {
+    "fields": [
+     {
+      "name": "blend",
+      "type": "string",
+      "description": "name of the blend; mixtures A to G as in the source, binary blends numbered here",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "reading",
+      "type": "integer",
+      "description": "number of the reading of this blend",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "methane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of methane over all"
+     },
+     {
+      "name": "ethane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of ethane over all"
+     },
+     {
+      "name": "propane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of propane over all"
+     },
+     {
+      "name": "nitrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of nitrogen over all"
+     },
+     {
+      "name": "temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature on the scale of 1968"
+     },
+     {
+      "name": "density_kg_m3",
+      "type": "number",
+      "unit": "kg/m^3",
+      "description": "density of the liquid: the printed amount density times the molar mass of the blend"
+     },
+     {
+      "name": "pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "approximate vapor pressure; empty where none is printed"
+     }
+    ],
+    "primaryKey": [
+     "blend",
+     "reading"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "W. M. Haynes, R. D. McCarty and M. J. Hiza, Liquefied Natural Gas Densities: Summary of Research Program at the National Bureau of Standards, NBS Monograph 172, 1983",
+     "path": "https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf",
+     "key": "NBS-MONOGRAPH-172",
+     "locator": "pp. 72-73, 109 and 111"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "liquid density",
+     "status": "stated",
+     "statement": "0.16 %: known systematic errors and three standard deviations.",
+     "locator": "NBS-MONOGRAPH-172, p. 112"
+    },
+    {
+     "quantity": "bubble pressure",
+     "status": "not_stated",
+     "statement": "The report calls its pressures approximate vapor pressures, equal to or slightly higher than the true ones.",
+     "locator": "NBS-MONOGRAPH-172, p. 110"
+    }
+   ],
+   "remarks": [
+    "Blends with butanes are left out."
+   ],
+   "originals": [
+    "validation/lng_density/data/densities.json"
+   ],
+   "usedBy": [
+    "validation/lng_density"
+   ]
+  },
+  {
+   "name": "cooled-cylinder-life",
+   "title": "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures",
+   "path": "cooled_cylinder_life.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 779,
+   "hash": "sha256:0bacd7bc0ac0cbf99c7cb81103abbbfc56d32067cacf094ffaf8beb31fe156d0",
+   "schema": {
+    "fields": [
+     {
+      "name": "cylinder",
+      "type": "integer",
+      "description": "serial number of the cylinder",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "metal",
+      "type": "string",
+      "description": "metal of the inner wall"
+     },
+     {
+      "name": "length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "length of the cylinder"
+     },
+     {
+      "name": "cycles",
+      "type": "integer",
+      "description": "firings until coolant leaked, or until the tests ended"
+     },
+     {
+      "name": "failed",
+      "type": "boolean",
+      "description": "false for the cylinder that did not fail"
+     },
+     {
+      "name": "hot_side_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "largest temperature of the wall on the side of the gas"
+     },
+     {
+      "name": "largest_temperature_range_k",
+      "type": "number",
+      "unit": "K",
+      "description": "range of the difference between hot side and back side in one cycle"
+     }
+    ],
+    "primaryKey": [
+     "cylinder"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Quentmeyer, Experimental Fatigue Life Investigation of Cylindrical Thrust Chambers, NASA TM X-73665, 1977",
+     "path": "https://ntrs.nasa.gov/citations/19770024295",
+     "key": "NASA-TM-X-73665",
+     "locator": "Table I, p. 7; Figs. 15 to 17 and 19"
+    }
+   ],
+   "how": "cycles typed from a printed table, temperatures read from figures",
+   "readingError": "about 1 % of a temperature",
+   "measurementError": [
+    {
+     "quantity": "cycles to failure",
+     "status": "not_stated",
+     "statement": "The report states none. Two copper cylinders at the same range of 815 K failed after 56 and 168 cycles.",
+     "locator": "NASA-TM-X-73665, Table I and Fig. 19"
+    }
+   ],
+   "remarks": [
+    "The marks 2000 and 4000 on the axes in kelvin of the report are misplaced. The scale in degrees Rankine agrees with the other figures and was used."
+   ],
+   "fixed": {
+    "channels": 72,
+    "channel_width_m": 0.00169,
+    "channel_height_m": 0.00127,
+    "wall_thickness_m": 0.00089,
+    "rib_width_m": 0.00127,
+    "inside_diameter_m": 0.066,
+    "chamber_pressure_pa": 4140000.0,
+    "throat_heat_flux_w_m2": 54000000.0,
+    "cycle_s": 3.5,
+    "hot_s": 1.7
+   },
+   "originals": [
+    "validation/cooled_cylinder_life/data/cylinders.json"
+   ],
+   "usedBy": [
+    "validation/cooled_cylinder_life"
+   ]
+  },
+  {
+   "name": "rl10-engine",
+   "title": "Engine RL10A-3-3A on a ground test stand: ten measured values at five operating points",
+   "path": "rl10_engine.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 1058,
+   "hash": "sha256:135c99ed43f148ffe98298174c740f194d02eb9530c05f53cd72ee807b939414",
+   "schema": {
+    "fields": [
+     {
+      "name": "point",
+      "type": "integer",
+      "description": "number of the table",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "thrust_n",
+      "type": "number",
+      "unit": "N",
+      "description": "thrust; the comparison takes it for the thrust in vacuum"
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "oxygen over hydrogen by mass at the inlets of the engine"
+     },
+     {
+      "name": "hydrogen_tank_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "total pressure in the hydrogen tank"
+     },
+     {
+      "name": "hydrogen_tank_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature there"
+     },
+     {
+      "name": "oxygen_tank_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "total pressure in the oxygen tank"
+     },
+     {
+      "name": "oxygen_tank_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature there"
+     },
+     {
+      "name": "hydrogen_pump_discharge_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure behind the hydrogen pump"
+     },
+     {
+      "name": "hydrogen_pump_inlet_flow_m3_s",
+      "type": "number",
+      "unit": "m^3/s",
+      "description": "volume flow into the hydrogen pump"
+     },
+     {
+      "name": "venturi_inlet_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure in front of the venturi behind the cooling jacket"
+     },
+     {
+      "name": "turbine_inlet_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature in front of the turbine"
+     },
+     {
+      "name": "hydrogen_manifold_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure in the manifold of the hydrogen injector"
+     },
+     {
+      "name": "oxygen_pump_discharge_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure behind the oxygen pump"
+     },
+     {
+      "name": "oxygen_pump_speed_rad_s",
+      "type": "number",
+      "unit": "rad/s",
+      "description": "speed of the oxygen pump; the turbine turns 2.5 times as fast"
+     },
+     {
+      "name": "oxygen_pump_inlet_flow_m3_s",
+      "type": "number",
+      "unit": "m^3/s",
+      "description": "volume flow into the oxygen pump"
+     },
+     {
+      "name": "oxygen_plenum_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure in front of the oxygen injector"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "static pressure in the chamber"
+     }
+    ],
+    "primaryKey": [
+     "point"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. Binder, An RL10A-3-3A Rocket Engine Model Using the Rocket Engine Transient Simulator (ROCETS) Software, NASA CR-190786, July 1993 — Tables 1 to 5: ten measured values of the engine at five operating points",
+     "path": "https://ntrs.nasa.gov/citations/19950017370",
+     "key": "NASA-CR-190786-BINDER-1993",
+     "locator": "Tables 1 to 5"
+    },
+    {
+     "title": "M. Binder, T. Tomsik and J. P. Veres, RL10A-3-3A Rocket Engine Modeling Project, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1)",
+     "path": "https://ntrs.nasa.gov/citations/19970010379",
+     "key": "NASA-TM-107318-BINDER",
+     "locator": "engine and run, p. 25"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "statement": "The report gives no error for these values."
+    }
+   ],
+   "remarks": [
+    "The original also holds what NASA's simulation program calculated for the same points."
+   ],
+   "originals": [
+    "validation/rl10_engine/data/tests.json"
+   ],
+   "usedBy": [
+    "validation/rl10_engine"
+   ]
+  },
+  {
+   "name": "rl10-wall-and-tubes",
+   "title": "The same engine: radius of the wall and outside dimensions of the cooling tubes",
+   "path": "rl10_wall_and_tubes.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 3178,
+   "hash": "sha256:6d5034f08ddaae3bf903b8ed2dd17b5090dcf8c9984692cee10a2ee655fc3d7d",
+   "schema": {
+    "fields": [
+     {
+      "name": "part",
+      "type": "string",
+      "description": "wall, or the tubes that lie side by side at this place",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "axial_distance_m",
+      "type": "number",
+      "unit": "m",
+      "description": "distance from the throat, negative upstream",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "wall_radius_m",
+      "type": "number",
+      "unit": "m",
+      "description": "radius of the wall"
+     },
+     {
+      "name": "tube_height_m",
+      "type": "number",
+      "unit": "m",
+      "description": "outside height of a tube, away from the gas"
+     },
+     {
+      "name": "tube_width_m",
+      "type": "number",
+      "unit": "m",
+      "description": "outside width of a tube around the circumference"
+     }
+    ],
+    "primaryKey": [
+     "part",
+     "axial_distance_m"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "T. M. Tomsik, A Hydrogen-Oxygen Rocket Engine Coolant Passage Design Program (RECOP) for Fluid-Cooled Thrust Chambers and Nozzles, NASA Propulsion Engineering Research Center Symposium, November 1994 — Figs. 4, 5 and 10: wall and tubes of the RL10A-3-3A",
+     "path": "https://ntrs.nasa.gov/citations/19950002773",
+     "key": "TOMSIK-1994-RECOP",
+     "locator": "Figs. 4, 5 and 10"
+    },
+    {
+     "title": "M. Binder, T. Tomsik and J. P. Veres, RL10A-3-3A Rocket Engine Modeling Project, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1)",
+     "path": "https://ntrs.nasa.gov/citations/19970010379",
+     "key": "NASA-TM-107318-BINDER",
+     "locator": "Table 2.5.1, p. 6"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "about 1 % of the height and width of a tube",
+   "measurementError": [
+    {
+     "statement": "Design values without a tolerance."
+    }
+   ],
+   "fixed": {
+    "throat_radius_m": 0.062738,
+    "chamber_radius_m": 0.130302,
+    "area_ratio": 61.0,
+    "tube_wall_m": 0.0003302,
+    "tube_roughness_m": 1.1684e-06,
+    "tube_material": "347 stainless steel",
+    "exposed_arc_deg": 112.0
+   },
+   "originals": [
+    "validation/rl10_engine/data/engine.json"
+   ],
+   "usedBy": [
+    "validation/rl10_engine"
+   ]
+  },
+  {
+   "name": "rl10-pumps-and-turbine",
+   "title": "The same engine: characteristics of pumps and turbine as its maker gave them to NASA",
+   "path": "rl10_pumps_and_turbine.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 4610,
+   "hash": "sha256:390856be0a74133965d397b5bf433247dc93b95b36a299ab709dcf89473f564c",
+   "schema": {
+    "fields": [
+     {
+      "name": "number",
+      "type": "integer",
+      "description": "order of the rows here",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "characteristic",
+      "type": "string",
+      "description": "part and quantity"
+     },
+     {
+      "name": "power",
+      "type": "integer",
+      "description": "power that a coefficient belongs to; empty for a point of a curve"
+     },
+     {
+      "name": "pressure_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "of the turbine, for its area"
+     },
+     {
+      "name": "place",
+      "type": "number",
+      "unit": "1",
+      "description": "flow coefficient Q/(pi D b U) of a hydrogen stage, speed over design speed, or blade speed over the velocity of an ideal stage"
+     },
+     {
+      "name": "value",
+      "type": "number",
+      "unit": "1",
+      "description": "head coefficient g H/U^2, efficiency, factor, or the coefficient of a polynomial"
+     },
+     {
+      "name": "area_m2",
+      "type": "number",
+      "unit": "m^2",
+      "description": "effective area of the turbine"
+     }
+    ],
+    "primaryKey": [
+     "number"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. Binder, T. Tomsik and J. P. Veres, RL10A-3-3A Rocket Engine Modeling Project, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1)",
+     "path": "https://ntrs.nasa.gov/citations/19970010379",
+     "key": "NASA-TM-107318-BINDER",
+     "locator": "Tables 2.2.1 and 2.3.1, pp. 4-5; Figs. 4.1.1 to 4.1.8, 4.1.16 and 4.1.17, pp. 46-49 and 54"
+    }
+   ],
+   "how": "points read from figures, polynomials typed from the text beside them",
+   "readingError": "about 0.003 in a coefficient or an efficiency",
+   "measurementError": [
+    {
+     "statement": "Not stated."
+    }
+   ],
+   "remarks": [
+    "Variables of the polynomials: 14.81481 phi - 1 with phi = 5.495 Q/N in gal/min and rev/min for the head of the oxygen pump, 2.105263 Q N_d/N - 1.021052 in ft3/s for its efficiency.",
+    "N/7500 - 1 in rev/min for the factor on that efficiency, and the velocity ratio for the turbine.",
+    "The second coefficient of the head of the oxygen pump is printed ten times as large; the printed curve and its points need the value given here."
+   ],
+   "fixed": {
+    "hydrogen_pump_tip_diameter_m": 0.179578,
+    "hydrogen_pump_exit_width_1_m": 0.005842,
+    "hydrogen_pump_exit_width_2_m": 0.005588,
+    "hydrogen_pump_design_speed_rad_s": 3141.59,
+    "oxygen_pump_tip_diameter_m": 0.10668,
+    "oxygen_pump_design_speed_rad_s": 1256.64,
+    "oxygen_pump_speed_over_turbine_speed": 0.4,
+    "turbine_mean_diameter_m": 0.14986
+   },
+   "originals": [
+    "validation/rl10_engine/data/engine.json"
+   ],
+   "usedBy": [
+    "validation/rl10_engine"
+   ]
+  },
+  {
+   "name": "rl10-lines",
+   "title": "The same engine: loss of total pressure in lines and injectors",
+   "path": "rl10_lines.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 335,
+   "hash": "sha256:638433358ed7508ae265c89e5b25e5d68665d3b2b1873d8aac9a81fbfd37043b",
+   "schema": {
+    "fields": [
+     {
+      "name": "place",
+      "type": "string",
+      "description": "from where to where",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "total_pressure_drop_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "loss of total pressure"
+     },
+     {
+      "name": "mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "mass flow"
+     },
+     {
+      "name": "inlet_density_kg_m3",
+      "type": "number",
+      "unit": "kg/m^3",
+      "description": "density at the inlet"
+     }
+    ],
+    "primaryKey": [
+     "place"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. Binder, T. Tomsik and J. P. Veres, RL10A-3-3A Rocket Engine Modeling Project, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1)",
+     "path": "https://ntrs.nasa.gov/citations/19970010379",
+     "key": "NASA-TM-107318-BINDER",
+     "locator": "Table 6.1.1, p. 37"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "statement": "Calculated state of the engine with the resistances of its maker, not a measurement."
+    }
+   ],
+   "originals": [
+    "validation/rl10_engine/data/engine.json"
+   ],
+   "usedBy": [
+    "validation/rl10_engine"
    ]
   },
   {

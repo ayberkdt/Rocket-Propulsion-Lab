@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "id": "lng_density",
+ "title": "Density of liquid blends of methane, ethane, propane and nitrogen at their boiling point",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NBS-MONOGRAPH-172",
+   "locator": "pp. 72-73, 109, 111; errors pp. 112-113"
+  }
+ ],
+ "data": [
+  "data/densities.json"
+ ],
+ "transcription": "Typed from the page images on 2026-12-26. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "fluid-mixture",
+   "role": "density of the liquid at the printed temperature and at its calculated bubble point, and the pressure of that point"
+  }
+ ],
+ "inputs": {
+  "statement": "Temperature and composition as printed. The printed pressures are approximate, so the density is calculated at the calculated bubble point; between both pressures it changes by less than 0.05 %. Nothing is adjusted."
+ },
+ "quantities": [
+  {
+   "name": "liquid density",
+   "unit": "kg/m^3",
+   "points": "76 states of 15 binary and 25 states of 6 other blends",
+   "model": [
+    "mixture",
+    "methane alone"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "0.16 %: known systematic errors and three standard deviations.",
+    "locator": "NBS-MONOGRAPH-172, p. 112"
+   }
+  },
+  {
+   "name": "bubble pressure",
+   "unit": "Pa",
+   "points": "the same states where a pressure is printed",
+   "model": [
+    "mixture"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report calls its pressures approximate vapor pressures, equal to or slightly higher than the true ones.",
+    "locator": "NBS-MONOGRAPH-172, p. 110"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "composition",
+   "treatment": "the printed error of a mole fraction, up to 0.00025, moves the density by less than 0.02 % and is left out"
+  }
+ ],
+ "numerical_error": "None carried: 1e-10.",
+ "judgement": "Outcome of each density by validation/protocol.py. In addition a limit is declared: every blend with at least 60 % methane, which is what a fuel looks like, must come out within 0.5 % at every temperature. For comparison the density of pure methane at the same temperature stands beside it, because that is what the library used until now.",
+ "known_before": [
+  "GERG-2008 was fitted to measured densities of such blends, and these measurements belong to the best known ones. Agreement tests the constants and the program, not the power of the model to predict.",
+  "The report prints its own calculation, within 0.1 % for most points. Nothing had been calculated for any of these states with this library; the example of the guide is another blend."
+ ]
+}

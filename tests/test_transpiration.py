@@ -38,7 +38,7 @@ def rel(a: float, b: float) -> float:
 
 
 class MickleyFilmTheory(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.transpiration_cooling#printed_example", oracle={"kind": "hand_derivation", "revision": "printed table"})
+    @pytest.mark.ykn_claim("rpl.transpiration_cooling#printed_example", scope={"case": {"set": ["table of film theory"]}}, oracle={"kind": "hand_derivation", "revision": "printed table"})
     def test_reproduces_the_printed_film_theory_coefficients(self) -> None:
         table = DATA["mickley_table_vii"]
         for row in table["rows"]:
@@ -84,7 +84,7 @@ class MickleyFilmTheory(unittest.TestCase):
 
 
 class KelleyRannieExample(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.transpiration_cooling#printed_example", oracle={"kind": "hand_derivation", "revision": "printed example"})
+    @pytest.mark.ykn_claim("rpl.transpiration_cooling#printed_example", scope={"case": {"set": ["worked example"]}}, oracle={"kind": "hand_derivation", "revision": "printed example"})
     def test_printed_worked_example(self) -> None:
         c = DATA["kelley_appendix_b"]["conditions"]
         printed = DATA["kelley_appendix_b"]["rannie_printed"]

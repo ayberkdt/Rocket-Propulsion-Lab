@@ -1,6 +1,6 @@
 {
  "id": "rocket-performance",
- "revision": 1,
+ "revision": 2,
  "title": "infinite-area-combustor rocket performance",
  "level": "quasi_1d",
  "capability": "C-14",
@@ -41,7 +41,7 @@
   "mixture of ideal gases; equilibrium or frozen composition"
  ],
  "numerical_limits": [
-  "throat pressure to 1e-5, exit area ratio by the Illinois method"
+  "throat and exits by Newton's method for entropy and mass flux, settled when ln T and ln p change by less than 1e-11"
  ],
  "assumptions": {
   "assigned-enthalpy-chamber-equilibrium": "Assigned-enthalpy chamber equilibrium",
@@ -231,6 +231,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.13.0",
+   "change": "The throat is the place where the gas moves at its speed of sound, found by Newton's method. A search for the largest mass flux gave its pressure with an error of up to 2e-6."
   }
  ]
 }

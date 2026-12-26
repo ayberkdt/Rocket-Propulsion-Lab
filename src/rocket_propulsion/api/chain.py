@@ -64,11 +64,15 @@ CALCULATORS: tuple[tuple[str, str, str], ...] = (
     ("loss-budget", "Loss budget", "loss-budget-form"),
     ("combustion-losses", "Loss chain", "combustion-losses-form"),
     ("acoustics-limit-cycle", "Limit cycle", "limit-cycle-form"),
+    ("acoustics-triggering", "Triggering", "oscillation-branch-form"),
+    ("regen-chamber", "Cooled wall", "regen-form"),
+    ("wall-life", "Wall life", "wall-life-form"),
+    ("expander-engine-balance", "Expander engine", "expander-engine-form"),
 )
 
 #: Units by the end of a name; what has none of these ends is a ratio, a count or a word.
 _SUFFIXES = (("_kg_m3", "kg/m^3"), ("_kg_s", "kg/s"), ("_pa_s", "Pa*s"), ("_n_m", "N/m"), ("_m_s", "m/s"), ("_m2", "m^2"),
-             ("_pa", "Pa"), ("_hz", "Hz"), ("_deg", "deg"), ("_k", "K"), ("_m", "m"), ("_s", "s"))
+             ("_pa", "Pa"), ("_hz", "Hz"), ("_deg", "deg"), ("_k", "K"), ("_w", "W"), ("_m", "m"), ("_s", "s"))
 
 
 def unit_of(name: str) -> str:
@@ -252,6 +256,21 @@ STEPS: tuple[Step, ...] = (
         growth_rates_s=Converted("longitudinal_growth_rates", _MODES),
         fundamental_frequency_hz=Converted("first_longitudinal_frequency", _MODES), gamma=result("chamber/gamma")),
          (Condition(Converted("count_longitudinal", _MODES), (0, 1), refused=True),), "Limit cycle"),
+    # What the growth rate gains at an amplitude is not known from a linear calculation: the table stays as it is.
+    Step("acoustics-chamber-modes", "acoustics-triggering", _fill(
+        growth_rates_s=Converted("longitudinal_growth_rates", _MODES),
+        fundamental_frequency_hz=Converted("first_longitudinal_frequency", _MODES), gamma=result("chamber/gamma")),
+         (Condition(Converted("count_longitudinal", _MODES), (0, 1), refused=True),), "Triggering"),
+    Step("regen-chamber", "wall-life", _fill(
+        channel_width_m=result("hottest_station/channel_width_m"), rib_width_m=result("hottest_station/rib_width_m"),
+        strip_thickness_m=result("hottest_station/hot_wall_thickness_m"), pressure_difference_pa=result("hottest_station/pressure_difference_pa"),
+        hot_side_temperature_k=result("hottest_station/hot_wall_temperature_k"), temperature_drop_k=result("hottest_station/temperature_drop_k")),
+         label="Wall life"),
+    Step("regen-chamber", "expander-engine-balance", (
+        *_same("chamber_pressure_pa"),
+        *_fill(fuel_flow_kg_s=result("coolant_flow_kg_s"), jacket_heat_w=result("total_heat_load_w"),
+               jacket_pressure_drop_pa=result("coolant_pressure_drop_pa"))),
+         (Condition(taken("coolant"), ("parahydrogen",)),), "Expander engine"),
 )
 
 
@@ -264,7 +283,7 @@ _KEPT = {"design-injector-orifice": {"chamber_pressure_pa": "Pa", "split": ""}}
 def _request(name: str, inputs: Mapping[str, Any]) -> dict[str, Any]:
     """Request to the route from the fields of a calculator."""
     request = {key: value for key, value in inputs.items() if key not in _KEPT.get(name, {})}
-    if name == "acoustics-limit-cycle" and isinstance(rates := request.get("growth_rates_s"), str):
+    if name in ("acoustics-limit-cycle", "acoustics-triggering") and isinstance(rates := request.get("growth_rates_s"), str):
         request["growth_rates_s"] = [float(rate) for rate in rates.split(",")]
     return request
 

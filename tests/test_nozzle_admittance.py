@@ -157,7 +157,7 @@ class SteadyFlow(unittest.TestCase):
 
 
 class ExactSolutions(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms", oracle={"kind": "exact_solution", "revision": "compact nozzle"})
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms", scope={"case": {"set": ["waves long against the nozzle"]}}, oracle={"kind": "exact_solution", "revision": "compact nozzle"})
     def test_compact_nozzle(self) -> None:
         """``y -> M (gamma - 1)/2`` when the wave is long against the nozzle."""
         for gamma in (1.15, 1.2, 1.3):
@@ -168,7 +168,7 @@ class ExactSolutions(unittest.TestCase):
                     self.assertAlmostEqual(y.real, 0.5 * (gamma - 1.0) * nozzle.mach_number, places=10)
                     self.assertAlmostEqual(y.imag, 0.0, places=7)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms",
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#closed_forms", scope={"case": {"set": ["velocity that rises linearly along the nozzle"]}},
                            oracle={"kind": "exact_solution", "revision": "hypergeometric solution for a linear velocity"})
     def test_linear_velocity_nozzle(self) -> None:
         gamma, speed, throat_x = 1.2, 1000.0, 0.1
@@ -183,7 +183,7 @@ class ExactSolutions(unittest.TestCase):
                     y = nozzle.evaluate(s, 0.0).specific_admittance
                     self.assertLess(abs(y - exact_linear_velocity(gamma, mach, speed, throat_x, s)), 1e-7)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#three_dimensional_modes", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_nozzle_admittance#three_dimensional_modes", scope={"case": {"set": ["transverse modes in conical nozzles"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "integration in mass flow, enthalpy and transverse velocity (SciPy)", "shared_dependencies": []})
     def test_three_dimensional_modes_against_primitive_variables(self) -> None:
         for angle, contraction, throat, entrance in ((30.0, 3.0, 1.0, 1.0), (15.0, 5.0, 0.44, 1.2)):
