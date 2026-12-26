@@ -22,7 +22,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from math import copysign, fsum, hypot, inf, isfinite, prod, sqrt
-from operator import mul
+from operator import mul, truediv
 
 from .errors import ConvergenceError, DomainError
 
@@ -263,6 +263,57 @@ def cholesky(matrix: Matrix, *, smallest: float = 0.0,
             elif slack is None or abs(rest) > slack:
                 return None
     return tuple(tuple(row) for row in lower)
+
+
+def solve_profile(rows: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float] | None:
+    """Solution of ``A x = rhs`` for a sparse symmetric matrix that is positive definite.
+
+    The factors ``L D L^T`` have entries only between the first entry of a row and its diagonal ([1]_, ch. 10), so only
+    these are stored and only these are worked on. The order of the unknowns decides how many there are. For a grid it should
+    run across the narrow side, and along a branch before the part that the branch is attached to.
+
+    Parameters
+    ----------
+    rows : sequence of sequence of float
+        For every row its entries from the first one that is not zero up to the diagonal.
+    rhs : sequence of float
+
+    Returns
+    -------
+    list of float, or None
+        None if a pivot is not positive.
+
+    References
+    ----------
+    .. [1] HIGHAM-2002. Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10.
+    """
+    lower: list[list[float]] = []
+    starts: list[int] = []
+    pivots: list[float] = []
+    values: list[float] = []
+    for index, row in enumerate(rows):
+        start = index + 1 - len(row)
+        line = list(row[:-1])
+        for place in range(1, len(line)):
+            begin = starts[start + place]
+            # ``map`` ends with the shorter list, the part of this row that is finished.
+            if begin > start:
+                line[place] -= fsum(map(mul, line[begin - start:place], lower[start + place]))
+            else:
+                line[place] -= fsum(map(mul, line[:place], lower[start + place][start - begin:]))
+        scaled = list(map(truediv, line, pivots[start:]))
+        pivot = row[-1] - fsum(map(mul, line, scaled))
+        if not pivot > 0.0:
+            return None
+        starts.append(start)
+        pivots.append(pivot)
+        lower.append(scaled)
+        values.append(rhs[index] - fsum(map(mul, scaled, values[start:])))
+    values = list(map(truediv, values, pivots))
+    for index in range(len(values) - 1, -1, -1):
+        value, start = values[index], starts[index]
+        values[start:index] = [a - value * b for a, b in zip(values[start:index], lower[index], strict=True)]
+    return values
 
 
 def solve_tridiagonal(lower: Sequence[float], diagonal: Sequence[float], upper: Sequence[float],

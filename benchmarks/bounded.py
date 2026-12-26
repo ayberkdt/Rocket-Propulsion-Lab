@@ -1,4 +1,4 @@
-"""Compare the 50-digit evaluation of species records with the exact one on many random states."""
+"""Compare the evaluation of species records in whole numbers with the exact one on many random states."""
 
 from __future__ import annotations
 

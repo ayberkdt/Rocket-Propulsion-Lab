@@ -41,9 +41,9 @@ def broken(module: ModuleType, old: str, new: str) -> Iterator[ModuleType]:
 
 
 class Stored(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order", scope={"case": {"set": ["chosen gas profile, stored errors"]}},
                            oracle={"kind": "manufactured_solution", "revision": "trapped mode of a chosen profile"})
-    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order",
+    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order", scope={"case": {"set": ["chosen wall flux, stored errors"]}},
                            oracle={"kind": "manufactured_solution", "revision": "chosen wall flux with an elementary integral"})
     def test_every_quantity_reaches_the_order_of_its_scheme(self) -> None:
         self.assertEqual(set(STORED), set(studies.STUDIES))
@@ -53,9 +53,9 @@ class Stored(unittest.TestCase):
                     self.assertTrue(found["reached"])
                     self.assertGreaterEqual(found["orders"][-1], study["design_order"] - studies.MARGIN)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order", scope={"case": {"set": ["chosen gas profile, solved again"]}},
                            oracle={"kind": "manufactured_solution", "revision": "trapped mode of a chosen profile"})
-    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order",
+    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order", scope={"case": {"set": ["chosen wall flux, solved again"]}},
                            oracle={"kind": "manufactured_solution", "revision": "chosen wall flux with an elementary integral"})
     def test_the_stored_errors_come_from_this_code(self) -> None:
         self.assertAlmostEqual(studies._reference_pressure(25), REFERENCE["reference"], delta=250.0)
@@ -97,11 +97,11 @@ class Faults(unittest.TestCase):
     def test_wall_section(self) -> None:
         self.check("wall_section", channel_wall, (
             # Radiation put into the first cell instead of its surface.
-            ("rhs[cell] += conductance * hot_drive", "rhs[cell] += conductance * t_aw + (q_rad + q_imposed) * dy[i]"),
-            ("dy[i] / (0.5 * dz[j] / kj + 0.5 * dz[j + 1] / conductivity[j + 1])",
-             "dy[i] * kj / (0.5 * (dz[j] + dz[j + 1]))"),
-            ("kj * dz[j] / (0.5 * (dy[i] + dy[i + 1]))", "kj * dz[j] / dy[i]"),
-            ("conductance = dz[j] / (0.5 * dy[i] / k + 1.0 / h_cool)", "conductance = dz[j] * h_cool")))
+            ("rhs[cell] += sizes[face] * hot_drive", "rhs[cell] += sizes[face] * t_aw + (q_rad + q_imposed) * dy[pattern.kinds[face][1]]"),
+            ("dy[int(name[3])] / (0.5 * dz[one] / conductivity[one] + 0.5 * dz[two] / conductivity[two])",
+             "dy[int(name[3])] * conductivity[one] / (0.5 * (dz[one] + dz[two]))"),
+            ("conductivity[one] * dz[one] / (0.5 * (dy[int(two > 0)] + dy[int(two > 1)]))", "conductivity[one] * dz[one] / dy[int(two > 0)]"),
+            ("dz[1] / (0.5 * dy[1] / k + 1.0 / h_cool)", "dz[1] * h_cool")))
 
     def test_cooling_march(self) -> None:
         self.check("cooling_march", regen_chamber, (

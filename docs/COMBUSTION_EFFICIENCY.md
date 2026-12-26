@@ -64,13 +64,13 @@ The file also holds the NASA CEA2 regression outputs `example9.out` and
 `example10.out` [CEA2-OUT]. Measured largest relative deviations of the local
 solver from CEA 3.3.4, against the tolerances declared before comparison:
 
-- `p_inf/p_inj`: 1.5e-5 (declared 2e-4).
-- Combustor-end pressure: 4.0e-5 (5e-4).
-- Combustor-end temperature: 3.3e-6 (1e-3).
+- `p_inf/p_inj`: 1.6e-5 (declared 2e-4).
+- Combustor-end pressure: 4.2e-5 (5e-4).
+- Combustor-end temperature: 3.2e-6 (1e-3).
 - Combustor-end Mach number: 1.3e-4 (2e-3).
 - Throat pressure: 1.7e-5 (5e-4).
-- `c*`: 3.4e-6 (1e-3).
-- Vacuum `I`: 3.9e-6 (1e-3).
+- `c*`: 4.4e-7 (1e-3).
+- Vacuum `I`: 9.0e-7 (1e-3).
 - `A_c/A_t` with the mass-flux option: 1.1e-4 (2e-4). CEA itself stops at a
   contraction ratio of 1.58015 for an assigned 1.58.
 

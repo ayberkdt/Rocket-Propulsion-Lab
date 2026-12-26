@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import itertools
 from bisect import bisect_right
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from fractions import Fraction
@@ -52,6 +52,7 @@ from sys import float_info
 from typing import Any, Literal, NamedTuple, cast
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.fixed_point import Mixing
 from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.numerics import bracketed_zero
@@ -1058,6 +1059,50 @@ class _Equations:
         return bulk.pressure - viscous - momentum
 
 
+def _near_the_last_wall(balance: Callable[[float], float], start: float, slope: float, coolant: float) -> tuple[float, float] | None:
+    """Temperature and slope of a zero of the heat balance by the secant method, from the wall and the slope of the last station.
+
+    None if the steps leave the neighbourhood or do not shrink; the search between two bounds then takes over.
+    """
+    last, before = start, balance(start)
+    step = -before / slope
+    for _ in range(8):
+        if not abs(step) < 0.25 * start:
+            return None
+        wall = last + step
+        if wall <= coolant:
+            return None
+        if abs(step) <= 1.0e-9 * wall:
+            return wall, slope
+        here = balance(wall)
+        slope = (here - before) / step
+        if not slope < 0.0:
+            return None
+        last, before, step = wall, here, -here / slope
+    return None
+
+
+def _between_coolant_and_gas(balance: Callable[[float], float], coolant: float, recovery: float, x_m: float) -> tuple[float, float]:
+    """The same from the sign of the balance at both ends."""
+    low, high = coolant, recovery
+    f_low, f_high = balance(low), balance(high)
+    # heat conducted in axially can lift the wall above the recovery temperature, and heat
+    # conducted away can pull it toward the coolant: widen the bracket in those cases
+    for _ in range(40):
+        if f_high <= 0.0:
+            break
+        high += 0.25 * (high - coolant) + 1.0
+        f_high = balance(high)
+    for _ in range(40):
+        if f_low >= 0.0 or low <= 0.5 * coolant:
+            break
+        low = max(0.5 * coolant, low - 0.05 * coolant)
+        f_low = balance(low)
+    if f_low < 0.0 or f_high > 0.0:
+        raise ConvergenceError("Hot-wall temperature is not bracketed.", code="wall_temperature_bracket", details={"x_m": x_m})
+    return bracketed_zero(balance, low, high, f_low, f_high), (f_high - f_low) / (high - low)
+
+
 @numeric_range_guard("contour")
 def solve_regen_chamber(
     *,
@@ -1242,6 +1287,7 @@ def solve_regen_chamber(
     distance = 0.0
     solved: dict[int, ThermalStation] = {}
     warnings: list[WarningMessage] = list(wall_notes)
+    hot_wall = slope = 0.0
     for step, place in enumerate(places):
         station = place.station
         if place.land <= 0.0:
@@ -1259,35 +1305,21 @@ def solve_regen_chamber(
         def balance(wall_temperature: float, place: _Place = place, bulk: _Bulk = bulk) -> _Balance:
             return equations.balance(place, bulk, wall_temperature)
 
-        recovery_guess = equations.film(place, temperature)[1]
-        low, high = temperature, recovery_guess
-        f_low, f_high = balance(low)[0], balance(high)[0]
-        # heat conducted in axially can lift the wall above the recovery temperature, and heat
-        # conducted away can pull it toward the coolant: widen the bracket in those cases
-        for _ in range(40):
-            if f_high <= 0.0:
-                break
-            high += 0.25 * (high - temperature) + 1.0
-            f_high = balance(high)[0]
-        for _ in range(40):
-            if f_low >= 0.0 or low <= 0.5 * temperature:
-                break
-            low = max(0.5 * temperature, low - 0.05 * temperature)
-            f_low = balance(low)[0]
-        if f_low < 0.0 or f_high > 0.0:
-            raise ConvergenceError("Hot-wall temperature is not bracketed.", code="wall_temperature_bracket",
-                                   details={"x_m": station.x_m})
-        hot_wall = bracketed_zero(lambda wall: balance(wall)[0], low, high, f_low, f_high)
+        found = _near_the_last_wall(lambda wall: balance(wall)[0], hot_wall, slope, temperature) if step else None
+        if found is None:
+            found = _between_coolant_and_gas(lambda wall: balance(wall)[0], temperature, equations.film(place, temperature)[1], station.x_m)
+        hot_wall, slope = found
         coolant_velocity = place.mass_flux / local_state.density_kg_m3
         equations.recording = True
         _, q_gas, h_gas, recovery, h_cool, efficiency = balance(hot_wall)
         source, thickness = place.source, place.thickness
         cold_wall = hot_wall - (q_gas + source) * thickness / conductivity
-        hot_wall_mean = hot_wall
+        hot_wall_mean, fin_wall = hot_wall, hot_wall
         section_error = None
         if wall_model == "2d":
             # fixed point on the mean wall temperatures; the fin solution is the start
             mean_hot, mean_cold = hot_wall, cold_wall
+            mixing = Mixing(2)
             for _ in range(60):
                 h_gas, recovery = equations.film(place, mean_hot)
                 q_rad = equations.radiative(place, mean_hot)
@@ -1302,10 +1334,10 @@ def solve_regen_chamber(
                 section = solve_channel_wall_section(**cross_section)
                 settled = (abs(section.mean_hot_wall_temperature_k - mean_hot) <= 1.0e-9 * mean_hot
                            and abs(section.mean_coolant_wall_temperature_k - mean_cold) <= 1.0e-9 * mean_cold)
-                mean_hot = section.mean_hot_wall_temperature_k
-                mean_cold = section.mean_coolant_wall_temperature_k
                 if settled:
+                    mean_hot, mean_cold = section.mean_hot_wall_temperature_k, section.mean_coolant_wall_temperature_k
                     break
+                mean_hot, mean_cold = mixing.next((mean_hot, mean_cold), (section.mean_hot_wall_temperature_k, section.mean_coolant_wall_temperature_k))
             else:
                 raise ConvergenceError("2-D wall temperatures did not settle.", code="wall_2d_not_converged",
                                        details={"x_m": station.x_m})
@@ -1327,6 +1359,7 @@ def solve_regen_chamber(
             wall_section_error_k=section_error)
         if step == len(places) - 1:
             break
+        hot_wall = fin_wall
         following = places[step + 1]
         segment = place.distance_to(following)
         path = segment / cos_helix

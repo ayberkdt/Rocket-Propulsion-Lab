@@ -4,57 +4,67 @@
  "python": "3.12.3",
  "cases": {
   "equilibrium of three mixtures": {
-   "calls": 33674,
+   "calls": 17710,
    "most_called": {
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 8674,
-    "core/validation:_scalar_kind": 4818,
     "core/validation:real": 2359,
+    "core/validation:_document_float": 1816,
+    "core/validation:finite_float_text": 1816,
+    "thermochemistry/_records:_property_identity": 1760,
+    "thermochemistry/gibbs:_log_weights": 786
+   }
+  },
+  "equilibrium of five storable mixtures": {
+   "calls": 32999,
+   "most_called": {
+    "core/validation:real": 3833,
+    "thermochemistry/gibbs:_log_weights": 3453,
+    "thermochemistry/_records:_property_identity": 3240,
+    "thermochemistry/gibbs:_MomentSystem._side": 3016,
+    "core/validation:_document_float": 1816
+   }
+  },
+  "rocket performance": {
+   "calls": 18264,
+   "most_called": {
+    "core/validation:real": 2023,
+    "core/validation:_document_float": 1816,
+    "core/validation:finite_float_text": 1816,
+    "thermochemistry/_records:_property_identity": 1395,
+    "core/validation:text": 774
+   }
+  },
+  "combustion losses": {
+   "calls": 143495,
+   "most_called": {
+    "thermochemistry/nozzle_kinetics:_Expansion.closure.<locals>.evaluate": 16544,
+    "thermochemistry/nozzle_kinetics:_Expansion.closure.<locals>.log_flux": 13165,
+    "thermochemistry/nozzle_kinetics:_Expansion._evaluate": 13052,
+    "thermochemistry/kinetics:ArrheniusRate.__call__": 7292,
+    "core/validation:real": 5955
+   }
+  },
+  "cooling march": {
+   "calls": 68305,
+   "most_called": {
+    "core/validation:real": 11474,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 3721,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 3721,
     "core/validation:_document_float": 1816,
     "core/validation:finite_float_text": 1816
    }
   },
-  "rocket performance": {
-   "calls": 165827,
-   "most_called": {
-    "core/validation:_scalar_kind": 34281,
-    "thermochemistry/_records:_property_identity": 13995,
-    "thermochemistry/gibbs:_log_weights": 13113,
-    "core/validation:real": 12003,
-    "thermochemistry/gibbs:_MomentSystem._side": 9748
-   }
-  },
-  "combustion losses": {
-   "calls": 1270028,
-   "most_called": {
-    "core/validation:_scalar_kind": 163963,
-    "thermochemistry/kinetics:ArrheniusRate.__call__": 102088,
-    "thermochemistry/gibbs:_log_weights": 98582,
-    "thermochemistry/kinetics:_forward_constant": 98442,
-    "thermochemistry/gibbs:_MomentSystem._side": 74264
-   }
-  },
-  "cooling march": {
-   "calls": 246074,
-   "most_called": {
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
-    "core/validation:_scalar_kind": 31843,
-    "core/validation:real": 23656,
-    "thermochemistry/_records:_property_identity": 12920,
-    "thermochemistry/gibbs:_log_weights": 10429
-   }
-  },
   "cooling march, two-dimensional wall": {
-   "calls": 539483,
+   "calls": 92706,
    "most_called": {
-    "heat_transfer/channel_wall:solve_channel_wall_section.<locals>.couple": 265052,
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
-    "core/validation:real": 34728,
-    "core/validation:_scalar_kind": 31843,
-    "thermochemistry/_records:_property_identity": 12920
+    "core/validation:real": 18521,
+    "heat_transfer/channel_wall:solve_channel_wall_section.<locals>.conductance": 4284,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 3702,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 3702,
+    "heat_transfer/channel_wall:_positive": 3213
    }
   },
   "contour with marched flow": {
-   "calls": 16199,
+   "calls": 16221,
    "most_called": {
     "geometry/contour_flow:_prandtl_meyer": 3024,
     "compressible/sonic_numerics:_native_log_area": 1376,
@@ -64,17 +74,17 @@
    }
   },
   "chamber modes, uniform gas": {
-   "calls": 31382,
+   "calls": 23396,
    "most_called": {
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
-    "core/validation:_scalar_kind": 2706,
     "core/validation:real": 2569,
     "core/validation:_document_float": 1816,
-    "core/validation:finite_float_text": 1816
+    "core/validation:finite_float_text": 1816,
+    "thermochemistry/_records:_property_identity": 880,
+    "core/special:bessel_jn": 664
    }
   },
   "chamber modes, layered gas": {
-   "calls": 179280,
+   "calls": 167134,
    "most_called": {
     "acoustics/chamber_modes:_Family._gain": 27720,
     "acoustics/chamber_modes:_Family._recall": 16328,
@@ -84,7 +94,7 @@
    }
   },
   "chamber modes with absorbers": {
-   "calls": 2276097,
+   "calls": 2263951,
    "most_called": {
     "acoustics/chamber_modes:_Family._gain": 433449,
     "acoustics/chamber_modes:_Family._recall": 312012,
@@ -94,77 +104,77 @@
    }
   },
   "neutral curve": {
-   "calls": 31656,
+   "calls": 23670,
    "most_called": {
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
-    "core/validation:_scalar_kind": 2706,
     "core/validation:real": 2142,
     "core/validation:_document_float": 1816,
-    "core/validation:finite_float_text": 1816
+    "core/validation:finite_float_text": 1816,
+    "thermochemistry/_records:_property_identity": 880,
+    "acoustics/chamber_modes:_Family._recall": 695
    }
   },
   "vaporising spray": {
-   "calls": 395711,
+   "calls": 32332,
    "most_called": {
-    "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 102432,
-    "core/validation:_scalar_kind": 68354,
-    "thermochemistry/_records:_property_identity": 28050,
-    "core/validation:real": 24055,
-    "thermochemistry/gibbs:_log_weights": 21244
+    "core/validation:real": 4435,
+    "thermochemistry/_records:_property_identity": 3520,
+    "core/validation:_document_float": 1816,
+    "core/validation:finite_float_text": 1816,
+    "core/validation:text": 1436
    }
   },
   "sweep of the mixture ratio": {
-   "calls": 154358,
+   "calls": 36440,
    "most_called": {
-    "core/validation:_scalar_kind": 30474,
-    "thermochemistry/gibbs:_log_weights": 13760,
-    "thermochemistry/_records:_property_identity": 12450,
-    "core/validation:real": 11120,
-    "thermochemistry/gibbs:_MomentSystem._side": 10284
+    "core/validation:real": 4178,
+    "thermochemistry/_records:_property_identity": 3870,
+    "core/validation:_document_float": 1816,
+    "core/validation:finite_float_text": 1816,
+    "thermochemistry/nasa_polynomials:_whole_powers.<locals>.power": 1634
    }
   },
   "nozzle with finite reaction rates": {
-   "calls": 401982,
+   "calls": 62453,
    "most_called": {
-    "thermochemistry/kinetics:ArrheniusRate.__call__": 54264,
-    "thermochemistry/kinetics:_forward_constant": 52326,
-    "core/validation:_scalar_kind": 41682,
-    "thermochemistry/gibbs:_log_weights": 22604,
-    "thermochemistry/kinetics:_mass_action_derivative": 17670
+    "thermochemistry/nozzle_kinetics:_Expansion.closure.<locals>.evaluate": 8654,
+    "thermochemistry/nozzle_kinetics:_Expansion.closure.<locals>.log_flux": 6861,
+    "thermochemistry/nozzle_kinetics:_Expansion._evaluate": 6814,
+    "thermochemistry/kinetics:ArrheniusRate.__call__": 3876,
+    "core/validation:numeric_range_guard.<locals>.decorate.<locals>.guarded": 2106
    }
   },
   "states of real fluids": {
-   "calls": 12659,
+   "calls": 1813,
    "most_called": {
-    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 5851,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 5851,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 569,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 569,
     "core/validation:real": 162,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 142,
-    "thermodynamics/real_fluids/helmholtz:RealFluid._jkd": 106
+    "thermodynamics/real_fluids/helmholtz:_positive": 63,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density": 42
    }
   },
   "saturation curve": {
-   "calls": 7101,
+   "calls": 637,
    "most_called": {
-    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 3292,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 3292,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 118,
-    "thermodynamics/real_fluids/helmholtz:RealFluid._jkd": 94,
-    "core/validation:real": 57
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 136,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._jkd": 112,
+    "core/validation:real": 57,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 54,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 54
    }
   },
   "blowdown of a tank": {
-   "calls": 479661,
+   "calls": 444783,
    "most_called": {
     "core/validation:real": 146476,
     "core/exact:exact_fraction": 107729,
-    "core/validation:_scalar_kind": 34933,
     "core/validation:_text_value": 21540,
-    "core/validation:text": 17835
+    "core/validation:text": 17835,
+    "core/exact:finite_rational": 13892
    }
   },
   "entry into an atmosphere": {
-   "calls": 86920,
+   "calls": 86942,
    "most_called": {
     "core/validation:real": 18047,
     "aerodynamics/entry:_nonnegative": 18034,
@@ -174,37 +184,37 @@
    }
   },
   "limit cycle": {
-   "calls": 10314,
+   "calls": 10346,
    "most_called": {
     "acoustics/limit_cycle:_rates": 8609,
-    "api/aero_routes:_clean": 622,
-    "api/routes:_not_finite": 622,
+    "api/aero_routes:_clean": 627,
+    "api/routes:_not_finite": 627,
     "acoustics/limit_cycle:LimitCycle.pressure": 201,
-    "core/model_registry:model": 111
+    "core/model_registry:model": 122
    }
   },
   "boundary layer of a nozzle": {
-   "calls": 393623,
+   "calls": 277515,
    "most_called": {
-    "core/validation:_scalar_kind": 43027,
-    "core/validation:real": 28448,
-    "thermochemistry/gibbs:_log_weights": 21145,
-    "thermochemistry/_records:_property_identity": 17635,
-    "thermochemistry/gibbs:_MomentSystem._side": 15860
+    "core/validation:real": 25174,
+    "thermochemistry/_records:_property_identity": 13540,
+    "heat_transfer/layer_gas:Expansion._cubic": 12516,
+    "heat_transfer/layer_gas:LayerGas.at.<locals>.mixed": 11516,
+    "core/validation:text": 8022
    }
   },
   "cooling channels for a band of the heat flux": {
-   "calls": 2312989,
+   "calls": 1871382,
    "most_called": {
-    "core/validation:real": 533530,
-    "heat_transfer/convection:_positive": 238486,
-    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 148757,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 148757,
-    "heat_transfer/conduction:_positive": 76685
+    "core/validation:real": 425248,
+    "heat_transfer/convection:_positive": 184876,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 128220,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 128220,
+    "heat_transfer/conduction:_positive": 58815
    }
   },
   "modes of Pogo": {
-   "calls": 96288,
+   "calls": 96310,
    "most_called": {
     "acoustics/pogo:FeedSystem.line": 19120,
     "acoustics/pogo:FeedSystem.discharge": 19120,

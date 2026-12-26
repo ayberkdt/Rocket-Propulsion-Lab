@@ -1005,6 +1005,21 @@ class RealFluid:
                 return delta
         return None
 
+    def _above_the_critical_pressure(self, temperature: float, pressure: float) -> float | None:
+        """Reduced density of a liquid above its critical pressure, or None where the saturation line has to be asked.
+
+        The liquid is the only stable state there, so the vapor pressure is not needed. Newton's steps come down from a dense liquid,
+        where the pressure rises ever faster with the density, and so cannot pass its root. Close to the critical point they give up.
+        """
+        m = self.model
+        limit = m.residual.reduced_density_limit
+        if pressure <= m.p_crit_pa or limit <= _DENSE_LIQUID:
+            return None
+        delta = self._newton_density(temperature, pressure, _DENSE_LIQUID, 1.0, limit)
+        if delta is None or self._p_of_delta(temperature, delta)[1] <= 0.0:
+            return None
+        return self._solve_branch(temperature, pressure, delta * (1.0 - 1e-3), delta * (1.0 + 1e-3), start=delta)
+
     def _near_ancillaries(self, temperature: float, tau: float, pressure: float) -> tuple[float, float, float | None, int, float, float] | None:
         """Saturation densities started from the published ancillary equations, or None where only the search over the isotherm is safe.
 
@@ -1274,6 +1289,8 @@ class RealFluid:
         -----
         Below ``T_c`` the vapor pressure decides the branch and the saturated
         densities bound the root, so metastable roots are never returned.
+        Above the critical pressure only the liquid is left, and its density
+        is found from above.
         Above ``T_c`` the isotherm is searched upward from the ideal-gas
         density.
 
@@ -1289,6 +1306,9 @@ class RealFluid:
         m = self.model
         rho_ig = pressure / (m.gas_constant_j_mol_k * temperature) / m.rho_reduce_mol_m3
         if temperature < m.t_crit_k:
+            dense = self._above_the_critical_pressure(temperature, pressure)
+            if dense is not None:
+                return self._build(temperature, dense, "liquid")
             try:
                 delta_l, delta_v, *_ = self._saturation_deltas(temperature)
             except ConvergenceError:

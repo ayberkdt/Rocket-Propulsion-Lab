@@ -211,7 +211,7 @@ def wall_section_errors(level: int, solver: ModuleType = channel_wall) -> dict[s
         rows += [(low + length / count * k, low + length / count * (k + 1)) for k in range(count)]
         low += length
     top = wall + height
-    cells = [(j, i) for j in range(top + closeout) for i in range(channel + land) if not wall <= j < top or i >= channel]
+    cells = solver._pattern(channel, land, wall, height, closeout).cells
     solution: list[float] = []
 
     def surface(area: float, half: float, conductivity: float, film: str, y: float, z: float, outward: float) -> float:
@@ -221,7 +221,7 @@ def wall_section_errors(level: int, solver: ModuleType = channel_wall) -> dict[s
         imposed = _FLUIDS[film] + (_RADIATION / _FILMS["gas"] if film == "gas" else 0.0)
         return conductance * (fluid - imposed)
 
-    def solve(diagonal: list[float], bands: list[list[float]], rhs: list[float]) -> list[float]:
+    def solve(matrix: list[list[float]], rhs: list[float]) -> list[float]:
         assert len(rhs) == len(cells)
         changed = []
         for (j, i), value in zip(cells, rhs):
@@ -242,11 +242,11 @@ def wall_section_errors(level: int, solver: ModuleType = channel_wall) -> dict[s
             if j == top + closeout - 1:
                 value += surface(dy, 0.5 * dz, conductivity, "outer", y, chosen.top, chosen.gradient(y, chosen.top)[1])
             changed.append(value)
-        solution[:] = original(diagonal, bands, changed)
+        solution[:] = original(matrix, changed) or []
         return solution
 
-    original = solver._banded_cholesky_solve
-    with mock.patch.object(solver, "_banded_cholesky_solve", solve):
+    original = solver.solve_profile
+    with mock.patch.object(solver, "solve_profile", solve):
         solver.solve_channel_wall_section(
             pitch_m=_PITCH, channel_width_m=_WIDTH, channel_height_m=_HEIGHT, hot_wall_thickness_m=_THICKNESS,
             thermal_conductivity_w_m_k=_CONDUCTIVITY, gas_coefficient_w_m2_k=_FILMS["gas"],

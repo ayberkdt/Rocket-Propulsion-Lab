@@ -20,6 +20,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.fixed_point import Mixing
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.thermodynamics.heat_transfer import snapshot_thermal_contour
@@ -81,8 +82,8 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
     first_factors : sequence of float, optional
         ``film_factors`` of a similar case to begin with. They save rounds and do not change the result beyond the tolerance.
     tolerance_k : float, default 0.2
-        Change of the wall temperature between two rounds that ends the iteration. The changes fall by a factor of ten in each round with the
-        default closure and of three with the others, whose heat flux hardly depends on the wall temperature.
+        Change of the wall temperature in a round that ends the iteration. Each round begins with a combination of the last ones
+        (:class:`rocket_propulsion.core.fixed_point.Mixing`); from the third round on the changes fall by a factor of four to ten.
     maximum_rounds : int, default 20
 
     Returns
@@ -116,8 +117,8 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
     coldest = max(table.temperature_k[0] for table in layer_gas.tables)
     cooling = solve_regen_chamber(**given, film_factors=share if first_factors is None else first_factors)
     factors, change = (1.0,) * len(stations), float("inf")
+    walls, mixing = [item.hot_wall_mean_temperature_k for item in cooling.stations], Mixing()
     for count in range(1, limit + 1):
-        walls = [item.hot_wall_mean_temperature_k for item in cooling.stations]
         shown = [max(wall, coldest) for wall in walls]
         layer = solve_nozzle_layer(layer_gas, edge, [(item.x_m, wall) for item, wall in zip(stations, shown, strict=True)],
                                    closure=closure, nodes=nodes, inlet_momentum_thickness_m=inlet_momentum_thickness_m)
@@ -132,9 +133,11 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
             found.append(share * flux / (coefficient * (recovery - wall)))
         factors = tuple(found)
         cooling = solve_regen_chamber(**given, film_factors=factors)
-        change = max(abs(new.hot_wall_mean_temperature_k - old) for new, old in zip(cooling.stations, walls, strict=True))
+        reached = [item.hot_wall_mean_temperature_k for item in cooling.stations]
+        change = max(abs(new - old) for new, old in zip(reached, walls, strict=True))
         if change <= tolerance:
             break
+        walls = mixing.next(walls, reached)
     else:
         raise ConvergenceError("Wall temperature and boundary layer do not settle.", code="layer_cooling_not_converged",
                                details={"change_k": change})

@@ -2,8 +2,8 @@
 
     python -m benchmarks check            # function calls against the stored counts; the pipeline runs this
     python -m benchmarks count --write    # store the counts of this version
-    python -m benchmarks time [--write]   # median times on this machine
-    python -m benchmarks bounded 1000000  # 50-digit species records against exact ones
+    python -m benchmarks time [--write] [--against SOURCE]   # median times on this machine, beside those of another version
+    python -m benchmarks bounded 1000000  # species records in whole numbers against exact ones
     python -m benchmarks overview [--write]  # start, memory, HTTP, many calculations, caches, time against error
 """
 
@@ -22,6 +22,7 @@ def main() -> int:
     commands.add_parser("check")
     for name in ("count", "time", "overview"):
         commands.add_parser(name).add_argument("--write", action="store_true")
+    commands.choices["time"].add_argument("--against", metavar="SOURCE", help="folder src of another version")
     commands.add_parser("bounded").add_argument("states", type=int)
     chosen = parser.parse_args()
     if chosen.command == "check":
@@ -36,6 +37,10 @@ def main() -> int:
         print("No calculation does more work than stored.")
     elif chosen.command == "bounded":
         print(json.dumps(bounded.write(chosen.states), indent=1))
+    elif chosen.command == "time" and chosen.against:
+        if not chosen.write:
+            parser.error("the comparison of two versions needs --write")
+        timing.write(other=chosen.against)
     else:
         module = {"count": work, "time": timing, "overview": overview}[chosen.command]
         if chosen.write:

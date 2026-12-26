@@ -715,8 +715,8 @@ def solve_nozzle_kinetics(
     the chamber composition.
 
     ``"equilibrium_throat"`` mode: mass flow and start state come from the
-    shifting-equilibrium isentrope over the mechanism species (golden-section
-    maximum of ``rho V`` for the throat). Very fast rates reproduce shifting
+    shifting-equilibrium isentrope over the mechanism species
+    (:class:`.isentrope.Isentrope`). Very fast rates reproduce shifting
     equilibrium; zero rates give expansion frozen at the start station.
 
     References
@@ -1136,8 +1136,8 @@ def bray_sudden_freezing(
     ``r_De = (1/rho) sum_j |dn_j| R_j,diss`` with ``R_j,diss`` the one-way rate
     in the mole-increasing direction. This generalization is the present
     model's choice, not Bray's. The equilibrium isentrope uses the
-    repository's equilibrium provider over the mechanism species; the throat
-    maximizes ``rho V`` (golden section on ``ln p``), the divergent stations
+    repository's equilibrium provider over the mechanism species; the gas
+    passes the throat at its speed of sound, the divergent stations
     follow from ``A = mdot/(rho V)``, and ``d sigma_m/dt = V d sigma_m/dx`` by
     central differences. After the freezing point the composition is frozen
     and the expansion isentropic (Bray's ``Phi = 0`` solution, eq. (30)).
