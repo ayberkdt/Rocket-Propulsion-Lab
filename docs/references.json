@@ -4437,6 +4437,22 @@
       "status": "read",
       "basis": "Text read and two pages of Table II typed from the page images on 2026-12-26."
      }
+    },
+    {
+     "key": "NASA-TM-X-2982-HANNUM-1974",
+     "text": "N. P. Hannum, L. M. Russell, D. W. Vincent and E. W. Conrad, *Some Injector Element Detail Effects on Screech in Hydrogen-Oxygen Rockets*, NASA TM X-2982, February 1974 — Table II and Fig. 4. <https://ntrs.nasa.gov/citations/19740009393>",
+     "reading": {
+      "status": "read",
+      "basis": "Text read and Table II typed from the page image on 2026-12-26."
+     }
+    },
+    {
+     "key": "NASA-TN-D-4851-SALMI-1968",
+     "text": "R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, 1968 — firings with other numbers of elements.",
+     "reading": {
+      "status": "not_read",
+      "basis": "Named by NASA TM X-2982; not opened when its use was declared."
+     }
     }
    ]
   }

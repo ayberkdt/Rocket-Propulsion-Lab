@@ -1,0 +1,221 @@
+{
+ "about": "Transitions into screech of injectors with other numbers of elements in NASA's chamber of 0.274 m.",
+ "chamber_diameter_in": 10.77,
+ "reports": [
+  {
+   "report": "NASA TM X-2982",
+   "values": "Table II, p. 23: cross plots of its firings at a mixture ratio of 5",
+   "rows": [
+    {
+     "configuration": "parallel hydrogen",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 62.8,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": true,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "hydrogen inclined by 15 degrees",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 58.3,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": true,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "hydrogen inclined by 30 degrees",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 51.1,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "hydrogen inclined by 45 degrees",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 46.1,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "with washers that center the tube",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 58.3,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": true,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "thick tube end",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 51.7,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "thin tube end",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 53.9,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 0.6 mm in front of the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 61.1,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 6.4 mm in front of the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 60.0,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 12.7 mm in front of the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 74.4,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 19 mm in front of the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 78.9,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 31.8 mm in front of the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 30.5,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "stable"
+    },
+    {
+     "configuration": "tube 2.5 mm behind the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 53.3,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 5.1 mm behind the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 48.3,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "tube 8.4 mm behind the face",
+     "elements": 157,
+     "oxygen_bore_in": 0.062,
+     "hydrogen_area_in2": 2.882,
+     "hydrogen_temperature_k": 31.7,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "stable"
+    },
+    {
+     "configuration": "421 elements, tube 7.6 mm behind the face",
+     "elements": 421,
+     "oxygen_bore_in": 0.052,
+     "hydrogen_area_in2": 4.617,
+     "hydrogen_temperature_k": 38.9,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "transition"
+    },
+    {
+     "configuration": "421 elements, tube 12.7 mm behind the face",
+     "elements": 421,
+     "oxygen_bore_in": 0.052,
+     "hydrogen_area_in2": 4.617,
+     "hydrogen_temperature_k": 30.5,
+     "pressure_pa": 2060000.0,
+     "hydrogen_flow_kg_s": 4.67,
+     "oxygen_flow_kg_s": 23.4,
+     "usual_element": false,
+     "outcome": "stable"
+    }
+   ]
+  }
+ ],
+ "remarks": [
+  "The hydrogen temperature with washers is printed as 583 K beside 105 R; 58.3 K stands here.",
+  "The thin tube end is printed as 0.349 cm beside 0.01375 in, which is 0.0349 cm.",
+  "The flush injector with 421 elements and the one with the tube 2.4 mm behind the face are firings of NASA TN D-3373 and TN D-4733 and are left out."
+ ]
+}

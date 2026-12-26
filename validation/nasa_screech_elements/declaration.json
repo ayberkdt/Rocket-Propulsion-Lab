@@ -1,0 +1,68 @@
+{
+ "schema": 1,
+ "id": "nasa_screech_elements",
+ "title": "Hydrogen velocity at which injectors with other numbers of coaxial elements begin to screech, against rules from injectors with 421 elements",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-TM-X-2982-HANNUM-1974",
+   "locator": "Table II, p. 23; elements Fig. 4, p. 29"
+  },
+  {
+   "key": "NASA-TN-D-4851-SALMI-1968",
+   "locator": "table of the firings"
+  }
+ ],
+ "data": [
+  "data/firings.json",
+  "../../src/rocket_propulsion/injection/data/screech_rule.json"
+ ],
+ "transcription": "Typed from the page images on 2026-12-26. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "real-fluid",
+   "role": "density of parahydrogen, which turns the measured temperature into a velocity"
+  }
+ ],
+ "inputs": {
+  "statement": "Every constant comes from the injectors with 421 elements in NASA TN D-3373 and TN D-4733: the rule over the bore from scripts/screech_rule.py, the velocity ratio and the constant of the correlation from the reference injector of the case nasa_screech. For those injectors the bore and the area of all tubes together say the same; with another number of elements they do not, so the line is read over both. A usual element ends flush with the face, is centered, has the tube end that its report calls standard, and hydrogen that enters parallel or inclined by at most 15 degrees."
+ },
+ "quantities": [
+  {
+   "name": "hydrogen velocity at the transition",
+   "unit": "m/s",
+   "points": "every configuration or firing with a transition into screech",
+   "model": [
+    "bore",
+    "oxygen area",
+    "velocity ratio",
+    "correlation"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error is given. The rule comes with a scatter of 17 %.",
+    "locator": "src/rocket_propulsion/injection/data/screech_rule.json"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "injector that is not among those of the rule",
+   "treatment": "band of the rule for 90 % of new injectors, 0.75 to 1.33 times its velocity"
+  }
+ ],
+ "numerical_error": "None carried.",
+ "judgement": "A rule is confirmed beyond its own injectors if at least 80 % of the transitions of usual elements in a report lie inside its range for new injectors. The other elements are reported beside it.",
+ "known_before": [
+  "The rule over the bore was committed (96cd5932243b58416e4d549c3eb25a4e32f39324) before the report NASA TM X-2982 was opened. While its values were typed, the outcome for the element with parallel hydrogen was worked out by hand: the measured velocity is 1.9 times the one of the rule over the bore. That the area of all tubes together brings it within 14 % was found then, so this report cannot test the rule over the area.",
+  "NASA TN D-4851 varies the thrust per element. When this file was first committed nobody here had opened it; its title and that it belongs to the same program are all that was known. It is the test of the rule over the area. Its firings are added to the data afterwards, without a change of anything else in this file."
+ ]
+}
