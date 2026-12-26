@@ -274,7 +274,10 @@ def _state(fluid: RealFluid, pressure: float, guess: float, *, enthalpy: float |
     """State at a pressure with a given enthalpy or entropy."""
     temperature = guess
     for _ in range(60):
-        state = fluid.state_tp(temperature, pressure)
+        try:
+            state = fluid.state_tp(temperature, pressure)
+        except DomainError as problem:
+            raise DomainError(f"A propellant would leave the range of its equation of state: {problem}", code="engine_state", field="chamber_pressure_pa") from problem
         step = (enthalpy - state.enthalpy_j_kg) / state.cp_j_kg_k if enthalpy is not None else ((entropy or 0.0) - state.entropy_j_kg_k) * temperature / state.cp_j_kg_k
         if abs(step) < 1e-9 * temperature:
             return state
@@ -346,10 +349,8 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
 
     Raises
     ------
-    DomainError
-        With the code ``component_map_range`` if a part would leave its map.
     ConvergenceError
-        With the code ``no_power_balance`` if the turbine cannot drive the pumps at any speed of the range.
+        With the code ``no_power_balance`` if the turbine drives the pumps at no speed of the range at which all parts stay on their maps.
 
     References
     ----------
@@ -376,6 +377,8 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
         behind, power, left, second, extra = pumps(speed)
         needed = power + extra + engine.drag_torque_n_m * speed
         into = _behind(fuel, engine.pump_to_jacket, left, behind)
+        if loss >= into.pressure_pa:
+            raise DomainError("The jacket takes more pressure than there is.", code="engine_pressure", field="jacket")
         out = _state(fuel, into.pressure_pa - loss, max(into.temperature_k, 150.0), enthalpy=into.enthalpy_j_kg + heat)
         first = _behind(fuel, engine.jacket_to_turbine, left, out)
         rest = first.enthalpy_j_kg - needed / left
@@ -399,8 +402,8 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
         """Power of the turbine minus the power that is needed; None where a part leaves its map."""
         try:
             return solve(speed)[0]
-        except DomainError as problem:
-            if problem.code not in ("component_map_range", "engine_pressure", "property_state_out_of_range", "property_temperature_out_of_range"):
+        except (ConvergenceError, DomainError) as problem:
+            if problem.code not in ("component_map_range", "engine_pressure", "engine_state"):
                 raise
             return None
 

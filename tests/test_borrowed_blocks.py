@@ -112,3 +112,43 @@ def test_curves_and_eigenvalues_give_the_numbers_of_uncertis() -> None:
             nearest = min(theirs, key=lambda item, value=value: abs(complex(item) - value))
             assert abs(complex(nearest) - value) < 1e-9
             theirs.remove(nearest)
+
+
+def test_the_incomplete_beta_function_gives_the_numbers_of_uncertis() -> None:
+    from rocket_propulsion.core.predictive import regularized_incomplete_beta
+
+    there = _original("uncertis.stats.distributions._special")
+    draw = random.Random(5)
+    for _ in range(300):
+        a, b, x = 10.0 ** draw.uniform(-2.0, 3.0), 10.0 ** draw.uniform(-2.0, 3.0), draw.random()
+        assert math.isclose(regularized_incomplete_beta(x, a, b), there.regularized_beta(x, a, b), rel_tol=1e-9, abs_tol=1e-15)
+
+
+def test_linear_bounds_give_the_numbers_of_ykn() -> None:
+    from fractions import Fraction
+
+    from rocket_propulsion.core.errors import DomainError
+    from rocket_propulsion.core.linear_bounds import LinearRow, largest
+
+    there = _original("ykn.evidence.linear")
+    draw, counts = random.Random(11), {"answer": 0, "contradiction": 0, "no bound": 0}
+    for _ in range(80):
+        names = [f"x{k}" for k in range(draw.randint(1, 5))]
+        rows = [({name: Fraction(draw.randint(-6, 6), draw.randint(1, 4)) for name in names}, Fraction(draw.randint(-5, 12))) for _ in range(draw.randint(3, 12))]
+        goal = {name: Fraction(draw.randint(-3, 3)) for name in names}
+        theirs = [there.Row(terms, bound) for terms, bound in rows]
+        point = there.point(theirs)
+        try:
+            mine = largest([LinearRow(terms, bound) for terms, bound in rows], goal)
+        except DomainError:
+            assert there.largest(theirs, goal) is None
+            counts["no bound"] += 1
+            continue
+        if mine.bound is None:
+            assert isinstance(point, there.Conflict)
+            counts["contradiction"] += 1
+        else:
+            other = there.largest(theirs, goal)
+            assert other is not None and other.bound == mine.bound
+            counts["answer"] += 1
+    assert min(counts.values()) > 3
