@@ -12,6 +12,7 @@ import unittest
 from collections import Counter
 
 import numpy as np
+import pytest
 from scipy.interpolate import BSpline
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -81,6 +82,7 @@ def nozzle(**options):
 
 
 class Topology(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#step_solid", oracle={"kind": "hand_derivation", "revision": "every edge belongs to two faces"})
     def test_every_file_is_one_closed_shell(self):
         """Loops close, every edge belongs to two faces in opposite directions, and Euler's formula holds."""
         for name, make in check.CASES.items():
@@ -201,6 +203,8 @@ class Shape(unittest.TestCase):
 
 
 class Kernel(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#step_solid", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "OpenCASCADE, stored in verification/step_export"})
     def test_opencascade_found_the_same_bodies(self):
         """Stored by ``verification/step_export/check.py``."""
         stored = json.loads(check.OUTPUT.read_text("utf-8"))["cases"]

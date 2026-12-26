@@ -16,6 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import pytest
 from scipy.linalg import eig
 
 from rocket_propulsion.acoustics.pogo import (
@@ -147,6 +148,7 @@ class Report(unittest.TestCase):
         area = None if name == "oxygen" else REPORT["results"]["fuel"]["area"][k]
         return feed_feedback(vehicle(k), NAMES.index(name), structural_area_m2=area)
 
+    @pytest.mark.ykn_claim("rpl.pogo#report", oracle={"kind": "hand_derivation", "revision": "NASA TN D-5394, Table II"})
     def test_whole_columns(self):
         """At 0 and 80 s the table is free of contradictions: every number, to the last digit or 2 %."""
         fields = {"area": ("structural_area_m2", 0.5), "effective_resistance": ("effective_resistance_pa_s_m3", 5e-4),
@@ -174,6 +176,7 @@ class Report(unittest.TestCase):
                         self.assertAlmostEqual(found.susceptance_m3_pa_s, printed["susceptance"][k], delta=0.5)
                         self.assertAlmostEqual(found.detuning_deg, printed["detuning_deg"][k], delta=4.0)
 
+    @pytest.mark.ykn_claim("rpl.pogo#report", oracle={"kind": "hand_derivation", "revision": "equations of the report with its printed inputs"})
     def test_the_named_contradictions_are_real(self):
         """The printed inputs, put into the printed equations by hand, do not give the printed results."""
         structure, results = REPORT["structure"], REPORT["results"]
@@ -214,6 +217,8 @@ class Report(unittest.TestCase):
 
 
 class SecondCalculation(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.pogo#eigenvalues", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "lines cut into cells, generalised eigenvalues (SciPy)"})
     def test_eigenvalues_in_the_time_domain(self):
         """Every root is an eigenvalue of the system cut into cells, and every such eigenvalue in the window is found."""
         chance = random.Random(20261226)
@@ -271,6 +276,7 @@ class Physics(unittest.TestCase):
             mode = min(pogo_modes(system, lowest_hz=2.0, highest_hz=20.0), key=lambda item: item.structural_share)
             self.assertAlmostEqual(mode.growth_rate_1_s, gain / (2.0 * 1.0e5 * 4.0e-9), delta=1e-5)
 
+    @pytest.mark.ykn_claim("rpl.pogo#passive_systems", oracle={"kind": "hand_derivation", "revision": "energy of a passive system"})
     def test_passive_systems_do_not_grow(self):
         """Without thrust and with pumps that add nothing the liquid can only take energy from the structure."""
         chance = random.Random(5)
@@ -283,6 +289,7 @@ class Physics(unittest.TestCase):
             for k in range(len(quiet.modes)):
                 self.assertLessEqual(thrust_response(quiet, 77.0j, k).real, 1e-9 * abs(thrust_response(quiet, 77.0j, k)))
 
+    @pytest.mark.ykn_claim("rpl.pogo#passive_systems", oracle={"kind": "hand_derivation", "revision": "energy of a system without losses"})
     def test_lossless_systems_neither_grow_nor_decay(self):
         chance = random.Random(6)
         for _ in range(8):

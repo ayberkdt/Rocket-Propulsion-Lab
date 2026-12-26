@@ -55,16 +55,20 @@ CALCULATORS: tuple[tuple[str, str, str], ...] = (
     ("injection-impinging", "Impinging jets", "impinging-jets-form"),
     ("injection-passage", "Passage acoustics", "injector-passage-form"),
     ("injection-gas-post", "Gas posts", "gas-post-form"),
+    ("coaxial-flame", "Coaxial flame", "coaxial-flame-form"),
     ("propellant-vaporization", "Vaporization", "propellant-vaporization-form"),
     ("acoustics-chamber-modes", "Chamber acoustics", "chamber-modes-form"),
     ("combustion-stability", "Chugging", "combustion-stability-form"),
     ("nozzle-contour", "Nozzle contour", "geometry-form"),
+    ("nozzle-layer", "Boundary layer", "nozzle-layer-form"),
+    ("loss-budget", "Loss budget", "loss-budget-form"),
+    ("combustion-losses", "Loss chain", "combustion-losses-form"),
     ("acoustics-limit-cycle", "Limit cycle", "limit-cycle-form"),
 )
 
 #: Units by the end of a name; what has none of these ends is a ratio, a count or a word.
 _SUFFIXES = (("_kg_m3", "kg/m^3"), ("_kg_s", "kg/s"), ("_pa_s", "Pa*s"), ("_n_m", "N/m"), ("_m_s", "m/s"), ("_m2", "m^2"),
-             ("_pa", "Pa"), ("_hz", "Hz"), ("_deg", "deg"), ("_k", "K"), ("_m", "m"))
+             ("_pa", "Pa"), ("_hz", "Hz"), ("_deg", "deg"), ("_k", "K"), ("_m", "m"), ("_s", "s"))
 
 
 def unit_of(name: str) -> str:
@@ -181,6 +185,17 @@ STEPS: tuple[Step, ...] = (
             throat_area_m2=result("chamber/geometry/throat_area_m2"), gamma=result("gas/gamma"),
             chamber_radius_ratio=Combined("ratio", (result("chamber/geometry/chamber_radius_m"),
                                                     result("chamber/geometry/throat_radius_m"))))), label="Nozzle contour"),
+    # The oxygen flows in the post and the fuel around it.
+    Step("design-thrust-chamber", "coaxial-flame", (
+        *_same("propellant_pair", "chamber_pressure_pa", "oxidizer_fuel_ratio", "element_count"),
+        *_fill(mass_flow_kg_s=result("chamber/mass_flow_kg_s"), oxidizer_temperature_k=result("propellants/oxidizer/state/temperature_k"),
+               fuel_temperature_k=result("propellants/fuel/state/temperature_k"))),
+         (Condition(taken("propellant_pair"), ("LOX_CH4", "LOX_LH2")),), "Coaxial flame"),
+    Step("design-thrust-chamber", "nozzle-layer", (
+        *_same("propellant_pair", "chamber_pressure_pa", "oxidizer_fuel_ratio", "area_ratio"),
+        *_fill(throat_area_m2=result("chamber/geometry/throat_area_m2"), chamber_length_m=result("chamber/geometry/cylinder_length_m"),
+               chamber_radius_ratio=Combined("ratio", (result("chamber/geometry/chamber_radius_m"),
+                                                       result("chamber/geometry/throat_radius_m"))))), label="Boundary layer"),
     Step("design-injector-orifice", "injection-plain-orifice", (
         *_same("density_kg_m3", "chamber_pressure_pa"), *_fill(
             diameter_m=result("holes/hole_diameter_m"),
@@ -205,6 +220,14 @@ STEPS: tuple[Step, ...] = (
             combustion_distribution="vaporization",
             generalized_length_m=Combined("smaller", (result("oxidizer_generalized_length_m"),
                                                       result("fuel_generalized_length_m"))))), label="Chamber acoustics"),
+    # The entrainment does not change along the flame, so the oxygen burns evenly between injector and tip.
+    Step("coaxial-flame", "acoustics-chamber-modes", (
+        *_same("propellant_pair", "chamber_pressure_pa", "oxidizer_fuel_ratio", "mass_flow_kg_s"),
+        *_fill(combustion_distribution="uniform", combustion_length_m=result("flame/length_m"))), label="Chamber acoustics"),
+    Step("nozzle-layer", "loss-budget", _fill(boundary_layer_efficiency=result("loss/efficiency")), label="Loss budget"),
+    Step("nozzle-layer", "combustion-losses", (
+        *_same("propellant_pair", "chamber_pressure_pa", "area_ratio", "oxidizer_fuel_ratio"),
+        *_fill(boundary_layer_decrement_s=result("loss/loss_s"))), label="Loss chain"),
     Step("injection-passage", "acoustics-chamber-modes", (
         *_same("chamber_pressure_pa", "element_count", "passage_length_m", "passage_diameter_m"), *_fill(
             mass_flow_kg_s=taken("total_mass_flow_kg_s"), response_model="injection",

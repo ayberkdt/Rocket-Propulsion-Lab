@@ -195,6 +195,9 @@ def moved(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[str], list[str
     """Numbers that changed by more than 1e-8 of their value and by more than another machine changes them, and new numbers."""
     changes, additions = [], []
     for route, answer in new.items():
+        if route not in old:
+            additions.append(f"{route}: a new route")
+            continue
         for item in platform_fingerprint.unequal(route, old.get(route), answer, accepted=1e-8):
             place = additions if (item.first, item.second) == ("absent", "present") else changes
             place.append(f"{route} {item.path}: {item.first} -> {item.second}")

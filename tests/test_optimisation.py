@@ -9,6 +9,7 @@ import math
 import unittest
 
 import numpy as np
+import pytest
 from scipy.optimize import minimize
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -80,6 +81,8 @@ class Quadratic(unittest.TestCase):
 
 
 class Published(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems",
+                           oracle={"kind": "exact_solution", "revision": "published optima, and SLSQP of SciPy"})
     def test_hock_and_schittkowski(self):
         """The published values, and the same point as SciPy's program."""
         for name, (function, limits, low, high, start, best) in PROBLEMS.items():
@@ -118,6 +121,8 @@ class Published(unittest.TestCase):
 class Conditions(unittest.TestCase):
     """At the end of every run the conditions of an optimum hold, checked with derivatives on paper."""
 
+    @pytest.mark.ykn_claim("rpl.constrained_optimisation#published_problems",
+                           oracle={"kind": "hand_derivation", "revision": "conditions of Karush, Kuhn and Tucker with derivatives on paper"})
     def test_random_problems_with_scenarios(self):
         """80 curved problems with up to 6 unknowns, 5 limits and 3 scenarios."""
         chance = np.random.default_rng(1)

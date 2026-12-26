@@ -16,7 +16,7 @@ from rocket_propulsion.core import (
     solve_bracketed_newton,
     to_si,
 )
-from rocket_propulsion.core.numerics import minimize_bounded
+from rocket_propulsion.core.numerics import bracketed_zero, minimize_bounded
 
 
 class UnitTests(unittest.TestCase):
@@ -78,6 +78,68 @@ class NumericalEvidenceTests(unittest.TestCase):
         with self.assertRaises(ConvergenceError) as limited:
             solve_bracketed_newton(lambda x: (x**2 - 2.0, 2 * x), 0.0, 2.0, max_iterations=1)
         self.assertEqual(limited.exception.details["iterations"], 1)
+
+
+#: Continuous functions of the distance from the zero that interpolation likes, dislikes or cannot use at all, and one with a jump.
+ZERO_SHAPES = {
+    "smooth": lambda t: math.expm1(0.7 * t) + 0.2 * t,
+    "ninth power": lambda t: t**9,
+    "cube root": lambda t: math.copysign(abs(t)**(1.0 / 3.0), t),
+    "two slopes": lambda t: 1.0e-6 * t if t < 0.0 else 1.0e6 * t,
+    "steep and flat": lambda t: math.atan(1.0e4 * t),
+    "jump": lambda t: -1.0 if t < 0.0 else 3.0,
+}
+
+
+class BracketedZero(unittest.TestCase):
+    """The search by inverse quadratic interpolation and bisection against zeros that are known."""
+
+    @staticmethod
+    def search(shape, zero, low, high, **options):
+        """Place that the search returns and how often it asked for a value."""
+        asked = []
+
+        def function(x):
+            asked.append(x)
+            return shape(x - zero)
+
+        return bracketed_zero(function, low, high, shape(low - zero), shape(high - zero), **options), len(asked)
+
+    def test_it_stays_within_its_tolerance_for_every_shape(self) -> None:
+        draw = random.Random(20261226)
+        for name, shape in ZERO_SHAPES.items():
+            for _ in range(200):
+                zero = draw.uniform(-3.0, 7.0)
+                low, high = zero - draw.uniform(1.0e-3, 50.0), zero + draw.uniform(1.0e-3, 50.0)
+                found, asked = self.search(shape, zero, low, high, absolute_tolerance=1.0e-12)
+                with self.subTest(shape=name, zero=zero, low=low, high=high):
+                    # the ninth power is zero in binary64 over a range that is wider than the tolerance
+                    self.assertLessEqual(abs(found - zero), 1.0e-10 if name == "ninth power" else 2.0 * 1.0e-12 * (1.0 + abs(zero)) + 4e-15)
+                    self.assertLessEqual(asked, 13 if name == "smooth" else 80)
+
+    def test_the_order_of_the_ends_and_the_sign_do_not_matter(self) -> None:
+        for sign in (1.0, -1.0):
+            for ends in ((0.0, 3.0), (3.0, 0.0)):
+                with self.subTest(sign=sign, ends=ends):
+                    found, _ = self.search(lambda t, sign=sign: sign * (t + 0.1 * t**3), 1.25, *ends)
+                    self.assertAlmostEqual(found, 1.25, delta=3.0e-12)
+
+    def test_a_zero_at_an_end_is_the_answer(self) -> None:
+        self.assertEqual(self.search(lambda t: t, 2.0, 2.0, 5.0), (2.0, 0))
+        self.assertEqual(self.search(lambda t: t, 5.0, 2.0, 5.0), (5.0, 0))
+
+    def test_what_it_refuses(self) -> None:
+        with self.assertRaises(DomainError) as caught:
+            bracketed_zero(lambda x: x * x + 1.0, -1.0, 1.0, 2.0, 2.0)
+        self.assertEqual(caught.exception.code, "root_not_bracketed")
+        with self.assertRaises(DomainError):
+            bracketed_zero(lambda x: x, -1.0, 1.0, -1.0, math.inf)
+        with self.assertRaises(ConvergenceError) as stopped:
+            bracketed_zero(lambda x: math.nan, -1.0, 1.0, -1.0, 1.0)
+        self.assertEqual(stopped.exception.code, "non_finite_function")
+        with self.assertRaises(ConvergenceError) as short:
+            bracketed_zero(math.atan, -1.0, 7.0, math.atan(-1.0), math.atan(7.0), maximum_steps=2)
+        self.assertEqual(short.exception.code, "root_not_converged")
 
 
 class BoundedMinimum(unittest.TestCase):

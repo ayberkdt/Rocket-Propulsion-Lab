@@ -18,7 +18,7 @@ fuel = FeedSystem("fuel", density_kg_m3=810.0, line_area_m2=0.08, line_length_m=
                   cavitation_compliance_m3_pa=1e-9, chamber_resistance_pa_s_m3=1.5e6)
 vehicle = PogoSystem((mode,), (oxygen, fuel), thrust_per_pressure_m2=0.45, chamber_time_constant_s=0.002)
 
-for litres in (0, 2, 5):  # helium at the oxygen pump, 4 bar
+for litres in (0, 2, 5):  # gas at the oxygen pump, 4 bar
     system = vehicle.with_feed(0, accumulators=(gas_accumulator(1e-3 * litres, 4e5),) if litres else ())
     worst = max(pogo_modes(system), key=lambda item: item.growth_rate_1_s)
     print(f"{litres} l: {worst.frequency_hz:.1f} Hz, {worst.growth_rate_1_s:+.2f} 1/s, "
@@ -31,7 +31,7 @@ for litres in (0, 2, 5):  # helium at the oxygen pump, 4 bar
 5 l: 12.6 Hz, -0.77 1/s, neutral with 0.04 times the damping
 ```
 
-The numbers of this vehicle are invented.
+The numbers of this vehicle are invented. The form **Combustion → Chamber acoustics → Pogo** and the route `/api/v1/acoustics/pogo` start with them.
 
 ## What is solved
 

@@ -313,6 +313,63 @@ def solve_bracketed_newton(
     )
 
 
+def bracketed_zero(function: Callable[[float], float], low: float, high: float, f_low: float, f_high: float, *,
+                   relative_tolerance: float = 1.0e-12, absolute_tolerance: float = 0.0, maximum_steps: int = 200) -> float:
+    """Zero of a continuous function between two places where its sign differs.
+
+    Inverse quadratic interpolation where the three last places promise a smooth function, bisection elsewhere [1]_. The zero stays between two
+    evaluated places of different sign all the time. A smooth function takes about eight evaluations where bisection takes forty.
+
+    Parameters
+    ----------
+    function : callable
+    low, high : float
+        Ends of the interval.
+    f_low, f_high : float
+        Values there; one of them may be zero.
+    relative_tolerance, absolute_tolerance : float, default 1e-12, 0
+        Half the width of the last interval: the first times the size of the zero, plus the second. A zero that may lie at ``x = 0`` needs the
+        second.
+    maximum_steps : int, default 200
+
+    Raises
+    ------
+    DomainError
+        If the values at the ends have the same sign or are not finite.
+    ConvergenceError
+        If the function is not finite at a place in between, or the steps run out.
+
+    References
+    ----------
+    .. [1] CHANDRUPATLA-1997. T. R. Chandrupatla, Advances in Engineering Software 28, 145-149, 1997.
+    """
+    if not (isfinite(f_low) and isfinite(f_high)) or f_low * f_high > 0.0 and f_low != 0.0 != f_high:
+        raise DomainError("A zero needs two finite values of different sign.", code="root_not_bracketed", details={"low": f_low, "high": f_high})
+    a, b, c, fa, fb, fc, share = high, low, low, f_high, f_low, f_low, 0.5
+    for _ in range(maximum_steps):
+        best, value = (a, fa) if abs(fa) < abs(fb) else (b, fb)
+        if value == 0.0:
+            return best
+        smallest = (relative_tolerance * abs(best) + absolute_tolerance) / abs(b - a) if a != b else 1.0
+        if smallest > 0.5:
+            return best
+        # ``a`` is the newest place, ``b`` the one on the other side of the zero, ``c`` the one before them.
+        x = a + min(1.0 - smallest, max(smallest, share)) * (b - a)
+        fx = function(x)
+        if not isfinite(fx):
+            raise ConvergenceError("The function is not finite between the ends.", code="non_finite_function", details={"place": x})
+        if (fx > 0.0) == (fa > 0.0):
+            c, fc = a, fa
+        else:
+            c, b, fc, fb = b, a, fb, fa
+        a, fa, share = x, fx, 0.5
+        if fc not in (fa, fb):
+            along, up = (a - b) / (c - b), (fa - fb) / (fc - fb)
+            if up * up < along and (1.0 - up)**2 < 1.0 - along:
+                share = fa / (fb - fa) * fc / (fb - fc) + (c - a) / (b - a) * fa / (fc - fa) * fb / (fc - fb)
+    raise ConvergenceError("The interval of the zero did not close.", code="root_not_converged", details={"low": min(a, b), "high": max(a, b)})
+
+
 def minimize_bounded(function: Callable[[float], float], low: float, high: float,
                      tolerance: float) -> tuple[float, float]:
     """Place and value of the minimum of a function with one minimum on ``[low, high]`` (bounded Brent).

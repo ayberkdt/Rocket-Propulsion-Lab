@@ -25,20 +25,28 @@ These limits follow from the models. More code of the same kind does not remove 
 
 - **Nozzle flow** is one-dimensional, or inviscid and axisymmetric along a contour. There is no
   viscous separation, no shock train and no side load.
-- **Regenerative cooling** takes the gas side from a correlation whose error in rocket firings was
-  7 to 61 %. The coolant is a single phase. Heat flows along the wall and through its cross-section
+- **Regenerative cooling** takes the gas side from a correlation or from a solved boundary layer. The
+  correlation was 7 to 61 % too high in rocket firings, the layer between 24 % too low and 38 % too high in
+  front of and at the throat. The coolant is a single phase. Heat flows along the wall and through its cross-section
   only when these options are chosen.
+- **The boundary layer** depends on its closure where the wall is far colder than the gas. The default closure
+  was chosen after two chambers were known. It has no transition, no film cooling and no injector.
 - **Finite-rate chemistry** covers hydrogen and oxygen with a rate set made for other conditions.
-- **Injectors** are single elements. No element predicts how its flame answers the pressure.
-- **Chamber acoustics** is linear. The gas changes along the chamber and not over its radius. The
-  length of the flame is an input.
+- **Injectors** are single elements. The length of a flame is estimated for one coaxial element with hydrogen; for natural gas
+  the measurements do not confirm it. No element predicts how its flame answers the pressure.
+- **Chamber acoustics** is linear. The gas changes along the chamber and not over its radius.
+- **Pogo** is linear, with one line for each propellant. The compliance and the mass flow gain of the pumps are
+  inputs, and nothing was compared with a flight.
+- **Cooling channels** are designed for temperature, not for stress, creep or fatigue.
+- **Contours** turn sharply at the throat. A nozzle that is built has a small radius there, which belongs into the CAD program.
+- **Hybrid motors:** the heat of paraffin and HTPB is known to the equilibrium solver. How fast the grain burns away is not modelled.
 - **Uncertainty** of an input can be propagated. The error of the model itself is known only where a
   comparison with a measurement exists.
 
 ## Next steps, in order of value
 
-1. A second laboratory for wall heat transfer in a nozzle, and hot-fire data with station values and a
-   stated uncertainty. NASA TN D-7207 was planned for this and cannot carry it: its station values are
+1. A third rocket chamber with heat fluxes along the wall and its temperature, declared before the calculation. It would be the first blind test of the default closure
+   of the boundary layer, which decides how hot a cooled wall becomes. Best with a stated uncertainty, which neither of the two chambers has. NASA TN D-7207 was planned for this and cannot carry it: its station values are
    plotted only, and it states no uncertainty.
 2. A response model for coaxial flames, checked against measured flame transfer functions. It is the
    weakest link of the stability analysis.
@@ -46,6 +54,8 @@ These limits follow from the models. More code of the same kind does not remove 
    by a factor of ten. Two studies could not go on without more: the scatter of repeated firings, to about
    20 1/s ([R-1](../research/r1_transfer/REPORT.md)), and the line widths of 1T to 4T at one load point
    ([R-2](../research/r2_common_motion/NOTE.md)).
-4. Sourced thermochemistry of HTPB and paraffin for hybrid motors.
-5. Line priming, once a primary source for a model is available.
-6. A test of the package on a machine where nothing else is installed, for the 1.0 tag.
+4. Flames of natural gas that do not oscillate, with their whole length in the window. All that were found are torn apart by the oscillation or longer than the window.
+5. Transfer matrices of cavitating pumps with the state of the inlet, for Pogo, and a vehicle whose Pogo was measured.
+6. How fast the grain of a hybrid motor burns away, now that the thermochemistry of paraffin and HTPB is there.
+7. Line priming, once a primary source for a model is available.
+8. A test of the package on a machine where nothing else is installed, for the 1.0 tag.

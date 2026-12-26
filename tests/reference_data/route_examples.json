@@ -3,6 +3,7 @@
  "/api/v1/acoustics/limit-cycle": {},
  "/api/v1/acoustics/neutral-curve": {},
  "/api/v1/acoustics/nozzle-admittance": {},
+ "/api/v1/acoustics/pogo": {},
  "/api/v1/airfoil": {},
  "/api/v1/burn/export/sidera": {
   "burn_result": {
@@ -386,6 +387,20 @@
   ],
   "temperature_k": 500
  },
+ "/api/v1/cooling-channels": {
+  "propellant_pair": "LOX_LH2",
+  "chamber_pressure_pa": 4000000.0,
+  "area_ratio": 8.0,
+  "coolant": "parahydrogen",
+  "coolant_inlet_temperature_k": 60.0,
+  "coolant_inlet_pressure_pa": 12000000.0,
+  "coolant_mass_flow_kg_s": 4.0,
+  "channel_count": 120,
+  "channel_height_m": 0.004,
+  "hot_wall_thickness_m": 0.0008,
+  "wall_temperature_limit_k": 900.0,
+  "channel_shape": "constant"
+ },
  "/api/v1/design/chamber-geometry": {
   "characteristic_length_m": 1.0,
   "contraction_ratio": 4.0,
@@ -526,6 +541,7 @@
   "pressure_pa": "101325",
   "temperature_k": "288.15"
  },
+ "/api/v1/injection/coaxial-flame": {},
  "/api/v1/injection/flashing": {},
  "/api/v1/injection/gas-post": {},
  "/api/v1/injection/impinging": {},
@@ -605,6 +621,7 @@
    }
   ]
  },
+ "/api/v1/nozzle-layer": {},
  "/api/v1/nozzle-off-design": {
   "altitude_point_count": 7,
   "ambient_pressure_pa": 101325.0,

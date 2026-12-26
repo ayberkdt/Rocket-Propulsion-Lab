@@ -12,8 +12,15 @@ oxygen = injected_stream(injected_state("oxygen", temperature_k=112.0, pressure_
 hydrogen = injected_stream(injected_state("parahydrogen", temperature_k=94.0, pressure_pa=7e6))
 flame = coaxial_flame(CoaxialElement(3.6e-3, 4.0e-3, 4.5e-3), oxygen, hydrogen,
                       inner_mass_flow_kg_s=0.106, outer_mass_flow_kg_s=0.0264, pressure_pa=7e6)
-flame.length_m, flame.shortest_m, flame.longest_m
+print(f"{1e3 * flame.length_m:.0f} mm, with the extremes of the constant {1e3 * flame.shortest_m:.0f} to {1e3 * flame.longest_m:.0f} mm")
 ```
+
+```
+106 mm, with the extremes of the constant 90 to 127 mm
+```
+
+The form **Combustion → Injector elements → Coaxial flame** and the route `/api/v1/injection/coaxial-flame` also draw the length over the width of the fuel gap, and hand the length on to the
+chamber modes.
 
 ## Model
 
@@ -48,7 +55,7 @@ The entrainment does not change along the flame, so the oxidizer burns evenly be
 <!-- /evidence -->
 
 - **Hydrogen:** two of three flames within 8 %, the third half too long.
-- **Natural gas:** not confirmed. Three flames that violent oscillations tear apart are six to eight times shorter than computed. The one quiet flame is longer than the window of the test.
+- **Natural gas:** not confirmed. Three flames that violent oscillations tear apart are seven to eight times shorter than computed. The one quiet flame is longer than the window of the test.
 - **Chamber with 42 elements:** the first tangential mode lies within 2 % of the measurement with the computed flame, without a fit.
 
 The lengths for natural gas and the third point were predicted before the results were read, the lengths with hydrogen were not ([report](../validation/coaxial_flame/REPORT.md)). How the flame answers a sound wave does not follow from this picture:

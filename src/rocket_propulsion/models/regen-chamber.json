@@ -1,6 +1,6 @@
 {
  "id": "regen-chamber",
- "revision": 1,
+ "revision": 2,
  "title": "RTE-class coupled regenerative cooling march",
  "level": "quasi_1d",
  "capability": "C-26",
@@ -21,7 +21,9 @@
   "rocket_propulsion.heat_transfer.regen_chamber.hot_gas_from_propellant",
   "rocket_propulsion.geometry.nozzle_contour.generate_nozzle_contour",
   "rocket_propulsion.heat_transfer.regen_chamber.solve_regen_chamber",
-  "rocket_propulsion.heat_transfer.regen_chamber.Coolant"
+  "rocket_propulsion.heat_transfer.regen_chamber.Coolant",
+  "rocket_propulsion.heat_transfer.layer_cooling.solve_layer_cooling",
+  "rocket_propulsion.heat_transfer.cooling_export.cooled_wall_table"
  ],
  "equations": [
   {
@@ -136,6 +138,11 @@
    "meaning": "Couple the stations through conduction along the wall: each station receives sum G_ij (T_j - T_i) from its neighbours, with G = k A' 2 pi r "
   },
   {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylinder between injector and contour, along which the boundary layer grows on a wall of 800 K; it is not part of the cooling"
+  },
+  {
    "name": "chamber_pressure_pa",
    "unit": "Pa",
    "meaning": "Chamber pressure"
@@ -166,6 +173,11 @@
    "meaning": "Closeout thickness c; 0 leaves the land top adiabatic"
   },
   {
+   "name": "closure",
+   "unit": "1",
+   "meaning": "Closure of the boundary layer"
+  },
+  {
    "name": "coolant",
    "unit": "1",
    "meaning": "Coolant"
@@ -191,9 +203,24 @@
    "meaning": "Adds the derivatives of the totals with respect to the numerical inputs"
   },
   {
+   "name": "gas_side",
+   "unit": "1",
+   "meaning": "Heat flux of Bartz's formula, or of the solved boundary layer"
+  },
+  {
+   "name": "heat_flux_factor",
+   "unit": "1",
+   "meaning": "True heat flux over the calculated one"
+  },
+  {
    "name": "hot_wall_thickness_m",
    "unit": "m",
    "meaning": "Hot-wall thickness t under the channel"
+  },
+  {
+   "name": "include_table",
+   "unit": "1",
+   "meaning": "Add the wall as comma-separated text for finite-element programs"
   },
   {
    "name": "propellant_pair",
@@ -376,6 +403,16 @@
    "name": "derivatives/*/coolant_pressure_drop_pa_per_unit",
    "unit": "Pa per unit of the input",
    "meaning": "Change of the pressure drop, the other inputs held"
+  },
+  {
+   "name": "layer/loss_s",
+   "unit": "s",
+   "meaning": "Vacuum specific impulse that the boundary layer costs"
+  },
+  {
+   "name": "layer/efficiency",
+   "unit": "1",
+   "meaning": "Specific impulse with the boundary layer over that without it"
   }
  ],
  "evidence": [
@@ -541,6 +578,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.12.0",
+   "change": "The gas side can be the solved boundary layer, a factor stands in front of the heat flux, and the hot wall is found to 1e-12 in place of 1e-9: results move by up to 4e-9 of their value."
   }
  ]
 }

@@ -23,6 +23,8 @@ from functools import cache
 from math import log
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.thermochemistry.condensed_equilibrium import (
     CondensedEquilibriumProblem,
@@ -157,6 +159,8 @@ class CeaEquilibriumPointTests(unittest.TestCase):
         self.assertEqual((len(REFERENCE["rocket_points"]), len(SOLID_FUELS["rocket_points"])), (4, 5))
         self.assertEqual(SOLID_FUELS["reference"]["version"], "3.3.4")
 
+    @pytest.mark.ykn_claim("rpl.condensed_equilibrium#nasa_cea", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4"})
     def test_tp_and_hp_points_match_cea(self) -> None:
         for identifier, point in EQUILIBRIA.items():
             solution = _equilibrium(identifier)
@@ -190,6 +194,8 @@ class CeaEquilibriumPointTests(unittest.TestCase):
 
 
 class CeaRocketPointTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.condensed_equilibrium#nasa_cea", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4"})
     def test_rocket_stations_match_cea(self) -> None:
         for identifier, point in ROCKETS.items():
             output = _rocket(identifier)

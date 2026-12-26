@@ -6,7 +6,9 @@
  "capability": "C-75",
  "guide": "NOZZLE_BOUNDARY_LAYER.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/nozzle-layer"
+ ],
  "implementation": [
   "rocket_propulsion.heat_transfer.nozzle_layer.solve_nozzle_layer",
   "rocket_propulsion.heat_transfer.nozzle_layer.nozzle_edge",
@@ -121,8 +123,145 @@
   "*_w_m2": "W/m^2",
   "*_pa": "Pa"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Exit area over throat area"
+  },
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylinder in front of the contour; the layer begins at its injector end"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_ratio",
+   "unit": "1",
+   "meaning": "Chamber radius over throat radius"
+  },
+  {
+   "name": "chemistry",
+   "unit": "1",
+   "meaning": "Chemical equilibrium or the frozen composition of the chamber, in the flow and in the layer"
+  },
+  {
+   "name": "closure",
+   "unit": "1",
+   "meaning": "Closure of the turbulence model"
+  },
+  {
+   "name": "contour",
+   "unit": "1",
+   "meaning": "Conical or bell contour"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Half-angle of a conical nozzle"
+  },
+  {
+   "name": "nodes",
+   "unit": "1",
+   "meaning": "Cells across the layer"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellants"
+  },
+  {
+   "name": "spacing",
+   "unit": "1",
+   "meaning": "Largest distance of two stations over the wall radius"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data set"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area"
+  },
+  {
+   "name": "wall",
+   "unit": "1",
+   "meaning": "Wall of a given temperature, or one that takes no heat"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the gas side of the wall"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "heat_load_w",
+   "unit": "W",
+   "meaning": "Heat into the wall"
+  },
+  {
+   "name": "peak_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Largest heat flux"
+  },
+  {
+   "name": "peak_x_m",
+   "unit": "m",
+   "meaning": "Its place"
+  },
+  {
+   "name": "bartz_heat_load_w",
+   "unit": "W",
+   "meaning": "Heat load of Bartz's formula on the same wall"
+  },
+  {
+   "name": "loss/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "One-dimensional nozzle with the layer"
+  },
+  {
+   "name": "loss/ideal_vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "The same without it"
+  },
+  {
+   "name": "loss/loss_s",
+   "unit": "s",
+   "meaning": "Difference of the two"
+  },
+  {
+   "name": "loss/efficiency",
+   "unit": "1",
+   "meaning": "Ratio of the two"
+  },
+  {
+   "name": "loss/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Mass flow with the layer over that without it"
+  },
+  {
+   "name": "loss/effective_area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio of the flow outside the layer"
+  },
+  {
+   "name": "energy_error",
+   "unit": "1",
+   "meaning": "Heat into the wall against the enthalpy that the layer lost"
+  }
+ ],
  "evidence": [
   {
    "output": "heat_flux_w_m2",

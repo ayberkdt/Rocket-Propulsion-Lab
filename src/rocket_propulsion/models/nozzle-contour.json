@@ -1,6 +1,6 @@
 {
  "id": "nozzle-contour",
- "revision": 4,
+ "revision": 5,
  "title": "multi-fidelity axisymmetric nozzle contour",
  "level": "multidimensional",
  "capability": "C-06",
@@ -205,6 +205,11 @@
    "meaning": "Total number of stations, between 41 and 401"
   },
   {
+   "name": "step_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Thickness of the wall in the STEP file; zero writes the body inside it"
+  },
+  {
    "name": "throat_angle_deg",
    "unit": "deg",
    "meaning": "Rao throat angle"
@@ -307,14 +312,9 @@
    "meaning": "Mass-averaged exit Mach number of the computed flow and its numerical error"
   },
   {
-   "name": "exit_flow/exit_mach_axis",
-   "unit": "1",
-   "meaning": "Innermost and outermost cells of the grid"
-  },
-  {
    "name": "exit_flow/exit_mach_wall",
    "unit": "1",
-   "meaning": "Innermost and outermost cells of the grid"
+   "meaning": "Mach number of the outermost cell of the grid at the exit"
   },
   {
    "name": "exit_flow/mean_exit_angle_deg",
@@ -476,6 +476,11 @@
    "revision": 4,
    "release": "0.11.0",
    "change": "exit values at fixed radii with a stated error replace the value of the innermost cell"
+  },
+  {
+   "revision": 5,
+   "release": "0.12.0",
+   "change": "The Mach number of the innermost exit cell, which had no converged value, is gone together with the list of deprecated fields. A STEP solid can be written."
   }
  ]
 }

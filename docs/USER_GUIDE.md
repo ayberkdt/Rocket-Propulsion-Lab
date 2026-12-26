@@ -5,7 +5,7 @@
 Run `rocket-propulsion` after an installation, or `scripts/run.ps1` in a checkout on Windows, then open
 <http://127.0.0.1:8765>. The server is local;
 no analysis input is sent to an external service. Each of the
-<!-- evidence:forms -->66<!-- /evidence --> forms uses SI units and shows its unit beside the field
+<!-- evidence:forms -->70<!-- /evidence --> forms uses SI units and shows its unit beside the field
 or result. The modules stand in the navigation on the left; a skip link leads past it with the keyboard.
 
 ## Recommended analysis chain
@@ -150,6 +150,20 @@ The flow is steady, adiabatic and inviscid with a fixed composition. The
 cross-sectional area changes along the axis, with linear interpolation in
 area used to locate the shock between supplied stations. [NASA TP-3447](https://ntrs.nasa.gov/citations/19950005582)
 
+## Heat flux, cooled walls and losses
+
+**Nozzle → Regenerative cooling** holds three questions about one chamber.
+
+1. **Boundary layer:** how much heat goes into a wall of known temperature, and how much specific impulse does the layer cost?
+   The loss goes on to the loss budget with **Carry on with**.
+2. **Chamber and channels:** how hot does the wall become with given channels? *Heat flux of the gas* is Bartz's formula or the
+   boundary layer solved on this wall.
+3. **Channel design:** which channels lose the least pressure and still hold when the true heat flux is higher than the calculated one?
+
+No heat flux of the gas is known better than within some tens of per cent. Look at the wall with *True / calculated heat flux* at 1.2 (Bartz) or 1.35 (layer) before you
+trust a margin. [Where these numbers come from](REGENERATIVE_COOLING.md#heat-flux-of-the-gas-formula-layer-and-their-error) ·
+[Boundary layer](NOZZLE_BOUNDARY_LAYER.md) · [Channel design](OPTIMISATION.md#cooling-channels)
+
 ## Injector elements and chamber acoustics
 
 **Combustion → Thrust chamber** is the start of a chain. Enter thrust, chamber
@@ -164,6 +178,8 @@ sized for. Check the regime of a plain orifice at the lowest chamber pressure of
 the engine, not only at the design point: a hole that is attached at full
 pressure can cavitate or flip during start. For a propellant near saturation use
 the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
+**Coaxial flame** estimates how long the flame of a coaxial element is. For hydrogen it is right within 8 % in two of
+three measured flames; for natural gas the measurements do not confirm it. [Comparison](COAXIAL_FLAME.md#what-measurements-say)
 
 **Combustion → Chamber acoustics** answers whether the chamber will oscillate.
 
@@ -174,7 +190,8 @@ the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
 2. Solve the modes with **Burning-rate response** at *None: pure damping*. The result is
    the damping of the chamber, and the bar chart shows where it comes from.
 3. Read the smallest interaction index that sustains 1T. A larger value is a
-   larger margin. Vary the length of the flame; it is the least known input.
+   larger margin. Vary the length of the flame; it is the least known input. The pane for the
+   coaxial flame hands its estimate over with **Carry on with**.
 4. Choose a response. Injection through liquid passages or gas posts needs your
    element and a lag, an evaporating spray the lifetime of its drops. The table takes
    gain and phase of a flame from CFD or a rig. A resonance of the injector near a
@@ -185,6 +202,10 @@ the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
 With a measured frequency, change the flame length until 1T agrees. This predicts 1T of other load points, not the
 damping: the measured values contradict each other. See the
 [comparison with firings](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
+
+**Pogo**, in the same place, asks about the whole vehicle: does the structure, shaken by the thrust, shake the propellant lines so that the
+thrust grows? It needs the mass, frequency and damping of a structural mode and the lines and pumps of both propellants. It shows the damping that the structure must have and what an
+accumulator at a pump inlet does. [Pogo](POGO.md)
 
 A mode that decays is a statement about small oscillations with the stated
 response. It is not proof that an engine is stable: the lag is not known in

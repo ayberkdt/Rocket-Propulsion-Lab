@@ -10,7 +10,7 @@ measured values followed.
 
 - **Hydrogen: useful.** Two of three flames come out within 8 %, the third 45 to 57 % too long. From a momentum flux ratio of 47 to one of 95 the computed length stays the same, as
   the measured one does, because the hydrogen is thinner at the lower pressure. From 22 to 47 the computed length falls by 30 %, and the measured one does not fall.
-- **Natural gas: three of four registered criteria are not met.** The flames LNG 1 to 3 are six to eight times shorter than computed. The source says that violent oscillations of 10 to 13 % of the
+- **Natural gas: three of four registered criteria are not met.** The flames LNG 1 to 3 are seven to eight times shorter than computed. The source says that violent oscillations of 10 to 13 % of the
   chamber pressure tear them apart. The one quiet flame is longer than the window. The model is therefore neither confirmed nor refuted for a quiet flame of natural gas, and it is useless for one that oscillates.
 - **BKD: met.** With the computed flames 1T lies 0.2 and 1.8 % below the measured frequency at LP1 and LP4.
 

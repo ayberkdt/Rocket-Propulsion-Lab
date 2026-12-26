@@ -113,8 +113,8 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
    `t/k + s/(h_c (w + 2 η_f h))` per channel-normal pitch
    `s = 2π (r + t) cos β / N` (β the helix angle; w, h, t the local channel
    values) is equated with the gas
-   heat flux; the hot-wall temperature is found by bisection between the
-   coolant and recovery temperatures to 1e-9 relative.
+   heat flux; the hot-wall temperature is found between the coolant and
+   recovery temperatures by interpolation and bisection to 1e-12 relative.
 5. **March.** The coolant enthalpy rises by `q dA/ṁ` over each meridional
    segment and the coolant travels `ds/cos β` along its channel. Its static
    pressure falls by the Darcy loss of RTE (Wadel, NASA/TM-1998-206313,
@@ -140,6 +140,56 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
    0.31) it is 1.42 MPa, half of the 2.86 MPa drop, and the earlier friction-only march accepted a 3 mm channel
    design that in fact chokes. The route default channel depth is therefore
    5 mm.
+
+## Heat flux of the gas: formula, layer, and their error
+
+Bartz's formula is the default. `solve_layer_cooling` takes the heat flux from the [boundary layer](NOZZLE_BOUNDARY_LAYER.md) instead and solves layer and wall
+in turn, because each shapes the other. `film_factors` puts a factor on the film coefficient, one for the whole wall or one per station.
+
+```python
+from rocket_propulsion.geometry import generate_nozzle_contour
+from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
+from rocket_propulsion.heat_transfer.layer_gas import equilibrium_layer_gas
+from rocket_propulsion.heat_transfer.nozzle_layer import thickness_behind_cylinder
+from rocket_propulsion.heat_transfer.regen_chamber import (Coolant, CoolingChannels, hot_gas_from_reactants,
+                                                           solve_regen_chamber)
+
+burned = {"H2": 1.0, "O2": 0.35}
+gas = hot_gas_from_reactants(reactants=burned, chamber_pressure_pa=4e6, throat_radius_of_curvature_m=0.05)
+contour = generate_nozzle_contour(contour="conical", throat_area_m2=0.01, area_ratio=8.0, gamma=gas.gamma,
+                                  chamber_radius_ratio=2.0, station_count=41)
+chamber = {"contour": contour, "gas": gas, "wall_material": "grcop-84",
+           "channels": CoolingChannels(count=120, width_m=2e-3, height_m=5e-3, hot_wall_thickness_m=0.8e-3, roughness_m=1e-6),
+           "coolant": Coolant(fluid="parahydrogen", inlet_temperature_k=60.0, inlet_pressure_pa=1.2e7, mass_flow_kg_s=4.0)}
+
+layer_gas = equilibrium_layer_gas(burned, chamber_pressure_pa=4e6, lowest_pressure_pa=1e4)
+begun = thickness_behind_cylinder(layer_gas, 4e6, length_m=0.15, radius_m=contour.stations[0].radius_m,  # chamber in front of the contour
+                                  throat_radius_m=contour.throat_radius_m, wall_temperature_k=800.0)
+
+def show(name, result):
+    print(f"{name}: {result.total_heat_load_w / 1e6:.1f} MW, wall {result.maximum_hot_wall_temperature_k:.0f} K")
+
+for factor in (1.0, 1.2):
+    show(f"Bartz, {factor} times", solve_regen_chamber(**chamber, film_factors=factor))
+for factor in (1.0, 1.35):
+    found = solve_layer_cooling(layer_gas, chamber, inlet_momentum_thickness_m=begun, heat_flux_factor=factor)
+    show(f"layer, {factor} times", found.cooling)
+```
+
+```
+Bartz, 1.0 times: 5.8 MW, wall 901 K
+Bartz, 1.2 times: 6.7 MW, wall 1009 K
+layer, 1.0 times: 5.3 MW, wall 867 K
+layer, 1.35 times: 6.8 MW, wall 1036 K
+```
+
+The higher heat fluxes are the upper ends of what the comparisons with measurements gave: the true heat flux was 0.6 to 1.2 times that of Bartz's formula
+(`BARTZ_MEASURED_OVER_COMPUTED`) and, in front of and at the throat of two chambers, 0.7 to 1.35 times that of the layer (`MEASURED_OVER_COMPUTED`). The layer is not
+better known than the formula. It knows more: the length of the chamber, the acceleration, the chemistry at the wall and the loss of thrust.
+[OPTIMISATION.md](OPTIMISATION.md#cooling-channels) looks for channels that hold at the upper end.
+
+The route and the form **Nozzle → Regenerative cooling → Chamber and channels** offer the same with `gas_side`, `closure`, `chamber_length_m` and `heat_flux_factor`. `include_table` adds film
+coefficients and temperatures of both sides for a structural model ([EXPORTS.md](EXPORTS.md)).
 
 ## Verification
 

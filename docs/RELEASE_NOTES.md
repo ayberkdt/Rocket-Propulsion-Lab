@@ -1,5 +1,55 @@
 # Release notes
 
+## 0.12.0 — engineering preview
+
+This version adds physics where the library was weakest: the heat that reaches the wall, the flame of an injector element and the vehicle around the engine. Every addition was
+compared with measurements or with a second program, and the rules were committed before the calculation. **Several comparisons did not meet their criteria.** They are listed first.
+
+**What the measurements say.**
+
+| Model | Compared with | Outcome |
+|---|---|---|
+| Boundary layer in a nozzle, closure declared before | 27 turbulent tests with heated air | heat load right within 2 % in the median (5 % below to 19 % above). The formula of Bartz gives 36 % too much |
+| the same | heat-sink chamber with oxygen and hydrogen, 20 bar | right at the throat, **a third too low in the cylinder** |
+| the same and a second closure | water-cooled chamber with oxygen and hydrogen, 41 bar | **criterion not met:** 43 % and 31 % too low in the median |
+| Closure that is the default now, chosen after these results | the same two chambers, in front of and at the throat | 24 % below to 38 % above. **Not a blind test**; a third chamber has to confirm it |
+| Length of a coaxial flame | three flames of oxygen and hydrogen | two within 8 %, one half too long |
+| the same | four flames of oxygen and natural gas | **not confirmed:** three are torn by oscillations and seven to eight times shorter than computed, and the quiet one is longer than the window |
+| Answer of this flame to a sound wave | phase of its light at six operating points | **refuted:** of the four phases that can be read one lies within 45 degrees. It is not in the library ([study R-6](../research/r6_coaxial_response/REPORT.md)) |
+| Pogo | worked example of NASA | within 2 %, except five printed numbers that contradict the inputs of the report. No flight or test stand |
+
+**Boundary layer along a cooled nozzle.** `solve_nozzle_layer` solves momentum and enthalpy of the layer from the injector to the exit, with constant properties, frozen gas or chemical equilibrium. It gives heat flux, shear, thicknesses
+and the loss of specific impulse. A second program in other coordinates finds the same heat flux within 0.7 % in the median. Form **Nozzle → Regenerative cooling → Boundary layer**, route `/api/v1/nozzle-layer`,
+[NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md)
+
+**The cooled wall under this layer.** The cooling calculation takes the heat flux from Bartz's formula, as before, or from the layer, solved together with the wall. A factor shows what an error of the heat flux does. For both models the
+library states the range of measured over calculated heat flux. [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md#heat-flux-of-the-gas-formula-layer-and-their-error)
+
+**Channels that hold although the heat flux is uncertain.** `optimise` finds the best design whose limits hold in several scenarios at once, and says what each limit costs. It reaches the published optima of four test problems within 2e-6.
+`design_cooling_channels` applies it to the channels of a cooled wall. In the example of the guide the channels designed for the calculated heat flux alone reach 1008 K where 900 K are allowed; the certainty costs 1.6 bar.
+Form **Channel design**, route `/api/v1/cooling-channels`, [OPTIMISATION.md](OPTIMISATION.md)
+
+**Flame of a coaxial element.** Its length follows from the entrainment of the fuel, with one constant from laboratory flames, and goes on to the chamber modes. With it the first tangential mode of a chamber with 42 elements lies within 2 % of the measurement
+without a fit. Form **Combustion → Injector elements → Coaxial flame**, route `/api/v1/injection/coaxial-flame`, [COAXIAL_FLAME.md](COAXIAL_FLAME.md)
+
+**Pogo.** Structure, tanks, lines, pumps with cavitation, accumulators and chamber in one linear system, whose modes are all found and counted. The simple rule of the report is not always on the safe side: at one moment of its example it asks for
+2.1 % damping where the modes need 3.0 %. Form **Combustion → Chamber acoustics → Pogo**, route `/api/v1/acoustics/pogo`, [POGO.md](POGO.md)
+
+**Nozzles and walls for other programs.** A nozzle can be written as a STEP solid with smooth surfaces, with or without a wall. The kernel of FreeCAD reads ten such bodies as valid solids, with the volume of the library within 7e-8. The heat on both sides of a cooled wall
+comes as a table for a structural model. [EXPORTS.md](EXPORTS.md)
+
+**Paraffin and HTPB** are reactants of the equilibrium solver. Performance agrees with NASA CEA within 3e-5. The published enthalpies of HTPB differ by 1.4 MJ/kg, which moves the impulse by about 1 % to either side near the best mixture; the guide shows how to try both ends.
+How fast such a grain burns away is not modelled. [HYBRID_FUELS.md](HYBRID_FUELS.md)
+
+**Digitised measurements as open data.** The values that were typed or read from figures of public reports for the comparisons stand in one form, with units, sources and what is known about their errors. [data/README.md](../data/README.md)
+
+**Changed results.**
+
+| Output | 0.11.0 | Now | Reason |
+|---|---|---|---|
+| `exit_flow.exit_mach_axis` of `/api/v1/nozzle-contour`, `ContourFlow.exit_mach_axis` | listed in `deprecated_fields` | gone, with that list | The value of the innermost cell does not converge. Use `exit_samples` and `mean_exit_mach` |
+| Regenerative cooling | wall temperature found by bisection to 1e-9 | found to 1e-12 with a quarter of the evaluations | Results move by less than 4e-9 of their value |
+
 ## 0.11.0 — engineering preview
 
 This version adds no physical model. It repairs outputs that could mislead and makes every
@@ -48,7 +98,7 @@ the old and the new hand-over fill the same fields. One case is corrected: a pas
 `python -m scripts.replay answer.json --provenance origin.jsonld`. A release holds this document for the examples of all routes. YKN receives every model of the registry as a method
 in its own format, with ranges, limits and what was read of the sources. [RESULT_RECORDS.md](RESULT_RECORDS.md#where-a-number-comes-from)
 
-**Tests that say what they prove.** <!-- evidence:claim-count -->37<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
+**Tests that say what they prove.** 37 claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
 it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
 
 **Five questions with an open outcome.** The folder [`research/`](../research/README.md) holds studies whose question and rule were fixed before the calculation. No feature comes from them.
@@ -92,7 +142,7 @@ files and data sets, inputs with all defaults that were used, warnings, and for 
 error. A misspelt input name gives a warning; until now the model silently used its default. Workspace files (schema version 3) keep the
 record of every case, and the workbench can save every solved form in place of four. Files of versions 1 and 2 still open.
 
-**One description for each model.** The 93 routes and the models without a route are described in <!-- evidence:model-count -->111<!-- /evidence --> JSON files: equations with
+**One description for each model.** The 93 routes and the models without a route are described in 106 JSON files: equations with
 sources, boundary conditions, ranges with their basis, failure modes and evidence. `meta.version` is now the revision of the model, a whole
 number that continues the old one: version 2.0 became 2 and version 1.3, the fourth state of its model, became 4. And `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
 code `outside_declared_range` before the calculation starts. See [MODEL_REGISTRY.md](MODEL_REGISTRY.md).

@@ -7,6 +7,8 @@ import unittest
 from dataclasses import replace
 from functools import cache
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
@@ -47,6 +49,7 @@ def design():
 
 
 class Band(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "definition of the limits"})
     def test_the_wall_holds_at_both_ends_and_between(self):
         """The upper end decides, and it stands at the limit."""
         found = design()
@@ -72,6 +75,7 @@ class Band(unittest.TestCase):
         self.assertAlmostEqual(again.maximum_hot_wall_temperature_k, found.cooling["high"].maximum_hot_wall_temperature_k, delta=1e-6)
         self.assertAlmostEqual(again.coolant_pressure_drop_pa, found.cooling["high"].coolant_pressure_drop_pa, delta=1e-3)
 
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "every neighbouring design"})
     def test_no_neighbour_is_better(self):
         """Every small change of the six dimensions costs pressure or breaks a limit."""
         found, tried = design(), 0
@@ -91,6 +95,7 @@ class Band(unittest.TestCase):
                     self.assertTrue(loss > best - 1.0 or walls.maximum_hot_wall_temperature_k > 900.05 or slender > 8.0 * (1.0 + 1e-4), (name, place, share))
         self.assertGreater(tried, 7)
 
+    @pytest.mark.ykn_claim("rpl.robust_cooling_channels#optimum", oracle={"kind": "hand_derivation", "revision": "second design with a hotter wall"})
     def test_price_of_a_kelvin(self):
         """The multiplier against a second design whose wall may be ten kelvin hotter."""
         warmer = design_cooling_channels(arguments(), RANGES, replace(LIMITS, wall_temperature_k=910.0), heat_flux_band=BAND)
@@ -103,6 +108,22 @@ class Limits(unittest.TestCase):
         flat = design_cooling_channels(arguments(), replace(RANGES, tapered=False), LIMITS, heat_flux_band=BAND)
         self.assertEqual(len(set(flat.channels.width_m)), 1)
         self.assertGreater(flat.cooling["nominal"].coolant_pressure_drop_pa, design().cooling["nominal"].coolant_pressure_drop_pa)
+
+    def test_a_search_with_few_stations_obeys_the_whole_contour(self):
+        """Uncorrected, a search with every other station would leave the wall of all stations up to 20 K too hot or too cold."""
+        contour = every_second_station(self._fine())
+        few, one = {**arguments(), "contour": contour}, replace(RANGES, tapered=False)
+        found, all_ = (design_cooling_channels(few, one, LIMITS, heat_flux_band=(1.0, 1.2), coarse_search=coarse) for coarse in (True, False))
+        self.assertEqual(len(found.cooling["high"].stations), len(contour.stations))
+        self.assertAlmostEqual(found.cooling["high"].maximum_hot_wall_temperature_k, 900.0, delta=1.0)
+        self.assertAlmostEqual(found.optimum.objective / all_.optimum.objective, 1.0, delta=5e-3)
+        self.assertAlmostEqual(found.channels.width_m[0] / all_.channels.width_m[0], 1.0, delta=5e-3)
+        self.assertAlmostEqual(1e-5 * found.cooling["nominal"].coolant_pressure_drop_pa, found.optimum.objective, delta=1e-2)
+
+    @staticmethod
+    def _fine():
+        return snapshot_thermal_contour(generate_nozzle_contour(contour="conical", throat_area_m2=0.01, area_ratio=8.0, gamma=arguments()["gas"].gamma,
+                                                                chamber_radius_ratio=2.0, station_count=41))
 
     def test_a_thinner_wall_is_chosen_and_helps(self):
         thin = design_cooling_channels(arguments(), replace(RANGES, hot_wall_thickness_m=(0.5e-3, 1.5e-3)), LIMITS, heat_flux_band=BAND)

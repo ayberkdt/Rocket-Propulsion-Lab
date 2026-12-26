@@ -263,9 +263,9 @@
   {
    "id": "C-26",
    "group": "Heat transfer",
-   "name": "Coupled regenerative cooling",
+   "name": "Coupled regenerative cooling, heat flux from a formula or from the boundary layer",
    "class": 1,
-   "evidence": "First order on a chosen wall flux, against an elementary integral of the heat and a separate integration of the coolant pressure; the stated grid error holds in 95 to 98 % of 200 random designs; energy to 1e-9",
+   "evidence": "First order on a chosen wall flux, against an elementary integral of the heat and a separate integration of the coolant pressure; the stated grid error holds in 95 to 98 % of 200 random designs; energy to 1e-9; the wall under a solved layer carries the heat flux of this layer at every station",
    "measured": "gas-side heat load only: 0.84 to 1.56 times the measurement for walls of 1600 to 900 K (TN D-3532)",
    "limit": "wall temperature and coolant side never compared; first-order march",
    "guide": "REGENERATIVE_COOLING.md"
@@ -795,7 +795,7 @@
    "group": "Heat transfer",
    "name": "Cooling channels with the smallest loss of pressure for a band of the heat flux",
    "class": 3,
-   "evidence": "No neighbouring design is better; the price of a kelvin agrees with a second design",
+   "evidence": "No neighbouring design is better; the price of a kelvin agrees with a second design; a search on fewer stations with correction finds the same design",
    "measured": "not compared",
    "limit": "the band is an input; stress, creep and fatigue are not among the limits",
    "guide": "OPTIMISATION.md"

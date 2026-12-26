@@ -21,6 +21,7 @@ from math import cos, pi, radians, sqrt
 from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
+from rocket_propulsion.api.layer_routes import layer_of_cooling
 from rocket_propulsion.api.request import Request
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.geometry import generate_nozzle_contour
@@ -31,7 +32,10 @@ from rocket_propulsion.heat_transfer import (
     wall_layer,
     wall_tube,
 )
+from rocket_propulsion.heat_transfer.cooling_export import cooled_wall_table
 from rocket_propulsion.heat_transfer.cooling_sensitivity import cooling_derivatives
+from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
+from rocket_propulsion.heat_transfer.nozzle_layer import layer_loss
 from rocket_propulsion.heat_transfer.regen_chamber import (
     Coolant,
     CoolingChannels,
@@ -316,7 +320,18 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         station_count : int, default 41, from 41 to 401
         derivatives : bool, default false
             Adds the derivatives of the totals with respect to the numerical inputs; for the
-            fin model without axial conduction.
+            fin model without axial conduction and the heat flux of Bartz.
+        gas_side : {"bartz", "boundary_layer"}, default "bartz"
+            Heat flux of Bartz's formula, or of the boundary layer solved on the wall that it heats [2]_.
+        closure : str, default "two_layer_wall"
+            Of the boundary layer, as in ``/api/v1/nozzle-layer``.
+        chamber_length_m : float, default 0.15
+            Cylinder between injector and contour. The boundary layer grows along it, on a wall of 800 K; it is not part of the cooling. Zero
+            lets the layer begin at the contour.
+        heat_flux_factor : float, default 1
+            True heat flux over the calculated one, to see what an error of the heat flux does.
+        include_table : bool, default false
+            Adds ``table``: geometry, film coefficients and temperatures of both sides for every station as comma-separated text.
 
     Returns
     -------
@@ -324,16 +339,34 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         Station profiles (temperatures, heat flux, coolant state) and totals. ``numerical_error`` holds the error of the
         totals from a second march over every second station. ``derivatives`` (or null) holds the change of the highest
         wall temperature, heat load, outlet temperature and pressure drop per unit of each input with the others held.
+        ``layer`` (or null) says what the boundary layer adds: its share of Bartz's heat flux and its loss of specific impulse.
 
     References
     ----------
     .. [1] NASA-TM-1998-206313-WADEL. M. F. Wadel, NASA/TM-1998-206313
            (RTE station-marching coolant model).
+    .. [2] NASA-TM-83207. Harris and Blanchard, NASA TM 83207, 1982. https://ntrs.nasa.gov/citations/19830024829
     """
 
     payload = payload if isinstance(payload, Request) else Request(payload)
     arguments, fuel_flow = _cooling_arguments(payload)
-    result = solve_regen_chamber(**arguments)
+    gas_side = _text(payload, "gas_side", "bartz")
+    if gas_side not in ("bartz", "boundary_layer"):
+        raise InputError("gas_side must be bartz or boundary_layer.", field="gas_side")
+    layer = None
+    if gas_side == "bartz":
+        result = solve_regen_chamber(**arguments)
+    else:
+        if _flag(payload, "derivatives"):
+            raise InputError("Derivatives are computed for the heat flux of Bartz only.", field="derivatives")
+        layer_gas, options = layer_of_cooling(payload, arguments)
+        found = solve_layer_cooling(layer_gas, {name: value for name, value in arguments.items() if name != "film_factors"},
+                                    heat_flux_factor=arguments.get("film_factors", 1.0), **options)
+        result, arguments["film_factors"] = found.cooling, found.film_factors
+        loss = layer_loss(found.layer, found.edge)
+        layer = {"closure": found.layer.closure, "chemistry": found.layer.chemistry, "rounds": found.rounds,
+                 "heat_flux_over_bartz": found.film_factors, "loss_s": loss.loss_s, "efficiency": loss.efficiency,
+                 "warnings": found.layer.warnings}
     slopes = None
     if _flag(payload, "derivatives"):
         used = {**payload.defaults, **{name: value for name, value in payload.items() if value not in (None, "")},
@@ -343,15 +376,16 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
                    **{f"{name}_per_unit": getattr(item, name) for name in _COOLING_RESULTS}}
                   for item in cooling_derivatives(lambda changed: _cooling_arguments({**payload, **changed})[0], values,
                                                   result=result)]
+    table = {"table": cooled_wall_table(result, arguments["channels"])} if _flag(payload, "include_table") else {}
     return _clean({"gas": arguments["gas"], "fuel_flow_kg_s": fuel_flow,
                    "coolant_flow_kg_s": arguments["coolant"].mass_flow_kg_s, **asdict(result),
-                   "numerical_error": asdict(cooling_grid_error(result, **arguments)), "derivatives": slopes})
+                   "numerical_error": asdict(cooling_grid_error(result, **arguments)), "derivatives": slopes, "layer": layer, **table})
 
 
 #: Inputs and results of the derivatives of the cooling route.
 _COOLING_INPUTS = ("chamber_pressure_pa", "throat_area_m2", "area_ratio", "coolant_inlet_temperature_k",
                    "coolant_inlet_pressure_pa", "coolant_mass_flow_kg_s", "channel_width_m", "channel_height_m",
-                   "hot_wall_thickness_m", "roughness_m", "channel_helix_angle_deg")
+                   "hot_wall_thickness_m", "roughness_m", "channel_helix_angle_deg", "heat_flux_factor")
 _COOLING_RESULTS = ("maximum_hot_wall_temperature_k", "total_heat_load_w", "coolant_outlet_temperature_k",
                     "coolant_pressure_drop_pa")
 
@@ -418,12 +452,13 @@ def _cooling_arguments(payload: dict[str, Any]) -> tuple[dict[str, Any], float]:
     total_flow = pressure * throat_area / gas.characteristic_velocity_m_s
     fuel_flow = total_flow / (1.0 + pair.reference_oxidizer_fuel_ratio)
     flow = fuel_flow if explicit_flow is None else explicit_flow
+    factor = _positive(payload, 'heat_flux_factor', 1.0)
     return {
         "contour": contour, "gas": gas, "channels": channels,
         "coolant": Coolant(fluid=coolant_name, inlet_temperature_k=inlet_temperature, inlet_pressure_pa=inlet_pressure,
                            mass_flow_kg_s=flow),
         "wall_material": material_name, "wall_model": wall_model, "closeout_thickness_m": closeout,
-        "axial_conduction": axial}, fuel_flow
+        "axial_conduction": axial, **({"film_factors": factor} if factor != 1.0 else {})}, fuel_flow
 
 
 def combustion_products_route(payload: dict[str, Any]) -> dict[str, Any]:

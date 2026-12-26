@@ -120,6 +120,8 @@ class LaminarLayers(unittest.TestCase):
         unit = math.sqrt(2.0 * xi) / (density * velocity * viscosity)
         return end.wall_shear_pa * unit / velocity, end.heat_flux_w_m2 * unit / (1004.5 * outer * (1.0 + eckert))
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#similar_layers",
+                           oracle={"kind": "exact_solution", "revision": "similar solutions, solved as boundary value problems (SciPy)"})
     def test_similar_layers(self):
         """Shear and heat flux of every family within a thousandth."""
         for case in self.CASES:
@@ -135,6 +137,7 @@ class LaminarLayers(unittest.TestCase):
         self.assertAlmostEqual(shear, 0.469600, places=5)
         self.assertAlmostEqual(heat / 0.001, 0.292680 * math.sqrt(2.0) / 0.7, places=2)
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#similar_layers", oracle={"kind": "exact_solution", "revision": "Mangler's transformation"})
     def test_a_cone_is_a_plate_of_a_third_of_the_length(self):
         """Mangler: with ``r ~ s`` and constant edge conditions, shear and heat are ``sqrt(3)`` times those of a plate."""
         gas = air(900.0, 0.72, 0.76)
@@ -370,6 +373,8 @@ class Nozzle(unittest.TestCase):
         cls.edge = nozzle_edge(ENGINE, 7.0e6, cls.x, cls.r)
         cls.layer = solve_nozzle_layer(ENGINE, cls.edge, 800.0)
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#separate_solver", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "verification/nozzle_layer: coordinates of von Mises, steps of SciPy"})
     def test_the_second_solver_agrees(self):
         """Eight nozzles, solved in the coordinates of von Mises and stored: heat flux, shear and momentum thickness.
 
@@ -386,6 +391,8 @@ class Nozzle(unittest.TestCase):
                     self.assertLess(statistics.median(abs(value - 1.0) for value in ratios), 0.007)
                     self.assertLess(max(abs(value - 1.0) for value in ratios), 0.02)
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#separate_solver", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "verification/nozzle_layer, one nozzle solved anew"})
     def test_the_second_solver_again(self):
         """The laminar nozzle is solved anew, so that the stored numbers cannot be stale."""
         case = next(item for item in compare.CASES if item.closure == "laminar")
@@ -405,6 +412,7 @@ class Nozzle(unittest.TestCase):
         self.assertAlmostEqual(layer_loss(self.layer, self.edge).loss_s / layer_loss(fine, edge).loss_s, 1.0, delta=5e-3)
         self.assertLess(fine.energy_error, 1e-3)
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#balances", oracle={"kind": "hand_derivation", "revision": "first law"})
     def test_energy(self):
         """What the wall takes is missing in the layer at the exit."""
         end = self.layer.stations[-1]
@@ -413,6 +421,7 @@ class Nozzle(unittest.TestCase):
         self.assertAlmostEqual(missing / self.layer.heat_load_w, 1.0, delta=5e-3)
         self.assertLess(self.layer.energy_error, 5e-3)
 
+    @pytest.mark.ykn_claim("rpl.nozzle_layer#balances", oracle={"kind": "hand_derivation", "revision": "balance of momentum"})
     def test_thrust_is_the_sum_of_the_forces(self):
         """Stream thrust at the exit against pressure and friction on the walls.
 

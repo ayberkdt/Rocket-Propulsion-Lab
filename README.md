@@ -131,7 +131,7 @@ for every one.
 
 ### Comparisons with measurements
 
-Nine experiments are compared by [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
+Eleven experiments are compared by [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
 predicted and how large the errors of the source are, before anything is calculated. An input that nobody knows, such as the
 length of a flame before a firing, is varied over a range, and the range of the result is the prediction.
 
@@ -146,13 +146,18 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
-| Heat load of a nozzle with heated air, turbulent flow [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
-| The same heat load from the boundary layer [↗](validation/jpl_nozzle_layer/REPORT.md) | 27 | – | +1.5 (-5.1 … +19) | yes | 15 consistent, 12 not decidable |
+| Heat load of a nozzle with heated air, turbulent flow, formula of Bartz [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
+| The same, boundary layer with the declared closure [↗](validation/jpl_nozzle_layer/REPORT.md) | 27 | – | +1.5 (-5.1 … +19) | yes | 15 consistent, 12 not decidable |
+| The same, boundary layer with the default closure, chosen later [↗](validation/jpl_nozzle_layer/REPORT.md) | 27 | – | +5.6 (-12 … +44) | yes | 7 consistent, 7 model error, 13 not decidable |
 | Pressure on its wall behind the throat, marched flow [↗](validation/jpl_nozzle/REPORT.md) | 55 | – | -1.2 (-7.0 … +4.4) | no | not decidable |
-| Film coefficient in a chamber with LOX and hydrogen, cylinder [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
+| Film coefficient in a chamber with LOX and hydrogen, cylinder, formula of Bartz [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
 | The same at the throat [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +39 (+11 … +63) | no | not decidable |
-| The same coefficients from the boundary layer, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | -35 (-39 … -27) | no | not decidable |
+| Boundary layer with the declared closure, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | -35 (-39 … -27) | no | not decidable |
 | The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +2.1 (-13 … +9.3) | no | not decidable |
+| Boundary layer with the default closure, chosen later, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +26 (+19 … +32) | no | not decidable |
+| The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +18 (-2.6 … +32) | no | not decidable |
+| Heat flux in a second such chamber with a very cold wall, better one of two declared closures [↗](validation/nasa_plug_chamber/REPORT.md) | 32 | – | -31 (-41 … -20) | no | not decidable |
+| The same, default closure, chosen after this result [↗](validation/nasa_plug_chamber/REPORT.md) | 32 | – | -9.0 (-26 … +6.6) | no | not decidable |
 | Length of the flame of one element with LOX and hydrogen [↗](validation/coaxial_flame/REPORT.md) | 6 | constant of the length | +4.1 (-23 … +94) | no | not decidable |
 | The same with natural gas, shortened by oscillations [↗](validation/coaxial_flame/REPORT.md) | 3 | constant of the length | +638 (+495 … +918) | no | not decidable |
 | First tangential mode of BKD with the computed flame [↗](validation/coaxial_flame/REPORT.md) | 2 | constant of the length | -1.0 (-4.2 … +2.1) | no | not decidable |
@@ -163,10 +168,11 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Its critical pressure drop [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -28 (-30 … -26) | yes | model error |
 <!-- /evidence -->
 
-*Not decidable* means that the source states no error, so a difference cannot be called an error of the model. Four
-weaknesses are visible all the same. The film coefficient of Bartz is too high in every experiment. The higher tangential modes lie too close
-together. The growth rate of the oscillation cannot be right at both of the shortest posts. And the flow of flashing nitrous oxide
-chokes later than computed.
+*Not decidable* means that the source states no error, so a difference cannot be called an error of the model. Six
+weaknesses are visible all the same. The film coefficient of Bartz is too high in every experiment. The boundary layer takes a third too little heat into the
+cold wall of a rocket chamber with either closure that was declared; the present default came after that and has not been tested blind. The flame of natural gas
+is much shorter than computed. The higher tangential modes lie too close together. The growth rate of the oscillation cannot be right at both of the shortest posts. And the flow of flashing
+nitrous oxide chokes later than computed.
 
 <p align="center">
   <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas with flames of 0.3 to 0.7 chamber lengths lies between 4 percent below and 8 percent above the measured frequency with LOX and hydrogen and 0 to 29 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">

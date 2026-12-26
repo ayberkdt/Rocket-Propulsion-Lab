@@ -48,6 +48,39 @@ function formPayload(form) {
   return payload;
 }
 
+// Fields with data-when="name=value", "name=value|other" or "name!=value" follow the selection of that field.
+function bindConditions(form) {
+  const targets = [...form.querySelectorAll("[data-when]")];
+  if (!targets.length) return;
+  const sync = () => {
+    for (const target of targets) {
+      const [, name, operator, value] = target.dataset.when.match(/^(\w+)(!?=)(.+)$/);
+      const equal = value.split("|").includes(form.elements.namedItem(name).value);
+      target.hidden = operator === "=" ? !equal : equal;
+    }
+    for (const input of form.querySelectorAll("[data-when] :is(input, select, textarea)")) {
+      input.disabled = Boolean(input.closest("[data-when][hidden]"));
+    }
+  };
+  form.addEventListener("change", sync);
+  sync();
+}
+
+// Empty optional fields are left out, so that the endpoint chooses its own value. Tables become lists of rows.
+function filledFields(form) {
+  return Object.fromEntries(Object.entries(formPayload(form)).filter(([, value]) => value !== "").map(([name, value]) =>
+    [name, form.elements.namedItem(name).tagName === "TEXTAREA" ? readTable(form.elements.namedItem(name)) : value]));
+}
+
+function readTable(field) {
+  const rows = field.value.split("\n").map((text) => text.trim()).filter(Boolean)
+    .map((text) => text.split(/[\s,;]+/).filter(Boolean).map(Number));
+  if (rows.some((row) => row.length !== rows[0].length || row.some((value) => !Number.isFinite(value)))) {
+    throw new Error("Each row of the table needs the same number of values, separated by commas or spaces, with a decimal point.");
+  }
+  return rows;
+}
+
 function announceResult(form, data) {
   // Lets the visual layer (visuals.js) draw extra charts from the same API result.
   form.dispatchEvent(new CustomEvent("calculated", { bubbles: true, detail: data }));
@@ -87,6 +120,7 @@ const INPUT_LABELS = {
   area_ratio: "Area ratio", coolant_inlet_temperature_k: "Coolant inlet temperature (K)", coolant_inlet_pressure_pa: "Coolant inlet pressure (Pa)",
   coolant_mass_flow_kg_s: "Coolant flow (kg/s)", channel_width_m: "Channel width (m)", channel_height_m: "Channel height (m)",
   hot_wall_thickness_m: "Hot wall thickness (m)", roughness_m: "Roughness (m)", channel_helix_angle_deg: "Helix angle",
+  heat_flux_factor: "True / calculated heat flux",
 };
 
 // One row per input with the change that 1 % more of it makes; largest effect on the first quantity on top.
@@ -285,10 +319,10 @@ let latestGeometryExports = null;
 
 function renderGeometryExportScope(exports) {
   const units = exports?.coordinate_unit === "m"
-    ? "Coordinates in metres: select meters as the unit when importing the STL."
+    ? "Coordinates in metres: select meters as the unit when importing the STL. The STEP file carries its unit, millimetres."
     : "STL files carry no unit: verify the import unit.";
   document.getElementById("geometry-export-scope-note").textContent =
-    `STL: surface of the closed flow volume — no wall thickness or manufacturing drawing. ${units} Physical validation of flow and hardware is open. In the SVG view the axes scale separately.`;
+    `STL: surface of the closed flow volume — no wall thickness or manufacturing drawing. STEP: solid with smooth surfaces, the flow volume or the wall around it. ${units} Physical validation of flow and hardware is open. In the SVG view the axes scale separately.`;
 }
 
 function renderGeometryComparison(records = []) {
@@ -374,15 +408,11 @@ async function downloadGeometryExport(format) {
     svg: "image/svg+xml;charset=utf-8",
     dxf: "application/dxf;charset=utf-8",
     stl: "model/stl;charset=utf-8",
+    step: "model/step;charset=utf-8",
   };
   const content = latestGeometryExports?.[format];
   if (typeof content !== "string" || !content) throw new Error("The result has no export in this format.");
-  const blob = new Blob([content], { type: mediaTypes[format] });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `rocket-nozzle.${format}`;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  downloadText(`rocket-nozzle.${format}`, content, mediaTypes[format]);
 }
 
 function renderLossBudget(data) {

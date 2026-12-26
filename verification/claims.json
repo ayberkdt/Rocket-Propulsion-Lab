@@ -372,6 +372,127 @@
    "references": [
     "NASA-RP-1311-PART-1"
    ]
+  },
+  {
+   "id": "rpl.nozzle_layer#similar_layers",
+   "model": "nozzle-layer",
+   "output": "*",
+   "statement": "Laminar layers on plates, wedges and at stagnation points, with cold and hot walls and up to Mach 3, have the shear and the heat flux of the similar solutions within 1e-3; a cone is a plate of a third of its length.",
+   "requires": "code_test",
+   "references": [
+    "NASA-TM-83207"
+   ]
+  },
+  {
+   "id": "rpl.nozzle_layer#separate_solver",
+   "model": "nozzle-layer",
+   "output": "*",
+   "statement": "Heat flux, shear and momentum thickness along eight nozzles agree with a separate program in other coordinates within 0.7 % in the median and 2 % everywhere.",
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-TM-83207",
+    "NASA-CR-2742-STAN5"
+   ]
+  },
+  {
+   "id": "rpl.nozzle_layer#balances",
+   "model": "nozzle-layer",
+   "output": "loss/loss_s",
+   "statement": "The heat into the wall is missing in the layer at the exit within 0.5 %, and the loss of thrust taken from the profiles is that of the forces on the walls within 3 %.",
+   "requires": "code_test",
+   "references": [
+    "NASA-TM-83207"
+   ]
+  },
+  {
+   "id": "rpl.regen_chamber#layer",
+   "model": "regen-chamber",
+   "output": "total_heat_load_w",
+   "statement": "With the boundary layer as gas side every station takes the heat flux of a layer solved anew on the wall of the result, within 2e-3.",
+   "requires": "code_test",
+   "references": [
+    "NASA-TM-83207"
+   ]
+  },
+  {
+   "id": "rpl.robust_cooling_channels#optimum",
+   "model": "robust-cooling-channels",
+   "output": "robust/pressure_drop_pa",
+   "statement": "The wall holds at both ends of the band and between them, no design beside the result loses less pressure without breaking a limit, and the price of a kelvin agrees with a second design within 12 %.",
+   "requires": "code_test",
+   "references": [
+    "FLETCHER-1987"
+   ]
+  },
+  {
+   "id": "rpl.constrained_optimisation#published_problems",
+   "model": "constrained-optimisation",
+   "output": "*",
+   "statement": "Four problems of Hock and Schittkowski reach their published values within 2e-6 at the points that SciPy finds, and the conditions of an optimum hold for 80 random problems with up to three scenarios.",
+   "requires": "code_test",
+   "references": [
+    "HOCK-SCHITTKOWSKI-1981"
+   ]
+  },
+  {
+   "id": "rpl.pogo#report",
+   "model": "pogo",
+   "output": "margin/first_order_damping_ratio",
+   "statement": "The design numbers of the worked example in NASA TN D-5394 come out to the last digit or 2 % where its table is free of contradictions, and the contradictions follow from its own inputs.",
+   "requires": "code_test",
+   "references": [
+    "NASA-TN-D-5394"
+   ]
+  },
+  {
+   "id": "rpl.pogo#eigenvalues",
+   "model": "pogo",
+   "output": "worst/growth_rate_1_s",
+   "statement": "The modes of 15 random vehicles are the eigenvalues of the same system in time with its lines cut into cells, within 1e-4, none missing and none too many.",
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-TN-D-5394"
+   ]
+  },
+  {
+   "id": "rpl.pogo#passive_systems",
+   "model": "pogo",
+   "output": "worst/growth_rate_1_s",
+   "statement": "Without thrust and with pumps that add nothing no mode grows, and without losses none grows or decays.",
+   "requires": "code_test",
+   "references": [
+    "NASA-TN-D-5394"
+   ]
+  },
+  {
+   "id": "rpl.coaxial_flame#by_hand",
+   "model": "coaxial-flame",
+   "output": "flame/length_m",
+   "statement": "Every step from the injected densities to the length of the flame agrees with the relations written out for oxygen and hydrogen, and the constant is the mean of twelve laboratory flames.",
+   "requires": "code_test",
+   "references": [
+    "SCHUMAKER-2008-COAX"
+   ]
+  },
+  {
+   "id": "rpl.nozzle_contour#step_solid",
+   "model": "nozzle-contour",
+   "output": "*",
+   "statement": "A STEP file of a nozzle is one closed shell, and OpenCASCADE reads it as a valid solid with the volume of the library within 1e-6.",
+   "requires": "independent_numerical_test",
+   "references": [
+    "ISO-10303-21"
+   ]
+  },
+  {
+   "id": "rpl.condensed_equilibrium#nasa_cea",
+   "model": "condensed-equilibrium",
+   "output": "*",
+   "statement": "Nine rocket cases and seven equilibria with graphite, water and alumina as products, and with paraffin and HTPB as fuels, agree with NASA CEA 3.3.4 within 3e-5.",
+   "requires": "independent_numerical_test",
+   "references": [
+    "NASA-RP-1311-PART-1"
+   ]
   }
  ]
 }

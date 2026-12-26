@@ -4255,6 +4255,14 @@
       "status": "not_read",
       "basis": "stated in the entry"
      }
+    },
+    {
+     "key": "CHANDRUPATLA-1997",
+     "text": "T. R. Chandrupatla, \"A new hybrid quadratic/bisection algorithm for finding the zero of a nonlinear function without using derivatives\", *Advances in Engineering Software* 28, 145-149, 1997. Bibliographic citation; the method is written from general knowledge and checked against bisection.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
     }
    ]
   }

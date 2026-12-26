@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import statistics
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from itertools import pairwise
-from typing import Any
+from types import MappingProxyType
+from typing import Any, NamedTuple
 
 from . import protocol
 
@@ -55,57 +56,86 @@ def listed() -> str:
     return table(("Case", "What was measured", "Revision of the declaration", "Errors stated by the source", "Fits", "Rows"), lines)
 
 
-#: Lines of the short table: case, what was measured, quantity, group, splits (None for every one that predicts), and the
-#: input that nobody knows.
-_SUMMARY: tuple[tuple[str, str, str, str | None, tuple[str, ...] | None, str], ...] = (
-    ("bkd", "First tangential mode of a combustor with LOX and hydrogen, three firings", "frequency of 1T", "hydrogen",
-     ("nothing fitted",), "length of the flame"),
-    ("bkd", "The same with natural gas, two firings", "frequency of 1T", "natural gas", ("nothing fitted",), "length of the flame"),
-    ("bkd", "The same five firings, length of the flame from one other firing", "frequency of 1T", None,
-     ("flame from LP1", "flame from LP4", "flame from 77.6 bar", "flame from test C", "flame from test A"), ""),
-    ("bkd", "Ratios of its higher tangential modes", "frequency ratio", None, ("nothing fitted",), "length of the flame"),
-    ("cvrc", "Frequency of a combustor with one element, at lengths of the post that were not fitted", "frequency of 1L", None,
-     None, "ten choices of the fitted lengths"),
-    ("cvrc", "Growth rate of its oscillation there, related to 250 1/s", "growth rate of 1L", None, None,
-     "ten choices of the fitted lengths"),
-    ("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
-     "end correction of the tubes"),
-    ("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
-    ("jpl_nozzle", "Heat load of a nozzle with heated air, turbulent flow", "heat_load", "turbulent", None, ""),
-    ("jpl_nozzle_layer", "The same heat load from the boundary layer", "heat_load", "turbulent", None, ""),
-    ("jpl_nozzle", "Pressure on its wall behind the throat, marched flow", "wall_pressure", None, None, ""),
-    ("nasa_heat_sink", "Film coefficient in a chamber with LOX and hydrogen, cylinder", "film coefficient", "chamber", None,
-     "wall between the plugs"),
-    ("nasa_heat_sink", "The same at the throat", "film coefficient", "throat", None, "wall between the plugs"),
-    ("nasa_heat_sink_layer", "The same coefficients from the boundary layer, cylinder", "film coefficient", "chamber", None, ""),
-    ("nasa_heat_sink_layer", "The same at the throat", "film coefficient", "throat", None, ""),
-    ("coaxial_flame", "Length of the flame of one element with LOX and hydrogen", "flame length", "hydrogen", None, "constant of the length"),
-    ("coaxial_flame", "The same with natural gas, shortened by oscillations", "flame length", "natural gas", None, "constant of the length"),
-    ("coaxial_flame", "First tangential mode of BKD with the computed flame", "frequency of 1T", None, None, "constant of the length"),
-    ("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", None, None, "wall temperature"),
-    ("kit_water", "Pressure drop of a heated water tube", "pressure drop", None, None, "heating power"),
-    ("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", None, None, "heating power"),
-    ("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow", None, None,
-     "supply and discharge coefficient"),
-    ("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", None, None, "supply and discharge coefficient"),
+class _Line(NamedTuple):
+    """Line of the short table: which rows of a case it shows and how it names them."""
+
+    case: str
+    label: str
+    quantity: str
+    #: Groups of rows; None for all.
+    groups: tuple[str, ...] | None = None
+    #: Choices of fitted values; None for every one that predicts.
+    splits: tuple[str, ...] | None = None
+    #: Input that nobody knows.
+    unknown: str = ""
+    #: Further conditions of the rows.
+    where: Mapping[str, str] = MappingProxyType({})
+
+
+#: Models of the lines that name none.
+_USUAL = ("", "bartz", "contour_flow", "homogeneous equilibrium", "mixing_length", "equilibrium")
+_SUMMARY = (
+    _Line("bkd", "First tangential mode of a combustor with LOX and hydrogen, three firings", "frequency of 1T", ("hydrogen",),
+          ("nothing fitted",), "length of the flame"),
+    _Line("bkd", "The same with natural gas, two firings", "frequency of 1T", ("natural gas",), ("nothing fitted",), "length of the flame"),
+    _Line("bkd", "The same five firings, length of the flame from one other firing", "frequency of 1T", None,
+          ("flame from LP1", "flame from LP4", "flame from 77.6 bar", "flame from test C", "flame from test A")),
+    _Line("bkd", "Ratios of its higher tangential modes", "frequency ratio", None, ("nothing fitted",), "length of the flame"),
+    _Line("cvrc", "Frequency of a combustor with one element, at lengths of the post that were not fitted", "frequency of 1L",
+          unknown="ten choices of the fitted lengths"),
+    _Line("cvrc", "Growth rate of its oscillation there, related to 250 1/s", "growth rate of 1L", unknown="ten choices of the fitted lengths"),
+    _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
+          "end correction of the tubes"),
+    _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
+    _Line("jpl_nozzle", "Heat load of a nozzle with heated air, turbulent flow, formula of Bartz", "heat_load", ("turbulent",)),
+    _Line("jpl_nozzle_layer", "The same, boundary layer with the declared closure", "heat_load", ("turbulent",)),
+    _Line("jpl_nozzle_layer", "The same, boundary layer with the default closure, chosen later", "heat_load", ("turbulent",),
+          where={"model": "two_layer_wall"}),
+    _Line("jpl_nozzle", "Pressure on its wall behind the throat, marched flow", "wall_pressure"),
+    _Line("nasa_heat_sink", "Film coefficient in a chamber with LOX and hydrogen, cylinder, formula of Bartz", "film coefficient", ("chamber",),
+          unknown="wall between the plugs"),
+    _Line("nasa_heat_sink", "The same at the throat", "film coefficient", ("throat",), unknown="wall between the plugs"),
+    _Line("nasa_heat_sink_layer", "Boundary layer with the declared closure, cylinder", "film coefficient", ("chamber",)),
+    _Line("nasa_heat_sink_layer", "The same at the throat", "film coefficient", ("throat",)),
+    _Line("nasa_heat_sink_layer", "Boundary layer with the default closure, chosen later, cylinder", "film coefficient", ("chamber",),
+          where={"model": "two_layer_wall"}),
+    _Line("nasa_heat_sink_layer", "The same at the throat", "film coefficient", ("throat",), where={"model": "two_layer_wall"}),
+    _Line("nasa_plug_chamber", "Heat flux in a second such chamber with a very cold wall, better one of two declared closures", "heat flux",
+          ("chamber", "convergent", "throat", "divergent"), where={"model": "two_layer", "origin": "injector face"}),
+    _Line("nasa_plug_chamber", "The same, default closure, chosen after this result", "heat flux",
+          ("chamber", "convergent", "throat", "divergent"), where={"model": "two_layer_wall", "origin": "injector face"}),
+    _Line("coaxial_flame", "Length of the flame of one element with LOX and hydrogen", "flame length", ("hydrogen",),
+          unknown="constant of the length"),
+    _Line("coaxial_flame", "The same with natural gas, shortened by oscillations", "flame length", ("natural gas",),
+          unknown="constant of the length"),
+    _Line("coaxial_flame", "First tangential mode of BKD with the computed flame", "frequency of 1T", unknown="constant of the length"),
+    _Line("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", unknown="wall temperature"),
+    _Line("kit_water", "Pressure drop of a heated water tube", "pressure drop", unknown="heating power"),
+    _Line("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", unknown="heating power"),
+    _Line("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow",
+          unknown="supply and discharge coefficient"),
+    _Line("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", unknown="supply and discharge coefficient"),
 )
 
 
 def summary() -> str:
     """One line for each measured quantity, with the range of the prediction over what nobody knows."""
     lines: list[tuple[object, ...]] = []
-    for case, label, quantity, group, splits, unknown in _SUMMARY:
-        rows = [row for row in result(case)["rows"] if row["quantity"] == quantity and row["outcome"] != "fitted"
-                and (group is None or row["condition"].get("group") == group)
-                and (splits is None or row.get("split", "all") in splits)
-                and row["condition"].get("model", "") in ("", "bartz", "contour_flow", "homogeneous equilibrium", "mixing_length",
-                                                          "equilibrium")]
+    for line in _SUMMARY:
+        def shown(row: dict[str, Any], line: _Line = line) -> bool:
+            at = row["condition"]
+            return (row["quantity"] == line.quantity and row["outcome"] != "fitted" and (line.groups is None or at.get("group") in line.groups)
+                    and (line.splits is None or row.get("split", "all") in line.splits)
+                    and all(at.get(name) == value for name, value in line.where.items())
+                    and ("model" in line.where or at.get("model", "") in _USUAL))
+
+        rows = [row for row in result(line.case)["rows"] if shown(row)]
         ends = [(value - row["measured"]) / (row.get("scale") or abs(row["measured"]))
                 for row in rows for value in row.get("band", (row["computed"],))]
         middle = statistics.median(row["relative_difference"] for row in rows)
         points = len({json.dumps(row["condition"], sort_keys=True) for row in rows})
-        declared = next(item for item in protocol.declaration(case)["quantities"] if item["name"] == quantity)
-        lines.append((f"{label} [↗](validation/{case}/REPORT.md)", points, unknown,
+        declared = next(item for item in protocol.declaration(line.case)["quantities"] if item["name"] == line.quantity)
+        lines.append((f"{line.label} [↗](validation/{line.case}/REPORT.md)", points, line.unknown,
                       f"{percent(middle)} ({percent(min(ends))} … {percent(max(ends))})",
                       {"stated": "yes", "not_stated": "no"}[declared["measurement_uncertainty"]["status"]],
                       outcomes(rows) if len(kinds := {row["outcome"] for row in rows}) > 1 else OUTCOMES[kinds.pop()]))

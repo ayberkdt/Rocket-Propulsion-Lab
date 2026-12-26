@@ -45,6 +45,7 @@ from math import atan2, cos, degrees, isfinite, pi, sin, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import complex_sum
 from rocket_propulsion.core.validation import real, text
 
 from ._checks import nonnegative, positive
@@ -441,7 +442,7 @@ def thrust_response(system: PogoSystem, s: complex, mode: int = 0) -> complex:
                 factor = inner[i][k] / inner[k][k]
                 inner[i] = [a - factor * b for a, b in zip(inner[i], inner[k], strict=True)]
     values = [inner[k][-1] / inner[k][k] for k in range(size)]
-    return -sum((a * b for a, b in zip(rows[mode][count:], values, strict=True)), 0.0 + 0.0j) / point
+    return -complex_sum(a * b for a, b in zip(rows[mode][count:], values, strict=True)) / point
 
 
 def critical_damping(system: PogoSystem, mode: int = 0) -> float:

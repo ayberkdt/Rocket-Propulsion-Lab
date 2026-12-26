@@ -1,4 +1,4 @@
-"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement, passages and gas posts.
+"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement, passages, gas posts and coaxial flames.
 
 Handlers translate JSON to the calls of :mod:`rocket_propulsion.injection`; the
 physics, its checks and its sources are documented there and in
@@ -20,9 +20,10 @@ from math import degrees, pi
 from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
-from rocket_propulsion.core.errors import InputError, RocketPropulsionError
+from rocket_propulsion.core.errors import DomainError, InputError, RocketPropulsionError
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import (
+    coaxial_flame,
     element_dynamics,
     flashing,
     gas_post,
@@ -395,7 +396,82 @@ def gas_post_route(payload: dict[str, Any]) -> dict[str, Any]:
         "modes": list(gas_post.gas_post_modes(post, 4)), "curve": curve})
 
 
+@numeric_range_guard("annulus_outer_diameter_m")
+def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Length of the flame of a coaxial element, and what the gap of the fuel does to it [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        propellant_pair : {"LOX_LH2", "LOX_CH4"}, default "LOX_LH2"
+        chamber_pressure_pa : float, default 7e6
+        mass_flow_kg_s, oxidizer_fuel_ratio : float, default 5.56, 4
+            Of all elements together.
+        element_count : int, default 42
+        oxidizer_temperature_k, fuel_temperature_k : float, default 112, 94 (250 for methane)
+            At the injector.
+        post_inner_diameter_m, post_outer_diameter_m, annulus_outer_diameter_m : float, default 0.0036, 0.004, 0.0045
+            The oxidizer flows inside the post, the fuel in the gap around it.
+
+    Returns
+    -------
+    dict
+        ``flame``, ``element`` with the flows and the injected densities, ``burned`` with the share of the oxidizer that has burned
+        over the distance, and ``gap_curve`` with the length over the width of the gap at the same flows; its length is null where the
+        flame does not close as the model assumes.
+
+    References
+    ----------
+    .. [1] SCHUMAKER-2008-COAX. Schumaker and Driscoll, AIAA 2008-5022, 2008, Eqs. (3)-(9).
+    """
+    pair = _text(payload, "propellant_pair", "LOX_LH2")
+    if pair not in ("LOX_LH2", "LOX_CH4"):
+        raise InputError("The flame needs an equation of state for both propellants.", field="propellant_pair",
+                         details={"supported": ["LOX_LH2", "LOX_CH4"]})
+    pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
+    temperatures = {"oxidizer": _positive(payload, "oxidizer_temperature_k", 112.0),
+                    "fuel": _positive(payload, "fuel_temperature_k", 94.0 if pair == "LOX_LH2" else 250.0)}
+    states = {role: injected_state.injected_state(name, temperature_k=temperatures[role], pressure_pa=pressure)
+              for role, name in zip(("oxidizer", "fuel"), injected_state.PROPELLANT_FLUIDS[pair], strict=True) if name}
+    oxidizer, fuel = (coaxial_flame.injected_stream(states[role]) for role in ("oxidizer", "fuel"))
+    ratio, count = _positive(payload, "oxidizer_fuel_ratio", 4.0), _integer(payload, "element_count", 42, 1, 100000)
+    each = _positive(payload, "mass_flow_kg_s", 5.56) / count
+    flows = {"inner_mass_flow_kg_s": each * ratio / (1.0 + ratio), "outer_mass_flow_kg_s": each / (1.0 + ratio)}
+    inner, wall = _positive(payload, "post_inner_diameter_m", 0.0036), _positive(payload, "post_outer_diameter_m", 0.004)
+
+    def burn(outside: float) -> coaxial_flame.CoaxialFlame:
+        return coaxial_flame.coaxial_flame(coaxial_flame.CoaxialElement(inner, wall, outside), oxidizer, fuel, pressure_pa=pressure, **flows)
+
+    outside = _positive(payload, "annulus_outer_diameter_m", 0.0045)
+    flame = burn(outside)
+    gaps = []
+    for width in _linspace(0.4, 2.0, 33):
+        gap = 0.5 * width * (outside - wall)
+        point: dict[str, Any] = {"gap_m": gap, "length_m": None, "shortest_m": None, "longest_m": None}
+        try:
+            other = burn(wall + 2.0 * gap)
+        except DomainError as error:
+            if error.code != "slow_annulus":
+                raise
+        else:
+            point.update(length_m=other.length_m, shortest_m=other.shortest_m, longest_m=other.longest_m)
+        gaps.append(point)
+    burned = [{"x_m": x, **{name: min(1.0, x / length) for name, length in (
+        ("nominal", flame.length_m), ("shortest", flame.shortest_m), ("longest", flame.longest_m))}}
+        for x in _linspace(0.0, flame.longest_m, 61)]
+    return _clean({
+        "flame": {name: getattr(flame, name) for name in (
+            "length_m", "shortest_m", "longest_m", "stoichiometric_mole_fraction", "stoichiometric_volume_fraction", "momentum_flux_ratio",
+            "effective_momentum_flux_ratio", "effective_density_kg_m3", "flame_temperature_k", "inner_excess")},
+        "element": {"oxidizer_mass_flow_kg_s": flows["inner_mass_flow_kg_s"], "fuel_mass_flow_kg_s": flows["outer_mass_flow_kg_s"],
+                    "oxidizer_velocity_m_s": flame.inner_velocity_m_s, "fuel_velocity_m_s": flame.outer_velocity_m_s,
+                    "velocity_ratio": flame.outer_velocity_m_s / flame.inner_velocity_m_s, "oxidizer_density_kg_m3": oxidizer.density_kg_m3,
+                    "fuel_density_kg_m3": fuel.density_kg_m3, "fuel_phase": states["fuel"].phase},
+        "burned": burned, "gap_curve": gaps, "warnings": list(flame.warnings)})
+
+
 INJECTION_ROUTES = {
+    "/api/v1/injection/coaxial-flame": coaxial_flame_route,
     "/api/v1/injection/flashing": flashing_route,
     "/api/v1/injection/gas-post": gas_post_route,
     "/api/v1/injection/impinging": impinging_route,

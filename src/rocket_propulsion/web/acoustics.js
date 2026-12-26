@@ -2,9 +2,9 @@
  *
  * This file does not calculate: every number comes from the /api/v1/design/*, /api/v1/injection/*
  * and /api/v1/acoustics/* endpoints (api/design_routes.py, api/injection_routes.py,
- * api/acoustics_routes.py). It shows the fields that belong to the selected options, reads tables,
- * scales a few axes and draws. Shared functions come from app.js (calculate, renderResults,
- * renderLineChart) and visuals.js (window.labCharts).   */
+ * api/acoustics_routes.py, api/pogo_routes.py). It scales a few axes and draws. Shared functions come
+ * from app.js (calculate, renderResults, renderLineChart, bindConditions, filledFields) and visuals.js
+ * (window.labCharts).   */
 
 (() => {
   const byId = (id) => document.getElementById(id);
@@ -22,39 +22,6 @@
   function warn(id, messages) {
     const node = byId(id);
     if (node) node.textContent = messages.filter(Boolean).map((item) => item.message || item).join(" ");
-  }
-
-  // Fields with data-when="name=value", "name=value|other" or "name!=value" follow the selection of that field.
-  function bindConditions(form) {
-    const targets = [...form.querySelectorAll("[data-when]")];
-    if (!targets.length) return;
-    const sync = () => {
-      for (const target of targets) {
-        const [, name, operator, value] = target.dataset.when.match(/^(\w+)(!?=)(.+)$/);
-        const equal = value.split("|").includes(form.elements.namedItem(name).value);
-        target.hidden = operator === "=" ? !equal : equal;
-      }
-      for (const input of form.querySelectorAll("[data-when] :is(input, select, textarea)")) {
-        input.disabled = Boolean(input.closest("[data-when][hidden]"));
-      }
-    };
-    form.addEventListener("change", sync);
-    sync();
-  }
-
-  // Empty optional fields are left out, so that the endpoint chooses its own value. Tables become lists of rows.
-  function filledFields(form) {
-    return Object.fromEntries(Object.entries(formPayload(form)).filter(([, value]) => value !== "").map(([name, value]) =>
-      [name, form.elements.namedItem(name).tagName === "TEXTAREA" ? readTable(form.elements.namedItem(name)) : value]));
-  }
-
-  function readTable(field) {
-    const rows = field.value.split("\n").map((text) => text.trim()).filter(Boolean)
-      .map((text) => text.split(/[\s,;]+/).filter(Boolean).map(Number));
-    if (rows.some((row) => row.length !== rows[0].length || row.some((value) => !Number.isFinite(value)))) {
-      throw new Error("Each row of the table needs the same number of values, separated by commas or spaces, with a decimal point.");
-    }
-    return rows;
   }
 
   const renderers = {
@@ -128,6 +95,38 @@
       line("gas-post-chart", [[data.curve, "frequency_hz", "magnitude", 1]],
         { xLabel: "frequency (Hz)", yLabel: "|G| = (p_c/ṁ)|ṁ′/p′|" });
       warn("gas-post-warning", []);
+    }],
+    "coaxial-flame-form": ["/api/v1/injection/coaxial-flame", (data) => {
+      const { flame } = data;
+      scoped("coaxial-flame", { ...flame, ...data.element,
+        length_range: `${formatValue(flame.shortest_m, "length_m")} to ${formatValue(flame.longest_m, "length_m")}` });
+      line("coaxial-flame-gap-chart", [[data.gap_curve, "gap_m", "length_m", 1], [data.gap_curve, "gap_m", "shortest_m", 2],
+        [data.gap_curve, "gap_m", "longest_m", 2]].map(([rows, x, y, slot]) => [rows.map((row) => ({ x: 1e3 * row[x], y: 1e3 * (row[y] ?? NaN) })), "x", "y", slot]),
+      { xLabel: "width of the fuel gap (mm)", yLabel: "flame length (mm)" });
+      line("coaxial-flame-burned-chart", [["nominal", 1], ["shortest", 2], ["longest", 2]].map(([y, slot]) => [
+        data.burned.map((row) => ({ x: 1e3 * row.x_m, y: row[y] })), "x", "y", slot]),
+      { xLabel: "distance from the injector (mm)", yLabel: "burned share of the oxygen" });
+      warn("coaxial-flame-warning", data.warnings);
+    }],
+    "pogo-form": ["/api/v1/acoustics/pogo", (data) => {
+      const { worst, margin } = data;
+      const growing = worst?.growth_rate_1_s > 0;
+      scoped("pogo", { ...margin, worst_growth: worst?.growth_rate_1_s, worst_frequency: worst?.frequency_hz, worst_share: worst?.structural_share,
+        verdict: worst ? (growing ? "grows: unstable" : "decays") : "no mode in the window" });
+      line("pogo-accumulator-chart", ["oxidizer", "fuel"].map((role, index) => [data.accumulator_curves[role], "volume_m3", "growth_rate_1_s", index + 1]),
+        { xLabel: "volume of the accumulator (m³)", yLabel: "growth rate (1/s)" });
+      line("pogo-frequency-chart", [[data.frequency_curve.map((row) => ({ x: row.structural_frequency_hz, y: row.growth_rate_1_s ?? NaN })), "x", "y", 1]],
+        { xLabel: "frequency of the structure (Hz)", yLabel: "growth rate (1/s)" });
+      byId("pogo-modes-body").replaceChildren(...data.modes.map((mode) => {
+        const row = document.createElement("tr");
+        for (const key of ["frequency_hz", "growth_rate_1_s", "damping_ratio", "structural_share"]) {
+          const cell = document.createElement("td");
+          cell.textContent = formatValue(mode[key], key);
+          row.append(cell);
+        }
+        return row;
+      }));
+      warn("pogo-warning", data.warnings);
     }],
     "chamber-modes-form": ["/api/v1/acoustics/chamber-modes", renderChamberModes],
     "nozzle-admittance-form": ["/api/v1/acoustics/nozzle-admittance", (data) => {

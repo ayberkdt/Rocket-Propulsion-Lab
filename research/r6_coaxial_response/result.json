@@ -6,7 +6,7 @@
   "research/r6_coaxial_response/data/measured.json": "6d266cb710dfe28ca09c67174256313920424a02a72c896527f82c345439896a",
   "research/r6_coaxial_response/model.py": "d6b67e1261b35d4b85142432a0d1aec6c364255176fddc195c6de5ebe178f7c2",
   "research/r6_coaxial_response/study.py": "64100fdab16f3134e7650ba7081b138b1f7113a03dc1a9b263346ce586e88985",
-  "src/rocket_propulsion/injection/coaxial_flame.py": "a763d726dee378977f7aaf356056e61bb321c23ad9a18d7205568c6d8decbc31",
+  "src/rocket_propulsion/injection/coaxial_flame.py": "2af033a3db247d9a68725de9a6d51aedd1b6f7f2a075cf261f5b9085a63cd72f",
   "src/rocket_propulsion/acoustics/chamber_modes.py": "61974fb50f189bcdcf528f54ece8681c945d2d201f34e297773546048c52dc1a"
  },
  "registered_again": true,

@@ -67,8 +67,8 @@ step.
 
 ```python
 from rocket_propulsion.geometry import generate_nozzle_contour
-from rocket_propulsion.heat_transfer.regen_chamber import (Coolant, CoolingChannels, every_second_station,
-                                                           hot_gas_from_reactants)
+from rocket_propulsion.heat_transfer.regen_chamber import (BARTZ_MEASURED_OVER_COMPUTED, Coolant, CoolingChannels,
+                                                           every_second_station, hot_gas_from_reactants)
 from rocket_propulsion.studies import ChannelLimits, ChannelRanges, design_cooling_channels
 from rocket_propulsion.thermodynamics.heat_transfer import snapshot_thermal_contour
 
@@ -80,7 +80,7 @@ chamber = {"contour": every_second_station(every_second_station(contour)), "gas"
            "coolant": Coolant(fluid="parahydrogen", inlet_temperature_k=60.0, inlet_pressure_pa=1.2e7, mass_flow_kg_s=4.0)}
 found = design_cooling_channels(
     chamber, ChannelRanges(width_m=(0.6e-3, 2.5e-3), height_m=(1e-3, 12e-3), hot_wall_thickness_m=0.8e-3),
-    ChannelLimits(wall_temperature_k=900.0), heat_flux_band=(0.7, 1.35))
+    ChannelLimits(wall_temperature_k=900.0), heat_flux_band=BARTZ_MEASURED_OVER_COMPUTED)  # 0.6 to 1.2
 
 for name, loss, hottest in (("calculated flux only", found.nominal_optimum.objective, found.nominal_at_high),
                             ("whole band", found.optimum.objective, found.cooling["high"])):
@@ -89,20 +89,23 @@ print(f"certainty costs {found.price_pa / 1e5:.1f} bar; one more kelvin saves {f
 ```
 
 ```
-calculated flux only: 2.5 bar, wall at the upper end 1082 K
-whole band: 6.3 bar, wall at the upper end 900 K
-certainty costs 3.8 bar; one more kelvin saves 0.044 bar
+calculated flux only: 2.5 bar, wall at the upper end 1008 K
+whole band: 4.1 bar, wall at the upper end 900 K
+certainty costs 1.6 bar; one more kelvin saves 0.022 bar
 ```
 
-Eleven stations keep the example short. With all 41 the two designs lose 2.7 and 8.0 bar; the coarse contour misses the hottest place in front of the throat.
+Eleven stations keep the example short. With all 41 the two designs lose 2.8 and 5.1 bar; the coarse contour misses the hottest place in front of the throat. `coarse_search=True`
+searches on fewer stations and corrects the limits with the full contour until they hold there. It finds the same two designs in about half the time.
 
 The channels have a width and a height at the inlet, the throat and the exit, linear between them. The heat flux of every station carries a factor between the ends of the band. Limits are the temperature
 of the hot wall, the metal between the channels, their aspect ratio, the Mach number of the coolant and, if asked for, its state at the outlet.
 
-**The band is an input, and it comes from measurements.** For the solved boundary layer two chambers with oxygen and hydrogen give true heat fluxes of 0.7 to 1.35 times the calculated one in front of and at
-the throat ([NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md)). With `layer_gas` the design takes its heat flux from that layer, and every end of the band has a layer on its own wall.
+**The band is an input, and it comes from measurements.** It belongs to the model of the heat flux: 0.6 to 1.2 times the calculated one for Bartz's formula, 0.7 to 1.35 for the solved boundary layer
+([REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md#heat-flux-of-the-gas-formula-layer-and-their-error)). With `layer_gas` the design takes its heat flux from that layer, and every end of the band has a layer on its own wall.
 
 `between` checks nine heat fluxes inside the band, because nothing but experience says that the ends decide.
+
+The form **Nozzle → Regenerative cooling → Channel design** and the route `/api/v1/cooling-channels` ask for the highest heat flux only, since none of their limits becomes worse with a lower one.
 
 ## Limits
 

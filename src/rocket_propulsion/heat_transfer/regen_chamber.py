@@ -54,6 +54,7 @@ from typing import Any, Literal, NamedTuple, cast
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import bracketed_zero
 from rocket_propulsion.core.validation import (
     coerce_fields,
     integer,
@@ -472,6 +473,11 @@ class RegenChamberResult:
 #: of its temperature is at least the second number times the temperature. ``verification/grid_error.json`` holds how many
 #: of 200 random chambers they cover.
 GRID_FACTOR, _PEAK_FLOOR = 1.0, 5.0e-3
+
+#: Range that holds the measured heat over the one of Bartz's formula: film coefficients of a heat-sink chamber (0.62 to 0.93) and heat loads of a
+#: dump-cooled nozzle whose wall temperature is known only roughly (0.64 to 1.19), both with oxygen and hydrogen. Heated air in a small cooled nozzle
+#: goes down to 0.57 (docs/NOZZLE_BOUNDARY_LAYER.md, docs/REGENERATIVE_COOLING.md). Meant as the band of a design.
+BARTZ_MEASURED_OVER_COMPUTED = (0.6, 1.2)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1271,15 +1277,7 @@ def solve_regen_chamber(
         if f_low < 0.0 or f_high > 0.0:
             raise ConvergenceError("Hot-wall temperature is not bracketed.", code="wall_temperature_bracket",
                                    details={"x_m": station.x_m})
-        for _ in range(200):
-            middle = 0.5 * (low + high)
-            if balance(middle)[0] > 0.0:
-                low = middle
-            else:
-                high = middle
-            if high - low < 1.0e-9 * middle:
-                break
-        hot_wall = 0.5 * (low + high)
+        hot_wall = bracketed_zero(lambda wall: balance(wall)[0], low, high, f_low, f_high)
         coolant_velocity = place.mass_flux / local_state.density_kg_m3
         equations.recording = True
         _, q_gas, h_gas, recovery, h_cool, efficiency = balance(hot_wall)
@@ -1501,6 +1499,7 @@ def hot_gas_from_propellant(*, propellant_pair: str, chamber_pressure_pa: float,
 
 
 __all__: Sequence[str] = (
+    "BARTZ_MEASURED_OVER_COMPUTED",
     "Coolant",
     "CoolingChannels",
     "HotGas",

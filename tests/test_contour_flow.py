@@ -162,7 +162,7 @@ class ExitValues(unittest.TestCase):
         """Finding D-01 of the 2026-12 audit: 4.08 with 32 cells and 3.45 with 128 for the same contour."""
         contour = self.contour(*self.CASES[0])
         coarse, fine = (solve_contour_flow(contour, 1.22, radial_cells=n) for n in (32, 128))
-        self.assertGreater(coarse.exit_mach_axis - fine.exit_mach_axis, 0.5)
+        self.assertGreater(coarse.exit_profile[0].mach - fine.exit_profile[0].mach, 0.5)
         self.assertLess(abs(coarse.mean_exit_mach - fine.mean_exit_mach), 0.005 * fine.mean_exit_mach)
 
 
@@ -299,7 +299,7 @@ class Route(unittest.TestCase):
         self.assertLess(records["moc-axisymmetric-corrected"]["minimum_total_pressure_ratio"], 0.6)
         self.assertEqual(len(records["rao"]["exit_samples"]), 3)
         self.assertGreater(records["rao"]["mean_exit_mach_error"], 0.0)
-        self.assertIn("exit_flow.exit_mach_axis", result["deprecated_fields"])
+        self.assertNotIn("exit_mach_axis", {**result["exit_flow"], **records["rao"]})
 
     def test_the_route_can_choose_the_angles(self):
         payload = {"contour": "rao", "throat_area_m2": 0.01, "area_ratio": 4, "gamma": 1.2}

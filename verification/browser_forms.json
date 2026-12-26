@@ -1,8 +1,8 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-26",
  "browser": "Chrome/159.0.8154.112",
- "forms": 66,
- "solved": 65,
+ "forms": 70,
+ "solved": 69,
  "failed": 0,
  "need_a_file": 1,
  "rows": [
@@ -155,7 +155,8 @@
    "view": "losses",
    "state": "solved",
    "routes": [
-    "/api/v1/nozzle-thermal"
+    "/api/v1/nozzle-thermal",
+    "/api/v1/health"
    ]
   },
   {
@@ -300,8 +301,7 @@
    "view": "real-fluids",
    "state": "solved",
    "routes": [
-    "/api/v1/water-equilibrium",
-    "/api/v1/health"
+    "/api/v1/water-equilibrium"
    ]
   },
   {
@@ -404,6 +404,22 @@
    "state": "solved",
    "routes": [
     "/api/v1/regen-chamber"
+   ]
+  },
+  {
+   "form": "nozzle-layer-form",
+   "view": "regen",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle-layer"
+   ]
+  },
+  {
+   "form": "cooling-channels-form",
+   "view": "regen",
+   "state": "solved",
+   "routes": [
+    "/api/v1/cooling-channels"
    ]
   },
   {
@@ -511,6 +527,14 @@
    ]
   },
   {
+   "form": "coaxial-flame-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/coaxial-flame"
+   ]
+  },
+  {
    "form": "chamber-modes-form",
    "view": "acoustics",
    "state": "solved",
@@ -533,6 +557,14 @@
    "state": "solved",
    "routes": [
     "/api/v1/acoustics/limit-cycle"
+   ]
+  },
+  {
+   "form": "pogo-form",
+   "view": "acoustics",
+   "state": "solved",
+   "routes": [
+    "/api/v1/acoustics/pogo"
    ]
   }
  ]

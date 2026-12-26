@@ -6,7 +6,9 @@
  "capability": "C-77",
  "guide": "POGO.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/acoustics/pogo"
+ ],
  "implementation": [
   "rocket_propulsion.acoustics.pogo.pogo_modes",
   "rocket_propulsion.acoustics.pogo.neutral_damping_factor",
@@ -90,8 +92,230 @@
   "*_1_s": "1/s",
   "*_rad_s": "rad/s"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "accumulator_heat_capacity_ratio",
+   "unit": "1",
+   "meaning": "Of the gas in the accumulators"
+  },
+  {
+   "name": "chamber_time_constant_s",
+   "unit": "s",
+   "meaning": "First-order lag of the chamber"
+  },
+  {
+   "name": "fuel_accumulator_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Fuel: pressure of this gas"
+  },
+  {
+   "name": "fuel_accumulator_volume_m3",
+   "unit": "m^3",
+   "meaning": "Fuel: gas volume at the pump inlet; none with zero"
+  },
+  {
+   "name": "fuel_cavitation_compliance_m3_pa",
+   "unit": "m^3/Pa",
+   "meaning": "Fuel: loss of bubble volume at the pump inlet per rise of the suction pressure"
+  },
+  {
+   "name": "fuel_chamber_resistance_pa_s_m3",
+   "unit": "Pa*s/m^3",
+   "meaning": "Fuel: steady change of the chamber pressure per volume flow of this propellant"
+  },
+  {
+   "name": "fuel_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Fuel: density of the liquid"
+  },
+  {
+   "name": "fuel_inertance_kg_m4",
+   "unit": "kg/m^4",
+   "meaning": "Fuel: pump, discharge line and injector"
+  },
+  {
+   "name": "fuel_line_area_m2",
+   "unit": "m^2",
+   "meaning": "Fuel: cross-section of the suction line"
+  },
+  {
+   "name": "fuel_line_length_m",
+   "unit": "m",
+   "meaning": "Fuel: length of the suction line"
+  },
+  {
+   "name": "fuel_line_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Fuel: sound speed of the liquid in the elastic line; zero lets it move as one mass"
+  },
+  {
+   "name": "fuel_liquid_level_m",
+   "unit": "m",
+   "meaning": "Fuel: height of the liquid above the line"
+  },
+  {
+   "name": "fuel_liquid_shape",
+   "unit": "1",
+   "meaning": "Fuel: amplitude of the liquid in the tank over that of the gimbal point"
+  },
+  {
+   "name": "fuel_mass_flow_gain_s",
+   "unit": "s",
+   "meaning": "Fuel: loss of bubble volume per rise of the volume flow"
+  },
+  {
+   "name": "fuel_pump_gain",
+   "unit": "1",
+   "meaning": "Fuel: change of the discharge pressure per change of the suction pressure at constant flow"
+  },
+  {
+   "name": "fuel_pump_shape",
+   "unit": "1",
+   "meaning": "Fuel: amplitude of the pump over that of the gimbal point"
+  },
+  {
+   "name": "fuel_resistance_pa_s_m3",
+   "unit": "Pa*s/m^3",
+   "meaning": "Fuel: pump, discharge line and injector"
+  },
+  {
+   "name": "modal_mass_kg",
+   "unit": "kg",
+   "meaning": "Generalized mass for an amplitude of one at the gimbal point"
+  },
+  {
+   "name": "oxidizer_accumulator_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Oxidizer: pressure of this gas"
+  },
+  {
+   "name": "oxidizer_accumulator_volume_m3",
+   "unit": "m^3",
+   "meaning": "Oxidizer: gas volume at the pump inlet; none with zero"
+  },
+  {
+   "name": "oxidizer_cavitation_compliance_m3_pa",
+   "unit": "m^3/Pa",
+   "meaning": "Oxidizer: loss of bubble volume at the pump inlet per rise of the suction pressure"
+  },
+  {
+   "name": "oxidizer_chamber_resistance_pa_s_m3",
+   "unit": "Pa*s/m^3",
+   "meaning": "Oxidizer: steady change of the chamber pressure per volume flow of this propellant"
+  },
+  {
+   "name": "oxidizer_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Oxidizer: density of the liquid"
+  },
+  {
+   "name": "oxidizer_inertance_kg_m4",
+   "unit": "kg/m^4",
+   "meaning": "Oxidizer: pump, discharge line and injector"
+  },
+  {
+   "name": "oxidizer_line_area_m2",
+   "unit": "m^2",
+   "meaning": "Oxidizer: cross-section of the suction line"
+  },
+  {
+   "name": "oxidizer_line_length_m",
+   "unit": "m",
+   "meaning": "Oxidizer: length of the suction line"
+  },
+  {
+   "name": "oxidizer_line_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Oxidizer: sound speed of the liquid in the elastic line; zero lets it move as one mass"
+  },
+  {
+   "name": "oxidizer_liquid_level_m",
+   "unit": "m",
+   "meaning": "Oxidizer: height of the liquid above the line"
+  },
+  {
+   "name": "oxidizer_liquid_shape",
+   "unit": "1",
+   "meaning": "Oxidizer: amplitude of the liquid in the tank over that of the gimbal point"
+  },
+  {
+   "name": "oxidizer_mass_flow_gain_s",
+   "unit": "s",
+   "meaning": "Oxidizer: loss of bubble volume per rise of the volume flow"
+  },
+  {
+   "name": "oxidizer_pump_gain",
+   "unit": "1",
+   "meaning": "Oxidizer: change of the discharge pressure per change of the suction pressure at constant flow"
+  },
+  {
+   "name": "oxidizer_pump_shape",
+   "unit": "1",
+   "meaning": "Oxidizer: amplitude of the pump over that of the gimbal point"
+  },
+  {
+   "name": "oxidizer_resistance_pa_s_m3",
+   "unit": "Pa*s/m^3",
+   "meaning": "Oxidizer: pump, discharge line and injector"
+  },
+  {
+   "name": "structural_damping_ratio",
+   "unit": "1",
+   "meaning": "Share of the critical damping"
+  },
+  {
+   "name": "structural_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Natural frequency of the mode with closed feed lines"
+  },
+  {
+   "name": "thrust_per_pressure_m2",
+   "unit": "m^2",
+   "meaning": "Change of thrust per change of chamber pressure"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "worst/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Mode that grows fastest or decays slowest"
+  },
+  {
+   "name": "worst/growth_rate_1_s",
+   "unit": "1/s",
+   "meaning": "Its growth rate"
+  },
+  {
+   "name": "worst/damping_ratio",
+   "unit": "1",
+   "meaning": "Its damping, negative if it grows"
+  },
+  {
+   "name": "worst/structural_share",
+   "unit": "1",
+   "meaning": "Share of its energy that is in the structure"
+  },
+  {
+   "name": "margin/needed_damping_ratio",
+   "unit": "1",
+   "meaning": "Damping of the structure at which the oscillation neither grows nor decays"
+  },
+  {
+   "name": "margin/needed_damping_over_given",
+   "unit": "1",
+   "meaning": "The same over the given damping"
+  },
+  {
+   "name": "margin/damping_margin_db",
+   "unit": "dB",
+   "meaning": "Margin of the damping"
+  },
+  {
+   "name": "margin/first_order_damping_ratio",
+   "unit": "1",
+   "meaning": "Needed damping by the first-order rule"
+  }
+ ],
  "evidence": [
   {
    "output": "feedback",

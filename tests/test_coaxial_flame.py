@@ -9,6 +9,8 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.injection.coaxial_flame import (
@@ -59,6 +61,7 @@ def rocket(**changes):
 
 
 class Laboratory(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.coaxial_flame#by_hand", oracle={"kind": "experimental", "revision": "twelve laboratory flames of the source"})
     def test_the_constant(self):
         """Mean and extremes over the flames of groups 3, 4 and 5 are the constants of the module."""
         constants = [LENGTH_CONSTANT * measured / length for name in ("G3", "G4", "G5") for length, measured in laboratory(name)]
@@ -82,6 +85,7 @@ class Laboratory(unittest.TestCase):
 
 
 class Model(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.coaxial_flame#by_hand", oracle={"kind": "hand_derivation", "revision": "relations of the source"})
     def test_by_hand(self):
         """Every step for liquid oxygen in hydrogen, written out with the densities that the module returns."""
         flame = rocket()

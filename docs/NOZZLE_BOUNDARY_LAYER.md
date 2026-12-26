@@ -9,13 +9,23 @@ the layer itself, from its partial differential equations. It gives
 - the loss of specific impulse and the change of the mass flow that follow from them.
 
 ```python
+from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer.layer_gas import equilibrium_layer_gas
 from rocket_propulsion.heat_transfer.nozzle_layer import layer_loss, nozzle_edge, solve_nozzle_layer
 
 gas = equilibrium_layer_gas({"H2": 1.0, "O2": 0.35}, chamber_pressure_pa=7e6, lowest_pressure_pa=2e4)
-edge = nozzle_edge(gas, 7e6, x_m, radius_m)                      # flow outside the layer, from the shape of the wall
-layer = solve_nozzle_layer(gas, edge, [(-0.2, 700.0), (0.0, 900.0), (0.3, 600.0)])
-layer.along(0.0, "heat_flux_w_m2"), layer.heat_load_w, layer_loss(layer, edge).loss_s
+wall = generate_nozzle_contour(contour="conical", throat_area_m2=0.01, area_ratio=10.0, gamma=1.2, station_count=41).stations
+edge = nozzle_edge(gas, 7e6, [item.x_m for item in wall], [item.radius_m for item in wall])  # flow outside the layer
+layer = solve_nozzle_layer(gas, edge, [(-0.1, 700.0), (0.0, 900.0), (0.5, 600.0)])           # wall temperature over x
+
+loss = layer_loss(layer, edge)
+print(f"throat {layer.along(0.0, 'heat_flux_w_m2') / 1e6:.0f} MW/m2, whole wall {layer.heat_load_w / 1e6:.1f} MW")
+print(f"loss {loss.loss_s:.1f} s, efficiency {loss.efficiency:.4f}")
+```
+
+```
+throat 75 MW/m2, whole wall 9.0 MW
+loss 6.8 s, efficiency 0.9843
 ```
 
 ## What is solved
@@ -31,7 +41,11 @@ the enthalpy and Lewis number one. Frozen and equilibrium gas bracket the chemis
 **Wall.** A temperature, a function of the position, or pairs of position and temperature. Where the function returns `None` the wall takes no heat, for example
 in front of the cooled part.
 
-**Inlet.** The layer begins at the first station, as at an injector face, or with a given momentum thickness.
+**Inlet.** The layer begins at the first station, as at an injector face, or with a given momentum thickness. `thickness_behind_cylinder` computes the one that a cylinder leaves, if the
+contour begins behind it.
+
+**Contour.** A few points are enough where the wall is straight. Between them the radius follows a smooth curve, or the straight line where unequal distances would let the curve swing away
+from it by more than 2 % of the radius.
 
 ## Closures
 
@@ -63,7 +77,7 @@ Next to a wall that is far colder than the gas, viscosity and density change by 
 
 Each cell gives the difference between computed and measured values in per cent, median and range.
 
-- **Rocket chambers: `two_layer_wall`.** It lies between 26 % below and 32 % above the two chambers in front of and at the throat, and up to 50 % above behind it. The other two are too low, `mixing_length` by a third to a half.
+- **Rocket chambers: `two_layer_wall`.** It lies between 24 % below and 38 % above the two chambers in front of and at the throat, and 26 % below to 50 % above behind it. The other two are too low, `mixing_length` by a third to a half.
   A cooled wall designed with them would be too hot.
 - **Moderately cooled walls in strongly accelerated flow of small nozzles: `mixing_length`.** Its heat loads for heated air are the best of all, and it is the only one that knows of layers that become laminar.
 - **This recommendation is not blind.** The two chambers were declared for the other closures. Both came out too low, and the default was changed afterwards. `two_layer_wall` also follows the theory of Van Driest on
@@ -88,7 +102,7 @@ For the design of a cooled wall take the true heat flux to be 0.7 to 1.35 times 
 A second program solves the same layers in the coordinates of von Mises, where convection disappears, and lets SciPy choose the steps
 ([`verification/nozzle_layer`](../verification/nozzle_layer/REPORT.md)). It shares the physical model and nothing of the method.
 
-With 80 cells and stations 0.06 radii apart the heat flux is 0.4 % high; one nozzle takes about a second.
+With 80 cells and stations 0.06 radii apart the heat flux is 0.4 % high; one nozzle takes about two seconds.
 
 ## Against measurements
 
@@ -116,6 +130,15 @@ after the results were known. Heated air in a cooled nozzle:
   single plugs it is up to 19 % low in front of the throat and 19 to 43 % high behind it ([report](../validation/jpl_nozzle_layer/REPORT.md)).
 - **Heat-sink chamber with liquid oxygen and hydrogen, NASA, 20 bar:** one of two criteria is met. The declared closure is right at the throat and a third too low in the cylinder ([report](../validation/nasa_heat_sink_layer/REPORT.md)).
 - **Water-cooled chamber with liquid oxygen and hydrogen, NASA, 41 bar:** not met. `two_layer` is 31 % and `mixing_length` 43 % too low in the median ([report](../validation/nasa_plug_chamber/REPORT.md)).
+
+## Where it is used
+
+| Question | Where |
+|---|---|
+| Heat flux and loss of a wall with a known temperature | form **Nozzle → Regenerative cooling → Boundary layer**, `/api/v1/nozzle-layer`, `solve_nozzle_layer` |
+| Wall and coolant under this layer | form **Nozzle → Regenerative cooling → Chamber and channels** with *Heat flux of the gas*, `solve_layer_cooling` ([REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md#heat-flux-of-the-gas-formula-layer-and-their-error)) |
+| Channels that hold although the heat flux is uncertain | form **Nozzle → Regenerative cooling → Channel design**, `design_cooling_channels` ([OPTIMISATION.md](OPTIMISATION.md#cooling-channels)) |
+| Delivered specific impulse | the loss goes on to the loss budget and the loss chain with **Carry on with** |
 
 ## Limits
 

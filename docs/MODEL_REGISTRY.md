@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each model of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->111<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -125,7 +125,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`normal-shock`](../src/rocket_propulsion/models/normal-shock.json) | [perfect-gas normal shock](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle`](../src/rocket_propulsion/models/nozzle.json) | [ideal choked converging-diverging nozzle](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
-| [`nozzle-contour`](../src/rocket_propulsion/models/nozzle-contour.json) | [multi-fidelity axisymmetric nozzle contour](NOZZLE_CONTOUR_FLOW.md) | multidimensional | 4 | C-06 |
+| [`nozzle-contour`](../src/rocket_propulsion/models/nozzle-contour.json) | [multi-fidelity axisymmetric nozzle contour](NOZZLE_CONTOUR_FLOW.md) | multidimensional | 5 | C-06 |
 | [`nozzle-flow`](../src/rocket_propulsion/models/nozzle-flow.json) | [thermally perfect quasi-one-dimensional nozzle flow](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-02 |
 | [`nozzle-layer`](../src/rocket_propulsion/models/nozzle-layer.json) | [turbulent boundary layer along a cooled chamber and nozzle, from its differential equations](NOZZLE_BOUNDARY_LAYER.md) | multidimensional | 1 | C-75 |
 | [`nozzle-off-design`](../src/rocket_propulsion/models/nozzle-off-design.json) | [perfect-gas back-pressure-driven C-D nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
@@ -139,7 +139,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`propellant-vaporization`](../src/rocket_propulsion/models/propellant-vaporization.json) | [Priem-Heidmann generalized length and TN 4219 c* efficiency](PROPELLANT_VAPORIZATION.md) | correlation | 1 | C-42 |
 | [`propellants`](../src/rocket_propulsion/models/propellants.json) | [preliminary propellant screening catalog](USER_GUIDE.md) | service | 1 | C-53 |
 | [`real-fluid`](../src/rocket_propulsion/models/real-fluid.json) | [reference Helmholtz equations of state](REAL_FLUIDS.md) | analytical | 1 | C-17 |
-| [`regen-chamber`](../src/rocket_propulsion/models/regen-chamber.json) | [RTE-class coupled regenerative cooling march](REGENERATIVE_COOLING.md) | quasi 1d | 1 | C-26 |
+| [`regen-chamber`](../src/rocket_propulsion/models/regen-chamber.json) | [RTE-class coupled regenerative cooling march](REGENERATIVE_COOLING.md) | quasi 1d | 2 | C-26 |
 | [`robust-cooling-channels`](../src/rocket_propulsion/models/robust-cooling-channels.json) | [cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | quasi 1d | 1 | C-79 |
 | [`rocket-equation`](../src/rocket_propulsion/models/rocket-equation.json) | [Tsiolkovsky ideal rocket equation](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 2 | C-48 |
 | [`rocket-performance`](../src/rocket_propulsion/models/rocket-performance.json) | [infinite-area-combustor rocket performance](TOLERANCES.md) | quasi 1d | 1 | C-14 |

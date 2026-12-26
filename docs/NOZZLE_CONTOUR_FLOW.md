@@ -63,7 +63,7 @@ nozzle. For the bell of the first table:
 The last column has no limit on these grids. Waves meet on the axis, and the
 innermost cell moves towards it with every refinement. Until version 0.10 the
 library and the workbench showed this number as the exit Mach number on the axis.
-The field `exit_mach_axis` stays for one release.
+Version 0.12 no longer returns it.
 
 The stated errors come from the change between two grids and were set with 200 random
 contours computed on a grid four times finer (`scripts/grid_error_calibration.py`):

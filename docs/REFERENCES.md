@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 46 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 71 |
+| not read | cited for its origin; the text was not read | 72 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -662,3 +662,4 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **THOMAS-PETERSEN-2021**: J. C. Thomas and E. L. Petersen, *HTPB Heat of Formation: Literature Survey, Group Additive Estimations, and Theoretical Performance Effects*, AIAA 2021-1971, 2021: composition of R-45M cured with IPDI, 342 kJ/mol or 114 kJ/kg, and -593 to 821 kJ/kg as the range of the literature, all from the abstract. <https://doi.org/10.2514/6.2021-1971> [record opened]
 - **ISO-10303-21**: ISO 10303-21, *Industrial automation systems and integration - Product data representation and exchange - Part 21: Clear text encoding of the exchange structure*. Bibliographic citation; the files are checked by reading them with OpenCASCADE. [not read]
 - **ISO-10303-214**: ISO 10303-214, *Part 214: Application protocol: Core data for automotive mechanical design processes*. Bibliographic citation; the files are checked by reading them with OpenCASCADE. [not read]
+- **CHANDRUPATLA-1997**: T. R. Chandrupatla, "A new hybrid quadratic/bisection algorithm for finding the zero of a nonlinear function without using derivatives", *Advances in Engineering Software* 28, 145-149, 1997. Bibliographic citation; the method is written from general knowledge and checked against bisection. [not read]

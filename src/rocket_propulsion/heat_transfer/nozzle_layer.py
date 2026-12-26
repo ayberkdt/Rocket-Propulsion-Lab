@@ -75,8 +75,8 @@ from rocket_propulsion.heat_transfer.layer_gas import (
     expand,
 )
 
-__all__ = ["CLOSURES", "LayerEdge", "LayerLoss", "LayerStation", "NozzleLayer", "layer_loss", "nozzle_edge",
-           "solve_nozzle_layer"]
+__all__ = ["CLOSURES", "MEASURED_OVER_COMPUTED", "LayerEdge", "LayerLoss", "LayerStation", "NozzleLayer", "layer_loss", "nozzle_edge",
+           "solve_nozzle_layer", "thickness_behind_cylinder"]
 
 CLOSURES = ("mixing_length", "two_layer", "two_layer_wall", "laminar")
 
@@ -90,6 +90,13 @@ TWO_LAYER_SUBLAYER, TWO_LAYER_PRANDTL = 26.0, 0.95
 #: heated-air tests that support them reach down to 0.31).
 COLD_WALL = 0.3
 
+#: Range that holds the measured heat over the one computed with the default closure: heat loads of 27 tests with heated air and heat fluxes in front
+#: of and at the throat of two chambers with oxygen and hydrogen (docs/NOZZLE_BOUNDARY_LAYER.md). Meant as the band of a design.
+MEASURED_OVER_COMPUTED = (0.7, 1.35)
+
+#: Library choices for a given wall: an interval is divided if it is this many times longer than one beside it and the cubic leaves the straight
+#: line by this share of the radius.
+UNEVEN, STRAY = 4.0, 0.02
 #: Library choices of the march. The layer starts laminar at this Reynolds number of the momentum thickness, its edge is
 #: kept near this place of the grid, and a step is at most this share of the distance run.
 START_REYNOLDS, EDGE_PLACE, STEP_GROWTH = 60.0, 0.7, 0.12
@@ -261,7 +268,8 @@ def nozzle_edge(gas: LayerGas, chamber_pressure_pa: float, x_m: Sequence[float],
         Pressure at rest.
     x_m, radius_m : sequence of float
         Wall from the injector or the nozzle inlet to the exit, at least four points with rising ``x_m``. The smallest
-        radius is taken for the throat.
+        radius is taken for the throat. A cubic joins the points, so their distances should change by less than a factor of
+        ``UNEVEN`` from one to the next. Where they do not and the cubic would run away, the straight line is taken.
     wall_pressure : sequence of pairs, optional
         Axial position and pressure over ``chamber_pressure_pa``, measured or from a flow solver. It may not rise along the
         wall. Without it the area ratio gives the pressure.
@@ -280,6 +288,7 @@ def nozzle_edge(gas: LayerGas, chamber_pressure_pa: float, x_m: Sequence[float],
     share = real(spacing, "spacing")
     if not 0.0 < share <= 0.5:
         raise DomainError("The spacing must lie between 0 and 0.5.", field="spacing")
+    xs, radii = _graded(xs, radii)
     expansion = expand(gas, chamber_pressure_pa)
     narrowest = min(range(len(radii)), key=radii.__getitem__)
     length = [0.0]
@@ -310,6 +319,58 @@ def nozzle_edge(gas: LayerGas, chamber_pressure_pa: float, x_m: Sequence[float],
     return LayerEdge(tuple(x_at), tuple(places), tuple(r_at), tuple(cosine), tuple(s[0] for s in states),
                      tuple(s[1] for s in states), tuple(s[2] for s in states), tuple(s[3] for s in states),
                      tuple(viscosity), tuple(gradient), expansion)
+
+
+def thickness_behind_cylinder(gas: LayerGas, chamber_pressure_pa: float, *, length_m: float, radius_m: float, throat_radius_m: float,
+                              wall_temperature_k: float, closure: str = "two_layer_wall") -> float:
+    """Momentum thickness of the layer at the end of a cylindrical chamber, to begin a nozzle with that does not contain the cylinder.
+
+    Parameters
+    ----------
+    gas : LayerGas
+    chamber_pressure_pa : float
+        Pressure at rest.
+    length_m, radius_m : float
+        Cylinder, from the injector to the first station of the nozzle.
+    throat_radius_m : float
+        Of the nozzle; it sets the velocity in the cylinder.
+    wall_temperature_k : float
+    closure : str, default "two_layer_wall"
+
+    Returns
+    -------
+    float
+        For ``inlet_momentum_thickness_m`` of :func:`solve_nozzle_layer`.
+    """
+    length, radius = real(length_m, "length_m"), real(radius_m, "radius_m")
+    if length <= 0.0 or radius <= 0.0:
+        raise DomainError("The cylinder needs a positive length and radius.", field="length_m")
+    expansion = expand(gas, chamber_pressure_pa)
+    ratio = (radius / real(throat_radius_m, "throat_radius_m"))**2
+    if ratio <= 1.0:
+        raise DomainError("The cylinder must be wider than the throat.", field="throat_radius_m")
+    level = expansion.state(expansion.place_of_area_ratio(ratio, False))[0] / chamber_pressure_pa
+    x = [length * k / 8.0 for k in range(9)]
+    edge = nozzle_edge(gas, chamber_pressure_pa, x, [radius] * 9, wall_pressure=[(value, level) for value in x])
+    return solve_nozzle_layer(gas, edge, wall_temperature_k, closure=closure).stations[-1].momentum_thickness_m
+
+
+def _graded(xs: Sequence[float], radii: Sequence[float]) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """The wall with points added on the straight line where the cubic between two points far apart runs away from it.
+
+    That happens in an interval much longer than the one beside it. Everywhere else the cubic follows the curvature of the wall and stays.
+    """
+    x, r, k = list(xs), list(radii), 0
+    while k < len(x) - 1:
+        steps = [x[i + 1] - x[i] for i in (k - 1, k + 1) if 0 <= i < len(x) - 1]
+        middle, level = 0.5 * (x[k] + x[k + 1]), 0.5 * (r[k] + r[k + 1])
+        if x[k + 1] - x[k] > UNEVEN * min(steps) and abs(cubic_interpolation(x, r, [middle])[0] - level) > STRAY * level:
+            x.insert(k + 1, middle)
+            r.insert(k + 1, level)
+            k = max(k - 1, 0)
+        else:
+            k += 1
+    return tuple(x), tuple(r)
 
 
 def _stations(length: Sequence[float], radii: Sequence[float], narrowest: int, share: float) -> list[float]:

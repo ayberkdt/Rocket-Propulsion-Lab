@@ -46,6 +46,11 @@
    "url": "",
    "text": "V. G. Bazarov and V. Yang, Liquid-Propellant Rocket Engine Injector Dynamics, J. Propulsion and Power 14(5), 797-806, 1998 — mechanisms of the dynamic response of swirl injectors (bibliographic citation; not read; the response in injection.swirl was derived and may differ from the published one)."
   },
+  "BRENNEN-2013-PUMPS": {
+   "key": "BRENNEN-2013-PUMPS",
+   "url": "https://authors.library.caltech.edu/records/pay03-6qt22",
+   "text": "C. E. Brennen, A Review of the Dynamics of Cavitating Pumps, Journal of Fluids Engineering 135, 061301, 2013: transfer matrix of a cavitating pump with cavitation compliance and mass flow gain factor, Eqs. (1)-(3)."
+  },
   "CANTERA-32-IDEAL-MIXTURE": {
    "key": "CANTERA-32-IDEAL-MIXTURE",
    "url": "https://cantera.org/3.2/cxx/d7/dfa/classCantera_1_1IdealGasPhase.html",
@@ -90,6 +95,11 @@
    "key": "ENCIT-2012-KIRCHHOFF",
    "url": "https://www.abcm.org.br/anais/encit/2012/links/pdf/ENCIT2012-352.pdf",
    "text": "W. F. da Silva, E. D. Correa, R. M. Saldanha da Gama and M. L. Martins-Costa, \"An a priori upper bound estimate for steady-state conduction heat transfer problems with a linear relationship between temperature and conductivity\", Proc. ENCIT 2012, paper ENCIT2012-352, Sec. 3, Eqs. (5)-(6) (Kirchhoff transform, citing Arpaci 1966). Accessed 2026-10-25."
+  },
+  "FLETCHER-1987": {
+   "key": "FLETCHER-1987",
+   "url": "",
+   "text": "R. Fletcher, Practical Methods of Optimization, 2nd ed., Wiley, 1987, ch. 14: exact penalty functions and trust regions. Bibliographic citation; the method is implemented from general knowledge and checked by the conditions of an optimum."
   },
   "FLUENT-PLAIN-ORIFICE": {
    "key": "FLUENT-PLAIN-ORIFICE",
@@ -195,6 +205,11 @@
    "key": "LIENHARD-AHTT-6.00",
    "url": "https://ahtt.mit.edu/",
    "text": "J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00 (2024), Phlogiston Press, free PDF (same work as the heatradiation draft entry; merge the locator lists). Used by heattransfer/convection.py: Eqs. (6.58), (6.68) and Example 6.5 (printed pp. 308-311); Eqs. (6.102), (6.111)-(6.113) (pp. 322, 325-327); Eqs. (7.22)-(7.30), Examples 7.1-7.2, Fig. 7.4 (pp. 359-364);"
+  },
+  "MARTIN-2022-BKN": {
+   "key": "MARTIN-2022-BKN",
+   "url": "https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf",
+   "text": "J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access, 9th EUCASS, 2022, doi:10.13009/EUCASS2022-4688: chamber p. 2, element and load points Tables 1 and 2 p. 4, flame lengths Fig. 7 p. 10."
   },
   "MCKAY-1979": {
    "key": "MCKAY-1979",
@@ -335,6 +350,11 @@
    "key": "NASA-CR-2000-210110",
    "url": "https://ntrs.nasa.gov/citations/20000045686",
    "text": "NASA Contractor Report 2000-210110, equation (5.6), Jensen wall-vorticity closure for the streamfunction formulation."
+  },
+  "NASA-CR-2742-STAN5": {
+   "key": "NASA-CR-2742-STAN5",
+   "url": "https://ntrs.nasa.gov/citations/19770009347",
+   "text": "M. E. Crawford and W. M. Kays, STAN5 - A Program for Numerical Computation of Two-Dimensional Internal and External Boundary Layer Flows, NASA CR-2742, 1976: energy equation p. 10, mixing length and sublayer pp. 12-16, turbulent Prandtl number pp. 19-20, wall units pp. 23-24."
   },
   "NASA-ENGINESIM-THEORY": {
    "key": "NASA-ENGINESIM-THEORY",
@@ -501,15 +521,35 @@
    "url": "https://ntrs.nasa.gov/citations/19980017619",
    "text": "M. F. Wadel, Comparison of High Aspect Ratio Cooling Channel Designs for a Rocket Combustion Chamber With Development of an Optimized Design, NASA/TM-1998-206313, 1998. Used: nomenclature (pp. vii-viii) and the RTE coolant-side model, Eqs. (6)-(13) (pp. 15-17); the coolant pressure drop as viscous (Darcy, Eq. (14), with station-averaged density, velocity and diameter; velocity Eq. (15)) plus momen"
   },
+  "NASA-TM-83207": {
+   "key": "NASA-TM-83207",
+   "url": "https://ntrs.nasa.gov/citations/19830024829",
+   "text": "J. E. Harris and D. K. Blanchard, Computer Program for Solving Laminar, Transitional, or Turbulent Compressible Boundary-Layer Equations for Two-Dimensional and Axisymmetric Flow, NASA TM 83207, 1982: damping length and friction velocity in the list of symbols, pp. 2 and 4, equations pp. 8-12, eddy viscosity and its constants p. 13, turbulent Prandtl number p. 14."
+  },
   "NASA-TMX64749-CYCLE": {
    "key": "NASA-TMX64749-CYCLE",
    "url": "https://ntrs.nasa.gov/citations/19730016059",
    "text": "R. H. Schmucker, 1973, equivalent cycle power balances and whole pumped mass flows. Theory source, not selected hardware validation. Accessed 2026-10-24."
   },
+  "NASA-TN-D-5394": {
+   "key": "NASA-TN-D-5394",
+   "url": "https://ntrs.nasa.gov/citations/19690023941",
+   "text": "W. Lewis, Simplified Analytical Model for Use in Design of Pump-Inlet Accumulators for the Prevention of Liquid-Rocket Longitudinal Oscillation (Pogo), NASA TN D-5394, 1969: equations (1)-(42) pp. 4-20, accumulators pp. 23-27, worked example pp. 28-34."
+  },
+  "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971": {
+   "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+   "url": "https://ntrs.nasa.gov/citations/19710021262",
+   "text": "R. L. Schacht and R. J. Quentmeyer, Axial and Circumferential Variations of Hot-Gas-Side Heat-Transfer Rates in a Hydrogen-Oxygen Rocket, NASA TN D-6396, July 1971. Used: Fig. 1 geometry (p. 3), Table I measured coefficients, wall and adiabatic-wall temperatures (pp. 10-11). Accessed 2026-10-25."
+  },
   "NASA-TP-2002-211556": {
    "key": "NASA-TP-2002-211556",
    "url": "https://ntrs.nasa.gov/citations/20020085330",
    "text": "NASA Glenn, NASA Glenn Coefficients for Calculating Thermodynamic Properties of Individual Species, NASA/TP-2002-211556 — seven-term heat-capacity polynomials, enthalpy/entropy integration constants, temperature intervals, and the source species database: Equations (1)--(3), printed p.2; Appendix A, printed p.7, defines the fit's R=8.314510 J/(mol K); Appendix C gives fixed-column data layout. The"
+  },
+  "NASA-TP-3380-QUENTMEYER-RONCACE-1993": {
+   "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+   "url": "https://ntrs.nasa.gov/citations/19940008097",
+   "text": "R. J. Quentmeyer and E. A. Roncace, Hot-Gas-Side Heat Transfer Characteristics of Subscale, Plug-Nozzle Rocket Calorimeter Chamber, NASA TP-3380, 1993. Used: geometry (pp. 2-4), operating points (Fig. 9, p. 6), heat flux and wall temperature along the tube (Figs. 10 and 11, p. 7)."
   },
   "NASA-TP-3447": {
    "key": "NASA-TP-3447",
@@ -520,6 +560,11 @@
    "key": "NASA-TP1999-208522",
    "url": "https://ntrs.nasa.gov/citations/19990051032",
    "text": "R. S. Jankovsky, T. D. Smith and A. J. Pavli, High-Area-Ratio Rocket Nozzle at High Combustion Chamber Pressure - Experimental and Analytical Validation, NASA/TP-1999-208522, June 1999: equations (3)-(4) effective chamber pressure and momentum pressure loss, printed p. 12 (PDF p. 14); equations (5)-(11) c, CF, Isp and their efficiencies, printed p. 13 (PDF p. 15); JANNAF loss chain ODE -> ODK -> M"
+  },
+  "NASA-TR-R-368-HARRIS-1971": {
+   "key": "NASA-TR-R-368-HARRIS-1971",
+   "url": "https://ntrs.nasa.gov/citations/19710022688",
+   "text": "J. E. Harris, Numerical Solution of the Equations for Compressible Laminar, Transitional, and Turbulent Boundary Layers and Comparisons With Experimental Data, NASA TR R-368, 1971: damping length 26 nu (tauw/rho)^(-1/2) with density and viscosity \"evaluated locally across the sublayer\", Eq. (38), p. 20."
   },
   "NASA-TRR33-AXISYMMETRIC": {
    "key": "NASA-TRR33-AXISYMMETRIC",
@@ -630,6 +675,11 @@
    "key": "SCHMIDT-WAGNER-1985-O2",
    "url": "https://doi.org/10.1016/0378-3812(85)87016-3",
    "text": "R. Schmidt and W. Wagner, A New Form of the Equation of State for Pure Substances and its Application to Oxygen, Fluid Phase Equilib. 19(3), 175-200, 1985 — original source of the oxygen equation; not opened (publisher paywall); coefficients taken from STEWART-1991-O2 Table 4, which states that it presents this formulation. Citation as displayed on the NIST WebBook oxygen page."
+  },
+  "SCHUMAKER-2008-COAX": {
+   "key": "SCHUMAKER-2008-COAX",
+   "url": "https://deepblue.lib.umich.edu",
+   "text": "S. A. Schumaker and J. F. Driscoll, Mixing Lengths of Reacting and Nonreacting Coaxial Injectors in a Laboratory Rocket Combustor, AIAA 2008-5022, 2008: entrainment model Eqs. (3)-(9) pp. 2-6, conditions Table 1 p. 6, measured lengths Fig. 6 p. 8."
   },
   "SETZMANN-WAGNER-1991-CH4": {
    "key": "SETZMANN-WAGNER-1991-CH4",
