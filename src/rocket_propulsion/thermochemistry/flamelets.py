@@ -16,8 +16,8 @@ Faster mixing cools the flame. At a largest dissipation it goes out: the burning
 
 The equations are solved with central differences on places that are moved to where the solution bends, by implicit time steps that grow until they are Newton's method; blocks of one place each are eliminated in order.
 
-Limits: hydrogen, oxygen, nitrogen and water; equal diffusion of all species and heat, which hydrogen violates, so an attached laminar flame is not described; no radiation; gases of 200 K or more, because the
-thermodynamic data start there.
+Limits: hydrogen, oxygen, nitrogen and water; equal diffusion of all species and heat, which hydrogen violates, so an attached laminar flame is not described; no radiation; gases of 300 K or more, because the
+data of HO2 and H2O2 start there.
 
 References
 ----------
@@ -32,9 +32,9 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from math import exp, fsum, isfinite, log, sqrt
+from operator import mul
 from statistics import NormalDist
 
-from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import numeric_range_guard, real
@@ -42,15 +42,17 @@ from rocket_propulsion.core.validation import numeric_range_guard, real
 from .equilibrium import EquilibriumProblem, LocalEquilibriumProvider
 from .kinetics import _compile
 from .kinetics_mechanisms import gri30_h2o2_mechanism
+from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _R
 from .presumed_pdf import MixtureDistribution
 from .species import get_species
 
 __all__ = ["Extinction", "GasStreams", "MixtureProfile", "equilibrium_profile", "extinction", "flamelet", "flamelet_history", "mixed_profile"]
 
-_R = MOLAR_GAS_CONSTANT_J_MOL_K
 #: Electrons that an atom gives when it burns; the mixture fraction is stoichiometric where they add up to nothing.
 _VALENCE = {"H": 1.0, "O": -2.0, "N": 0.0}
 _NORMAL = NormalDist()
+#: The thermodynamic data of HO2 and H2O2 start here.
+_COLDEST = 300.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +64,7 @@ class GasStreams:
     fuel, oxidizer : mapping of str to float
         Mole fractions of H2, O2, H2O, N2 and radicals of hydrogen and oxygen; they are scaled to add up to one.
     fuel_temperature_k, oxidizer_temperature_k : float
-        From 200 K.
+        From 300 K.
     pressure_pa : float
     """
 
@@ -84,8 +86,8 @@ class GasStreams:
             object.__setattr__(self, name, {key: value / total for key, value in given.items()})
         for name in ("fuel_temperature_k", "oxidizer_temperature_k"):
             value = real(getattr(self, name), name)
-            if not 200.0 <= value <= 6000.0:
-                raise DomainError("The temperature of a stream must be from 200 to 6000 K.", code="property_temperature_out_of_range", field=name)
+            if not _COLDEST <= value <= 6000.0:
+                raise DomainError("The temperature of a stream must be from 300 to 6000 K.", code="property_temperature_out_of_range", field=name)
             object.__setattr__(self, name, value)
         pressure = real(self.pressure_pa, "pressure_pa")
         if not 1e3 <= pressure <= 1e8:
@@ -223,18 +225,21 @@ def _checked_places(places: Sequence[float] | None, streams: GasStreams) -> list
 # Unmixed and equilibrium -------------------------------------------------------------------------------------------------------------
 
 
-def _temperature(moles: Sequence[float], enthalpy: float, guess: float) -> tuple[float, list[float], list[float], list[float], float]:
+Thermo = Callable[[float], tuple[list[float], list[float], list[float]]]
+
+
+def _temperature(thermo: Thermo, moles: Sequence[float], enthalpy: float, guess: float) -> tuple[float, list[float], list[float], list[float], float]:
     """Temperature from the enthalpy, with ``cp/R``, ``h/(RT)``, ``s/R`` of the species and the heat capacity in J/(kg K)."""
-    thermo, value = _compile(gri30_h2o2_mechanism(True)).thermo, guess
+    value = guess
     for _ in range(60):
         heat, relative, entropy = thermo(value)
-        capacity = _R * fsum(a * b for a, b in zip(moles, heat, strict=True))
-        step = (enthalpy - _R * value * fsum(a * b for a, b in zip(moles, relative, strict=True))) / capacity
+        capacity = _R * fsum(map(mul, moles, heat))
+        step = (enthalpy - _R * value * fsum(map(mul, moles, relative))) / capacity
         step = min(max(step, -0.3 * value), 0.3 * value)
-        value = min(max(value + step, 200.0), 6000.0)
+        value = min(max(value + step, _COLDEST), 6000.0)
         if abs(step) < 1e-9 * value:
             heat, relative, entropy = thermo(value)
-            return value, heat, relative, entropy, _R * fsum(a * b for a, b in zip(moles, heat, strict=True))
+            return value, heat, relative, entropy, _R * fsum(map(mul, moles, heat))
     raise ConvergenceError("The temperature of the mixture was not found.", code="flamelet_temperature")
 
 
@@ -249,9 +254,10 @@ def mixed_profile(streams: GasStreams, mixture_fractions: Sequence[float] | None
     """
     places = _checked_places(mixture_fractions, streams)
     rows, temperatures, value = [], [], streams.oxidizer_temperature_k
+    thermo = _compile(gri30_h2o2_mechanism(True)).thermo
     for place in places:
         moles = streams.moles_per_kg(place)
-        value = _temperature(moles, streams.enthalpy_j_kg(place), value)[0]
+        value = _temperature(thermo, moles, streams.enthalpy_j_kg(place), value)[0]
         rows.append(tuple(moles))
         temperatures.append(value)
     return MixtureProfile("mixed", streams, tuple(places), tuple(temperatures), gri30_h2o2_mechanism(True).species, tuple(rows))
@@ -291,23 +297,29 @@ def _opposed_streams(stoichiometric: float) -> Callable[[float], float]:
     return shape
 
 
-def _inverse(matrix: list[list[float]]) -> list[list[float]]:
-    """Inverse of a small matrix by elimination with the largest pivot of each column."""
-    size = len(matrix)
-    rows = [[*row, *(1.0 if i == j else 0.0 for j in range(size))] for i, row in enumerate(matrix)]
+def _inverse(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
+    """Inverse of a small matrix by elimination in place, with the largest pivot of each column."""
+    rows, size, exchanged = [list(row) for row in matrix], len(matrix), []
     for column in range(size):
         pivot = max(range(column, size), key=lambda i: abs(rows[i][column]))
         if rows[pivot][column] == 0.0:
             raise ConvergenceError("The equations of the flamelet are singular.", code="flamelet_singular")
         rows[column], rows[pivot] = rows[pivot], rows[column]
+        exchanged.append(pivot)
         head = rows[column]
-        scale = 1.0 / head[column]
+        scale, head[column] = 1.0 / head[column], 1.0
         head = rows[column] = [value * scale for value in head]
         for i, row in enumerate(rows):
-            if i != column and row[column] != 0.0:
-                factor = row[column]
+            factor = row[column]
+            if i != column and factor != 0.0:
+                row[column] = 0.0
                 rows[i] = [value - factor * other for value, other in zip(row, head, strict=True)]
-    return [row[size:] for row in rows]
+    for column in range(size - 1, -1, -1):
+        pivot = exchanged[column]
+        if pivot != column:
+            for row in rows:
+                row[column], row[pivot] = row[pivot], row[column]
+    return rows
 
 
 class _Flamelet:
@@ -322,13 +334,16 @@ class _Flamelet:
         self.guess = [1500.0] * len(places)
         self.stencil: list[tuple[float, float, float]] = [(0.0, 0.0, 0.0)]
         for left, middle, right in zip(places, places[1:], places[2:], strict=False):
-            below, above, factor = middle - left, right - middle, 0.5 * shape(middle)
+            relative = real(shape(middle), "shape")
+            if relative < 0.0:
+                raise DomainError("The dissipation cannot be negative.", field="shape")
+            below, above, factor = middle - left, right - middle, 0.5 * relative
             self.stencil.append((2.0 * factor / (below * (below + above)), -2.0 * factor / (below * above), 2.0 * factor / (above * (below + above))))
 
     def source(self, i: int, moles: Sequence[float], *, slopes: bool = True) -> tuple[list[float], list[list[float]]]:
         """Production of every reacting species in mol/(kg s) and, if asked for, its derivatives with the moles, at constant enthalpy and pressure."""
         whole, size, pressure = [*moles, self.nitrogen[i]], self.size, self.streams.pressure_pa
-        temperature, _, relative, entropy, capacity = _temperature(whole, self.enthalpy[i], self.guess[i])
+        temperature, _, relative, entropy, capacity = _temperature(self.compiled.thermo, whole, self.enthalpy[i], self.guess[i])
         self.guess[i] = temperature
         total = fsum(whole)
 
@@ -349,7 +364,7 @@ class _Flamelet:
         rows = []
         for k in range(size):
             row = jacobian[k]
-            shift = (made[k] - fsum(a * c for a, c in zip(row, concentrations, strict=True)) / density) / total
+            shift = (made[k] - fsum(map(mul, row, concentrations)) / density) / total
             warm = over_temperature[k] * _R * temperature / capacity
             rows.append([row[j] + shift - warm * relative[j] for j in range(size)])
         return made[:size], rows
@@ -391,12 +406,12 @@ class _Flamelet:
             if i > 1:
                 low = dissipation * self.stencil[i][0]
                 vector = [value + low * other for value, other in zip(vector, known[-1], strict=True)]
-            known.append([fsum(a * b for a, b in zip(row, vector, strict=True)) for row in inverse])
+            known.append([fsum(map(mul, row, vector)) for row in inverse])
         found = [known[-1]]
         for i in range(len(known) - 1, 0, -1):
             high = dissipation * self.stencil[i][2]
             nearer = found[-1]
-            found.append([value + high * fsum(a * b for a, b in zip(row, nearer, strict=True)) for value, row in zip(known[i - 1], inverses[i - 1], strict=True)])
+            found.append([value + high * fsum(map(mul, row, nearer)) for value, row in zip(known[i - 1], inverses[i - 1], strict=True)])
         return found[::-1]
 
     def solve(self, state: list[list[float]], dissipation: float, step: float, *, control: tuple[int, float] | None = None) -> tuple[list[list[float]], float, float]:
@@ -411,7 +426,7 @@ class _Flamelet:
         if control is not None:
             driven = [still, *self.back(inverses, mixings, dissipation), still]
             place, target = control
-            temperature, _, relative, _, capacity = _temperature([*state[place], self.nitrogen[place]], self.enthalpy[place], self.guess[place])
+            temperature, _, relative, _, capacity = _temperature(self.compiled.thermo, [*state[place], self.nitrogen[place]], self.enthalpy[place], self.guess[place])
             slopes = [-_R * temperature * value / capacity for value in relative[:self.size]]
             plain, forced = (fsum(a * b for a, b in zip(slopes, one[place], strict=True)) for one in (change, driven))
             shift = (target - temperature - plain) / forced
@@ -444,7 +459,7 @@ class _Flamelet:
     def temperatures(self, state: Sequence[Sequence[float]]) -> list[float]:
         found = []
         for i, row in enumerate(state):
-            found.append(_temperature([*row, self.nitrogen[i]], self.enthalpy[i], self.guess[i])[0])
+            found.append(_temperature(self.compiled.thermo, [*row, self.nitrogen[i]], self.enthalpy[i], self.guess[i])[0])
         return found
 
 
@@ -684,6 +699,11 @@ def extinction(streams: GasStreams, *, count: int = 61, temperature_step_k: floa
     temperature_step_k : float, default 25
         Largest step of the temperature.
 
+    Raises
+    ------
+    ConvergenceError
+        With the code ``no_extinction`` if one stream is hot enough to ignite the other: then the temperature falls steadily with the dissipation, without a turning point.
+
     References
     ----------
     .. [1] PETERS-1984-FLAMELETS.
@@ -728,7 +748,9 @@ def extinction(streams: GasStreams, *, count: int = 61, temperature_step_k: floa
         states.append((dissipation, max(system.temperatures(state))))
         beyond = beyond + 1 if len(states) > 1 and states[-1][0] < max(value for value, _ in states) else 0
     top = max(range(len(states)), key=lambda k: states[k][0])
-    if not 0 < top < len(states) - 1:
+    if top == len(states) - 1:
+        raise ConvergenceError("These streams burn at every dissipation rate: one of them is hot enough to ignite the other.", code="no_extinction")
+    if top == 0:
         raise ConvergenceError("The turning point of the flamelets was not enclosed.", code="flamelet_not_converged")
     (x0, t0), (x1, t1), (x2, t2) = ((log(value), temperature) for value, temperature in states[top - 1:top + 2])
     # Vertex of the parabola through three states, over the temperature.
