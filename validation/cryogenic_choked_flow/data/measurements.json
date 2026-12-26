@@ -13,30 +13,21 @@
    "hydrogen": "Table XI, elliptical nozzle, rig of 375 litres"
   },
   "stated_errors": {
-   "locator": "Table IV",
+   "locator": "Table IV, p. 35: per cent of the average value, and the same error as an absolute value",
    "rig_110_litres": {
-    "mass_flux": {
-     "up_to_125_k": 0.014,
-     "at_130_k": 0.021
-    },
+    "mass_flux": {"up_to_125_k": 0.014, "at_130_k": 0.021},
+    "mass_flux_absolute": {"up_to_125_k": 75.0, "at_130_k": 80.0},
     "throat_pressure": 0.009,
     "stagnation_pressure": 0.004,
+    "stagnation_pressure_absolute": 1.4,
     "stagnation_temperature_k": 0.1
    },
    "rig_375_litres": {
-    "mass_flux": {
-     "nitrogen": 0.02,
-     "methane": 0.025,
-     "hydrogen": 0.03
-    },
-    "stagnation_pressure": {
-     "methane": 0.004,
-     "hydrogen": 0.005
-    },
-    "stagnation_temperature_k": {
-     "methane": 0.2,
-     "hydrogen": 0.1
-    }
+    "mass_flux": {"methane": 0.025, "hydrogen": 0.030},
+    "mass_flux_absolute": {"methane": 100.0, "hydrogen": 30.0},
+    "stagnation_pressure": {"methane": 0.004, "hydrogen": 0.005},
+    "stagnation_pressure_absolute": {"methane": 2.5, "hydrogen": 2.0},
+    "stagnation_temperature_k": {"methane": 0.20, "hydrogen": 0.10}
    }
   },
   "remark": "Run 117-1011 prints a throat ratio of .991. The two pressures printed in the same row, 35 and 391 N/cm2, give .090, and .090 is used here.",

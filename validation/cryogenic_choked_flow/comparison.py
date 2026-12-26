@@ -21,18 +21,25 @@ FLUIDS = {"nitrogen": "nitrogen", "methane": "methane", "hydrogen": "parahydroge
 NUMERICAL_FLUX, NUMERICAL_PRESSURE, LIMIT, SHARE = 1.0e-3, 5.0e-3, 0.10, 0.95
 
 
-def _errors(fluid: str, temperature: float, data: Mapping[str, Any]) -> tuple[float, float, float | None, float | None]:
-    """Stated errors of a run: temperature in K, and fractions of the pressure, of the flux and of the throat pressure."""
+def _errors(fluid: str, temperature: float, pressure: float, flux: float, data: Mapping[str, Any]
+            ) -> tuple[float, float, tuple[float, float] | None, float | None]:
+    """Stated errors of a run: of the temperature in K, of the pressure as a fraction, smallest and largest error of the flux in the unit of the report,
+    and that of the throat pressure as a fraction."""
     if fluid == "oxygen":
         stated = data["nasa_tn_d_8169"]["stated_errors"]
         return stated["temperature"] * temperature, stated["pressure"], None, None
     rigs = data["nasa_tp_1484"]["stated_errors"]
-    if fluid == "nitrogen":
-        rig = rigs["rig_110_litres"]
-        flux = rig["mass_flux"]["up_to_125_k" if temperature <= 125.0 else "at_130_k"]
-        return rig["stagnation_temperature_k"], rig["stagnation_pressure"], flux, rig["throat_pressure"]
-    rig = rigs["rig_375_litres"]
-    return rig["stagnation_temperature_k"][fluid], rig["stagnation_pressure"][fluid], rig["mass_flux"][fluid], None
+    first = fluid == "nitrogen"
+    rig = rigs["rig_110_litres" if first else "rig_375_litres"]
+    row = ("up_to_125_k" if temperature <= 125.0 else "at_130_k") if first else fluid
+
+    def of(name: str) -> float:
+        found = rig[name]
+        return found if isinstance(found, float) else found[row]
+
+    both = sorted((of("mass_flux") * flux, of("mass_flux_absolute")))
+    return (of("stagnation_temperature_k"), max(of("stagnation_pressure"), of("stagnation_pressure_absolute") / pressure), (both[0], both[1]),
+            rig.get("throat_pressure"))
 
 
 def _flow(fluid: RealFluid, temperature: float, pressure: float) -> CriticalFlowResult:
@@ -52,7 +59,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
         inside = 0
         for reading, temperature, pressure_printed, ratio, flux_printed in runs:
             pressure, measured = pressure_printed * PRESSURE_PA, flux_printed * FLUX_KG_M2_S
-            kelvin, fraction, flux_error, throat_error = _errors(name, temperature, tables)
+            kelvin, fraction, flux_error, throat_error = _errors(name, temperature, pressure_printed, flux_printed, tables)
             found = _flow(fluid, temperature, pressure)
             corners = [(COEFFICIENTS[0], _flow(fluid, temperature + kelvin, pressure * (1.0 - fraction))),
                        (COEFFICIENTS[2], _flow(fluid, temperature - kelvin, pressure * (1.0 + fraction)))]
@@ -63,7 +70,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
             for model, point, others in choices:
                 computed = COEFFICIENTS[1] * point.mass_flux_kg_m2_s
                 band = [computed, *(c * other.mass_flux_kg_m2_s for c, other in others)]
-                error = None if flux_error is None else (flux_error * measured,) * 2
+                error = None if flux_error is None else (flux_error[0] * FLUX_KG_M2_S, flux_error[1] * FLUX_KG_M2_S)
                 rows.append(Row("critical mass flux", {**place, "model": model, "limit": found.recommended if model == "recommended" else "equilibrium"},
                                 measured, computed, error, (min(band), max(band)), NUMERICAL_FLUX * computed))
                 if model == "recommended":

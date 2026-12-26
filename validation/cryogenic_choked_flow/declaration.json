@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "cryogenic_choked_flow",
  "title": "Critical flow of subcooled and supercritical nitrogen, oxygen, methane and hydrogen through venturis",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {
@@ -38,8 +38,8 @@
    ],
    "measurement_uncertainty": {
     "status": "stated",
-    "statement": "Nitrogen 1.4 % up to 125 K and 2.1 % at 130 K, methane 2.5 %, hydrogen 3.0 %. For oxygen the report states none.",
-    "locator": "NASA-TP-1484, Table IV"
+    "statement": "Per cent of the average value, and the same error as an absolute value: nitrogen 1.4 % or 75 g/(cm2 s) up to 125 K and 2.1 % or 80 at 130 K, methane 2.5 % or 100, hydrogen 3.0 % or 30. A run is judged with the smaller and the larger of the two. For oxygen the report states none.",
+    "locator": "NASA-TP-1484, Table IV, p. 35"
    }
   },
   {
@@ -52,7 +52,7 @@
    "measurement_uncertainty": {
     "status": "stated",
     "statement": "0.9 % of the throat pressure for nitrogen. None was found for methane, hydrogen and oxygen.",
-    "locator": "NASA-TP-1484, Table IV"
+    "locator": "NASA-TP-1484, Table IV, p. 35"
    }
   }
  ],
@@ -70,7 +70,7 @@
   },
   {
    "name": "stagnation state",
-   "treatment": "the errors that the reports state for temperature and pressure widen the band: the flux is largest for the smallest temperature with the largest pressure, and the other way round. A pressure below the vapor pressure counts as the vapor pressure."
+   "treatment": "the errors that the reports state for temperature and pressure widen the band, the larger of the relative and the absolute one: the flux is largest for the smallest temperature with the largest pressure, and the other way round. A pressure below the vapor pressure counts as the vapor pressure."
   },
   {
    "name": "ortho- and parahydrogen",
@@ -82,5 +82,11 @@
  "known_before": [
   "The reports compare their own calculations with these runs: delayed boiling within 10 % for all flows below the critical temperature and about 7 % too high at strong subcooling, equilibrium better at and above the critical temperature, throat pressures poor with both. The rule for the recommended model is theirs.",
   "The measured values were typed by the author of this declaration, who had therefore seen them. Nothing had been calculated for any of these runs when this file was committed. The only check made with the inlet states was that each lies above the vapor pressure."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "The table of errors gives per cent of the average value beside an absolute error. Revision 1 took the per cent of each run. For a small flow the absolute error is several times larger, so revision 2 judges each run with both. Written after the first result. No computed flow, no measured value and no declared limit changed; the band of the computed flow is wider at low pressure."
+  }
  ]
 }
