@@ -54,6 +54,8 @@ of models, a curve follower with eigenvalues, and linear inequalities whose answ
 | Output | 0.12.0 | Now | Reason |
 |---|---|---|---|
 | Pressure in the throat of a nozzle in chemical equilibrium | place of the largest mass flux, known to 2e-6 | place where the gas moves at its speed of sound, known to 1e-10 | Results that rest on it move by up to 3e-6 of their value |
+| Nozzle of a very fuel-rich mixture whose exit stays above 200 K, such as oxygen and hydrogen at a mixture ratio of 0.6 | refused, because the search left the range of the species data | answered | Newton's method stays near the answer. An exit below 200 K is refused as before |
+| `dissociation.exit_recovered_fraction` of `/api/v1/combustion-products` | the ratio of two rounding errors where nothing is dissociated | null there | |
 | State of a fluid within 1e-4 of its critical temperature | sometimes refused as not converged | found | The liquid above the critical pressure no longer asks for the vapor pressure |
 | `/api/v1/acoustics/limit-cycle` | warnings on the gas dynamics | also `flame_saturation_left_out` | In the seven tests compared the flame ended the growth, not the steepening wave |
 

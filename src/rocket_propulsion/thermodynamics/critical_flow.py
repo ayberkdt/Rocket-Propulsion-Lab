@@ -197,7 +197,9 @@ def _mixture(fluid: RealFluid, temperature: float, entropy: float) -> _Mixture:
     liquid, vapor = found.liquid, found.vapor
     volumes = 1.0 / liquid.density_kg_m3, 1.0 / vapor.density_kg_m3
     between = vapor.entropy_j_kg_k - liquid.entropy_j_kg_k
-    quality = min(max((entropy - liquid.entropy_j_kg_k) / between, 0.0), 1.0)
+    quality = (entropy - liquid.entropy_j_kg_k) / between
+    # Where the first bubble or drop forms, the share of the other phase is rounding.
+    quality = 0.0 if quality < 1.0e-12 else 1.0 if quality > 1.0 - 1.0e-12 else quality
     rise = temperature * (volumes[1] - volumes[0]) / (vapor.enthalpy_j_kg - liquid.enthalpy_j_kg)  # dT/dp on the line
     entropy_slopes, volume_slopes = [], []
     for state, volume in zip((liquid, vapor), volumes, strict=True):

@@ -12,6 +12,7 @@ from typing import Any
 from rocket_propulsion.api.acoustics_routes import _about, _table
 from rocket_propulsion.api.aero_routes import _clean, _linspace, _number, _positive, _text
 from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.studies.model_error import (
     ComparedValue,
     fit_model_error,
@@ -25,6 +26,7 @@ _COMPARISONS = [[1, 10.0, 10.8, 0.1], [1, 12.0, 13.1, 0.5], [1, 15.0, 15.7, 0.9]
 _MOST = 400
 
 
+@numeric_range_guard("comparison_table")
 def model_error_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Range of a measurement in a new experiment, from the experiments that a model was compared with [1]_.
 
@@ -78,7 +80,7 @@ def model_error_route(payload: dict[str, Any]) -> dict[str, Any]:
         "experiments": [{"experiment": name, "count": len(logs), "mean_factor": exp(fsum(logs) / len(logs)),
                          "inside": inside[name].inside if name in inside else None} for name, logs in groups.items()],
         "values": [{"experiment": value.experiment, "place": value.place, "factor": value.measured / value.computed} for value in values],
-        "inside_share": sum(item.inside for item in tested) / sum(item.count for item in tested) if tested else None,
+        "inside_share": fsum(item.inside for item in tested) / fsum(item.count for item in tested) if tested else None,
         "deviations": model.deviations, "curve": curve, "warnings": []})
 
 

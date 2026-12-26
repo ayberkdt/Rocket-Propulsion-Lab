@@ -163,6 +163,7 @@ class FlowLine:
         object.__setattr__(self, "coefficient_1_m4", value)
 
     @classmethod
+    @numeric_range_guard("mass_flow_kg_s")
     def from_point(cls, drop_pa: float, mass_flow_kg_s: float, density_kg_m3: float) -> FlowLine:
         """Line with a known pressure drop at one flow and density."""
         return cls(positive(drop_pa, "drop_pa") * positive(density_kg_m3, "density_kg_m3") / positive(mass_flow_kg_s, "mass_flow_kg_s") ** 2)

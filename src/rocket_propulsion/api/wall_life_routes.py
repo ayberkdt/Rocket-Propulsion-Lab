@@ -11,6 +11,7 @@ from typing import Any
 from rocket_propulsion.api.acoustics_routes import _table
 from rocket_propulsion.api.aero_routes import _clean, _linspace, _number, _positive, _text
 from rocket_propulsion.core.errors import DomainError, InputError, fields_named
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.heat_transfer.wall_life import (
     CHAMBER_METALS,
     CreepLaw,
@@ -39,6 +40,7 @@ def _creep(payload: dict[str, Any]) -> CreepLaw | None:
     return CreepLaw(exponent, rate * (_KSI_PA / _STATED_STRESS_PA) ** exponent, rupture)
 
 
+@numeric_range_guard("strip_thickness_m")
 def wall_life_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Firings that the strip between a cooling channel and the hot gas survives, by necking or by fatigue [1]_, [2]_.
 

@@ -16,6 +16,7 @@ from rocket_propulsion.core.errors import (
     InputError,
     RocketPropulsionError,
 )
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.thermodynamics.critical_flow import CriticalPoint, critical_flow
 from rocket_propulsion.thermodynamics.real_fluids import REFERENCE_FLUID_KEYS, reference_fluid
 from rocket_propulsion.thermodynamics.real_fluids.mixtures import MIXTURE_COMPONENTS, FluidMixture
@@ -24,6 +25,7 @@ from rocket_propulsion.thermodynamics.real_fluids.mixtures import MIXTURE_COMPON
 _BLEND = {"methane": 0.92, "ethane": 0.05, "propane": 0.02, "nitrogen": 0.01, "oxygen": 0.0}
 
 
+@numeric_range_guard("throat_diameter_m")
 def propellant_critical_flow_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Largest flow of a propellant through a venturi or a short orifice, with two models of boiling [1]_.
 
@@ -75,6 +77,7 @@ def propellant_critical_flow_route(payload: dict[str, Any]) -> dict[str, Any]:
         "curve": curve, "warnings": list(found.warnings)})
 
 
+@numeric_range_guard("pressure_pa")
 def fluid_mixture_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Density, properties and boiling of a blend of methane, ethane, propane, nitrogen and oxygen [1]_.
 

@@ -460,8 +460,11 @@ def _scalar_kind(annotation):
 
 
 @functools.cache
-def _scalar_fields(kind: type) -> tuple[tuple[tuple[str, str], ...], Callable[[object], tuple[float, ...]] | None, tuple[tuple[str, str], ...]]:
-    """Scalar fields of a dataclass with their kinds, a getter for two or more ``float`` fields at once, and the fields that are not ``float``."""
+def _scalar_fields(kind: type, annotations: tuple[object, ...]) -> tuple[tuple[tuple[str, str], ...], Callable[[object], tuple[float, ...]] | None, tuple[tuple[str, str], ...]]:
+    """Scalar fields of a dataclass with their kinds, a getter for two or more ``float`` fields at once, and the fields that are not ``float``.
+
+    ``annotations`` holds the types of all its fields, so that a class whose fields were given other types is read again.
+    """
     every = tuple((item.name, annotation) for item in fields(kind) if (annotation := _scalar_kind(item.type)) is not None)
     names = [name for name, annotation in every if annotation == 'float']
     if len(names) < 2:
@@ -502,7 +505,11 @@ def coerce_fields(instance: object, label: str) -> None:
 
     if not is_dataclass(instance) or isinstance(instance, type):
         raise TypeError("coerce_fields requires a dataclass instance.")
-    every, numbers, others = _scalar_fields(type(instance))
+    kind = type(instance)
+    try:
+        every, numbers, others = _scalar_fields(kind, tuple([item.type for item in kind.__dataclass_fields__.values()]))
+    except TypeError:  # an annotation without a hash
+        every, numbers, others = _scalar_fields.__wrapped__(kind, ())
     if numbers is not None:
         values = numbers(instance)
         if set(map(type, values)) == {float} and all(map(isfinite, values)):

@@ -18,11 +18,13 @@ from rocket_propulsion.api.acoustics_routes import _about, _rates, _table
 from rocket_propulsion.api.aero_routes import _clean, _number, _positive
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.validation import numeric_range_guard
 
 #: Example of the guide: heptane drops in a longitudinal wave, amplitude of the pressure and gain of the growth rate in 1/s.
 _GAINS = [[0.0, 0.0], [0.03, 21.0], [0.06, 95.0], [0.08, 197.0], [0.10, 439.0], [0.12, 208.0], [0.14, -30.0], [0.17, -265.0], [0.20, -401.0], [0.25, -523.0]]
 
 
+@numeric_range_guard("gain_table")
 def oscillation_branch_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Steady longitudinal oscillations when the growth rate depends on the amplitude, and the push that starts one [1]_.
 
@@ -69,7 +71,7 @@ def oscillation_branch_route(payload: dict[str, Any]) -> dict[str, Any]:
         warnings.append(WarningMessage("branch_ended", f"The oscillations could not be followed to this growth rate: {branch.ended}.", "warning", "gain_table"))
     return _clean({
         "here": [row(state) for state in here], "trigger_amplitude": trigger, "loudest_stable_amplitude": max((state.amplitudes[0] for state in here if state.stable), default=None),
-        "turning_points": [row(state) for state in branch.turning_points], "lowest_growth_rate_s": lowest, "margin_s": lowest - rates[0], "steepening_rate_s": system.steepening_rate_s,
+        "turning_points": [{name: value for name, value in row(state).items() if name != "stable"} for state in branch.turning_points], "lowest_growth_rate_s": lowest, "margin_s": lowest - rates[0], "steepening_rate_s": system.steepening_rate_s,
         "branch": [row(state) for state in branch.points], "warnings": warnings})
 
 

@@ -29,15 +29,15 @@ from rocket_propulsion.core.errors import FeatureUnavailableError
 EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "route_examples.json"
 
 #: Accuracy that two machines share, relative to the largest number of a column, for a route or for one number of its answer. Ten
-#: times as much counts as equal. The first group integrates a reacting flow or marches a boundary layer, or looks for the largest flux of a flashing liquid,
-#: the throat of a nozzle with equilibrium or the best channels of a cooled wall; its numbers are the largest differences of seven imitated machines
-#: (``scripts/other_machine``), rounded up. The second group calls Cantera, CoolProp, NumPy or SciPy, whose compiled code the imitation
-#: does not reach; its numbers are what their solvers keep. The pressure that belongs to the density of liquid water is known least:
-#: ``water_equilibrium`` accepts 2e-4 Pa, which is 2e-9 at the 1 bar of the examples.
+#: times as much counts as equal. The first group integrates a reacting flow, marches a boundary layer, looks for the largest flux of a
+#: flashing liquid or for the best channels of a cooled wall, or gives the small difference between two flows of an engine. Its numbers are
+#: the largest differences of seven imitated machines (``scripts/other_machine``), rounded up. The second group calls Cantera, CoolProp,
+#: NumPy or SciPy, whose compiled code the imitation does not reach; its numbers are what their solvers keep. The pressure that belongs to
+#: the density of liquid water is known least: ``water_equilibrium`` accepts 2e-4 Pa, which is 2e-9 at the 1 bar of the examples.
 FORMULA = 1e-12
-SHARED = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6, "/api/v1/combustion-products": 1e-10,
-          "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10, "/api/v1/rocket-performance": 1e-10,
-          "/api/v1/nozzle-layer": 1e-6, "/api/v1/cooling-channels": 1e-10,
+SHARED = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6,
+          "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10,
+          "/api/v1/nozzle-layer": 1e-6, "/api/v1/cooling-channels": 1e-10, "/api/v1/expander-engine": 1e-11,
           "/api/v1/combustion/finite-rate": 1e-8, "/api/v1/water-equilibrium": 1e-10, "/api/v1/water-pressure-enthalpy": 1e-10,
           "/api/v1/water-pressure-entropy": 1e-10, "/api/v1/water-volume-energy": 1e-10, "/api/v1/kit-water-replay": 1e-10,
           "/api/v1/kit-water-transient": 1e-10, "/api/v1/variable-wall-layer": 1e-10, "/api/v1/verification/cavity": 1e-10,

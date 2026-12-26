@@ -12,6 +12,7 @@ from typing import Any
 from rocket_propulsion.api.acoustics_routes import _table
 from rocket_propulsion.api.aero_routes import _clean, _integer, _number, _positive
 from rocket_propulsion.core.errors import RocketPropulsionError, fields_named
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.design.expander_engine import (
     EngineBalance,
     ExpanderEngine,
@@ -30,6 +31,7 @@ _MAPS: dict[str, list[list[float]]] = {
 }
 
 
+@numeric_range_guard("chamber_pressure_pa")
 def expander_engine_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Speed, pressures and bypass flow of a closed expander engine with one shaft from the characteristics of its parts [1]_.
 

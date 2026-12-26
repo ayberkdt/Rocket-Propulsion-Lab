@@ -552,8 +552,8 @@ class DissociationSummary:
     throat_recombination_j_kg, exit_recombination_j_kg : float
         ``h_f,c - h_f,station``: chemical energy returned to the flow by
         shifting-equilibrium recombination up to the station.
-    exit_recovered_fraction : float
-        ``exit_recombination / dissociation_energy``.
+    exit_recovered_fraction : float or None
+        ``exit_recombination / dissociation_energy``; None for a chamber so cold that nothing is dissociated.
 
     Notes
     -----
@@ -576,7 +576,7 @@ class DissociationSummary:
     sensible_fraction: float
     throat_recombination_j_kg: float
     exit_recombination_j_kg: float
-    exit_recovered_fraction: float
+    exit_recovered_fraction: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -757,6 +757,7 @@ def combustion_product_report(
     chamber, throat, exit_ = stations
     available = chamber.enthalpy_j_kg - reference.enthalpy_j_kg
     dissociation = chamber.formation_enthalpy_j_kg - reference.formation_enthalpy_j_kg
+    returned = chamber.formation_enthalpy_j_kg - exit_.formation_enthalpy_j_kg
     summary = DissociationSummary(
         reference_temperature_k=reference_temperature_k,
         available_energy_j_kg=available,
@@ -764,8 +765,9 @@ def combustion_product_report(
         dissociation_fraction=dissociation / available,
         sensible_fraction=(chamber.sensible_enthalpy_j_kg - reference.sensible_enthalpy_j_kg) / available,
         throat_recombination_j_kg=chamber.formation_enthalpy_j_kg - throat.formation_enthalpy_j_kg,
-        exit_recombination_j_kg=chamber.formation_enthalpy_j_kg - exit_.formation_enthalpy_j_kg,
-        exit_recovered_fraction=(chamber.formation_enthalpy_j_kg - exit_.formation_enthalpy_j_kg) / dissociation,
+        exit_recombination_j_kg=returned,
+        # The share of what is only rounding says nothing.
+        exit_recovered_fraction=returned / dissociation if abs(dissociation) > 1.0e-9 * abs(chamber.formation_enthalpy_j_kg) else None,
     )
     stoich = None
     if pair is not None and oxidizer_fuel_ratio is not None:

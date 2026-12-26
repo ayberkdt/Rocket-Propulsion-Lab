@@ -177,7 +177,7 @@ class SteadyOscillation:
     frequency_shift_hz : float
         Change of the fundamental frequency.
     stable : bool
-        Whether the oscillation returns after a small disturbance.
+        Whether the oscillation returns after a small disturbance. At a turning point it is on the edge, and rounding decides.
     waveform : tuple of complex
         The amplitudes with their phases, the first one real.
     """

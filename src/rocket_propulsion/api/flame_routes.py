@@ -11,6 +11,7 @@ from typing import Any
 from rocket_propulsion.api.aero_routes import _clean, _linspace, _number, _positive, _text
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.thermochemistry.flamelets import (
     GasStreams,
     equilibrium_profile,
@@ -24,6 +25,7 @@ from rocket_propulsion.thermochemistry.presumed_pdf import MixtureDistribution
 OXIDIZERS = {"oxygen": {"O2": 1.0}, "air": {"O2": 0.21, "N2": 0.79}, "vitiated_air": {"O2": 0.201, "N2": 0.544, "H2O": 0.255}}
 
 
+@numeric_range_guard("pressure_pa")
 def fluctuating_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Temperature and composition of a hydrogen flame over the mixture fraction, and their means for a fluctuating mixture [1]_.
 
