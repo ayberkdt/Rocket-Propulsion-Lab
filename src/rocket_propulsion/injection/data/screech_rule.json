@@ -1,0 +1,71 @@
+{
+ "about": "Written by scripts/screech_rule.py from validation/nasa_screech/data/tests.json.",
+ "transitions": 113,
+ "injectors_and_operating_points": 15,
+ "bore_m": 0.0013207999999999998,
+ "velocity_m_s": 204.40372435718513,
+ "exponent": -1.568214455189888,
+ "exponent_standard_error": 0.0640130146279013,
+ "scatter": 0.16805643956099525,
+ "coverage": 0.9,
+ "factor": {
+  "median": 1.0011054409086468,
+  "lower": 0.7523852230394907,
+  "upper": 1.3323072544796182
+ },
+ "other_exponents": {
+  "pressure_pa": {
+   "exponent": -0.15376330159965182,
+   "standard_error": 0.08885131967404622,
+   "scatter": 0.16656635763011793
+  },
+  "contraction_ratio": {
+   "exponent": -0.08730957961605568,
+   "standard_error": 0.06451988230716567,
+   "scatter": 0.16743072121329525
+  },
+  "flow_kg_s": {
+   "exponent": 0.04520220584878279,
+   "standard_error": 0.0668704213249619,
+   "scatter": 0.1684690630433304
+  },
+  "mixture_ratio": {
+   "exponent": 0.2223777046186897,
+   "standard_error": 0.08252816646380448,
+   "scatter": 0.16350853181083455
+  },
+  "hydrogen_area_m2": {
+   "exponent": -0.009368046347881976,
+   "standard_error": 0.03438267256187082,
+   "scatter": 0.16876166692096758
+  }
+ },
+ "range": {
+  "bore_m": [
+   0.0013207999999999998,
+   0.002794
+  ],
+  "pressure_pa": [
+   930792.2345777287,
+   3454273.4038773486
+  ],
+  "contraction_ratio": [
+   1.5,
+   4.5
+  ],
+  "mixture_ratio": [
+   3.0363489499192244,
+   7.794906166219839
+  ],
+  "hydrogen_area_m2": [
+   0.00049741836,
+   0.0055354728
+  ],
+  "velocity_m_s": [
+   36.8329051930115,
+   288.5490099015178
+  ]
+ },
+ "elements": 421,
+ "chamber_diameter_m": 0.27355799999999997
+}
