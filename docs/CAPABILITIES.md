@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 54 |
+| 1 | implemented and independently verified | 56 |
 | 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -64,6 +64,8 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-19 | [Water and steam (IAPWS-95)](WATER_EQUILIBRIUM.md) | 1 | IAPWS check values, Tables 7 and 8 | not compared | needs the optional CoolProp package |
 | C-20 | [Sound speed of CO and CO2 at low pressure](VALIDATION_REPORT.md) | 2 | 34 NIST laboratory rows inside the declared limits of 0.5 % (CO) and 2 % (CO2); largest deviations 0.32 and 1.43 % | yes, inside the declared limits, 225-375 K and 0.2-0.75 MPa | ideal gas only: nitrogen near 100 MPa is off by 61 % |
 | C-21 | [Mixtures of real fluids: natural gas, and gas dissolved in a propellant](FLUID_MIXTURES.md) | 2 | States, fugacities, bubble and dew points against CoolProp within the difference of the gas constants; every derivative against differences of the Helmholtz energy | yes, inside the declared limit of 0.5 %: 47 liquid densities of blends with at least 60 % methane, 95 to 140 K, within 0.27 %; 54 of other blends within 0.58 % | methane, ethane, propane, nitrogen and oxygen; no transport properties, no critical point of a mixture; high pressure, sound speed and heat capacity only against CoolProp |
+| C-87 | [Mean temperature and composition of a mixture that fluctuates](TURBULENT_COMBUSTION.md) | 1 | Numerical integration of the distribution; exact cases with two streams and with a uniform mixture | yes, an unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6 of 11, so the declared limit of 80 % is missed | two streams; the shape of the distribution is presumed; mean and variance are inputs, and for a rocket chamber nobody has measured them |
+| C-88 | [Hydrogen flamelets with finite reaction rates: steady, in time, and their extinction](TURBULENT_COMBUSTION.md) | 1 | Counterflow flame of Cantera in physical space; Cantera's reactors; the turning point from two sides | yes, a supersonic flame in hot air: mean temperature within 10 % at 7 of 18 places, up to 585 K too hot, so the declared limit of 80 % is missed; 13 of 18 with flamelets in time that were chosen after that | hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 300 K or more |
 
 ### Heat transfer
 

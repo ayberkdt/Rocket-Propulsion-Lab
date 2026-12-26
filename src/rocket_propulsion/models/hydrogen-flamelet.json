@@ -1,7 +1,7 @@
 {
  "id": "hydrogen-flamelet",
  "revision": 1,
- "title": "steady flames of hydrogen over the mixture fraction with finite reaction rates, and their extinction",
+ "title": "flames of hydrogen over the mixture fraction with finite reaction rates, steady or from an unreacted mixture, and their extinction",
  "level": "reduced_order",
  "capability": "C-88",
  "guide": "TURBULENT_COMBUSTION.md",
@@ -14,7 +14,7 @@
   {
    "statement": "balance of diffusion in the mixture fraction and reaction for every species; enthalpy and elements linear",
    "source": "PETERS-1984-FLAMELETS",
-   "locator": "steady flamelet equations"
+   "locator": "flamelet equations"
   },
   {
    "statement": "28 reactions of hydrogen and oxygen with nitrogen as third body",
@@ -25,17 +25,20 @@
  "boundary_conditions": [
   "both streams unreacted, with given temperature and composition"
  ],
- "initial_conditions": [],
+ "initial_conditions": [
+  "flamelets in time: the unreacted mixture of the two streams"
+ ],
  "constitutive_relations": [
   "ideal gases with the NASA Glenn polynomials",
   "scalar dissipation over the mixture fraction as between two opposed streams, or as given"
  ],
  "numerical_limits": [
-  "the largest temperature changes by less than 1 K when all intervals are halved, in the cases of the tests"
+  "steady: the largest temperature changes by less than 1 K when all intervals are halved, in the cases of the tests",
+  "in time: relative error of every species of 1 % per step unless another one is given"
  ],
  "assumptions": {
   "equal-diffusion": "all species and heat diffuse alike",
-  "steady-flamelet": "the flame has settled at its scalar dissipation rate",
+  "steady-flamelet": "the flame has settled at its scalar dissipation rate, except in flamelet_history",
   "no-radiation": "the gas radiates no heat"
  },
  "range": [
@@ -49,10 +52,10 @@
   },
   {
    "quantity": "stream_temperature_k",
-   "lower": 200.0,
+   "lower": 300.0,
    "upper": 6000.0,
    "unit": "K",
-   "basis": "range of the thermodynamic data",
+   "basis": "the data of HO2 and H2O2 start at 300 K",
    "enforced": true
   },
   {
@@ -70,8 +73,12 @@
    "behaviour": "ConvergenceError with the code flame_out"
   },
   {
-   "condition": "an oxidizer so hot that it ignites the fuel by itself",
+   "condition": "a stream so hot that it ignites the other",
    "behaviour": "no extinction exists; ConvergenceError with the code no_extinction"
+  },
+  {
+   "condition": "ignition by gas that brings radicals along",
+   "behaviour": "the delay is several times too long unless the radicals are stated"
   },
   {
    "condition": "laminar or weakly turbulent hydrogen flames",
@@ -99,6 +106,20 @@
    "statement": "slow mixing gives the equilibrium of the Gibbs solver",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_flamelets.py"
+  },
+  {
+   "output": "temperatures_k",
+   "kind": "independent_code",
+   "statement": "flamelets in time without mixing against Cantera's reactors: within 0.1 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_flamelets_cantera.py"
+  },
+  {
+   "output": "temperatures_k",
+   "kind": "experiment",
+   "statement": "supersonic flame of hydrogen in hot air: mean temperature within 10 % at 7 of 18 places with steady flamelets, 80 % were asked; 13 of 18 with flamelets in time from the state measured in front of the flame, which were chosen after the first result",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/supersonic_hydrogen_flame"
   }
  ],
  "references": [
@@ -109,6 +130,10 @@
   {
    "key": "GRI-MECH-3.0",
    "role": "data"
+  },
+  {
+   "key": "NASA-CR-189544-CHENG-1991",
+   "role": "comparison"
   }
  ],
  "uncertainty": {

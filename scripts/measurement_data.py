@@ -333,6 +333,17 @@ def _screech() -> list[Row]:
     return rows
 
 
+SUPERSONIC_FLAME = "validation/supersonic_hydrogen_flame/data/profiles.json"
+
+
+def _supersonic_flame() -> list[Row]:
+    return [(profile["x_over_d"], *row) for profile in _read(SUPERSONIC_FLAME)["profiles"] for row in profile["rows"]]
+
+
+def _supersonic_flame_fixed() -> dict[str, object]:
+    return dict(_read(SUPERSONIC_FLAME)["burner"])
+
+
 def _ring_fixed() -> dict[str, object]:
     return {name: _read(RING)["experiment"][name] for name in ("gas", "chamber_diameter_m", "absorber_count", "absorber_diameter_m", "not_stated")}
 
@@ -525,6 +536,16 @@ TABLES = (
           _ring, ("cold_absorber", ("frequency", "decay_rate")), reading="1.5 Hz for a sign, 2.5 Hz for a peak of a spectrum, 0.3 1/s and 0.002 in the length over the radius",
           remarks=("The source is open access under CC BY-NC 3.0, stated on its first page.",),
           used_by=("validation/cold_absorber",), fixed=_ring_fixed),
+    Table("supersonic_hydrogen_flame", "Supersonic flame of a hydrogen jet in hot, wet air: means and fluctuations of mixture fraction, temperature and five species across the jet at seven distances", (SUPERSONIC_FLAME,),
+          (("NASA-CR-189544-CHENG-1991", "Appendix B, pp. 156-172; burner Table 6, p. 103"),), TYPED, ("distance_over_diameter", "place_over_diameter"),
+          (Field("distance_over_diameter", "distance from the nozzle over the inner diameter of the fuel tube, 2.36 mm", "1"), Field("place_over_diameter", "place across the jet over that diameter", "1"),
+           Field("mixture_fraction", "mean share of the mass that comes from the hydrogen jet", "1"), Field("mixture_fraction_deviation", "standard deviation of it over the shots", "1"),
+           Field("temperature_k", "mean temperature", "K"), Field("temperature_deviation_k", "standard deviation of it over the shots", "K"),
+           *(field for name, label in (("oxygen", "oxygen"), ("nitrogen", "nitrogen"), ("water", "water"), ("hydrogen", "hydrogen"), ("hydroxyl", "hydroxyl, OH"))
+             for field in (Field(f"{name}_mole_fraction", f"mean mole fraction of {label}", "1"), Field(f"{name}_mole_fraction_deviation", "standard deviation of it over the shots", "1")))),
+          _supersonic_flame, ("supersonic_hydrogen_flame", ("mean temperature", "mean mole fraction of H2O")), used_by=("validation/supersonic_hydrogen_flame",), fixed=_supersonic_flame_fixed,
+          remarks=("Only places with a mean mixture fraction above about 0.0005 were typed; the report goes on into the unmixed air.", "The printed sums of the mole fractions lie between 0.97 and 1.04.",
+                   "The place across the jet is counted from the largest mean mixture fraction.")),
     Table("coaxial_injector_screech", "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition", (SCREECH, SCREECH_ELEMENTS),
           (("NASA-TN-D-3373-WANHAINEN-1966", "Tables I and II, pp. 6, 12-13"), ("NASA-TN-D-4733-WANHAINEN-1968", "Table II (a), pp. 12-13"), ("NASA-TM-X-2982-HANNUM-1974", "Table II, p. 23; elements Fig. 4, p. 29"),
            ("NASA-TN-D-4851-SALMI-1968", "Tables I and II, pp. 9 and 14")), TYPED, ("report", "firing"),

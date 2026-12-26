@@ -107,14 +107,14 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->86<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->88<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 54 |
+| 1 | implemented and independently verified | 56 |
 | 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -148,6 +148,8 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | The same, burning rate that cannot become negative, chosen after the first result [↗](validation/cvrc_limit_cycle/REPORT.md) | 7 | – | +64 (+45 … +526) | no | not decidable |
 | Hydrogen temperature at which an engine with 421 coaxial elements begins to screech, chamber model with the constants of one injector [↗](validation/nasa_screech/REPORT.md) | 63 | – | +68 (-30 … +184) | no | not decidable |
 | Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine [↗](validation/nasa_screech_elements/REPORT.md) | 15 | injector that is not among those of the rule | +213 (-60 … +664) | no | not decidable |
+| Mean temperature in a supersonic flame of hydrogen in hot air, steady flamelets with a presumed distribution of the mixture [↗](validation/supersonic_hydrogen_flame/REPORT.md) | 18 | scalar dissipation rate | +15 (-6.9 … +37) | yes | 2 consistent, 10 model error, 6 not decidable |
+| The same, flamelets in time from the measured state in front of the flame, chosen after the first result [↗](validation/supersonic_hydrogen_flame/REPORT.md) | 18 | cause of the hydroxyl in the air | +1.8 (-37 … +18) | yes | 11 consistent, 7 not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow, formula of Bartz [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |

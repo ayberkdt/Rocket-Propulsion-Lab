@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->118<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->120<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -109,6 +109,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`heat-conduction`](../src/rocket_propulsion/models/heat-conduction.json) | [finite-volume transient conduction (theta method)](HEAT_CONDUCTION.md) | quasi 1d | 1 | C-22 |
 | [`heat-convection`](../src/rocket_propulsion/models/heat-convection.json) | [internal forced-convection correlations with real-fluid properties](HEAT_CONVECTION.md) | correlation | 1 | C-24 |
 | [`heat-radiation`](../src/rocket_propulsion/models/heat-radiation.json) | [gray diffuse enclosure and radiative equilibrium](HEAT_RADIATION.md) | lumped | 1 | C-30 |
+| [`hydrogen-flamelet`](../src/rocket_propulsion/models/hydrogen-flamelet.json) | [flames of hydrogen over the mixture fraction with finite reaction rates, steady or from an unreacted mixture, and their extinction](TURBULENT_COMBUSTION.md) | reduced order | 1 | C-88 |
 | [`ideal-gas`](../src/rocket_propulsion/models/ideal-gas.json) | [calorically perfect ideal gas](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`injection-flashing`](../src/rocket_propulsion/models/injection-flashing.json) | [flashing orifice flow: incompressible, equilibrium and nonequilibrium](INJECTOR_ELEMENTS.md) | lumped | 1 | C-33 |
 | [`injection-gas-dome`](../src/rocket_propulsion/models/injection-gas-dome.json) | [flow of a gas injected from a dome through short annuli while the chamber pressure oscillates](SCREECH.md) | lumped | 1 | C-85 |
@@ -140,6 +141,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`of-sweep`](../src/rocket_propulsion/models/of-sweep.json) | [experimental equilibrium chamber with frozen/equilibrium nozzle comparison](TOLERANCES.md) | quasi 1d | 2 | C-14 |
 | [`pogo`](../src/rocket_propulsion/models/pogo.json) | [longitudinal oscillation of a vehicle with its feed lines, pumps and thrust](POGO.md) | reduced order | 1 | C-77 |
 | [`polytropic`](../src/rocket_propulsion/models/polytropic.json) | [closed-system polytropic process](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
+| [`presumed-mixture-distribution`](../src/rocket_propulsion/models/presumed-mixture-distribution.json) | [means in a gas whose mixture fluctuates, with a beta distribution of the mixture fraction](TURBULENT_COMBUSTION.md) | statistical | 1 | C-87 |
 | [`propagator-bridge`](../src/rocket_propulsion/models/propagator-bridge.json) | [force, mass flow and partial derivatives for orbit propagators](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 1 | C-48 |
 | [`propellant-critical-flow`](../src/rocket_propulsion/models/propellant-critical-flow.json) | [critical flow of a boiling propellant through a nozzle: equilibrium and delayed boiling](CRYOGENIC_CRITICAL_FLOW.md) | quasi 1d | 1 | C-81 |
 | [`propellant-vaporization`](../src/rocket_propulsion/models/propellant-vaporization.json) | [Priem-Heidmann generalized length and TN 4219 c* efficiency](PROPELLANT_VAPORIZATION.md) | correlation | 1 | C-42 |

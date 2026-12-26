@@ -1803,6 +1803,190 @@
    ]
   },
   {
+   "name": "supersonic-hydrogen-flame",
+   "title": "Supersonic flame of a hydrogen jet in hot, wet air: means and fluctuations of mixture fraction, temperature and five species across the jet at seven distances",
+   "path": "supersonic_hydrogen_flame.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 7423,
+   "hash": "sha256:1819815ea97abef571f03fb46ab3fdbae6b09c5138ddfd17de0e4c29e6601db8",
+   "schema": {
+    "fields": [
+     {
+      "name": "distance_over_diameter",
+      "type": "number",
+      "unit": "1",
+      "description": "distance from the nozzle over the inner diameter of the fuel tube, 2.36 mm",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "place_over_diameter",
+      "type": "number",
+      "unit": "1",
+      "description": "place across the jet over that diameter",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "mixture_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean share of the mass that comes from the hydrogen jet"
+     },
+     {
+      "name": "mixture_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "mean temperature"
+     },
+     {
+      "name": "temperature_deviation_k",
+      "type": "number",
+      "unit": "K",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "oxygen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of oxygen"
+     },
+     {
+      "name": "oxygen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "nitrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of nitrogen"
+     },
+     {
+      "name": "nitrogen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "water_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of water"
+     },
+     {
+      "name": "water_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "hydrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of hydrogen"
+     },
+     {
+      "name": "hydrogen_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     },
+     {
+      "name": "hydroxyl_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mean mole fraction of hydroxyl, OH"
+     },
+     {
+      "name": "hydroxyl_mole_fraction_deviation",
+      "type": "number",
+      "unit": "1",
+      "description": "standard deviation of it over the shots"
+     }
+    ],
+    "primaryKey": [
+     "distance_over_diameter",
+     "place_over_diameter"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species)",
+     "path": "https://ntrs.nasa.gov/citations/19920006781",
+     "key": "NASA-CR-189544-CHENG-1991",
+     "locator": "Appendix B, pp. 156-172; burner Table 6, p. 103"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "mean temperature",
+     "status": "stated",
+     "statement": "In flat calibration flames the temperature from the ratio of Stokes to anti-Stokes light lay between 5 % above and 10 % below the adiabatic one. At most 10 % is taken here; the smallest error is not known.",
+     "locator": "Table 3, p. 64"
+    },
+    {
+     "quantity": "mean mole fraction of H2O",
+     "status": "not_stated",
+     "statement": "Single shots scatter by 8 to 11 %. The error of the mean is not given.",
+     "locator": "Table 3, p. 64"
+    }
+   ],
+   "remarks": [
+    "Only places with a mean mixture fraction above about 0.0005 were typed; the report goes on into the unmixed air.",
+    "The printed sums of the mole fractions lie between 0.97 and 1.04.",
+    "The place across the jet is counted from the largest mean mixture fraction."
+   ],
+   "fixed": {
+    "source": "Table 6, p. 103",
+    "fuel_injector_inner_diameter_mm": 2.36,
+    "fuel_injector_outer_diameter_mm": 3.81,
+    "nozzle_exit_diameter_mm": 17.78,
+    "air": {
+     "pressure_kpa": 107,
+     "temperature_k": 1250,
+     "mach_number": 2.0,
+     "velocity_m_s": 1417,
+     "mole_fractions": {
+      "O2": 0.201,
+      "N2": 0.544,
+      "H2O": 0.255
+     }
+    },
+    "fuel": {
+     "pressure_kpa": 112,
+     "temperature_k": 545,
+     "mach_number": 1.0,
+     "velocity_m_s": 1780,
+     "mole_fractions": {
+      "H2": 1.0
+     }
+    }
+   },
+   "originals": [
+    "validation/supersonic_hydrogen_flame/data/profiles.json"
+   ],
+   "usedBy": [
+    "validation/supersonic_hydrogen_flame"
+   ]
+  },
+  {
    "name": "coaxial-injector-screech",
    "title": "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition",
    "path": "coaxial_injector_screech.csv",

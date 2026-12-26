@@ -875,19 +875,19 @@
    "group": "Thermochemistry and fluid properties",
    "name": "Mean temperature and composition of a mixture that fluctuates",
    "class": 1,
-   "evidence": "Numerical integration of the distribution",
-   "measured": "pending",
-   "limit": "two streams; beta distribution presumed",
+   "evidence": "Numerical integration of the distribution; exact cases with two streams and with a uniform mixture",
+   "measured": "yes, an unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6 of 11, so the declared limit of 80 % is missed",
+   "limit": "two streams; the shape of the distribution is presumed; mean and variance are inputs, and for a rocket chamber nobody has measured them",
    "guide": "TURBULENT_COMBUSTION.md"
   },
   {
    "id": "C-88",
    "group": "Thermochemistry and fluid properties",
-   "name": "Hydrogen flamelets with finite reaction rates, and their extinction",
+   "name": "Hydrogen flamelets with finite reaction rates: steady, in time, and their extinction",
    "class": 1,
-   "evidence": "Counterflow flame of Cantera in physical space",
-   "measured": "pending",
-   "limit": "hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 200 K or more",
+   "evidence": "Counterflow flame of Cantera in physical space; Cantera's reactors; the turning point from two sides",
+   "measured": "yes, a supersonic flame in hot air: mean temperature within 10 % at 7 of 18 places, up to 585 K too hot, so the declared limit of 80 % is missed; 13 of 18 with flamelets in time that were chosen after that",
+   "limit": "hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 300 K or more",
    "guide": "TURBULENT_COMBUSTION.md"
   }
  ]

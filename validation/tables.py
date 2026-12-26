@@ -92,6 +92,10 @@ _SUMMARY = (
           "hydrogen temperature at the transition", ("injectors",), ("reference injector",), where={"model": "chamber"}),
     _Line("nasa_screech_elements", "Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine", "hydrogen velocity at the transition", ("usual elements",),
           unknown="injector that is not among those of the rule", where={"model": "bore"}),
+    _Line("supersonic_hydrogen_flame", "Mean temperature in a supersonic flame of hydrogen in hot air, steady flamelets with a presumed distribution of the mixture", "mean temperature", ("flame",),
+          unknown="scalar dissipation rate", where={"model": "flamelet"}),
+    _Line("supersonic_hydrogen_flame", "The same, flamelets in time from the measured state in front of the flame, chosen after the first result", "mean temperature", ("flame",),
+          unknown="cause of the hydroxyl in the air", where={"model": "flamelet in time"}),
     _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
           "end correction of the tubes"),
     _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
@@ -324,6 +328,34 @@ def screech_new_series() -> str:
     same = f"{extra['range'][0]:.2f} to {extra['range'][1]:.2f}"
     return table(("Rule over the", "Measured over rule, new injector of the same series", "Injector of another series"),
                  [(SCREECH_RULES[name], same, f"{found['lower']:.2f} to {found['upper']:.1f}") for name, found in extra["factor_for_a_new_series"].items()])
+
+
+# Supersonic flame.
+
+FLAME_MODELS = {"mixed": "unreacted mixture", "equilibrium": "equilibrium", "flamelet": "steady flamelet", "flamelet in time": "flamelet in time", "flamelet in time, no radicals": "the same without hydroxyl in the air",
+                "mixed, no fluctuation": "unreacted mixture, no fluctuation", "equilibrium, no fluctuation": "equilibrium, no fluctuation"}
+FLAME_GROUPS = {"mixed": "in front of the flame", "flame base": "its base", "flame": "in the flame", "ambient air": "ambient air has come in"}
+
+
+def flame_models() -> str:
+    """Places within the limits, by part of the flame and model."""
+    found = result("supersonic_hydrogen_flame")["extra"]["within_the_limits"]
+    places = {"mixed": "0.85 and 10.8", "flame base": "21.5", "flame": "32.3 and 43.1", "ambient air": "64.7 and 86.1"}
+    return table(("x/D", "Part", "State", "Temperature within 10 %", "Water within 0.05"),
+                 [(places[group], FLAME_GROUPS[group], label, *(f"{models[name][part]} of {models[name]['places']}" for part in ("temperature", "water")))
+                  for group, models in found.items() for name, label in FLAME_MODELS.items() if name in models and ("no fluctuation" not in name or group in ("mixed", "flame"))])
+
+
+def flame_profile() -> str:
+    """Mean temperature across the flame: measured, and with three states."""
+    lines: dict[tuple[float, float, float], dict[str, float]] = {}
+    for row in result("supersonic_hydrogen_flame")["rows"]:
+        where = row["condition"]
+        if row["quantity"] == "mean temperature" and where["group"] == "flame":
+            lines.setdefault((where["x_over_d"], where["y_over_d"], where["mixture_fraction"]), {"measured": row["measured"]})[where["model"]] = row["computed"]
+    shown = ("equilibrium", "flamelet", "flamelet in time", "flamelet in time, no radicals")
+    return table(("x/D", "y/D", "Mean mixture fraction", "Measured, K", *(f"{FLAME_MODELS[name][0].upper()}{FLAME_MODELS[name][1:]}, K" for name in shown)),
+                 [(x, y, f"{mixture:.4f}", f"{found['measured']:.0f}", *(f"{found[name]:.0f}" for name in shown)) for (x, y, mixture), found in lines.items()])
 
 
 # JPL nozzle.
@@ -772,6 +804,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
+    "flame-models": flame_models, "flame-profile": flame_profile,
     "screech-models": screech_models, "screech-injectors": screech_injectors, "screech-series": screech_series, "screech-details": screech_details, "screech-new-series": screech_new_series,
     "blend-densities": blend_densities, "limit-cycles": limit_cycles, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,

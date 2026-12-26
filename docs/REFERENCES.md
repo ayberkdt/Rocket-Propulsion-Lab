@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 59 |
+| read | read, or the passages that are used were read | 60 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 82 |
+| not read | cited for its origin; the text was not read | 83 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -689,3 +689,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **NASA-TN-D-4733-WANHAINEN-1968**: J. P. Wanhainen, C. E. Feiler and C. J. Morgan, *Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets*, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation. <https://ntrs.nasa.gov/citations/19680021046> [read]
 - **NASA-TM-X-2982-HANNUM-1974**: N. P. Hannum, L. M. Russell, D. W. Vincent and E. W. Conrad, *Some Injector Element Detail Effects on Screech in Hydrogen-Oxygen Rockets*, NASA TM X-2982, February 1974 — Table II and Fig. 4. <https://ntrs.nasa.gov/citations/19740009393> [read]
 - **NASA-TN-D-4851-SALMI-1968**: R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, October 1968 — Tables I and II. <https://ntrs.nasa.gov/citations/19680027043> [read]
+- **PETERS-1984-FLAMELETS**: N. Peters, *Laminar Diffusion Flamelet Models in Non-Premixed Turbulent Combustion*, Progress in Energy and Combustion Science 10, 319-339, 1984 — flamelet equations over the mixture fraction, scalar dissipation in a layer between opposed streams, presumed distribution. <https://doi.org/10.1016/0360-1285(84)90114-X> [not read]
+- **NASA-CR-189544-CHENG-1991**: T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, *Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames*, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species). <https://ntrs.nasa.gov/citations/19920006781> [read]

@@ -1405,5 +1405,16 @@
    "transpiration-cooling",
    "variable-wall-tube"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "The reaction mechanism is written out as straight lines with the same bits, and flamelets are new",
+  "models": [
+   "combustion-losses",
+   "hydrogen-flamelet",
+   "model-error",
+   "presumed-mixture-distribution"
+  ]
  }
 ]
