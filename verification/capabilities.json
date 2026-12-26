@@ -795,7 +795,7 @@
    "group": "Heat transfer",
    "name": "Cooling channels with the smallest loss of pressure for a band of the heat flux",
    "class": 3,
-   "evidence": "No neighbouring design is better; the price of a kelvin agrees with a second design; a search on fewer stations with correction finds the same design",
+   "evidence": "No neighbouring design is better; the price of a kelvin agrees with a second design; the slopes of all limits agree with differences between designs",
    "measured": "not compared",
    "limit": "the band is an input; stress, creep and fatigue are not among the limits",
    "guide": "OPTIMISATION.md"

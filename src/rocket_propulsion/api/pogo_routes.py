@@ -6,13 +6,15 @@ The handler translates JSON to :mod:`rocket_propulsion.acoustics.pogo`, which do
 
 from __future__ import annotations
 
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from math import log10, pi
 from typing import Any
 
 from rocket_propulsion.acoustics import pogo
 from rocket_propulsion.api.aero_routes import _clean, _linspace, _number
-from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.errors import DomainError, fields_named
+from rocket_propulsion.core.metadata import WarningMessage
 
 #: Fields of the request with their defaults. The vehicle is invented, as in the guide.
 _NUMBERS = {
@@ -33,25 +35,20 @@ _LINE = ("density_kg_m3", "line_area_m2", "line_length_m", "liquid_level_m", "pu
          "cavitation_compliance_m3_pa", "chamber_resistance_pa_s_m3", "mass_flow_gain_s")
 
 
-#: Fields that the library names differently.
-_REQUEST_NAMES = {"sound_speed_m_s": "line_sound_speed_m_s", "volume_m3": "accumulator_volume_m3", "pressure_pa": "accumulator_pressure_pa"}
-
-
-def _of_request(role: str, error: DomainError) -> DomainError:
-    """The same error, naming the field of the request."""
-    if error.field == "heat_capacity_ratio":
-        return DomainError(str(error), code=error.code, field="accumulator_heat_capacity_ratio")
-    return DomainError(f"{role.capitalize()}: {error}", code=error.code, field=f"{role}_{_REQUEST_NAMES.get(error.field or '', error.field)}")
+def _of(role: str) -> AbstractContextManager[None]:
+    """Errors of the library with the field names of this request."""
+    names = {name: f"{role}_{name}" for name in _LINE}
+    names |= {"sound_speed_m_s": f"{role}_line_sound_speed_m_s", "volume_m3": f"{role}_accumulator_volume_m3",
+              "pressure_pa": f"{role}_accumulator_pressure_pa", "heat_capacity_ratio": "accumulator_heat_capacity_ratio"}
+    return fields_named(names, prefix=f"{role.capitalize()}: ")
 
 
 def _feed(role: str, values: dict[str, float]) -> pogo.FeedSystem:
     """Tank, line and pump of one propellant."""
     speed = values[f"{role}_line_sound_speed_m_s"]
-    try:
+    with _of(role):
         return pogo.FeedSystem(name=role, sound_speed_m_s=speed if speed != 0.0 else None,
                                **{name: values[f"{role}_{name}"] for name in _LINE})  # type: ignore[arg-type]
-    except DomainError as error:
-        raise _of_request(role, error) from error
 
 
 def pogo_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -100,10 +97,8 @@ def pogo_route(payload: dict[str, Any]) -> dict[str, Any]:
         for index, role in enumerate(_ROLES):
             volume = changes.get(role, volumes[role])
             if volume != 0.0:
-                try:
+                with _of(role):
                     accumulator = pogo.gas_accumulator(volume, pressures[role], heat_capacity_ratio=ratio)
-                except DomainError as error:
-                    raise _of_request(role, error) from error
                 system = system.with_feed(index, accumulators=(accumulator,))
         return system
 
@@ -112,7 +107,14 @@ def pogo_route(payload: dict[str, Any]) -> dict[str, Any]:
 
     system = fitted({})
     modes = pogo.pogo_modes(system)
-    factor = pogo.neutral_damping_factor(system, relative_tolerance=1.0e-4)
+    notes = list(pogo.pogo_notes(system, modes))
+    try:
+        factor = pogo.neutral_damping_factor(system, relative_tolerance=1.0e-4)
+    except DomainError as error:
+        if error.code != "no_mode_in_window":
+            raise
+        factor = None
+        notes.append(WarningMessage(error.code, error.message, severity="warning", field="modes"))
     needed = None if factor is None else factor * mode.damping_ratio
     curves = {}
     for role in _ROLES:
@@ -127,7 +129,7 @@ def pogo_route(payload: dict[str, Any]) -> dict[str, Any]:
         "margin": {"needed_damping_ratio": needed, "needed_damping_over_given": factor,
                    "damping_margin_db": -20.0 * log10(factor) if factor else None,
                    "first_order_damping_ratio": pogo.critical_damping(system)},
-        "accumulator_curves": curves, "frequency_curve": frequencies, "warnings": list(pogo.pogo_notes(system, modes))})
+        "accumulator_curves": curves, "frequency_curve": frequencies, "warnings": notes})
 
 
 POGO_ROUTES = {"/api/v1/acoustics/pogo": pogo_route}

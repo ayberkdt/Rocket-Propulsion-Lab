@@ -16,6 +16,7 @@ from rocket_propulsion.core import (
     solve_bracketed_newton,
     to_si,
 )
+from rocket_propulsion.core.errors import FeatureUnavailableError, fields_named
 from rocket_propulsion.core.numerics import bracketed_zero, minimize_bounded
 
 
@@ -33,6 +34,31 @@ class UnitTests(unittest.TestCase):
             get_unit("MPa", quantity="temperature")
         self.assertEqual(context.exception.code, "unit_quantity_mismatch")
         self.assertEqual(context.exception.field, "unit")
+
+
+class FieldNames(unittest.TestCase):
+    """Errors of a function in the words of its caller."""
+
+    def raised(self, error: Exception, names: dict[str, str], **options: str) -> Exception:
+        with self.assertRaises(type(error)) as caught, fields_named(names, **options):
+            raise error
+        return caught.exception
+
+    def test_the_field_changes_and_the_rest_stays(self) -> None:
+        first = ConvergenceError("no root", code="slow", field="radius_m", details={"steps": 3})
+        found = self.raised(first, {"radius_m": "chamber_radius_m"}, prefix="Chamber: ")
+        assert isinstance(found, ConvergenceError)
+        self.assertEqual((found.message, found.code, found.field, found.details), ("Chamber: no root", "slow", "chamber_radius_m", {"steps": 3}))
+        self.assertIs(found.__cause__, first)
+
+    def test_the_code_goes_before_the_field(self) -> None:
+        found = self.raised(DomainError("open", code="open_flame", field="ratio"), {"ratio": "wrong", "open_flame": "oxidizer_fuel_ratio"})
+        assert isinstance(found, DomainError)
+        self.assertEqual(found.field, "oxidizer_fuel_ratio")
+
+    def test_what_the_caller_does_not_name_passes_unchanged(self) -> None:
+        for error in (DomainError("other", field="length_m"), FeatureUnavailableError("missing"), KeyError("radius_m")):
+            self.assertIs(self.raised(error, {"radius_m": "chamber_radius_m"}, prefix="Chamber: "), error)
 
 
 class NumericalEvidenceTests(unittest.TestCase):

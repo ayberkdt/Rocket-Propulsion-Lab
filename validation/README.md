@@ -37,9 +37,13 @@ folder therefore starts with a declaration, which is committed before the calcul
 <!-- /evidence -->
 
 One line for each measured quantity, with the range of the prediction, stands in the [README](../README.md#comparisons-with-measurements).
-The first three declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits. The other six
+Six declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits: `jpl_nozzle`, `cold_absorber`, `ct57`,
+`jpl_nozzle_layer`, `nasa_heat_sink_layer` and `nasa_plug_chamber`. In the last three only the closures named in the declaration count as predictions; others were added after the results were known, and the reports
+say so. For `coaxial_flame` the lengths with natural gas were [registered](coaxial_flame/registration.json) before the results of the source had been read, those with hydrogen were not. The other six
 bring earlier comparisons into this form. Their numbers were known, so they are not blind; new are the bands, the other choices of fitted values
 and the test of what a fit determines.
+
+The values that were digitised for these cases stand in one form, in SI units, in the [open tables](../data/README.md).
 
 ## Files of a case
 

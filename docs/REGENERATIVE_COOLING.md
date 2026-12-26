@@ -90,7 +90,8 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
   coolant hold for every value of an input, so their partial derivatives at the solution are enough: the changes march once
   along the channel, without an equation of state for each input. For twelve inputs and two coolants they agree with
   differences of complete solutions within 1.5e-6. They exist for the fin model without axial conduction; the
-  route returns them with `derivatives=true`.
+  route returns them with `derivatives=true`. `station_derivatives` gives the changes of the wall, the coolant and its Mach
+  number at every station. The [channel design](OPTIMISATION.md#cooling-channels) takes its slopes from there.
 
 ## Equations at a station
 

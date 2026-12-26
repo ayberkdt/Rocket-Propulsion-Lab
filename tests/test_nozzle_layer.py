@@ -534,6 +534,10 @@ class Nozzle(unittest.TestCase):
             nozzle_edge(ENGINE, 7.0e6, self.x, self.r[:-1])
         with self.assertRaises(DomainError):
             nozzle_edge(ENGINE, 7.0e6, self.x, self.r, spacing=0.0)
+        for spacing in (1e-4, 1e-300):  # would ask for more stations than a computer holds
+            with self.assertRaisesRegex(DomainError, "stations, more than 5000") as caught:
+                nozzle_edge(ENGINE, 7.0e6, self.x, self.r, spacing=spacing)
+            self.assertEqual(caught.exception.field, "spacing")
         with self.assertRaises(DomainError):
             nozzle_edge(ENGINE, 7.0e6, self.x, self.r, wall_pressure=[(-0.35, 0.99), (0.0, 0.5), (0.1, 0.6), (0.4, 0.1)])
         with self.assertRaises(DomainError):

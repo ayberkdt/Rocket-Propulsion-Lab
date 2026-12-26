@@ -256,6 +256,12 @@ class Optimum:
 
 #: ``model(values, scenario)``.
 Model = Callable[[Mapping[str, float], str], Evaluation]
+#: ``derivatives(values, scenario)``: for every variable the change of the objective and of each limit per unit of the variable.
+Derivatives = Callable[[Mapping[str, float], str], Mapping[str, Evaluation]]
+
+
+#: Most corrections of a step whose limits curve away.
+CORRECTIONS = 4
 
 
 class _Problem:
@@ -264,12 +270,15 @@ class _Problem:
     With ``worst`` the last variable is the objective itself, and every scenario may not exceed it.
     """
 
-    def __init__(self, model: Model, variables: Sequence[DesignVariable], scenarios: Sequence[str], objective: str, step: float) -> None:
-        self.model, self.variables, self.scenarios, self.step = model, variables, scenarios, step
+    def __init__(self, model: Model, variables: Sequence[DesignVariable], scenarios: Sequence[str], objective: str, step: float,
+                 derivatives: Derivatives | None) -> None:
+        self.model, self.variables, self.scenarios, self.step, self.derivatives = model, variables, scenarios, step, derivatives
         self.worst = objective == "worst"
         self.evaluations = 0
+        self.refusal: RocketPropulsionError | None = None  # the last one of the model
         self.names: list[tuple[str, str]] | None = None
         self.known: dict[tuple[float, ...], tuple[dict[str, float], list[float]] | None] = {}
+        self.stated: dict[tuple[float, ...], tuple[list[dict[str, float]], list[list[float]]] | None] = {}
 
     def values(self, z: Sequence[float]) -> dict[str, float]:
         return {item.name: min(max(item.lowest + share * (item.highest - item.lowest), item.lowest), item.highest)
@@ -288,7 +297,8 @@ class _Problem:
             self.evaluations += 1
             try:
                 found = self.model(values, scenario)
-            except RocketPropulsionError:
+            except RocketPropulsionError as error:
+                self.refusal = error
                 return None
             objectives[scenario] = real(found.objective, "objective")
             for name, value in found.limits.items():
@@ -307,9 +317,12 @@ class _Problem:
                ) -> tuple[list[dict[str, float]], list[list[float]]]:
         """Derivatives of objectives and limits, one entry for every variable.
 
-        Differences to one side, whose error grows with the step. With ``both_sides`` a design on each side is asked for; at
-        the end of a range two on the inner side do the same.
+        Those of the model if it has them. Otherwise differences to one side, whose error grows with the step. With ``both_sides`` a
+        design on each side is asked for; at the end of a range two on the inner side do the same.
         """
+        stated = self._stated(z)
+        if stated is not None:
+            return stated
         first, second = [], []
 
         def beside(k: int, step: float) -> tuple[dict[str, float], list[float]] | None:
@@ -335,6 +348,30 @@ class _Problem:
             first.append({name: fsum(w * item[0][name] for w, (_, item) in zip(weights, points, strict=True)) for name in here[0]})
             second.append([fsum(w * item[1][i] for w, (_, item) in zip(weights, points, strict=True)) for i in range(len(here[1]))])
         return first, second
+
+
+    def _stated(self, z: Sequence[float]) -> tuple[list[dict[str, float]], list[list[float]]] | None:
+        """Derivatives that the model states, for the scaled variables; None where it has none."""
+        key = tuple(z)
+        if self.derivatives is None:
+            return None
+        if key not in self.stated:
+            try:
+                found = [self.derivatives(self.values(z), scenario) for scenario in self.scenarios]
+            except RocketPropulsionError:
+                self.stated[key] = None
+            else:
+                spans = [item.highest - item.lowest for item in self.variables]
+                rows = [[by[item.name] for by in found] for item in self.variables]
+                if any([(name, scenario) for scenario, change in zip(self.scenarios, row, strict=True) for name in change.limits] != self.names
+                       for row in rows):
+                    raise InputError("The derivatives are not those of the limits.", field="derivatives", code="limits_change")
+                self.stated[key] = (
+                    [{scenario: span * real(change.objective, "objective") for scenario, change in zip(self.scenarios, row, strict=True)}
+                     for span, row in zip(spans, rows, strict=True)],
+                    [[span * real(value, name) for change in row for name, value in change.limits.items()]
+                     for span, row in zip(spans, rows, strict=True)])
+        return self.stated[key]
 
 
 def _bfgs(matrix: list[list[float]], step: Sequence[float], change: Sequence[float]) -> list[list[float]]:
@@ -478,14 +515,17 @@ def _descend(problem: _Problem, start: Sequence[float], tolerance: float, limit:
         trial = moved_by(step)
         there = problem.at(trial)
         gained = merit(here) - merit(there) if there is not None else -inf
-        if there is not None and gained < 0.05 * expected:
+        for _ in range(CORRECTIONS):
+            if there is None or gained >= 0.05 * expected:
+                break
             # The limits curve away from their tangents. The values at the trial point correct them, without new derivatives.
             bent = [value - ahead(step, [item[i] for item in slopes[1]]) for i, value in enumerate(there[1])]
             curved = {name: value - ahead(step, [item[name] for item in slopes[0]]) for name, value in there[0].items()}
             second = list(subproblem(curved, bent).x[:size])
             other = problem.at(moved_by(second))
-            if other is not None and merit(here) - merit(other) >= max(0.05 * expected, gained):
-                step, trial, there, gained = second, moved_by(second), other, merit(here) - merit(other)
+            if other is None or merit(here) - merit(other) <= gained:
+                break
+            step, trial, there, gained = second, moved_by(second), other, merit(here) - merit(other)
         if there is None or gained < 0.05 * expected or not isfinite(gained):
             radius = 0.4 * min(radius, moved)
             if radius < 1e-3 * tolerance:
@@ -508,7 +548,8 @@ def _descend(problem: _Problem, start: Sequence[float], tolerance: float, limit:
 
 
 def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Sequence[str] = ("nominal",), objective: str = "nominal",
-             starts: int = 1, seed: int = 1, tolerance: float = 1e-6, difference: float = 1e-5, iterations: int = 100) -> Optimum:
+             starts: int = 1, seed: int = 1, tolerance: float = 1e-6, difference: float = 1e-5, iterations: int = 100,
+             derivatives: Derivatives | None = None) -> Optimum:
     """Design with the smallest objective that obeys all limits in all scenarios.
 
     Parameters
@@ -529,6 +570,9 @@ def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Se
         Step of the derivatives over the range of a variable. It must be large against the noise of the model.
     iterations : int, default 100
         Steps of each start.
+    derivatives : callable, optional
+        ``derivatives(values, scenario)`` returns for every variable an :class:`Evaluation` with the change of the objective and of each
+        limit per unit of the variable. Where it refuses a design, and without it, differences between designs are used.
 
     Returns
     -------
@@ -552,7 +596,7 @@ def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Se
     count, rounds = integer(starts, "starts"), integer(iterations, "iterations")
     if count < 1 or rounds < 1:
         raise DomainError("starts and iterations must be positive.", field="starts")
-    problem = _Problem(model, items, cases, objective, asked)
+    problem = _Problem(model, items, cases, objective, asked, derivatives)
     places = [[(item.start - item.lowest) / (item.highest - item.lowest) for item in items]]  # type: ignore[operator]
     if count > 1:
         ranges = tuple(ParameterRange(item.name, 0.0, 1.0) for item in items)
@@ -567,7 +611,7 @@ def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Se
                 raise
             refused += 1
     if not runs:
-        raise DomainError("The model refuses every start design.", field="start", code="start_refused")
+        raise DomainError(f"The model refuses every start design. {problem.refusal}", field="start", code="start_refused") from problem.refusal
 
     def rank(run: _Run) -> tuple[float, float]:
         broken = max(0.0, *run.found[1], 0.0)

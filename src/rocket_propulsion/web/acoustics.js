@@ -246,12 +246,14 @@
   }
 
   // A propellant pair brings its usual mixture ratio and fuel temperature.
-  const pair = byId("thrust-chamber-form").elements.namedItem("propellant_pair");
-  pair.addEventListener("change", () => {
-    const { ratio, fuelTemperature } = pair.selectedOptions[0].dataset;
-    pair.form.elements.namedItem("oxidizer_fuel_ratio").value = ratio;
-    if (fuelTemperature) pair.form.elements.namedItem("fuel_temperature_k").value = fuelTemperature;
-  });
+  for (const formId of ["thrust-chamber-form", "coaxial-flame-form"]) {
+    const pair = byId(formId).elements.namedItem("propellant_pair");
+    pair.addEventListener("change", () => {
+      const { ratio, fuelTemperature } = pair.selectedOptions[0].dataset;
+      pair.form.elements.namedItem("oxidizer_fuel_ratio").value = ratio;
+      if (fuelTemperature) pair.form.elements.namedItem("fuel_temperature_k").value = fuelTemperature;
+    });
+  }
 
   for (const [formId, [endpoint, render, readPayload = filledFields]] of Object.entries(renderers)) {
     const form = byId(formId);

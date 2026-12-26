@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import random
@@ -216,6 +217,18 @@ class Report(unittest.TestCase):
         self.assertEqual([value > 0.0 for value in growth], [False, False, False, True, False])
 
 
+    def test_the_simple_rule_asks_for_too_little_where_a_line_rings_close_to_the_structure(self):
+        """At 95 s the rule of the report asks for a damping of 2.1 %, the roots for 3.0 %. Until 80 s both agree within 1 %."""
+        for k, expected in ((0, 1.0), (1, 1.0), (2, 1.0), (3, 1.46)):
+            system = vehicle(k)
+            factor = neutral_damping_factor(system)
+            assert factor is not None
+            needed = factor * system.modes[0].damping_ratio
+            with self.subTest(time=REPORT["times_s"][k]):
+                self.assertAlmostEqual(needed / critical_damping(system), expected, delta=0.01)
+        self.assertAlmostEqual(needed, 0.030, delta=5e-4)
+
+
 class SecondCalculation(unittest.TestCase):
     @pytest.mark.ykn_claim("rpl.pogo#eigenvalues", kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "lines cut into cells, generalised eigenvalues (SciPy)"})
@@ -381,6 +394,39 @@ class Refusals(unittest.TestCase):
                       lambda: replace(FEED, accumulators=(1.0,))):
             with self.assertRaises(InputError):
                 wrong()
+
+    def test_a_line_with_many_waves(self):
+        """Thirty half waves at the top of the window are the limit. Up to there every resonance of the line is found; the error names the line."""
+        system = vehicle(0)
+        top = system.modes[0].angular_frequency_rad_s / math.pi  # of the default window, in Hz
+        half_wave = system.feeds[1].sound_speed_m_s / (2.0 * top)
+        light = system.with_feed(1, line_length_m=29.9 * half_wave, line_area_m2=1e-3 * system.feeds[1].line_area_m2)
+        found = [mode.frequency_hz for mode in pogo_modes(light) if mode.structural_share < 0.5]
+        # Open at the tank and, as thin as it is, held by the pump: resonances half a wave apart, 22 of them between 7.5 and 29.9.
+        self.assertEqual(len(found), 22)
+        for one, two in itertools.pairwise(found):
+            self.assertAlmostEqual((two - one) * 29.9 / top, 1.0, delta=0.05)
+        for length in (30.1 * half_wave, 1e300):
+            with self.assertRaises(DomainError) as caught:
+                pogo_modes(system.with_feed(1, line_length_m=length))
+            self.assertEqual((caught.exception.code, caught.exception.field), ("many_line_waves", "fuel_line_length_m"))
+
+    def test_numbers_that_no_calculation_can_hold(self):
+        wide, fast, stiff = (vehicle(0).with_feed(k, **change) for k, change in (
+            (0, {"line_area_m2": 1e300}), (1, {"sound_speed_m_s": 1e300}), (1, {"resistance_pa_s_m3": 1e300})))
+        for wrong in (lambda: pogo_modes(wide), lambda: neutral_damping_factor(wide), lambda: critical_damping(fast), lambda: feed_feedback(stiff, 1),
+                      lambda: critical_damping(vehicle(0).with_feed(1, line_area_m2=1e300))):
+            with self.assertRaises(DomainError) as caught:
+                wrong()
+            self.assertEqual((caught.exception.code, caught.exception.field), ("numeric_range", "system"))
+
+    def test_modes_that_leave_the_window(self):
+        """The liquid of a line that is far too wide weighs more than the vehicle and takes its mode along. That says nothing about its damping."""
+        wide = vehicle(0).with_feed(1, line_area_m2=1e7)
+        self.assertEqual(pogo_modes(wide), ())
+        with self.assertRaises(DomainError) as caught:
+            neutral_damping_factor(wide)
+        self.assertEqual(caught.exception.code, "no_mode_in_window")
 
     def test_undamped_resonance(self):
         """A lossless branch that resonates with the pump inlet gives no finite answer there."""

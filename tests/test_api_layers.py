@@ -139,6 +139,15 @@ class ChannelDesign(unittest.TestCase):
         for fields in ({"wall_model": "2d"}, {"gas_side": "wind"}, {"channel_shape": "round"}):
             with self.subTest(fields=fields), self.assertRaises(InputError):
                 answer("cooling-channels", **{**example, **fields})
+        for field, value in (("highest_heat_flux_factor", 0.9), ("minimum_channel_width_m", 0.003), ("minimum_channel_height_m", 0.02), ("smallest_land_m", -1.0),
+                             ("smallest_land_m", 0.004), ("largest_aspect_ratio", 0.1), ("wall_temperature_limit_k", 55.0)):
+            with self.subTest(field=field), self.assertRaises(DomainError) as caught:
+                answer("cooling-channels", **{**example, field: value})
+            self.assertEqual(caught.exception.field, field)
+        for field, fields in (("highest_heat_flux_factor", {"highest_heat_flux_factor": 3.0}), ("channel_width_m", {"channel_width_m": 7e-4, "channel_height_m": 1.2e-3})):
+            with self.subTest(field=field, start=True), self.assertRaises(DomainError) as caught:
+                answer("cooling-channels", **fields)
+            self.assertEqual((caught.exception.code, caught.exception.field), ("start_refused", field))
 
 
 class Flame(unittest.TestCase):
@@ -161,9 +170,13 @@ class Flame(unittest.TestCase):
     def test_refusals(self):
         with self.assertRaises(InputError):
             answer("injection/coaxial-flame", propellant_pair="LOX_RP1")
-        with self.assertRaises(DomainError) as caught:
-            answer("injection/coaxial-flame", propellant_pair="LOX_CH4", oxidizer_fuel_ratio=4.5)
-        self.assertEqual(caught.exception.code, "open_flame")
+        self.assertGreater(answer("injection/coaxial-flame", propellant_pair="LOX_CH4")["flame"]["length_m"], 0.0)
+        for field, value, code in (("oxidizer_fuel_ratio", 8.5, "open_flame"), ("post_outer_diameter_m", 0.003, None), ("annulus_outer_diameter_m", 0.0039, None),
+                                   ("annulus_outer_diameter_m", 0.02, "slow_annulus"), ("oxidizer_temperature_k", 20.0, None), ("fuel_temperature_k", 5.0, None)):
+            with self.subTest(field=field, value=value), self.assertRaises(DomainError) as caught:
+                answer("injection/coaxial-flame", **{field: value})
+            self.assertEqual(caught.exception.field, field)
+            self.assertIn(caught.exception.code, (code, "physical_domain"))
 
 
 class Pogo(unittest.TestCase):
@@ -191,6 +204,11 @@ class Pogo(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(DomainError) as caught:
                 answer("acoustics/pogo", **{"fuel_accumulator_volume_m3": 0.01, field: value})
             self.assertEqual(caught.exception.field, field)
+
+    def test_a_window_without_modes_is_no_stability(self):
+        data = answer("acoustics/pogo", fuel_line_area_m2=1e5)
+        self.assertEqual((data["modes"], data["worst"], data["margin"]["needed_damping_ratio"]), ([], None, None))
+        self.assertIn("no_mode_in_window", {item["code"] for item in data["warnings"]})
 
     def test_a_line_without_sound_speed_moves_as_one_mass(self):
         data = answer("acoustics/pogo", oxidizer_line_sound_speed_m_s=0)

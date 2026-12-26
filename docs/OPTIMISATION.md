@@ -46,9 +46,9 @@ largest value of a wall has a kink wherever another station takes over, and deri
 | Step | quadratic model of the objective, linear limits, trust region [FLETCHER-1987] |
 | Second derivatives | BFGS updates with Powell's damping, so that they stay positive definite [POWELL-1978] |
 | Limits that a step cannot obey | exact penalty with one variable for the largest violation. The penalty grows only if the step leaves a violation that the region would allow to remove |
-| Curved limits | a second step corrects for what the limits bend away from their tangents |
+| Curved limits | up to four corrections of a step for what the limits bend away from their tangents, without new derivatives |
 | Quadratic problem | dual active set of Goldfarb and Idnani [GOLDFARB-IDNANI-1983] |
-| Derivatives | differences to one side on the way, to both sides at the end |
+| Derivatives | those of the model, if it states them with `derivatives=`. Otherwise differences, to one side on the way and to both sides at the end |
 
 The end of the search asks for three things: the limits hold, the gradient of the Lagrangian vanishes, and every limit with a price decides *here* and not only after the next
 step.
@@ -59,6 +59,7 @@ step.
 
 | Test | Result |
 |---|---|
+| Slopes of every limit of a channel design, at every station and at both ends of the band | those of differences between designs within 1e-5 |
 | Quadratic problems, 300 random ones with up to 24 rows, many of them touching | conditions of Karush, Kuhn and Tucker within 1e-7 |
 | Problems 43, 71, 76 and 100 of Hock and Schittkowski [HOCK-SCHITTKOWSKI-1981] | published values within 2e-6, same points as SciPy's SLSQP |
 | Random curved problems with up to three scenarios | conditions of an optimum with derivatives on paper; in 3000 of them SciPy, started from the result, found one better place, in another valley |
@@ -94,8 +95,10 @@ whole band: 4.1 bar, wall at the upper end 900 K
 certainty costs 1.6 bar; one more kelvin saves 0.022 bar
 ```
 
-Eleven stations keep the example short. With all 41 the two designs lose 2.8 and 5.1 bar; the coarse contour misses the hottest place in front of the throat. `coarse_search=True`
-searches on fewer stations and corrects the limits with the full contour until they hold there. It finds the same two designs in about half the time.
+Eleven stations keep the example short. With all 41 the two designs lose 2.8 and 5.1 bar; the coarse contour misses the hottest place in front of the throat.
+
+The slopes of all limits come from the equations of the march, which `station_derivatives` differentiates at every station ([REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md)). For the six dimensions
+of the channels that takes about as long as one or two more marches, where differences would need six or twelve.
 
 The channels have a width and a height at the inlet, the throat and the exit, linear between them. The heat flux of every station carries a factor between the ends of the band. Limits are the temperature
 of the hot wall, the metal between the channels, their aspect ratio, the Mach number of the coolant and, if asked for, its state at the outlet.
@@ -106,6 +109,8 @@ of the hot wall, the metal between the channels, their aspect ratio, the Mach nu
 `between` checks nine heat fluxes inside the band, because nothing but experience says that the ends decide.
 
 The form **Nozzle → Regenerative cooling → Channel design** and the route `/api/v1/cooling-channels` ask for the highest heat flux only, since none of their limits becomes worse with a lower one.
+
+![Form Channel design: the safe design loses 4.05 bar and its wall stays at the limit of 900 K at 1.2 times the calculated heat flux; the design for the calculated heat flux alone loses 2.31 bar and reaches 1007 K there. The chart shows both wall temperatures along the chamber](media/workbench-channel-design.png)
 
 ## Limits
 

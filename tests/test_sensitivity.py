@@ -35,8 +35,12 @@ from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.numerics import difference_rule
 from rocket_propulsion.geometry import generate_nozzle_contour
-from rocket_propulsion.heat_transfer.cooling_sensitivity import cooling_derivatives
+from rocket_propulsion.heat_transfer.cooling_sensitivity import (
+    cooling_derivatives,
+    station_derivatives,
+)
 from rocket_propulsion.heat_transfer.regen_chamber import (
+    ChannelProfile,
     Coolant,
     CoolingChannels,
     HotGas,
@@ -327,6 +331,37 @@ class Cooling(unittest.TestCase):
                     with self.subTest(fluid=fluid, input=item.input, result=name):
                         self.assertLess(abs(getattr(item, name) - expected), 1.5e-6 * scale)
 
+    def test_every_station(self) -> None:
+        """Wall, coolant and Mach number along channels whose width and count change, against central differences, in both directions of the flow."""
+        values = {"inlet_temperature_k": 130.0, "mass_flow_kg_s": 7.0, "width_at_the_throat_m": 1.1e-3, "height_m": 4.5e-3, "wall_m": 8.0e-4}
+        base = self.build({"chamber_pressure_pa": 6.0e6, "chamber_temperature_k": 3400.0, "throat_area_m2": 0.008, "area_ratio": 6.0,
+                           "inlet_temperature_k": 130.0, "inlet_pressure_pa": 1.6e7, "mass_flow_kg_s": 7.0, "channel_width_m": 1.4e-3,
+                           "channel_height_m": 4.0e-3, "hot_wall_thickness_m": 8.0e-4, "roughness_m": 2.0e-6, "conductivity_w_m_k": 320.0})
+        ends = [item.x_m for item in base["contour"].stations][::len(base["contour"].stations) - 1]
+        for counterflow in (True, False):
+            def arguments(changed: Mapping[str, float], counterflow: bool = counterflow) -> dict[str, Any]:
+                middle, height, wall = changed["width_at_the_throat_m"], changed["height_m"], changed["wall_m"]
+                return {**base, "channels": ChannelProfile((ends[0], 0.0, 0.05, ends[1]), (2.0e-3, middle, middle, 2.0e-3), (height,) * 4, (wall,) * 4,
+                                                           (90, 90, 120, 120), 2.0e-6, 5.0),
+                        "coolant": Coolant(fluid="methane", inlet_temperature_k=changed["inlet_temperature_k"], inlet_pressure_pa=1.6e7,
+                                           mass_flow_kg_s=changed["mass_flow_kg_s"], counterflow=counterflow)}
+
+            here = solve_regen_chamber(**arguments(values))
+            found = station_derivatives(arguments, values, result=here)
+            totals = cooling_derivatives(arguments, values, result=here)
+            hottest = max(range(len(here.stations)), key=lambda k: here.stations[k].hot_wall_temperature_k)
+            self.assertEqual([item.input for item in found], list(values))
+            for item, total in zip(found, totals, strict=True):
+                self.assertEqual((item.hot_wall_temperature_k[hottest], item.coolant_outlet_temperature_k, item.coolant_pressure_drop_pa),
+                                 (total.maximum_hot_wall_temperature_k, total.coolant_outlet_temperature_k, total.coolant_pressure_drop_pa))
+                # One station lies 0.06 K from the critical temperature, where the conductivity has a peak that a longer step would cross.
+                more, less = (solve_regen_chamber(**arguments({**values, item.input: item.value * (1.0 + share)})) for share in (1e-5, -1e-5))
+                for name in ("hot_wall_temperature_k", "coolant_temperature_k", "coolant_pressure_pa", "coolant_mach"):
+                    expected = [(getattr(a, name) - getattr(b, name)) / (2e-5 * item.value) for a, b in zip(more.stations, less.stations, strict=True)]
+                    size = max(abs(getattr(station, name)) for station in here.stations) / item.value
+                    with self.subTest(counterflow=counterflow, input=item.input, result=name):
+                        self.assertLess(max(abs(a - b) for a, b in zip(getattr(item, name), expected, strict=True)), 1e-5 * size)
+
     def test_the_two_dimensional_wall_is_refused(self) -> None:
         values = {"chamber_pressure_pa": 6.0e6}
         with self.assertRaises(InputError) as caught:
@@ -389,9 +424,10 @@ class Routes(unittest.TestCase):
         self.assertEqual(found[0]["input"], "chamber_pressure_pa")
         self.assertNotIn("interaction_index", [item["input"] for item in found])
         cooled = dispatch_calculation("/api/v1/regen-chamber", {"derivatives": True, "channel_helix_angle_deg": 10.0})
-        self.assertEqual(len(cooled["derivatives"]), 11)
-        flow = next(item for item in cooled["derivatives"] if item["input"] == "coolant_mass_flow_kg_s")
-        self.assertLess(flow["maximum_hot_wall_temperature_k_per_unit"], 0.0)
+        by_name = {item["input"]: item for item in cooled["derivatives"]}
+        self.assertEqual(len(by_name), 12)
+        self.assertLess(by_name["coolant_mass_flow_kg_s"]["maximum_hot_wall_temperature_k_per_unit"], 0.0)
+        self.assertGreater(by_name["heat_flux_factor"]["maximum_hot_wall_temperature_k_per_unit"], 0.0)
         with self.assertRaises(InputError) as caught:
             dispatch_calculation("/api/v1/regen-chamber", {"derivatives": True, "wall_model": "2d"})
         self.assertEqual(caught.exception.code, "derivative_not_available")

@@ -11,7 +11,7 @@ from typing import Any
 from rocket_propulsion.api.aero_routes import _clean, _positive, _text
 from rocket_propulsion.api.layer_routes import layer_of_cooling
 from rocket_propulsion.api.thermal_routes import _cooling_arguments
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.errors import DomainError, InputError, fields_named
 from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
 from rocket_propulsion.heat_transfer.nozzle_layer import MEASURED_OVER_COMPUTED
 from rocket_propulsion.heat_transfer.regen_chamber import (
@@ -63,10 +63,12 @@ def cooling_channels_route(payload: dict[str, Any]) -> dict[str, Any]:
     for name in ("wall_model", "closeout_thickness_m", "axial_conduction"):
         arguments.pop(name, None)
     contour = snapshot_thermal_contour(arguments["contour"])
-    ranges = ChannelRanges(
-        width_m=(_positive(payload, "minimum_channel_width_m", 0.6e-3), _positive(payload, "maximum_channel_width_m", 2.5e-3)),
-        height_m=(_positive(payload, "minimum_channel_height_m", 1.0e-3), _positive(payload, "maximum_channel_height_m", 12.0e-3)),
-        hot_wall_thickness_m=arguments["channels"].hot_wall_thickness_m, tapered=_shape(payload))
+    widths = _positive(payload, "minimum_channel_width_m", 0.6e-3), _positive(payload, "maximum_channel_width_m", 2.5e-3)
+    heights = _positive(payload, "minimum_channel_height_m", 1.0e-3), _positive(payload, "maximum_channel_height_m", 12.0e-3)
+    for name, (low, high) in (("width", widths), ("height", heights)):
+        if low >= high:
+            raise DomainError(f"The smallest {name} of the channels must lie below the largest one.", field=f"minimum_channel_{name}_m")
+    ranges = ChannelRanges(width_m=widths, height_m=heights, hot_wall_thickness_m=arguments["channels"].hot_wall_thickness_m, tapered=_shape(payload))
     raw = payload.get("wall_temperature_limit_k")
     limits = ChannelLimits(wall_temperature_k=None if raw in (None, "") else _positive(payload, "wall_temperature_limit_k", 1.0),
                            smallest_land_m=_positive(payload, "smallest_land_m", 0.8e-3),
@@ -80,8 +82,11 @@ def cooling_channels_route(payload: dict[str, Any]) -> dict[str, Any]:
         usual = MEASURED_OVER_COMPUTED[1]
         layer_gas, options = layer_of_cooling(payload, arguments)
     highest = _positive(payload, "highest_heat_flux_factor", usual)
-    found = design_cooling_channels({**arguments, "contour": contour}, ranges, limits, heat_flux_band=(1.0, highest), layer_gas=layer_gas,
-                                    layer_options=options, coarse_search=True)
+    if highest < 1.0:
+        raise DomainError("The highest heat flux must not lie below the calculated one.", field="highest_heat_flux_factor")
+    with fields_named({"wall_temperature_k": "wall_temperature_limit_k", "channels": "channel_width_m", "heat_flux_band": "highest_heat_flux_factor"}):
+        found = design_cooling_channels({**arguments, "contour": contour}, ranges, limits, heat_flux_band=(1.0, highest), layer_gas=layer_gas,
+                                        layer_options=options)
     given = {**{name: value for name, value in arguments.items() if name != "film_factors"}, "channels": found.nominal_channels}
     factors = found.film_factors["nominal"]
     expected = solve_regen_chamber(**given, film_factors=factors) if layer_gas is None else solve_layer_cooling(

@@ -460,8 +460,8 @@ def benchmark_ideas() -> str:
 
 
 def benchmark_densities() -> str:
-    """How often the cooling march evaluates pressure and slope of the coolant."""
-    found = _benchmark("work.json")["cases"]["cooling march"]["most_called"]
+    """How often the design of cooling channels evaluates pressure and slope of the coolant."""
+    found = _benchmark("work.json")["cases"]["cooling channels for a band of the heat flux"]["most_called"]
     return f"{found['thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta']:,}"
 
 

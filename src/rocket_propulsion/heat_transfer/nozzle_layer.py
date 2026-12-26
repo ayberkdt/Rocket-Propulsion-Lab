@@ -97,6 +97,8 @@ MEASURED_OVER_COMPUTED = (0.7, 1.35)
 #: Library choices for a given wall: an interval is divided if it is this many times longer than one beside it and the cubic leaves the straight
 #: line by this share of the radius.
 UNEVEN, STRAY = 4.0, 0.02
+#: Most stations of a layer. A hundred to two hundred are usual, and a station costs about ten milliseconds.
+MOST_STATIONS = 5000
 #: Library choices of the march. The layer starts laminar at this Reynolds number of the momentum thickness, its edge is
 #: kept near this place of the grid, and a step is at most this share of the distance run.
 START_REYNOLDS, EDGE_PLACE, STEP_GROWTH = 60.0, 0.7, 0.12
@@ -384,6 +386,8 @@ def _stations(length: Sequence[float], radii: Sequence[float], narrowest: int, s
         weights = [0.0]
         for k in range(first, last):
             weights.append(weights[-1] + (length[k + 1] - length[k]) * 0.5 * (1.0 / radii[k] + 1.0 / radii[k + 1]))
+        if weights[-1] / share > MOST_STATIONS:
+            raise DomainError(f"The spacing asks for {weights[-1] / share:.3g} stations, more than {MOST_STATIONS}.", field="spacing")
         count = max(int(weights[-1] / share) + 1, 2)
         k = 0
         for part in range(1, count):

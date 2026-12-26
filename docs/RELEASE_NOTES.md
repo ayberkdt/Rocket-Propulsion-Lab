@@ -27,6 +27,7 @@ library states the range of measured over calculated heat flux. [REGENERATIVE_CO
 
 **Channels that hold although the heat flux is uncertain.** `optimise` finds the best design whose limits hold in several scenarios at once, and says what each limit costs. It reaches the published optima of four test problems within 2e-6.
 `design_cooling_channels` applies it to the channels of a cooled wall. In the example of the guide the channels designed for the calculated heat flux alone reach 1008 K where 900 K are allowed; the certainty costs 1.6 bar.
+The slopes come from the equations of the cooling march, which can now be differentiated at every station, so that a design takes seconds.
 Form **Channel design**, route `/api/v1/cooling-channels`, [OPTIMISATION.md](OPTIMISATION.md)
 
 **Flame of a coaxial element.** Its length follows from the entrainment of the fuel, with one constant from laboratory flames, and goes on to the chamber modes. With it the first tangential mode of a chamber with 42 elements lies within 2 % of the measurement
@@ -48,7 +49,7 @@ How fast such a grain burns away is not modelled. [HYBRID_FUELS.md](HYBRID_FUELS
 | Output | 0.11.0 | Now | Reason |
 |---|---|---|---|
 | `exit_flow.exit_mach_axis` of `/api/v1/nozzle-contour`, `ContourFlow.exit_mach_axis` | listed in `deprecated_fields` | gone, with that list | The value of the innermost cell does not converge. Use `exit_samples` and `mean_exit_mach` |
-| Regenerative cooling | wall temperature found by bisection to 1e-9 | found to 1e-12 with a quarter of the evaluations | Results move by less than 4e-9 of their value |
+| Regenerative cooling | wall temperature found by bisection to 1e-9; a cold coolant asked for the saturation curve again and again | found to 1e-12 with a quarter of the evaluations; a density well above that of the saturated liquid is known to be the liquid | Results move by less than 4e-9 of their value |
 
 ## 0.11.0 — engineering preview
 

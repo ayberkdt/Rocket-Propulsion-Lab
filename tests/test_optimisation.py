@@ -239,6 +239,62 @@ class Scenarios(unittest.TestCase):
         self.assertAlmostEqual(found.objective, math.sin(1.2), delta=2e-4)
 
 
+class StatedDerivatives(unittest.TestCase):
+    """A model that knows its derivatives is asked for fewer designs and ends at the same one."""
+
+    def setUp(self):
+        self.places = {"left": -1.0, "right": 2.0}
+
+    def model(self, values, scenario):
+        a, b, place = values["a"], values["b"], self.places[scenario]
+        return Evaluation(1.0 + (a - place) ** 2 + 3.0 * (b - 0.5 * a) ** 2, {"disc": a * a + b * b - 1.5, "line": place * (a + 2.0 * b) - 2.0})
+
+    def slopes(self, values, scenario):
+        a, b, place = values["a"], values["b"], self.places[scenario]
+        return {"a": Evaluation(2.0 * (a - place) - 3.0 * (b - 0.5 * a), {"disc": 2.0 * a, "line": place}),
+                "b": Evaluation(6.0 * (b - 0.5 * a), {"disc": 2.0 * b, "line": 2.0 * place})}
+
+    VARIABLES = (DesignVariable("a", -3.0, 5.0, 0.3), DesignVariable("b", -2.0, 2.0, -1.0))
+
+    def test_the_same_optimum_with_fewer_designs(self):
+        for objective in ("nominal", "worst"):
+            for scenarios in (("left", "right"), ("right", "left")):
+                with self.subTest(objective=objective, first=scenarios[0]):
+                    asked = {"scenarios": scenarios, "objective": objective}
+                    plain, stated = (optimise(self.model, self.VARIABLES, derivatives=by, **asked) for by in (None, self.slopes))
+                    self.assertTrue(plain.converged and stated.converged)
+                    self.assertAlmostEqual(stated.objective, plain.objective, delta=1e-7)
+                    for name in "ab":
+                        self.assertAlmostEqual(stated.values[name], plain.values[name], delta=1e-5)
+                    prices = [{(item.name, item.scenario): item.price for item in found.active} for found in (plain, stated)]
+                    self.assertEqual(prices[0].keys(), prices[1].keys())
+                    for key, price in prices[0].items():
+                        self.assertAlmostEqual(prices[1][key], price, delta=1e-4)
+                    self.assertLess(3 * stated.evaluations, plain.evaluations)
+
+    def test_differences_where_the_model_has_none(self):
+        """Derivatives that the model refuses, everywhere or in places, are replaced and change nothing."""
+        def never(values, scenario):
+            raise DomainError("not known", field="a")
+
+        def sometimes(values, scenario):
+            return never(values, scenario) if values["a"] > 0.5 else self.slopes(values, scenario)
+
+        plain, refused = (optimise(self.model, self.VARIABLES, scenarios=("right",), derivatives=by) for by in (None, never))
+        self.assertEqual((refused.values, refused.evaluations), (plain.values, plain.evaluations))
+        mixed = optimise(self.model, self.VARIABLES, scenarios=("right",), derivatives=sometimes)
+        self.assertAlmostEqual(mixed.objective, plain.objective, delta=1e-7)
+        self.assertLess(mixed.evaluations, plain.evaluations)
+
+    def test_derivatives_of_other_limits_are_an_error(self):
+        def swapped(values, scenario):
+            return {name: Evaluation(item.objective, dict(reversed(item.limits.items()))) for name, item in self.slopes(values, scenario).items()}
+
+        with self.assertRaises(InputError) as caught:
+            optimise(self.model, self.VARIABLES, scenarios=("left",), derivatives=swapped)
+        self.assertEqual(caught.exception.code, "limits_change")
+
+
 class Honesty(unittest.TestCase):
     def test_no_design_obeys_the_limits(self):
         found = solve(lambda x: x[0], lambda x: [x[0] - 1.0, 2.0 - x[0]], [0.0], [3.0], [0.5])
@@ -273,7 +329,7 @@ class Honesty(unittest.TestCase):
 
         found = optimise(model, [DesignVariable("x", 0.0, 4.0, 3.0)])
         self.assertAlmostEqual(found.values["x"], 1.0, delta=1e-3)
-        with self.assertRaises(DomainError) as caught:
+        with self.assertRaisesRegex(DomainError, "no such design") as caught:
             optimise(model, [DesignVariable("x", 0.0, 4.0, 0.5)])
         self.assertEqual(caught.exception.code, "start_refused")
         self.assertIn("starts_refused", [note.code for note in optimise(model, [DesignVariable("x", 0.0, 4.0, 0.5)], starts=5).warnings])

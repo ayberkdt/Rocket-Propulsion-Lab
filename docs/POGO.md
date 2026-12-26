@@ -86,6 +86,8 @@ They are listed in [`pogo_lewis_1969.json`](../tests/reference_data/pogo_lewis_1
 - **Not compared with a flight or a test stand.** The worked example is a calculation for a vehicle that does not exist.
 - The compliance and the mass flow gain of the cavitating pump decide the result, and no formula here gives them. They come from tests of the pump.
 - Linear: whether an oscillation grows, not how far.
+- The search looks between half and twice the frequency of the structure. Feed systems and engine can move a mode out of that window; the answer then says `no_mode_in_window` and gives no margin.
+  A line may hold up to 30 half waves at the upper end, far more than real ones.
 - One line per propellant. Feed lines with branches, several engines on one line and sloshing need more.
 - The damping of the structure, its modes and masses are inputs, and they change during the flight.
 

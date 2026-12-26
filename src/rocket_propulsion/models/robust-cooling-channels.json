@@ -308,6 +308,13 @@
    "artifact": "tests/test_cooling_design.py"
   },
   {
+   "output": "search/residual",
+   "kind": "identity",
+   "statement": "the slopes of all limits and of the loss at every station agree with differences between designs within 1e-5",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  },
+  {
    "output": "cooling",
    "kind": "identity",
    "statement": "the channels of the result, given to the cooling model by hand, show the same wall and loss",

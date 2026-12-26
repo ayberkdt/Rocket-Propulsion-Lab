@@ -155,8 +155,7 @@
    "view": "losses",
    "state": "solved",
    "routes": [
-    "/api/v1/nozzle-thermal",
-    "/api/v1/health"
+    "/api/v1/nozzle-thermal"
    ]
   },
   {
@@ -451,7 +450,8 @@
    "view": "combustion",
    "state": "solved",
    "routes": [
-    "/api/v1/combustion-stability"
+    "/api/v1/combustion-stability",
+    "/api/v1/health"
    ]
   },
   {

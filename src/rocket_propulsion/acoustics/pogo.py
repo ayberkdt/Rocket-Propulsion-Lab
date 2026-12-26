@@ -46,7 +46,7 @@ from math import atan2, cos, degrees, isfinite, pi, sin, sqrt
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.numerics import complex_sum
-from rocket_propulsion.core.validation import real, text
+from rocket_propulsion.core.validation import numeric_range_guard, real, text
 
 from ._checks import nonnegative, positive
 from .chamber_modes import _determinant, _null_vector
@@ -55,6 +55,10 @@ from .contour_roots import Rectangle, zeros_in_rectangle
 __all__ = ["Accumulator", "FeedFeedback", "FeedSystem", "PogoMode", "PogoSystem", "StructuralMode", "circle_of_feedback",
            "critical_damping", "duct_area_for_flow", "feed_feedback", "gas_accumulator", "neutral_damping_factor",
            "pogo_modes", "pogo_notes", "structural_area", "thrust_response"]
+
+#: Most half waves that a feed line may hold at the highest frequency of a search. Real lines hold a few. Above forty the exponentials of a line
+#: lose the digits that the search needs.
+MOST_HALF_WAVES = 30
 
 
 @dataclass(frozen=True, slots=True)
@@ -376,6 +380,7 @@ def _structural_share(system: PogoSystem, s: complex) -> float:
 # Results ---------------------------------------------------------------------------------------------------------------
 
 
+@numeric_range_guard("system")
 def pogo_modes(system: PogoSystem, *, lowest_hz: float | None = None, highest_hz: float | None = None,
                largest_growth_1_s: float | None = None, largest_decay_1_s: float | None = None,
                maximum_evaluations: int = 40000) -> tuple[PogoMode, ...]:
@@ -398,6 +403,8 @@ def pogo_modes(system: PogoSystem, *, lowest_hz: float | None = None, highest_hz
 
     Raises
     ------
+    DomainError
+        ``many_line_waves`` for a line with more than 30 half waves at the highest frequency.
     ConvergenceError
         If the root finder cannot confirm that the list is complete.
     """
@@ -406,6 +413,11 @@ def pogo_modes(system: PogoSystem, *, lowest_hz: float | None = None, highest_hz
     high = 2.0 * max(naturals) if highest_hz is None else 2.0 * pi * positive(highest_hz, "highest_hz")
     if low >= high:
         raise DomainError("The lowest frequency must be below the highest one.", field="lowest_hz")
+    for feed in system.feeds:
+        waves = 0.0 if feed.sound_speed_m_s is None else high / pi * feed.line_length_m / feed.sound_speed_m_s
+        if waves > MOST_HALF_WAVES:
+            raise DomainError(f"The line of {feed.name} holds {waves:.3g} half waves at {high / (2.0 * pi):.3g} Hz; the search allows {MOST_HALF_WAVES}.",
+                              field=f"{feed.name}_line_length_m", code="many_line_waves")
     growth = 0.25 * high if largest_growth_1_s is None else positive(largest_growth_1_s, "largest_growth_1_s")
     decay = 0.25 * high if largest_decay_1_s is None else positive(largest_decay_1_s, "largest_decay_1_s")
     left, right = _scales(system)
@@ -419,6 +431,7 @@ def pogo_modes(system: PogoSystem, *, lowest_hz: float | None = None, highest_hz
                           _structural_share(system, zero.value)) for zero in found for _ in range(zero.multiplicity))
 
 
+@numeric_range_guard("system")
 def thrust_response(system: PogoSystem, s: complex, mode: int = 0) -> complex:
     """Force of feed systems and engine on a mode over the velocity of the gimbal point in this mode, N s/m.
 
@@ -442,9 +455,13 @@ def thrust_response(system: PogoSystem, s: complex, mode: int = 0) -> complex:
                 factor = inner[i][k] / inner[k][k]
                 inner[i] = [a - factor * b for a, b in zip(inner[i], inner[k], strict=True)]
     values = [inner[k][-1] / inner[k][k] for k in range(size)]
-    return -complex_sum(a * b for a, b in zip(rows[mode][count:], values, strict=True)) / point
+    answer = -complex_sum(a * b for a, b in zip(rows[mode][count:], values, strict=True)) / point
+    if not cmath.isfinite(answer):
+        raise DomainError("The response lies outside the floating-point range.", field="system", code="numeric_range")
+    return answer
 
 
+@numeric_range_guard("system")
 def critical_damping(system: PogoSystem, mode: int = 0) -> float:
     """Damping ratio of the structure at which a mode neither grows nor decays, to first order [1]_ (Eq. (5)).
 
@@ -460,6 +477,7 @@ def critical_damping(system: PogoSystem, mode: int = 0) -> float:
     return thrust_response(system, 1.0j * natural, mode).real / (2.0 * natural * chosen.modal_mass_kg)
 
 
+@numeric_range_guard("system")
 def neutral_damping_factor(system: PogoSystem, *, largest: float = 100.0, relative_tolerance: float = 1e-6,
                            **window: float) -> float | None:
     """Factor on all damping ratios of the structure at which the first oscillation neither grows nor decays.
@@ -481,17 +499,27 @@ def neutral_damping_factor(system: PogoSystem, *, largest: float = 100.0, relati
     -------
     float or None
         0 if the system is stable without any damping of the structure; None if the largest factor does not make it stable.
+
+    Raises
+    ------
+    DomainError
+        ``no_mode_in_window`` if the coupling moves all modes out of the window, so that nothing is known about them.
     """
     biggest = positive(largest, "largest")
     if not any(mode.damping_ratio > 0.0 for mode in system.modes):
         raise DomainError("A factor needs a damping ratio above zero.", field="damping_ratio")
 
-    def growth(factor: float) -> float:
+    def modes_with(factor: float) -> tuple[PogoMode, ...]:
         changed = tuple(replace(mode, damping_ratio=factor * mode.damping_ratio) for mode in system.modes)
-        return max((mode.growth_rate_1_s for mode in pogo_modes(replace(system, modes=changed), **window)),  # type: ignore[arg-type]
-                   default=float("-inf"))
+        return pogo_modes(replace(system, modes=changed), **window)  # type: ignore[arg-type]
 
-    if growth(0.0) <= 0.0:
+    def growth(factor: float) -> float:
+        return max((mode.growth_rate_1_s for mode in modes_with(factor)), default=float("-inf"))  # those that decay too fast are not listed
+
+    bare = modes_with(0.0)
+    if not bare:
+        raise DomainError("Feed systems and engine move every mode out of the window, so its damping is not known.", field="system", code="no_mode_in_window")
+    if max(mode.growth_rate_1_s for mode in bare) <= 0.0:
         return 0.0
     if growth(biggest) > 0.0:
         return None
@@ -550,6 +578,7 @@ class FeedFeedback:
     smallest_feedback: float
 
 
+@numeric_range_guard("system")
 def feed_feedback(system: PogoSystem, feed: int, mode: int = 0, *, structural_area_m2: float | None = None) -> FeedFeedback:
     """Design numbers of one feed system at the natural frequency of a mode [1]_ (Eqs. (16)-(42)).
 
@@ -600,6 +629,7 @@ def feed_feedback(system: PogoSystem, feed: int, mode: int = 0, *, structural_ar
         0.5 * scale * amplitude * (cos(phase) + 1.0), 0.5 * scale * amplitude * (cos(phase) - 1.0))
 
 
+@numeric_range_guard("system")
 def pogo_notes(system: PogoSystem, modes: Sequence[PogoMode]) -> tuple[WarningMessage, ...]:
     """What a reader of the result should know."""
     notes = [WarningMessage("linear_model", "Small oscillations of a linear system: the amplitude that a growing mode reaches "
@@ -637,6 +667,7 @@ def circle_of_feedback(result: FeedFeedback, points: int = 73) -> list[tuple[flo
     return found
 
 
+@numeric_range_guard("system")
 def structural_area(system: PogoSystem, feed: int, mode: int = 0) -> float:
     """``A`` of Eq. (16) for a line along the axis, m2."""
     part, chosen = system.feeds[feed], system.modes[mode]

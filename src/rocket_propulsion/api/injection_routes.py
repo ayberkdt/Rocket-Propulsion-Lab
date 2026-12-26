@@ -20,7 +20,12 @@ from math import degrees, pi
 from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
-from rocket_propulsion.core.errors import DomainError, InputError, RocketPropulsionError
+from rocket_propulsion.core.errors import (
+    DomainError,
+    InputError,
+    RocketPropulsionError,
+    fields_named,
+)
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import (
     coaxial_flame,
@@ -405,7 +410,7 @@ def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
     payload : dict
         propellant_pair : {"LOX_LH2", "LOX_CH4"}, default "LOX_LH2"
         chamber_pressure_pa : float, default 7e6
-        mass_flow_kg_s, oxidizer_fuel_ratio : float, default 5.56, 4
+        mass_flow_kg_s, oxidizer_fuel_ratio : float, default 5.56, 4 (3.4 for methane)
             Of all elements together.
         element_count : int, default 42
         oxidizer_temperature_k, fuel_temperature_k : float, default 112, 94 (250 for methane)
@@ -431,10 +436,13 @@ def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
     pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
     temperatures = {"oxidizer": _positive(payload, "oxidizer_temperature_k", 112.0),
                     "fuel": _positive(payload, "fuel_temperature_k", 94.0 if pair == "LOX_LH2" else 250.0)}
-    states = {role: injected_state.injected_state(name, temperature_k=temperatures[role], pressure_pa=pressure)
-              for role, name in zip(("oxidizer", "fuel"), injected_state.PROPELLANT_FLUIDS[pair], strict=True) if name}
+    states = {}
+    for role, name in zip(("oxidizer", "fuel"), injected_state.PROPELLANT_FLUIDS[pair], strict=True):
+        assert name is not None  # both pairs have equations of state
+        with fields_named({"temperature_k": f"{role}_temperature_k", "pressure_pa": "chamber_pressure_pa"}):
+            states[role] = injected_state.injected_state(name, temperature_k=temperatures[role], pressure_pa=pressure)
     oxidizer, fuel = (coaxial_flame.injected_stream(states[role]) for role in ("oxidizer", "fuel"))
-    ratio, count = _positive(payload, "oxidizer_fuel_ratio", 4.0), _integer(payload, "element_count", 42, 1, 100000)
+    ratio, count = _positive(payload, "oxidizer_fuel_ratio", 4.0 if pair == "LOX_LH2" else 3.4), _integer(payload, "element_count", 42, 1, 100000)
     each = _positive(payload, "mass_flow_kg_s", 5.56) / count
     flows = {"inner_mass_flow_kg_s": each * ratio / (1.0 + ratio), "outer_mass_flow_kg_s": each / (1.0 + ratio)}
     inner, wall = _positive(payload, "post_inner_diameter_m", 0.0036), _positive(payload, "post_outer_diameter_m", 0.004)
@@ -443,7 +451,12 @@ def coaxial_flame_route(payload: dict[str, Any]) -> dict[str, Any]:
         return coaxial_flame.coaxial_flame(coaxial_flame.CoaxialElement(inner, wall, outside), oxidizer, fuel, pressure_pa=pressure, **flows)
 
     outside = _positive(payload, "annulus_outer_diameter_m", 0.0045)
-    flame = burn(outside)
+    if wall <= inner:
+        raise DomainError("The post needs a wall: its outer diameter must exceed the inner one.", field="post_outer_diameter_m")
+    if outside <= wall:
+        raise DomainError("The fuel needs a gap: its outer diameter must exceed that of the post.", field="annulus_outer_diameter_m")
+    with fields_named({"open_flame": "oxidizer_fuel_ratio", "slow_annulus": "annulus_outer_diameter_m"}):
+        flame = burn(outside)
     gaps = []
     for width in _linspace(0.4, 2.0, 33):
         gap = 0.5 * width * (outside - wall)

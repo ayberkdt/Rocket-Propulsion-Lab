@@ -20,6 +20,7 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
     hot_gas_from_reactants,
     solve_regen_chamber,
 )
+from rocket_propulsion.studies import cooling_design
 from rocket_propulsion.studies.cooling_design import (
     ChannelLimits,
     ChannelRanges,
@@ -109,31 +110,80 @@ class Limits(unittest.TestCase):
         self.assertEqual(len(set(flat.channels.width_m)), 1)
         self.assertGreater(flat.cooling["nominal"].coolant_pressure_drop_pa, design().cooling["nominal"].coolant_pressure_drop_pa)
 
-    def test_a_search_with_few_stations_obeys_the_whole_contour(self):
-        """Uncorrected, a search with every other station would leave the wall of all stations up to 20 K too hot or too cold."""
-        contour = every_second_station(self._fine())
-        few, one = {**arguments(), "contour": contour}, replace(RANGES, tapered=False)
-        found, all_ = (design_cooling_channels(few, one, LIMITS, heat_flux_band=(1.0, 1.2), coarse_search=coarse) for coarse in (True, False))
-        self.assertEqual(len(found.cooling["high"].stations), len(contour.stations))
-        self.assertAlmostEqual(found.cooling["high"].maximum_hot_wall_temperature_k, 900.0, delta=1.0)
-        self.assertAlmostEqual(found.optimum.objective / all_.optimum.objective, 1.0, delta=5e-3)
-        self.assertAlmostEqual(found.channels.width_m[0] / all_.channels.width_m[0], 1.0, delta=5e-3)
-        self.assertAlmostEqual(1e-5 * found.cooling["nominal"].coolant_pressure_drop_pa, found.optimum.objective, delta=1e-2)
-
-    @staticmethod
-    def _fine():
-        return snapshot_thermal_contour(generate_nozzle_contour(contour="conical", throat_area_m2=0.01, area_ratio=8.0, gamma=arguments()["gas"].gamma,
-                                                                chamber_radius_ratio=2.0, station_count=41))
-
     def test_a_thinner_wall_is_chosen_and_helps(self):
         thin = design_cooling_channels(arguments(), replace(RANGES, hot_wall_thickness_m=(0.5e-3, 1.5e-3)), LIMITS, heat_flux_band=BAND)
         self.assertAlmostEqual(thin.channels.hot_wall_thickness_m[0], 0.5e-3, delta=1e-9)
         self.assertLess(thin.cooling["nominal"].coolant_pressure_drop_pa, design().cooling["nominal"].coolant_pressure_drop_pa)
 
+    def test_changes_of_every_limit(self):
+        """What the optimiser is told about the slopes, against differences between designs: all limits, all variables, both ends of the band."""
+        limits = replace(LIMITS, coolant_outlet_pressure_pa=5.0e6, coolant_outlet_temperature_k=500.0)
+        problem = cooling_design._Channels(arguments(), replace(RANGES, hot_wall_thickness_m=(0.5e-3, 1.5e-3)), limits, {"nominal": 1.0, "high": 1.35})
+        design = {item.name: 1.2 * item.start for item in problem.variables}
+        for scenario in problem.band:
+            stated = problem.changes(design, scenario)
+            self.assertEqual(list(stated), list(design))
+            for name, value in design.items():
+                more, less = (problem({**design, name: value * (1.0 + share)}, scenario) for share in (1e-4, -1e-4))
+                self.assertEqual(list(stated[name].limits), list(more.limits))
+                expected = {key: (more.limits[key] - less.limits[key]) / (2e-4 * value) for key in more.limits}
+                for kind in ("wall", "coolant mach", "land", "aspect", "coolant outlet temperature", "coolant outlet pressure"):
+                    keys = [key for key in expected if key.startswith(kind)]
+                    self.assertTrue(keys)
+                    size = max(1e-9 / value, *(abs(expected[key]) for key in keys))
+                    for key in keys:
+                        self.assertAlmostEqual(stated[name].limits[key] / size, expected[key] / size, delta=1e-5, msg=f"{scenario} {name} {key}")
+                self.assertAlmostEqual(stated[name].objective * value, (more.objective - less.objective) / 2e-4, delta=1e-5 * more.objective)
+
+    def test_limits_out_of_reach_are_named_at_once(self):
+        """No search can lead to these: the answer is a refusal that names the limit."""
+        for name, wrong in (("smallest_land_m", {"smallest_land_m": 4e-3}), ("largest_aspect_ratio", {"largest_aspect_ratio": 0.39}),
+                            ("wall_temperature_k", {"wall_temperature_k": 60.0}), ("coolant_outlet_temperature_k", {"coolant_outlet_temperature_k": 60.0}),
+                            ("coolant_outlet_pressure_pa", {"coolant_outlet_pressure_pa": 1.2e7})):
+            with self.subTest(name), self.assertRaises(DomainError) as caught:
+                design_cooling_channels(arguments(), RANGES, replace(LIMITS, **wrong), heat_flux_band=BAND)
+            self.assertEqual((caught.exception.code, caught.exception.field), ("limit_out_of_reach", name))
+        # 0.4 is the lowest channel over the widest one, and the narrowest channel leaves 2.39 mm at the throat.
+        around = 2.0 * math.pi * (min(item.radius_m for item in arguments()["contour"].stations) + 0.8e-3) / 120
+        for allowed in ({"largest_aspect_ratio": 0.4 * (1.0 + 1e-9)}, {"smallest_land_m": around - 0.6e-3 - 1e-9}):
+            cooling_design._Channels(arguments(), RANGES, replace(LIMITS, **allowed), {"nominal": 1.0})
+        with self.assertRaises(DomainError):
+            cooling_design._Channels(arguments(), RANGES, replace(LIMITS, smallest_land_m=around - 0.6e-3 + 1e-9), {"nominal": 1.0})
+
+    def test_a_start_that_cannot_be_solved(self):
+        """The error says whether the start itself or an end of the band fails, and why."""
+        narrow = {**arguments(), "channels": replace(arguments()["channels"], width_m=0.6e-3, height_m=1.0e-3)}
+        with self.assertRaisesRegex(DomainError, "pressure drop") as caught:
+            design_cooling_channels(narrow, RANGES, LIMITS, heat_flux_band=BAND)
+        self.assertEqual((caught.exception.code, caught.exception.field), ("start_refused", "channels"))
+        methane = {**arguments(), "coolant": Coolant(fluid="methane", inlet_temperature_k=120.0, inlet_pressure_pa=1.5e7, mass_flow_kg_s=6.0)}
+        with self.assertRaisesRegex(DomainError, "At an end of the band.*viscosity") as caught:
+            design_cooling_channels(methane, RANGES, LIMITS, heat_flux_band=(1.0, 3.0))
+        self.assertEqual((caught.exception.code, caught.exception.field), ("start_refused", "heat_flux_band"))
+
+    def test_a_contour_that_ends_at_the_throat(self):
+        """Without a diverging part there is no third place: one width and one height."""
+        contour = arguments()["contour"]
+        throat = min(range(len(contour.stations)), key=lambda k: contour.stations[k].radius_m)
+        short = {**arguments(), "contour": replace(contour, stations=contour.stations[:throat + 1])}
+        found = design_cooling_channels(short, RANGES, LIMITS, heat_flux_band=(1.0, 1.0))
+        self.assertEqual(len(found.channels.x_m), 2)
+        self.assertEqual(len(set(found.channels.width_m)), 1)
+        self.assertLess(found.cooling["nominal"].maximum_hot_wall_temperature_k, 900.2)
+
     def test_a_wall_that_cannot_hold(self):
+        """If the calculated heat flux alone leaves no design, the band leaves none: the best one is shown with a warning, and there is no second search."""
         found = design_cooling_channels(arguments(), RANGES, ChannelLimits(wall_temperature_k=560.0), heat_flux_band=BAND, iterations=25)
         self.assertIn("no_feasible_design", [note.code for note in found.warnings])
+        self.assertIs(found.optimum, found.nominal_optimum)
+        self.assertGreater(found.cooling["high"].maximum_hot_wall_temperature_k, found.cooling["nominal"].maximum_hot_wall_temperature_k)
         self.assertGreater(found.between, 0.0)
+
+    def test_no_design_and_no_solution_at_the_end_of_the_band(self):
+        methane = {**arguments(), "coolant": Coolant(fluid="methane", inlet_temperature_k=120.0, inlet_pressure_pa=1.5e7, mass_flow_kg_s=6.0)}
+        with self.assertRaisesRegex(DomainError, "No design was found.*viscosity") as caught:
+            design_cooling_channels(methane, RANGES, replace(LIMITS, wall_temperature_k=500.0), heat_flux_band=(1.0, 3.0), iterations=25)
+        self.assertEqual((caught.exception.code, caught.exception.field), ("no_feasible_design", "heat_flux_band"))
 
     def test_pressure_and_temperature_at_the_outlet(self):
         """With wide channels allowed the loss falls until the coolant limits decide."""
@@ -163,7 +213,7 @@ class WithALayer(unittest.TestCase):
     def test_every_scenario_has_a_layer_on_its_own_wall(self):
         """A layer solved anew on the channels of the result gives the same wall."""
         gas = equilibrium_layer_gas(REACTANTS, chamber_pressure_pa=PRESSURE, lowest_pressure_pa=PRESSURE / 1000.0)
-        options = {"inlet_momentum_thickness_m": 1.0e-4}
+        options = {"inlet_momentum_thickness_m": 1.0e-4, "nodes": 50, "spacing": 0.12}  # a coarse grid; the statement holds on every grid
         found = design_cooling_channels(arguments(), RANGES, LIMITS, heat_flux_band=(0.8, 1.2), layer_gas=gas, layer_options=options)
         self.assertLessEqual(found.layer_change, 5e-3)
         self.assertLessEqual(found.layer_rounds, 5)

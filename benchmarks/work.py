@@ -65,6 +65,12 @@ def _route(name: str, **inputs: Any) -> Callable[[], None]:
     return run
 
 
+def _channels() -> None:
+    """The example of the route, which is smaller than its default."""
+    examples = json.loads((Path(__file__).parents[1] / "tests" / "reference_data" / "route_examples.json").read_text("utf-8"))
+    dispatch_calculation("/api/v1/cooling-channels", examples["/api/v1/cooling-channels"])
+
+
 CASES: dict[str, Callable[[], object]] = {
     "equilibrium of three mixtures": _equilibrium,
     "rocket performance": _route("rocket-performance"),
@@ -84,6 +90,9 @@ CASES: dict[str, Callable[[], object]] = {
     "blowdown of a tank": _route("transient/blowdown"),
     "entry into an atmosphere": _route("entry"),
     "limit cycle": _route("acoustics/limit-cycle"),
+    "boundary layer of a nozzle": _route("nozzle-layer"),
+    "cooling channels for a band of the heat flux": _channels,
+    "modes of Pogo": _route("acoustics/pogo"),
 }
 
 

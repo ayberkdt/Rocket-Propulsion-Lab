@@ -140,6 +140,8 @@ after the results were known. Heated air in a cooled nozzle:
 | Channels that hold although the heat flux is uncertain | form **Nozzle → Regenerative cooling → Channel design**, `design_cooling_channels` ([OPTIMISATION.md](OPTIMISATION.md#cooling-channels)) |
 | Delivered specific impulse | the loss goes on to the loss budget and the loss chain with **Carry on with** |
 
+![Form Boundary layer: a chamber with oxygen and hydrogen at 70 bar beside its results. The layer costs 7.4 s of specific impulse; its heat load is 9.96 MW, with a range of 7.0 to 13.4 MW from the comparisons with measurements, against 10.4 MW of Bartz's formula. The chart shows both heat fluxes along the wall](media/workbench-boundary-layer.png)
+
 ## Limits
 
 - The wall is smooth. There is no transition: the layer is turbulent from a momentum Reynolds number of 60 on.

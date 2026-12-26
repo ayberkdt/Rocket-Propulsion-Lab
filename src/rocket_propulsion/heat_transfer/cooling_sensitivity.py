@@ -27,7 +27,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
-from math import cos, fsum, pi, radians
+from math import cos, fsum, log, pi, radians
 from typing import Any, NamedTuple
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -51,7 +51,7 @@ from .regen_chamber import (
     solve_regen_chamber,
 )
 
-__all__ = ["CoolingDerivative", "cooling_derivatives"]
+__all__ = ["CoolingDerivative", "StationDerivatives", "cooling_derivatives", "station_derivatives"]
 
 #: Arguments of :func:`.solve_regen_chamber` for one set of input values.
 CoolingBuilder = Callable[[Mapping[str, float]], Mapping[str, Any]]
@@ -83,6 +83,31 @@ class CoolingDerivative:
     coolant_pressure_drop_pa: float
 
 
+@dataclass(frozen=True, slots=True)
+class StationDerivatives:
+    """Changes along the wall per unit of one input.
+
+    Attributes
+    ----------
+    input : str
+        Name of the input.
+    value : float
+        Its value at the solution.
+    hot_wall_temperature_k, coolant_temperature_k, coolant_pressure_pa, coolant_mach : tuple of float
+        Change at every station, in the order of the contour.
+    coolant_outlet_temperature_k, coolant_pressure_drop_pa : float
+    """
+
+    input: str
+    value: float
+    hot_wall_temperature_k: tuple[float, ...]
+    coolant_temperature_k: tuple[float, ...]
+    coolant_pressure_pa: tuple[float, ...]
+    coolant_mach: tuple[float, ...]
+    coolant_outlet_temperature_k: float
+    coolant_pressure_drop_pa: float
+
+
 class _System(NamedTuple):
     """Equations and geometry that belong to one set of inputs."""
 
@@ -109,6 +134,8 @@ class _Slopes(NamedTuple):
     enthalpy_pressure: float
     density_temperature: float
     density_pressure: float
+    sonic_temperature: float  #: logarithm of density times sound speed
+    sonic_pressure: float
     coolant: _Bulk
     properties: Any  #: transport properties of the coolant
     warmer: _Bulk
@@ -151,15 +178,16 @@ def _slopes(system: _System, result: RegenChamberResult) -> list[_Slopes]:
         wall, temperature, pressure = (station.hot_wall_temperature_k, station.coolant_temperature_k,
                                        station.coolant_pressure_pa)
 
-        def coolant(t: float, p: float, place: _Place = place, distance: float = distance) -> tuple[_Bulk, float, Any]:
+        def coolant(t: float, p: float, place: _Place = place, distance: float = distance) -> tuple[_Bulk, float, Any, float]:
             state = fluid.state_tp(t, p)
             properties = transport_from_state(equations.fluid, state)
-            return equations.bulk(place, t, p, state.density_kg_m3, properties, distance), state.enthalpy_j_kg, properties
+            return (equations.bulk(place, t, p, state.density_kg_m3, properties, distance), state.enthalpy_j_kg, properties,
+                    log(state.density_kg_m3 * state.speed_of_sound_m_s))
 
         dt, dp, dw = _STATE_STEP * temperature, _STATE_STEP * pressure, _STATE_STEP * wall
-        middle, _, properties = coolant(temperature, pressure)
-        (warmer, h_warm, _), (colder, h_cold, _) = coolant(temperature + dt, pressure), coolant(temperature - dt, pressure)
-        (higher, h_high, _), (lower, h_low, _) = coolant(temperature, pressure + dp), coolant(temperature, pressure - dp)
+        middle, _, properties, _ = coolant(temperature, pressure)
+        (warmer, h_warm, _, s_warm), (colder, h_cold, _, s_cold) = coolant(temperature + dt, pressure), coolant(temperature - dt, pressure)
+        (higher, h_high, _, s_high), (lower, h_low, _, s_low) = coolant(temperature, pressure + dp), coolant(temperature, pressure - dp)
         above, below = equations.balance(place, middle, wall + dw), equations.balance(place, middle, wall - dw)
         found.append(_Slopes(
             wall, station.heat_flux_w_m2,
@@ -169,6 +197,7 @@ def _slopes(system: _System, result: RegenChamberResult) -> list[_Slopes]:
             (above[1] - below[1]) / (2.0 * dw),
             (h_warm - h_cold) / (2.0 * dt), (h_high - h_low) / (2.0 * dp),
             (warmer.density - colder.density) / (2.0 * dt), (higher.density - lower.density) / (2.0 * dp),
+            (s_warm - s_cold) / (2.0 * dt), (s_high - s_low) / (2.0 * dp),
             middle, properties, warmer, colder, higher, lower))
     return found
 
@@ -208,6 +237,50 @@ def cooling_derivatives(build: CoolingBuilder, inputs: Mapping[str, float], *,
     .. [1] GRIEWANK-WALTHER-2008. A. Griewank and A. Walther, "Evaluating Derivatives", 2nd ed.,
            SIAM, 2008, https://doi.org/10.1137/1.9780898717761 (bibliographic citation).
     """
+    return tuple(CoolingDerivative(name, value, change.peak, change.load, change.outlet, change.drop)
+                 for name, value, change in _changes(build, inputs, result, names, relative_step))
+
+
+@numeric_range_guard("inputs")
+def station_derivatives(build: CoolingBuilder, inputs: Mapping[str, float], *,
+                        result: RegenChamberResult | None = None, names: Sequence[str] | None = None,
+                        relative_step: float = _INPUT_STEP) -> tuple[StationDerivatives, ...]:
+    """Derivatives of wall temperature, coolant and its Mach number at every station [1]_.
+
+    Parameters
+    ----------
+    build, inputs, result, names, relative_step
+        As in :func:`cooling_derivatives`.
+
+    Returns
+    -------
+    tuple of StationDerivatives
+
+    References
+    ----------
+    .. [1] GRIEWANK-WALTHER-2008. A. Griewank and A. Walther, "Evaluating Derivatives", 2nd ed.,
+           SIAM, 2008, https://doi.org/10.1137/1.9780898717761 (bibliographic citation).
+    """
+    return tuple(StationDerivatives(name, value, change.walls, change.temperatures, change.pressures, change.machs, change.outlet, change.drop)
+                 for name, value, change in _changes(build, inputs, result, names, relative_step))
+
+
+class _Changes(NamedTuple):
+    """Changes per unit of an input: of the totals, and at every station in the order of the contour."""
+
+    peak: float
+    load: float
+    outlet: float
+    drop: float
+    walls: tuple[float, ...]
+    temperatures: tuple[float, ...]
+    pressures: tuple[float, ...]
+    machs: tuple[float, ...]
+
+
+def _changes(build: CoolingBuilder, inputs: Mapping[str, float], result: RegenChamberResult | None, names: Sequence[str] | None,
+             relative_step: float) -> list[tuple[str, float, _Changes]]:
+    """Name, value and changes for every input that is asked for."""
     if not 0.0 < relative_step <= 1e-2:
         raise DomainError("relative_step must lie between 0 and 0.01.", field="relative_step")
     chosen = tuple(inputs) if names is None else tuple(names)
@@ -230,13 +303,13 @@ def cooling_derivatives(build: CoolingBuilder, inputs: Mapping[str, float], *,
         rule = difference_rule(changed, inputs[name], relative_step)
         if any(len(item.places) != len(system.places) for _, item in rule):
             raise InputError("The number of stations depends on the input.", field=name)
-        found.append(CoolingDerivative(name, float(inputs[name]), *_march(system, slopes, rule, hottest)))
-    return tuple(found)
+        found.append((name, float(inputs[name]), _march(system, slopes, rule, hottest, result)))
+    return found
 
 
-def _march(system: _System, slopes: Sequence[_Slopes], rule: Sequence[tuple[float, _System]], hottest: int
-           ) -> tuple[float, float, float, float]:
-    """Changes of the four results per unit of an input.
+def _march(system: _System, slopes: Sequence[_Slopes], rule: Sequence[tuple[float, _System]], hottest: int,
+           result: RegenChamberResult) -> _Changes:
+    """Changes of the results per unit of an input.
 
     ``rule`` holds the equations for changed values of the input with their weights: the weighted sum of a
     quantity over them is the direct effect of the input on it.
@@ -249,6 +322,7 @@ def _march(system: _System, slopes: Sequence[_Slopes], rule: Sequence[tuple[floa
     d_flow = change(lambda item: item.mass_flow)
     d_load = d_peak = 0.0
     last = len(slopes) - 1
+    along: list[tuple[float, float, float, float]] = [(0.0, 0.0, 0.0, 0.0)] * len(slopes)
     for index, here in enumerate(slopes):
         def bulk(item: _System, index: int = index, here: _Slopes = here) -> _Bulk:
             """Coolant of the solution in the channel of these inputs."""
@@ -261,6 +335,10 @@ def _march(system: _System, slopes: Sequence[_Slopes], rule: Sequence[tuple[floa
         d_flux = here.heat_flux_wall * d_wall + fsum(weight * values[1] for weight, values in balances)
         if index == hottest:
             d_peak = d_wall
+        place = system.places[index]
+        flow = fsum(weight * item.places[index].mass_flux for weight, item in rule) / place.mass_flux
+        along[place.number] = (d_wall, d_temperature, d_pressure, result.stations[place.number].coolant_mach * (
+            flow - here.sonic_temperature * d_temperature - here.sonic_pressure * d_pressure))
         if index == last:
             break
         there, area = slopes[index + 1], system.areas[index]
@@ -283,8 +361,9 @@ def _march(system: _System, slopes: Sequence[_Slopes], rule: Sequence[tuple[floa
         by_density = (pressure(system, here.coolant, density + dd) - pressure(system, here.coolant, density - dd)) / (
             2.0 * dd)
         # dh' = h_T dT' + h_p dp' and dp' = known + g_rho (rho_T dT' + rho_p dp')
-        along = there.density_temperature / there.enthalpy_temperature
-        d_pressure = (known + by_density * along * d_enthalpy) / (
-            1.0 - by_density * (there.density_pressure - along * there.enthalpy_pressure))
+        thinner = there.density_temperature / there.enthalpy_temperature
+        d_pressure = (known + by_density * thinner * d_enthalpy) / (
+            1.0 - by_density * (there.density_pressure - thinner * there.enthalpy_pressure))
         d_temperature = (d_enthalpy - there.enthalpy_pressure * d_pressure) / there.enthalpy_temperature
-    return d_peak, d_load, d_temperature, d_inlet - d_pressure
+    walls, temperatures, pressures, machs = zip(*along, strict=True)
+    return _Changes(d_peak, d_load, d_temperature, d_inlet - d_pressure, walls, temperatures, pressures, machs)

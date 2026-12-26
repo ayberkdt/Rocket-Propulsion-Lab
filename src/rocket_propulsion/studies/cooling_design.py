@@ -19,10 +19,11 @@ from dataclasses import dataclass, replace
 from math import cos, fsum, inf, pi, radians
 from typing import Any
 
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import DomainError, InputError, fields_named
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import integer, real
-from rocket_propulsion.heat_transfer.layer_cooling import LayerCooling, solve_layer_cooling
+from rocket_propulsion.heat_transfer.cooling_sensitivity import station_derivatives
+from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
 from rocket_propulsion.heat_transfer.layer_gas import LayerGas
 from rocket_propulsion.heat_transfer.regen_chamber import (
     ChannelProfile,
@@ -40,11 +41,9 @@ __all__ = ["ChannelLimits", "ChannelRanges", "CoolingDesign", "design_cooling_ch
 #: Places of the wall whose channels are chosen; between them the dimensions are linear.
 PLACES = ("inlet", "throat", "exit")
 
-#: Stations of a coarse search: all up to this area ratio, and every so many elsewhere. Its rounds end when no correction of a limit changes by more
-#: than this (library choices; the wall is hottest just in front of the throat).
-NEAR_THROAT, EVERY, SHIFT_TOLERANCE = 1.3, 10, 1.0e-3
-#: Name of the correction of the objective among those of the limits.
-LOSS = "loss of pressure"
+#: Change of the wall temperature that ends the iteration between wall and layer in a round of the search. What it leaves is a third of it or less,
+#: and the next round begins with it.
+LAYER_TOLERANCE_K = 2.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +105,8 @@ class CoolingDesign:
     cooling : dict of str to RegenChamberResult
         Its wall and coolant for ``"nominal"``, ``"low"`` and ``"high"`` heat flux.
     optimum : Optimum
-        How it was found: limits that decide with their prices, residual, calls of the model. Its objective is the loss of pressure in bar.
+        How it was found: limits that decide with their prices, residual, steps and calls of the model in all rounds. Its objective is the loss
+        of pressure in bar.
     nominal_channels : ChannelProfile
         The design for the calculated flux alone.
     nominal_optimum : Optimum
@@ -156,8 +156,7 @@ def _range(value: Any, name: str) -> tuple[float, float]:
 class _Channels:
     """From design variables to channels, limits and the loss of pressure."""
 
-    def __init__(self, arguments: Mapping[str, Any], ranges: ChannelRanges, limits: ChannelLimits, band: Mapping[str, float],
-                 coarse: bool) -> None:
+    def __init__(self, arguments: Mapping[str, Any], ranges: ChannelRanges, limits: ChannelLimits, band: Mapping[str, float]) -> None:
         channels = arguments["channels"]
         if not isinstance(channels, CoolingChannels):
             raise InputError("The design starts from CoolingChannels with one cross-section.", field="channels")
@@ -170,15 +169,17 @@ class _Channels:
         self.start, self.limits, self.band = channels, limits, band
         self.factors: dict[str, tuple[float, ...]] = {name: tuple(share * value for value in carried) for name, share in band.items()}
         throat = min(contour.stations, key=lambda item: item.area_ratio)
-        # Stations of the search, and what the full contour adds to each limit and to the loss of pressure of a design found with them.
-        middle = contour.stations.index(throat)
-        self.coarse = coarse
-        self.searched = [k for k, item in enumerate(contour.stations) if (
-            not coarse or k in (0, count - 1) or item.area_ratio <= NEAR_THROAT or (k - middle) % EVERY == 0)]
-        self.shift: dict[str, dict[str, float]] = {name: {} for name in band}
-        self.x = (contour.stations[0].x_m, throat.x_m, contour.stations[-1].x_m)
-        self.radii = [(item.x_m, item.radius_m) for item in contour.stations]
-        self.tapered = ranges.tapered and self.x[0] < self.x[1] < self.x[2]
+        self.known: dict[tuple[Any, ...], RegenChamberResult] = {}  # marches of this round
+        first, last = contour.stations[0].x_m, contour.stations[-1].x_m
+        inside = first < throat.x_m < last
+        self.x = (first, throat.x_m, last) if inside else (first, last)
+        self.tapered = ranges.tapered and inside
+        # Name of every station, its part of the circumference for one channel, the place in front of it and the share of the way to the next.
+        self.around = 2.0 * pi * cos(radians(channels.helix_angle_deg)) / channels.count
+        self.places = []
+        for item in contour.stations:
+            k = 1 if inside and item.x_m > throat.x_m else 0
+            self.places.append((f"{item.x_m:.6g}", self.around * item.radius_m, k, (item.x_m - self.x[k]) / (self.x[k + 1] - self.x[k])))
         width, height = _range(ranges.width_m, "width_m"), _range(ranges.height_m, "height_m")
         thickness = ranges.hot_wall_thickness_m
         self.fixed = real(thickness, "hot_wall_thickness_m") if isinstance(thickness, (int, float)) else None
@@ -201,6 +202,19 @@ class _Channels:
         for name in ("smallest_land_m", "largest_aspect_ratio", "coolant_mach"):
             if real(getattr(limits, name), name) <= 0.0:
                 raise DomainError(f"{name} must be positive.", field=name)
+        coolant, thickest = arguments["coolant"], self.fixed if self.fixed is not None else self.variables[-1].highest
+        left = min(pitch for _, pitch, _, _ in self.places) + self.around * thickest - width[0]
+        pressure, temperature = limits.coolant_outlet_pressure_pa, limits.coolant_outlet_temperature_k
+        for name, never, message in (
+                ("smallest_land_m", left < limits.smallest_land_m, f"Even the narrowest channels leave only {1e3 * left:.3g} mm of metal between them."),
+                ("largest_aspect_ratio", height[0] / width[1] > limits.largest_aspect_ratio, "Even the lowest and widest channel is more slender."),
+                ("wall_temperature_k", self.allowed <= coolant.inlet_temperature_k, "The wall must be allowed to be warmer than the coolant at its inlet."),
+                ("coolant_outlet_temperature_k", temperature is not None and temperature <= coolant.inlet_temperature_k,
+                 "The coolant must be allowed to become warmer than at its inlet."),
+                ("coolant_outlet_pressure_pa", pressure is not None and pressure >= coolant.inlet_pressure_pa,
+                 "The coolant cannot leave with the pressure of its inlet.")):
+            if never:
+                raise DomainError(message, field=name, code="limit_out_of_reach")
 
     @staticmethod
     def _variable(name: str, low: float, high: float, begin: float) -> DesignVariable:
@@ -208,46 +222,59 @@ class _Channels:
 
     def profile(self, values: Mapping[str, float]) -> ChannelProfile:
         def three(name: str) -> tuple[float, ...]:
-            return tuple(values[f"{name}_{place}"] for place in PLACES) if self.tapered else (values[name],) * 3
+            return tuple(values[f"{name}_{place}"] for place in PLACES) if self.tapered else (values[name],) * len(self.x)
 
         thickness = self.fixed if self.fixed is not None else values["hot_wall_thickness_m"]
-        return ChannelProfile(self.x, three("width_m"), three("height_m"), (thickness,) * 3, self.start.count,
+        return ChannelProfile(self.x, three("width_m"), three("height_m"), (thickness,) * len(self.x), self.start.count,
                               self.start.roughness_m, self.start.helix_angle_deg)
 
     def solve(self, profile: ChannelProfile, factors: Sequence[float]) -> RegenChamberResult:
-        return solve_regen_chamber(**{**self.arguments, "channels": profile, "film_factors": factors})
+        """Wall and coolant of these channels; each march of a round is made once."""
+        key = (profile, tuple(factors))
+        if key not in self.known:
+            self.known[key] = solve_regen_chamber(**self.case(profile, factors))
+        return self.known[key]
 
-    def quick(self, profile: ChannelProfile, factors: Sequence[float]) -> RegenChamberResult:
-        """The same with the stations of the search."""
-        if not self.coarse:
-            return self.solve(profile, factors)
-        contour = self.arguments["contour"]
-        return solve_regen_chamber(**{**self.arguments, "contour": replace(contour, stations=tuple(contour.stations[k] for k in self.searched)),
-                                      "channels": profile, "film_factors": [factors[k] for k in self.searched]})
+    def case(self, profile: ChannelProfile, factors: Sequence[float]) -> dict[str, Any]:
+        """Arguments of the cooling model."""
+        return {**self.arguments, "channels": profile, "film_factors": factors}
 
-    def compare(self, profile: ChannelProfile, scenario: str, full: RegenChamberResult | None) -> float:
-        """Correct the search by what the full contour makes of this design; the largest change of a correction."""
-        fine = self.solve(profile, self.factors[scenario]) if full is None else full
-        rough = self.quick(profile, self.factors[scenario])
-        there, here, old = self.judge(profile, fine), self.judge(profile, rough), self.shift[scenario]
-        new = {name: there[name] - value for name, value in here.items()}
-        new[LOSS] = 1e-5 * (fine.coolant_pressure_drop_pa - rough.coolant_pressure_drop_pa)
-        self.shift[scenario] = new
-        return max(abs(value - old.get(name, 0.0)) for name, value in new.items() if name != LOSS)
+    def changes(self, values: Mapping[str, float], scenario: str) -> dict[str, Evaluation]:
+        """Change of the loss of pressure and of every limit per unit of each variable."""
+        factors, limits, step, found = self.factors[scenario], self.limits, 1e-5, {}
+        solved = self.solve(self.profile(values), factors)
+        names = self.judge(self.profile(values), solved)
+        for item in station_derivatives(lambda inputs: self.case(self.profile(inputs), factors), values, result=solved):
+            wide, narrow = (self.profile({**values, item.input: item.value * (1.0 + share)}) for share in (step, -step))
+            change = dict.fromkeys(names, 0.0)
+            for (place, *_), wall, mach in zip(self.places, item.hot_wall_temperature_k, item.coolant_mach, strict=True):
+                change[f"wall {place}"], change[f"coolant mach {place}"] = wall / self.allowed, mach / limits.coolant_mach
+            above, below = self.shapes(wide), self.shapes(narrow)
+            change.update((name, (above[name] - below[name]) / (2.0 * step * item.value)) for name in above)
+            if limits.coolant_outlet_temperature_k is not None:
+                change["coolant outlet temperature"] = item.coolant_outlet_temperature_k / limits.coolant_outlet_temperature_k
+            if limits.coolant_outlet_pressure_pa is not None:
+                change["coolant outlet pressure"] = item.coolant_pressure_drop_pa / limits.coolant_outlet_pressure_pa
+            found[item.input] = Evaluation(1e-5 * item.coolant_pressure_drop_pa, change)
+        return found
 
-    def land(self, profile: ChannelProfile, x: float, radius: float) -> float:
-        width, _, thickness = profile.geometry_at(x)
-        return 2.0 * pi * (radius + thickness) * cos(radians(profile.helix_angle_deg)) / self.start.count - width
+    def shapes(self, profile: ChannelProfile) -> dict[str, float]:
+        """The limits of the cross-sections."""
+        answer, widths, heights = {}, profile.width_m, profile.height_m
+        deeper = self.around * profile.hot_wall_thickness_m[0]
+        for name, pitch, k, share in self.places:
+            width = widths[k] + share * (widths[k + 1] - widths[k])
+            height = heights[k] + share * (heights[k + 1] - heights[k])
+            answer[f"land {name}"] = 1.0 - (pitch + deeper - width) / self.limits.smallest_land_m
+            answer[f"aspect {name}"] = height / (width * self.limits.largest_aspect_ratio) - 1.0
+        return answer
 
     def judge(self, profile: ChannelProfile, found: RegenChamberResult) -> dict[str, float]:
         """Every limit as ``value / allowed - 1``, one for every station."""
         limits = self.limits
         answer = {f"wall {item.x_m:.6g}": item.hot_wall_temperature_k / self.allowed - 1.0 for item in found.stations}
         answer.update((f"coolant mach {item.x_m:.6g}", item.coolant_mach / limits.coolant_mach - 1.0) for item in found.stations)
-        for x, radius in self.radii:
-            width, height, _ = profile.geometry_at(x)
-            answer[f"land {x:.6g}"] = 1.0 - self.land(profile, x, radius) / limits.smallest_land_m
-            answer[f"aspect {x:.6g}"] = height / (width * limits.largest_aspect_ratio) - 1.0
+        answer.update(self.shapes(profile))
         if limits.coolant_outlet_temperature_k is not None:
             answer["coolant outlet temperature"] = found.coolant_outlet_temperature_k / limits.coolant_outlet_temperature_k - 1.0
         if limits.coolant_outlet_pressure_pa is not None:
@@ -256,11 +283,10 @@ class _Channels:
 
     def __call__(self, values: Mapping[str, float], scenario: str) -> Evaluation:
         profile = self.profile(values)
-        if min(self.land(profile, x, radius) for x, radius in self.radii) <= 0.0:
+        if any(value >= 1.0 for name, value in self.shapes(profile).items() if name.startswith("land ")):
             raise DomainError("The channels do not fit the circumference.", field="width_m")
-        found, shift = self.quick(profile, self.factors[scenario]), self.shift[scenario]
-        return Evaluation(1e-5 * found.coolant_pressure_drop_pa + shift.get(LOSS, 0.0),
-                          {name: value + shift.get(name, 0.0) for name, value in self.judge(profile, found).items()})
+        found = self.solve(profile, self.factors[scenario])
+        return Evaluation(1e-5 * found.coolant_pressure_drop_pa, self.judge(profile, found))
 
 
 @dataclass(slots=True)
@@ -271,45 +297,37 @@ class _Settled:
     change: float
 
 
-def _settle(problem: _Channels, scenarios: Sequence[str], begin: Mapping[str, float] | None, layer_gas: LayerGas | None,
+def _settle(problem: _Channels, scenarios: Sequence[str], begin: Mapping[str, float], layer_gas: LayerGas | None,
             layer_options: Mapping[str, Any], options: Mapping[str, Any], tolerance: float, limit: int) -> _Settled:
-    """Optimum whose boundary layers belong to its own walls, and whose limits are those of the full contour."""
-    values = {item.name: item.start for item in problem.variables} if begin is None else begin
-    found: Optimum | None = None
-    change, count = inf, 0
+    """Optimum whose boundary layers belong to its own walls."""
+    values, found = begin, None
+    change, count, steps, calls = 0.0, 0, 0, 0
     for count in range(1, limit + 1):
-        channels = problem.profile(values)  # type: ignore[arg-type]
-        layers: dict[str, LayerCooling] = {}
         if layer_gas is not None:
-            layers = {name: solve_layer_cooling(layer_gas, {**problem.arguments, "channels": channels}, heat_flux_factor=problem.band[name],
-                                                first_factors=problem.factors[name], **layer_options) for name in scenarios}
-            change = max(abs(new / old - 1.0) for name in scenarios
-                         for new, old in zip(layers[name].film_factors, problem.factors[name], strict=True))
-            problem.factors.update((name, item.film_factors) for name, item in layers.items())
-        stands = layer_gas is None or change <= tolerance
-        if problem.coarse:
+            given = {**problem.arguments, "channels": problem.profile(values)}
             try:
-                shifted = max(problem.compare(channels, name, layers[name].cooling if name in layers else None) for name in scenarios)
-            except DomainError:
-                if found is not None:
-                    raise
-                shifted = inf  # the start need not let the coolant through
-            stands = stands and shifted <= SHIFT_TOLERANCE
-        if found is not None and stands:
+                layers = {name: solve_layer_cooling(layer_gas, given, heat_flux_factor=problem.band[name], first_factors=problem.factors[name],
+                                                    tolerance_k=LAYER_TOLERANCE_K, **layer_options).film_factors for name in scenarios}
+            except DomainError as error:
+                raise DomainError(f"Coolant and boundary layer have no solution with the channels {'to start with' if found is None else 'of the search'}. "
+                                  f"{error}", field="start", code="start_refused" if found is None else "no_feasible_design") from error
+            change = max(abs(new / old - 1.0) for name in scenarios for new, old in zip(layers[name], problem.factors[name], strict=True))
+            problem.factors.update(layers)
+        if found is not None and change <= tolerance:
             break
-        found = optimise(problem, [replace(item, start=min(max(values[item.name], item.lowest), item.highest))  # type: ignore[type-var]
-                                   for item in problem.variables], scenarios=scenarios, **options)
-        values = found.values
-        if layer_gas is None and not problem.coarse:
+        problem.known.clear()
+        found = optimise(problem, [replace(item, start=min(max(values[item.name], item.lowest), item.highest)) for item in problem.variables],
+                         scenarios=scenarios, derivatives=problem.changes, **options)
+        values, steps, calls = found.values, steps + found.iterations, calls + found.evaluations
+        if layer_gas is None:
             break
     assert found is not None
-    return _Settled(found, dict(problem.factors), 0 if layer_gas is None else count, 0.0 if layer_gas is None else change)
+    return _Settled(replace(found, iterations=steps, evaluations=calls), dict(problem.factors), 0 if layer_gas is None else count, change)
 
 
 def design_cooling_channels(arguments: Mapping[str, Any], ranges: ChannelRanges, limits: ChannelLimits, *, heat_flux_band: tuple[float, float],
                             layer_gas: LayerGas | None = None, layer_options: Mapping[str, Any] | None = None, starts: int = 1,
-                            tolerance: float = 1e-4, iterations: int = 60, layer_tolerance: float = 5e-3, maximum_rounds: int = 8,
-                            coarse_search: bool = False) -> CoolingDesign:
+                            tolerance: float = 1e-4, iterations: int = 60, layer_tolerance: float = 5e-3, maximum_rounds: int = 8) -> CoolingDesign:
     """Channels with the smallest loss of pressure whose wall survives the whole band of the heat flux.
 
     Parameters
@@ -332,10 +350,6 @@ def design_cooling_channels(arguments: Mapping[str, Any], ranges: ChannelRanges,
     layer_tolerance : float, default 0.005
         Relative change of the heat flux of the layers that ends the rounds.
     maximum_rounds : int, default 8
-    coarse_search : bool, default False
-        Search with the stations around the throat and every tenth one elsewhere. After each search the full contour is solved, and its
-        differences correct the limits and the loss of pressure of the next one, until they change by less than a thousandth. The
-        design then obeys the limits of the full contour, for a third to a half of the work with 41 stations.
 
     Returns
     -------
@@ -354,16 +368,25 @@ def design_cooling_channels(arguments: Mapping[str, Any], ranges: ChannelRanges,
     if settle <= 0.0 or limit < 2:
         raise DomainError("The rounds of the layer need a positive tolerance and a number of two or more.", field="maximum_rounds")
     band = {"nominal": 1.0, "low": low, "high": high}
-    problem, alone = (_Channels(arguments, ranges, limits, band, bool(coarse_search)) for _ in range(2))
+    problem, alone = (_Channels(arguments, ranges, limits, band) for _ in range(2))
     options: dict[str, Any] = {"starts": starts, "tolerance": tolerance, "difference": 1e-4, "iterations": iterations}
     layers = dict(layer_options or {})
-    plain = _settle(alone, ("nominal",), None, layer_gas, layers, options, settle, limit)
+    with fields_named({"start_refused": "channels"}):
+        plain = _settle(alone, ("nominal",), {item.name: item.start for item in alone.variables}, layer_gas, layers, options, settle, limit)  # type: ignore[misc]
     scenarios = ["nominal", *(name for name in ("high", "low") if band[name] != 1.0)]
-    problem.factors = {name: tuple(share * value for value in plain.factors["nominal"]) for name, share in band.items()}
-    safe = plain if len(scenarios) == 1 else _settle(problem, scenarios, plain.optimum.values, layer_gas, layers, options, settle, limit)
+    scaled = {name: tuple(share * value for value in plain.factors["nominal"]) for name, share in band.items()}
+    problem.factors = dict(scaled)
+    safe, broken = plain, plain.optimum.largest_violation
+    if len(scenarios) > 1 and broken <= 10.0 * options["tolerance"]:  # otherwise the calculated flux alone leaves no design
+        with fields_named({"start_refused": "heat_flux_band"}, prefix="At an end of the band: "):
+            safe = _settle(problem, scenarios, plain.optimum.values, layer_gas, layers, options, settle, limit)
     channels, nominal_channels = problem.profile(safe.optimum.values), problem.profile(plain.optimum.values)
-    factors = {name: safe.factors[name] if name in scenarios else safe.factors["nominal"] for name in band}
-    cooling = {name: problem.solve(channels, factors[name]) for name in band}
+    factors = scaled if safe is plain else {name: safe.factors[name if name in scenarios else "nominal"] for name in band}
+    try:
+        cooling = {name: problem.solve(channels, factors[name]) for name in band}
+    except DomainError as error:
+        raise DomainError(f"No design was found. The best one breaks a limit by {broken:.2%} at the calculated heat flux and has no solution at an end of the "
+                          f"band. {error}", code="no_feasible_design", field="heat_flux_band") from error
     beyond: RegenChamberResult | None
     try:
         if layer_gas is None:
