@@ -13,7 +13,7 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-60 | One uncertainty statement per result | partially implemented | many sources are marked unknown, and no total is formed |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | missing | no source that can be read freely was found |
 | C-44 | Response of a coaxial flame | missing | the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6) |
-| C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | missing | sources for a model exist; none is implemented |
+| C-46 | Baffles, entropy waves in the chamber, droplet drag | missing | sources for a model exist; none is implemented |
 | C-54 | Line priming, column separation, two-phase feed | missing | no primary source found |
 <!-- /evidence -->
 

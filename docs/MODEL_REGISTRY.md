@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->115<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->117<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -68,6 +68,8 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-45 |
 | [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 8 | C-41 |
 | [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 2 | C-39 |
+| [`acoustics-spray-response`](../src/rocket_propulsion/models/acoustics-spray-response.json) | [response of an evaporating spray to a pressure oscillation, linear and at finite amplitude, from drops of every age](NONLINEAR_OSCILLATIONS.md) | reduced order | 1 | C-83 |
+| [`acoustics-triggering`](../src/rocket_propulsion/models/acoustics-triggering.json) | [steady longitudinal oscillations with an amplitude-dependent response: branch, stability, turning point and the pulse that starts them](NONLINEAR_OSCILLATIONS.md) | reduced order | 1 | C-84 |
 | [`airfoil`](../src/rocket_propulsion/models/airfoil.json) | [thin airfoil theory and lifting panel method](AERODYNAMICS_SUBSONIC.md) | reduced order | 1 | C-61 |
 | [`burn-export-sidera`](../src/rocket_propulsion/models/burn-export-sidera.json) | [exact or explicitly reduced constant-burn Sidera adapter](SIDERA_PROPULSION_PROVIDER.md) | service | 2 | C-48 |
 | [`burn-report`](../src/rocket_propulsion/models/burn-report.json) | [standalone propulsion-burn HTML report](PROPAGATOR_PROPULSION_BRIDGE.md) | service | 1 | C-48 |

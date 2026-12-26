@@ -4389,6 +4389,22 @@
       "status": "read",
       "basis": "pp. 72-73 and 109-113 read and typed from the page images"
      }
+    },
+    {
+     "key": "NASA-TN-D-3424-HEIDMANN-WIEBER-1966",
+     "text": "M. F. Heidmann and P. R. Wieber, *Analysis of n-Heptane Vaporization in Unstable Combustor with Traveling Transverse Oscillations*, NASA TN D-3424, May 1966 — method of the array of drops (pp. 6-11), equations (5)-(8), peak and end of the driving region (pp. 13, 19-21, 25). <https://ntrs.nasa.gov/citations/19660015099>",
+     "reading": {
+      "status": "read",
+      "basis": "Read on 2026-12-26 in the text of the scan at NTRS."
+     }
+    },
+    {
+     "key": "ALLGOWER-GEORG-2003",
+     "text": "E. L. Allgower and K. Georg, *Introduction to Numerical Continuation Methods*, Classics in Applied Mathematics 45, SIAM, 2003 — curves followed by their arc length (bibliographic citation; not read).",
+     "reading": {
+      "status": "not_read",
+      "basis": "Named by the source of the carried block."
+     }
     }
    ]
   }

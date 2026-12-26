@@ -1,0 +1,199 @@
+{
+ "id": "acoustics-spray-response",
+ "revision": 1,
+ "title": "response of an evaporating spray to a pressure oscillation, linear and at finite amplitude, from drops of every age",
+ "level": "reduced_order",
+ "capability": "C-83",
+ "guide": "NONLINEAR_OSCILLATIONS.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.acoustics.spray_response.SprayResponse",
+  "rocket_propulsion.acoustics.spray_response.spray_oscillation"
+ ],
+ "equations": [
+  {
+   "statement": "mass and heat balance of a drop with transfer proportional to the square root of mass and pressure",
+   "source": "NASA-TN-D-3749-HEIDMANN-WIEBER-1966",
+   "locator": "Eqs. (5)-(10)"
+  },
+  {
+   "statement": "heat carried back by the vapor, z/(e^z - 1); sum over drops injected at every moment of the period",
+   "source": "NASA-TN-D-3424-HEIDMANN-WIEBER-1966",
+   "locator": "Eqs. (5)-(8), pp. 8-10"
+  }
+ ],
+ "boundary_conditions": [
+  "the same pressure for all drops at one station"
+ ],
+ "initial_conditions": [
+  "drops injected at a constant rate and temperature"
+ ],
+ "constitutive_relations": [
+  "ln(p_v) linear in 1/T",
+  "constant properties of liquid and vapor"
+ ],
+ "numerical_limits": [
+  "linear response to 1e-5",
+  "above 400 radians per half-life the first two terms in the inverse frequency"
+ ],
+ "assumptions": {
+  "uniform-drop-temperature": "one temperature in a drop",
+  "steady-relative-speed": "the relative speed of gas and drop is constant during the life unless a function is given",
+  "no-breakup": "drops do not break up in the wave",
+  "log-normal-sizes": "sizes follow a log-normal law by mass, half-lives grow with the size to the power 3/2"
+ },
+ "range": [
+  {
+   "quantity": "vapor_pressure_ratio",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "drop below its critical point",
+   "enforced": true
+  },
+  {
+   "quantity": "heat_storage_ratio",
+   "lower": 0.001,
+   "upper": 100.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "vapor_pressure_exponent",
+   "lower": 1.0,
+   "upper": 60.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "transfer_number",
+   "lower": 0.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "injection_temperature_ratio",
+   "lower": 0.2,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "gas_temperature_exponent",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "size_deviation",
+   "lower": 1.0,
+   "upper": 4.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "amplitude",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the pressure falls to the vapor pressure of a drop",
+   "behaviour": "refused with the code drop_flashes"
+  },
+  {
+   "condition": "drops of supercritical pressure",
+   "behaviour": "refused, there is no vapor pressure"
+  },
+  {
+   "condition": "the velocity of the wave matters and no speed is given",
+   "behaviour": "the response to the pressure alone is returned"
+  }
+ ],
+ "units": {
+  "response": "1",
+  "half_life": "s",
+  "frequency": "Hz"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "response",
+   "kind": "exact_solution",
+   "statement": "drops whose temperature follows at once and drops of fixed temperature; the difference falls in proportion to what is neglected",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_spray_response.py"
+  },
+  {
+   "output": "response",
+   "kind": "independent_code",
+   "statement": "linear equations against drops followed one by one at an amplitude of 1e-4: within 3e-4",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_spray_response.py"
+  },
+  {
+   "output": "response",
+   "kind": "published_table",
+   "statement": "calculation of NASA TN D-3424 with accelerated drops and variable properties: peak 0.55 against 0.74, end of the driving region 1.2 against 1.4 half-lives per period, same trends",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_spray_response.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TN-D-3424-HEIDMANN-WIEBER-1966",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TN-D-3749-HEIDMANN-WIEBER-1966",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "linear against nonlinear solution",
+    "form": "interval",
+    "lower": -0.0003,
+    "upper": 0.0003,
+    "relative": false
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no measured response of a burning spray was found; a more detailed calculation has a peak a third higher"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

@@ -1342,5 +1342,22 @@
   "decision": "kept",
   "reason": "evidence of the mixtures",
   "models": []
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "new model; a sentence of the documentation of vaporization_response corrected",
+  "models": [
+   "acoustics-spray-response",
+   "acoustics-triggering"
+  ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "new model; a sentence of the documentation of vaporization_response corrected",
+  "models": [
+   "acoustics-triggering"
+  ]
  }
 ]

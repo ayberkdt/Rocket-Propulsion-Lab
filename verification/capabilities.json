@@ -457,13 +457,13 @@
    "class": 1,
    "evidence": "Two-mode closed form and the sawtooth of Burgers' equation",
    "measured": "not compared",
-   "limit": "no triggering, no transverse limit cycle",
+   "limit": "no transverse limit cycle",
    "guide": "ACOUSTIC_STABILITY.md"
   },
   {
    "id": "C-46",
    "group": "Combustion stability",
-   "name": "Baffles, entropy waves in the chamber, droplet drag, triggering",
+   "name": "Baffles, entropy waves in the chamber, droplet drag",
    "class": 6,
    "evidence": "",
    "measured": "",
@@ -829,6 +829,26 @@
    "measured": "yes, 17 fired cylinders: 7 of 16 within the declared factor of three, so the limit is missed; rank correlation 0.70; none lived shorter than half the calculated life",
    "limit": "not predictive: measured over calculated life between 0.5 and 18; the rule for the end of thinning makes the life jump",
    "guide": "WALL_LIFE.md"
+  },
+  {
+   "id": "C-83",
+   "group": "Combustion stability",
+   "name": "Response of an evaporating spray, linear and at finite amplitude",
+   "class": 1,
+   "evidence": "Two closed forms; the linear equations against drops followed one by one, within 3e-4",
+   "measured": "not compared; against the more detailed calculation of NASA TN D-3424 the peak is a quarter lower and the driving region ends at 1.2 instead of 1.4 half-lives per period",
+   "limit": "drops below their critical pressure; constant properties and relative speed; the velocity of the wave has to be stated",
+   "guide": "NONLINEAR_OSCILLATIONS.md"
+  },
+  {
+   "id": "C-84",
+   "group": "Combustion stability",
+   "name": "Triggered longitudinal oscillations: branch, turning point, threshold of a pulse",
+   "class": 1,
+   "evidence": "Closed form of two modes; integration in time; pulses against the unstable oscillation",
+   "measured": "not compared",
+   "limit": "longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model",
+   "guide": "NONLINEAR_OSCILLATIONS.md"
   }
  ]
 }

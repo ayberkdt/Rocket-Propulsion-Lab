@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 53 |
+| read | read, or the passages that are used were read | 54 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 80 |
+| not read | cited for its origin; the text was not read | 81 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -681,3 +681,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **BUECKER-WAGNER-2006**: D. Bücker and W. Wagner, *A Reference Equation of State for the Thermodynamic Properties of Ethane for Temperatures from the Melting Line to 675 K and Pressures up to 900 MPa*, Journal of Physical and Chemical Reference Data 35, 205-266, 2006. <https://doi.org/10.1063/1.1859286> [not read]
 - **LEMMON-2009-PROPANE**: E. W. Lemmon, M. O. McLinden and W. Wagner, *Thermodynamic Properties of Propane. III. A Reference Equation of State for Temperatures from the Melting Line to 650 K and Pressures up to 1000 MPa*, Journal of Chemical and Engineering Data 54, 3141-3180, 2009. <https://doi.org/10.1021/je900217v> [not read]
 - **NBS-MONOGRAPH-172**: W. M. Haynes, R. D. McCarty and M. J. Hiza, *Liquefied Natural Gas Densities: Summary of Research Program at the National Bureau of Standards*, NBS Monograph 172, 1983: densities of binary mixtures pp. 72-73, of multicomponent mixtures pp. 109-113. <https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf> [read]
+- **NASA-TN-D-3424-HEIDMANN-WIEBER-1966**: M. F. Heidmann and P. R. Wieber, *Analysis of n-Heptane Vaporization in Unstable Combustor with Traveling Transverse Oscillations*, NASA TN D-3424, May 1966 — method of the array of drops (pp. 6-11), equations (5)-(8), peak and end of the driving region (pp. 13, 19-21, 25). <https://ntrs.nasa.gov/citations/19660015099> [read]
+- **ALLGOWER-GEORG-2003**: E. L. Allgower and K. Georg, *Introduction to Numerical Continuation Methods*, Classics in Applied Mathematics 45, SIAM, 2003 — curves followed by their arc length (bibliographic citation; not read). [not read]

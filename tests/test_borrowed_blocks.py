@@ -86,3 +86,29 @@ def test_predictions_give_the_numbers_of_uncertis() -> None:
         one, other = here.stacking_weights(table), averaging.stacking_weights(table)
         assert all(math.isclose(a, b, abs_tol=1e-6) for a, b in zip(one.weights, other.weights, strict=True))
         assert math.isclose(one.log_score, other.log_score, rel_tol=1e-8)
+
+
+def test_curves_and_eigenvalues_give_the_numbers_of_uncertis() -> None:
+    from rocket_propulsion.core import continuation as here
+
+    there, linalg = _original("uncertis.dynamics.continuation"), _original("uncertis.numerics.linalg")
+    draw = random.Random(8)
+    for _ in range(10):
+        a, b, c = draw.uniform(0.5, 2.0), draw.uniform(1.0, 5.0), draw.uniform(-0.5, 0.5)
+
+        def problem(u: Any, a: float = a, b: float = b, c: float = c) -> tuple[list[float], list[list[float]]]:
+            return [a * u[0] ** 3 - b * u[0] + c - u[1]], [[3.0 * a * u[0] ** 2 - b, -1.0]]
+
+        start = [-3.0, problem([-3.0, 0.0])[0][0]]
+        folds = {"fold": lambda point: point.tangent[-1]}
+        one, other = here.trace_curve(problem, start, tests=folds, scale=[1.0, 10.0], max_points=120), there.trace_curve(problem, start, tests=folds, scale=[1.0, 10.0], max_points=120, branch_points=False)
+        assert len(one.events) == len(other.events) == 2
+        for mine, theirs in zip(one.events, other.events, strict=True):
+            assert math.isclose(mine.location.point[1], theirs.location.point[1], rel_tol=1e-9, abs_tol=1e-9)
+        n = draw.randint(2, 9)
+        matrix = [[draw.gauss(0.0, 1.0) for _ in range(n)] for _ in range(n)]
+        mine, theirs = here.eigenvalues(matrix), list(linalg.eigen_nonsymmetric(matrix)[0])
+        for value in mine:
+            nearest = min(theirs, key=lambda item, value=value: abs(complex(item) - value))
+            assert abs(complex(nearest) - value) < 1e-9
+            theirs.remove(nearest)

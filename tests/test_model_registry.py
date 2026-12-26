@@ -231,7 +231,8 @@ class SourceLock(unittest.TestCase):
             changed = model_revisions.changed_models(stored, model_revisions.build_lock())
         finally:
             registry.file_digest = original
-        self.assertEqual(changed, ["acoustics-limit-cycle"])
+        # The second model uses the amplitude equations of the first.
+        self.assertEqual(changed, ["acoustics-limit-cycle", "acoustics-triggering"])
 
     def test_a_moved_number_blocks_the_decision_to_keep(self) -> None:
         stored = json.loads(model_revisions.ANSWERS.read_text("utf-8"))
