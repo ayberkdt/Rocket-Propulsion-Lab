@@ -115,6 +115,8 @@ _SUMMARY = (
     _Line("cryogenic_choked_flow", "Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model", "critical mass flux",
           unknown="nozzle coefficient and inlet state", where={"model": "recommended"}),
     _Line("cryogenic_choked_flow", "Its throat pressure", "throat pressure over stagnation pressure", unknown="inlet state", where={"model": "recommended"}),
+    _Line("lng_density", "Density of liquid blends of methane, ethane, propane and nitrogen, 95 to 140 K", "liquid density", where={"model": "mixture"}),
+    _Line("lng_density", "Blends with at least 60 % methane, taken for pure methane", "liquid density", where={"model": "methane alone"}),
     _Line("cooled_cylinder_life", "Firings that a cooled cylinder survives, copper, NARloy-Z and Amzirc", "cycles to failure",
           unknown="temperature drop, pressure difference and back side", where={"model": "rule"}),
     _Line("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow",
@@ -200,6 +202,28 @@ def cylinder_lives() -> str:
         lines.append((number, names[at["metal"]], f"{at['hot_side_k']:.0f}", f"{at['range_k']:.0f}", measured, f"{rule['computed']:.0f} ({low:.0f} … {high:.0f})",
                       f"{rule['computed'] / rule['measured']:.2f}", f"{rows['necking']['computed']:.0f}", f"{rows['fatigue']['computed']:.0f}"))
     return table(("Cylinder", "Metal", "Hot side, K", "Range of the difference, K", "Cycles to failure", "Rule (band)", "Rule over measured", "Necking", "Fatigue, thinning stops"), lines)
+
+
+# Liquid blends.
+
+def blend_densities() -> str:
+    """Density of every blend with the mixture model and as methane, and its bubble pressure."""
+    series = json.loads((protocol.FOLDER / "lng_density" / "data" / "densities.json").read_text("utf-8"))["series"]
+    rows = result("lng_density")["rows"]
+    lines: list[tuple[object, ...]] = []
+    for item in series:
+        def of(quantity: str, model: str, name: str = item["name"]) -> list[float]:
+            return [100.0 * row["relative_difference"] for row in rows if row["quantity"] == quantity and row["condition"]["model"] == model and row["condition"]["blend"] == name]
+
+        def shown(values: list[float], digits: int) -> str:
+            return f"{statistics.median(values):+.{digits}f} ({min(values):+.{digits}f} … {max(values):+.{digits}f})" if values else ""
+
+        formulas = {"methane": "CH₄", "ethane": "C₂H₆", "propane": "C₃H₈", "nitrogen": "N₂"}
+        blend = ", ".join(f"{value:.3g} {formulas[name]}" for name, value in sorted(item["composition"].items(), key=lambda pair: -pair[1]))
+        temperatures = [row[0] for row in item["rows"]]
+        lines.append((blend, f"{min(temperatures):.0f} to {max(temperatures):.0f}", shown(of("liquid density", "mixture"), 2), shown(of("liquid density", "methane alone"), 1),
+                      shown(of("bubble pressure", "mixture"), 1)))
+    return table(("Mole fractions", "K", "Density, %", "Density as methane, %", "Bubble pressure, %"), lines)
 
 
 # JPL nozzle.
@@ -648,7 +672,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
-    "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
+    "blend-densities": blend_densities, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,

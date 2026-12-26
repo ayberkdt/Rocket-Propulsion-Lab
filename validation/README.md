@@ -31,6 +31,7 @@ folder therefore starts with a declaration, which is committed before the calcul
 | [jpl_nozzle](jpl_nozzle/REPORT.md) | Heat transfer and wall pressure in a cooled nozzle with heated air | 1 | some | no | 185 consistent, 1209 model error, 483 not decidable |
 | [jpl_nozzle_layer](jpl_nozzle_layer/REPORT.md) | Heat transfer in a cooled nozzle with heated air, from the boundary layer | 2 | some | no | 688 consistent, 1790 model error, 1031 not decidable |
 | [kit_water](kit_water/REPORT.md) | Pressure drop, outlet and wall temperature of an electrically heated water tube | 1 | some | no | 28 consistent, 90 model error, 59 not decidable |
+| [lng_density](lng_density/REPORT.md) | Density of liquid blends of methane, ethane, propane and nitrogen at their boiling point | 1 | some | no | 85 consistent, 63 model error, 96 not decidable |
 | [nasa_dump_cooled](nasa_dump_cooled/REPORT.md) | Heat load of a dump-cooled engine with oxygen and hydrogen | 2 | none | no | 3 not decidable |
 | [nasa_heat_sink](nasa_heat_sink/REPORT.md) | Film coefficient at chamber and throat of a heat-sink chamber with oxygen and hydrogen | 1 | none | no | 20 not decidable |
 | [nasa_heat_sink_layer](nasa_heat_sink_layer/REPORT.md) | Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer | 2 | none | no | 100 not decidable |

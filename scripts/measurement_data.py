@@ -15,6 +15,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 from collections.abc import Callable
@@ -287,6 +288,7 @@ def _cvrc() -> list[Row]:
 
 
 CHOKED = "validation/cryogenic_choked_flow/data/measurements.json"
+BLENDS = "validation/lng_density/data/densities.json"
 CYLINDERS = "validation/cooled_cylinder_life/data/cylinders.json"
 RING, LINER = "validation/cold_absorber/data/measurements.json", "validation/ct57/data/impedance.json"
 
@@ -323,6 +325,17 @@ def _choked() -> list[Row]:
     return [(fluid, reading, temperature, pressure * 1.0e4, ratio, flux * 10.0)
             for source, fluids in (("nasa_tp_1484", ("nitrogen", "methane", "hydrogen")), ("nasa_tn_d_8169", ("oxygen",))) for fluid in fluids
             for reading, temperature, pressure, ratio, flux in data[source][fluid]]
+
+
+def _blends() -> list[Row]:
+    masses = {"methane": 16.0428e-3, "ethane": 30.06904e-3, "propane": 44.09562e-3, "nitrogen": 28.01348e-3}
+    rows: list[Row] = []
+    for series in _read(BLENDS)["series"]:
+        shares = [series["composition"].get(name, 0.0) for name in masses]
+        molar = math.fsum(share * mass for share, mass in zip(shares, masses.values(), strict=True))
+        rows += [(series["name"], number, *shares, temperature, 1000.0 * density * molar, None if pressure is None else 1.0e6 * pressure)
+                 for number, (temperature, density, pressure) in enumerate(series["rows"], start=1)]
+    return rows
 
 
 def _cylinders() -> list[Row]:
@@ -509,6 +522,13 @@ TABLES = (
                    "Reading 687 is printed as a second 683.",
                    "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."),
           used_by=("validation/cryogenic_choked_flow",)),
+    Table("liquid_blend_densities", "Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure", (BLENDS,),
+          (("NBS-MONOGRAPH-172", "pp. 72-73, 109 and 111"),), TYPED, ("blend", "reading"),
+          (Field("blend", "name of the blend; mixtures A to G as in the source, binary blends numbered here", kind="string"), Field("reading", "number of the reading of this blend", kind="integer"),
+           *(Field(f"{name}_mole_fraction", f"moles of {name} over all", "1") for name in ("methane", "ethane", "propane", "nitrogen")),
+           Field("temperature_k", "temperature on the scale of 1968", "K"), Field("density_kg_m3", "density of the liquid: the printed amount density times the molar mass of the blend", "kg/m^3"),
+           Field("pressure_pa", "approximate vapor pressure; empty where none is printed", "Pa")),
+          _blends, ("lng_density", ("liquid density", "bubble pressure")), remarks=("Blends with butanes are left out.",), used_by=("validation/lng_density",)),
     Table("cooled_cylinder_life", "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures", (CYLINDERS,),
           (("NASA-TM-X-73665", "Table I, p. 7; Figs. 15 to 17 and 19"),), "cycles typed from a printed table, temperatures read from figures", ("cylinder",),
           (Field("cylinder", "serial number of the cylinder", kind="integer"), Field("metal", "metal of the inner wall", kind="string"), Field("length_m", "length of the cylinder", "m"),

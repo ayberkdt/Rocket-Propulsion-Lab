@@ -1,6 +1,6 @@
 # Measurements from public reports, in one form
 
-<!-- evidence:measurement-count -->22 tables with 2,687 rows<!-- /evidence --> about heat transfer, flames, choked flow, wall life and oscillations in rocket chambers and nozzles. Each number was typed or read from a figure of a public report to
+<!-- evidence:measurement-count -->23 tables with 2,788 rows<!-- /evidence --> about heat transfer, flames, choked flow, liquid fuels, wall life and oscillations in rocket chambers and nozzles. Each number was typed or read from a figure of a public report to
 compare it with this library. They are collected here because a report of 1965 is hard to compute with, and nobody should have to type the same table twice.
 
 **The numbers belong to the reports that measured them. Cite those**; every table names its source with the page.
@@ -28,6 +28,7 @@ compare it with this library. They are collected here because a report of 1965 i
 | [`cold_cylinder_with_tubes`](cold_cylinder_with_tubes.csv) | Cylinder of cold air with a ring of 42 quarter-wave tubes: frequencies and decay rates over the length of the tubes | 129 | [OSCHWALD-MARPERT-2011](https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf) | read from a figure | no |
 | [`ct57_liner_impedance`](ct57_liner_impedance.csv) | Ceramic liner of narrow tubes without mean flow: impedance | 12 | [JONES-WATSON-PARROTT-2005](https://ntrs.nasa.gov/citations/20050214753) | typed from a printed table | no |
 | [`cryogenic_choked_flow`](cryogenic_choked_flow.csv) | Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure | 289 | [NASA-TP-1484](https://ntrs.nasa.gov/citations/19790021297), [NASA-TN-D-8169](https://ntrs.nasa.gov/citations/19760011288) | typed from a printed table | yes |
+| [`liquid_blend_densities`](liquid_blend_densities.csv) | Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure | 101 | [NBS-MONOGRAPH-172](https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf) | typed from a printed table | partly |
 | [`cooled_cylinder_life`](cooled_cylinder_life.csv) | Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures | 17 | [NASA-TM-X-73665](https://ntrs.nasa.gov/citations/19770024295) | cycles typed from a printed table, temperatures read from figures | no |
 | [`nitrous_oxide_critical_flow`](nitrous_oxide_critical_flow.csv) | Saturated nitrous oxide through one hole: critical flow | 1 | [AEROSPACE-2021-N2O](https://www.mdpi.com/2226-4310/8/11/317) | typed from tables and text | yes |
 <!-- /evidence -->

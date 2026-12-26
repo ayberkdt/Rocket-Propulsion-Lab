@@ -40,6 +40,12 @@ depend on the composition through four constants for each pair. This is the mode
 - Every derivative against differences of the Helmholtz energy, also by the amount of each component.
 - Balance of every component in a split, and equal fugacities on both sides.
 
+## Against measurements
+
+101 liquid densities of 21 blends from the National Bureau of Standards, [declared](../validation/lng_density/declaration.json) before the calculation: the 47 states with at least 60 % methane lie within 0.27 %, inside the declared
+0.5 %. Taken for pure methane, the same blends come out 3 to 23 % too light. The [report](../validation/lng_density/REPORT.md) shows every blend. The model had been fitted to data of this kind, so this is a test of the program and its
+constants.
+
 ## What is not in the model
 
 - Viscosity and conductivity of mixtures. A cooling calculation with natural gas still uses methane.

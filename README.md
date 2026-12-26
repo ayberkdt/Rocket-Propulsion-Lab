@@ -114,8 +114,8 @@ for every one.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 52 |
-| 2 | implemented and experimentally validated within a declared domain | 1 |
+| 1 | implemented and independently verified | 51 |
+| 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
@@ -166,6 +166,8 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Its wall temperature, related to the excess over the water [↗](validation/kit_water/REPORT.md) | 59 | heating power | +3.6 (-6.0 … +14) | no | not decidable |
 | Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model [↗](validation/cryogenic_choked_flow/REPORT.md) | 289 | nozzle coefficient and inlet state | +2.1 (-26 … +11) | yes | 146 consistent, 24 model error, 119 not decidable |
 | Its throat pressure [↗](validation/cryogenic_choked_flow/REPORT.md) | 289 | inlet state | +2.6 (-91 … +72) | yes | 29 consistent, 88 model error, 172 not decidable |
+| Density of liquid blends of methane, ethane, propane and nitrogen, 95 to 140 K [↗](validation/lng_density/REPORT.md) | 101 | – | -0.0 (-0.6 … +0.2) | yes | 85 consistent, 16 model error |
+| Blends with at least 60 % methane, taken for pure methane [↗](validation/lng_density/REPORT.md) | 47 | – | -16 (-23 … -2.6) | yes | model error |
 | Firings that a cooled cylinder survives, copper, NARloy-Z and Amzirc [↗](validation/cooled_cylinder_life/REPORT.md) | 17 | temperature drop, pressure difference and back side | -73 (-95 … +111) | no | not decidable |
 | Critical flow of nitrous oxide, equilibrium model [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -4.3 (-11 … +2.2) | yes | consistent |
 | Its critical pressure drop [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -28 (-30 … -26) | yes | model error |

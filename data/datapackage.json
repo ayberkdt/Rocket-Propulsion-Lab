@@ -1992,6 +1992,118 @@
    ]
   },
   {
+   "name": "liquid-blend-densities",
+   "title": "Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure",
+   "path": "liquid_blend_densities.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 5295,
+   "hash": "sha256:c6e6fbe32c64802ebf9b7264346fad05a62b9a58592657241db0e456b012cca8",
+   "schema": {
+    "fields": [
+     {
+      "name": "blend",
+      "type": "string",
+      "description": "name of the blend; mixtures A to G as in the source, binary blends numbered here",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "reading",
+      "type": "integer",
+      "description": "number of the reading of this blend",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "methane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of methane over all"
+     },
+     {
+      "name": "ethane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of ethane over all"
+     },
+     {
+      "name": "propane_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of propane over all"
+     },
+     {
+      "name": "nitrogen_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "moles of nitrogen over all"
+     },
+     {
+      "name": "temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature on the scale of 1968"
+     },
+     {
+      "name": "density_kg_m3",
+      "type": "number",
+      "unit": "kg/m^3",
+      "description": "density of the liquid: the printed amount density times the molar mass of the blend"
+     },
+     {
+      "name": "pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "approximate vapor pressure; empty where none is printed"
+     }
+    ],
+    "primaryKey": [
+     "blend",
+     "reading"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "W. M. Haynes, R. D. McCarty and M. J. Hiza, Liquefied Natural Gas Densities: Summary of Research Program at the National Bureau of Standards, NBS Monograph 172, 1983",
+     "path": "https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf",
+     "key": "NBS-MONOGRAPH-172",
+     "locator": "pp. 72-73, 109 and 111"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "liquid density",
+     "status": "stated",
+     "statement": "0.16 %: known systematic errors and three standard deviations.",
+     "locator": "NBS-MONOGRAPH-172, p. 112"
+    },
+    {
+     "quantity": "bubble pressure",
+     "status": "not_stated",
+     "statement": "The report calls its pressures approximate vapor pressures, equal to or slightly higher than the true ones.",
+     "locator": "NBS-MONOGRAPH-172, p. 110"
+    }
+   ],
+   "remarks": [
+    "Blends with butanes are left out."
+   ],
+   "originals": [
+    "validation/lng_density/data/densities.json"
+   ],
+   "usedBy": [
+    "validation/lng_density"
+   ]
+  },
+  {
    "name": "cooled-cylinder-life",
    "title": "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures",
    "path": "cooled_cylinder_life.csv",

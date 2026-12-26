@@ -98,6 +98,13 @@
    "statement": "derivatives by the amounts of the components against differences",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_mixtures.py"
+  },
+  {
+   "output": "density_kg_m3",
+   "kind": "experiment",
+   "statement": "47 liquid densities of blends with at least 60 % methane, 95 to 140 K, within 0.27 %",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/lng_density/REPORT.md"
   }
  ],
  "references": [
@@ -131,6 +138,16 @@
    "measurement": {
     "status": "not_applicable",
     "basis": "no measurement enters"
+   }
+  },
+  "density_kg_m3": {
+   "model": {
+    "status": "quantified",
+    "basis": "101 measured liquid densities at 95 to 140 K",
+    "form": "interval",
+    "lower": -0.006,
+    "upper": 0.0025,
+    "relative": true
    }
   }
  },
