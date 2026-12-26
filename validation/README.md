@@ -45,9 +45,17 @@ folder therefore starts with a declaration, which is committed before the calcul
 <!-- /evidence -->
 
 One line for each measured quantity, with the range of the prediction, stands in the [README](../README.md#comparisons-with-measurements).
-Six declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits: `jpl_nozzle`, `cold_absorber`, `ct57`,
-`jpl_nozzle_layer`, `nasa_heat_sink_layer` and `nasa_plug_chamber`. In the last three only the closures named in the declaration count as predictions; others were added after the results were known, and the reports
-say so. For `coaxial_flame` the lengths with natural gas were [registered](coaxial_flame/registration.json) before the results of the source had been read, those with hydrogen were not. The other six
+Fourteen declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits. For `jpl_nozzle`, `cold_absorber`, `lng_density`,
+`cooled_cylinder_life`, `nasa_screech` and `rl10_engine` that was the end of it. In seven the first result is kept and something was added after it, which the declaration and the report name:
+
+- `jpl_nozzle_layer`, `nasa_heat_sink_layer` and `nasa_plug_chamber`: only the closures named in the first declaration count as predictions.
+- `ct57`: other dimensions of the tubes, as a later paper prints them.
+- `cryogenic_choked_flow`: wider ranges, because the source states an absolute error beside its per cent.
+- `cvrc_limit_cycle`: a calculation in which the burning rate cannot become negative.
+- `supersonic_hydrogen_flame`: a mixture that reacts only behind the last profile before the flame.
+
+`nasa_screech_elements` was declared before the report with its firings had been opened, and its rule was in the repository by then. The rule failed. For `coaxial_flame` the lengths with natural gas were
+[registered](coaxial_flame/registration.json) before the results of the source had been read, those with hydrogen were not. The other six
 bring earlier comparisons into this form. Their numbers were known, so they are not blind; new are the bands, the other choices of fitted values
 and the test of what a fit determines.
 
