@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "cvrc_limit_cycle",
  "title": "Amplitude at which the first longitudinal mode of the combustor CVRC stops growing",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {
@@ -12,6 +12,10 @@
   {
    "key": "GARBY-2013-CVRC",
    "locator": "chamber pressure and gas data"
+  },
+  {
+   "key": "DOWLING-1997",
+   "locator": "abstract"
   }
  ],
  "data": [
@@ -26,6 +30,10 @@
   {
    "id": "acoustics-chamber-modes",
    "role": "damping and detuning of the harmonics"
+  },
+  {
+   "id": "acoustics-triggering",
+   "role": "steady oscillation of the same modes when the growth rate of the first falls with the amplitude"
   }
  ],
  "inputs": {
@@ -38,7 +46,8 @@
   "sensor_m": 0.0381,
   "limit_factor": 1.5,
   "needed": 5,
-  "statement": "Interaction index, time lag and temperature are those that the case cvrc fits to the first mode at all four lengths; no value of a harmonic and no amplitude went into them. The first mode grows with its measured rate; in a second calculation with the one of the chamber model. The amplitude at the sensor is that at the injector times cos(pi x/L)."
+  "statement": "Interaction index, time lag and temperature are those that the case cvrc fits to the first mode at all four lengths; no value of a harmonic and no amplitude went into them. The first mode grows with its measured rate; in a second calculation with the one of the chamber model. The amplitude at the sensor is that at the injector times cos(pi x/L).",
+  "clipping": "The burning rate cannot become negative. A sinusoidal change of it is therefore clipped at one mean rate, and its first harmonic follows N(X) = 2/pi (asin(1/X) + sqrt(1 - 1/X^2)/X) for X > 1, with X = |R| A: linear relative change of the burning rate over the relative pressure at the injector, times the amplitude. The chamber model with the interaction index times N gives the growth rate at every amplitude. No constant is added."
  },
  "quantities": [
   {
@@ -47,7 +56,8 @@
    "points": "seven tests at four lengths of the post; the eighth has no growth rate",
    "model": [
     "measured growth rate",
-    "calculated growth rate"
+    "calculated growth rate",
+    "measured growth rate, burning rate not below zero"
    ],
    "measurement_uncertainty": {
     "status": "not_stated",
@@ -74,9 +84,16 @@
   }
  ],
  "numerical_error": "None carried: the amplitudes are steady to 1e-9.",
- "judgement": "With the measured growth rates the calculated amplitude must lie within a factor of 1.5 of the measured one in at least five of the seven tests. The factor was chosen because a limit cycle that is known within it separates a tolerable oscillation from a destructive one.",
+ "judgement": "With the measured growth rates the calculated amplitude must lie within a factor of 1.5 of the measured one in at least five of the seven tests. The factor was chosen because a limit cycle that is known within it separates a tolerable oscillation from a destructive one. Revision 2 judges the calculation with the clipped burning rate by the same rule.",
  "known_before": [
   "The closed form for two modes, inverted by hand with the measured amplitudes, asks for a damping of the second mode between about 40 and 700 1/s that differs from length to length. The damping of the harmonics had not been calculated for this combustor.",
-  "The source shows harmonics up to the fourth in other tests of the same rig, and calls its own eight-mode calculation of a wave shape encouraging."
+  "The source shows harmonics up to the fourth in other tests of the same rig, and calls its own eight-mode calculation of a wave shape encouraging.",
+  "Before revision 2 the first calculation was known: with gas dynamics alone every amplitude is too large, by a factor of 1.8 to 10. So something else has to end the growth. Dowling names the saturation of the heat release for ducted flames. How large the response of this chamber is at the measured amplitudes had not been calculated when revision 2 was committed."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "Adds a third calculation, in which the burning rate cannot become negative. Written after the first result, which stays as it is; the rule of judgement is the same."
+  }
  ]
 }

@@ -4405,6 +4405,14 @@
       "status": "not_read",
       "basis": "Named by the source of the carried block."
      }
+    },
+    {
+     "key": "DOWLING-1997",
+     "text": "A. P. Dowling, *Nonlinear self-excited oscillations of a ducted flame*, Journal of Fluid Mechanics 346, 271-290, 1997 — the heat release saturates and sets the amplitude of the limit cycle; a describing function gives a good estimate of it (abstract). <https://doi.org/10.1017/S0022112097006484>",
+     "reading": {
+      "status": "not_read",
+      "basis": "Abstract read on 2026-12-26; the paper itself was not read."
+     }
     }
    ]
   }
