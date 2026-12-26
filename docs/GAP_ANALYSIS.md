@@ -16,7 +16,6 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-44 | Response of a coaxial flame | missing | the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6) |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | missing | sources for a model exist; none is implemented |
 | C-54 | Line priming, column separation, two-phase feed | missing | no primary source found |
-| C-58 | Discrepancy that varies over the domain | missing | available in the separate package Uncertis |
 <!-- /evidence -->
 
 ## Limits of what is implemented

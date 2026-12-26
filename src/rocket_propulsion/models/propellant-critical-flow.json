@@ -42,6 +42,14 @@
  },
  "range": [
   {
+   "quantity": "saturation_over_inlet_pressure",
+   "lower": null,
+   "upper": 0.6,
+   "unit": "1",
+   "basis": "measured flows of 289 runs",
+   "enforced": false
+  },
+  {
    "quantity": "pressure_pa",
    "lower": 0.0,
    "upper": null,
@@ -91,6 +99,27 @@
    "statement": "perfect gas at low pressure",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_critical_flow.py"
+  },
+  {
+   "output": "best/mass_flux_kg_m2_s",
+   "kind": "experiment",
+   "statement": "methane and hydrogen, 70 runs: 69 within the declared 10 %",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
+  },
+  {
+   "output": "best/mass_flux_kg_m2_s",
+   "kind": "experiment",
+   "statement": "nitrogen and oxygen, 219 runs: 197 within 10 %, fewer than the declared 95 %; the misses are liquids close to saturation and oxygen gas at low pressure",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
+  },
+  {
+   "output": "best/pressure_pa",
+   "kind": "experiment",
+   "statement": "throat pressure 91 % too low to 71 % too high",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cryogenic_choked_flow/REPORT.md"
   }
  ],
  "references": [
@@ -111,6 +140,26 @@
     "form": "interval",
     "lower": -0.001,
     "upper": 0.001,
+    "relative": true
+   }
+  },
+  "best/mass_flux_kg_m2_s": {
+   "model": {
+    "status": "quantified",
+    "basis": "289 measured runs in venturis of 3 to 4 mm with a nozzle coefficient of 0.97",
+    "form": "interval",
+    "lower": -0.26,
+    "upper": 0.09,
+    "relative": true
+   }
+  },
+  "best/pressure_pa": {
+   "model": {
+    "status": "quantified",
+    "basis": "the same runs",
+    "form": "interval",
+    "lower": -0.91,
+    "upper": 0.71,
     "relative": true
    }
   }

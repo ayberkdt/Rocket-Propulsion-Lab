@@ -19,8 +19,8 @@ calculated, both on the isentrope of the inlet and with the equation of state of
   which would make ``G^2`` negative.
 
 The authors compared both with 545 runs in four nozzles and recommend delayed boiling below the critical temperature
-and equilibrium above it [1]_. :func:`critical_flow` returns both and marks the recommended one. The comparison of this
-implementation with the measurements is in ``validation/cryogenic_choked_flow``.
+and equilibrium above it [1]_. :func:`critical_flow` returns both and marks the recommended one. ``validation/cryogenic_choked_flow`` compares
+this implementation with 289 measured flows, and shows where it fails: for liquids close to saturation.
 
 Limits: single-phase inlet; one-dimensional flow without friction, all losses in one discharge coefficient; nothing depends
 on the size or the roughness of the nozzle or on dissolved gas. The throat pressure is far less certain than the flow.
@@ -34,8 +34,12 @@ References
 
 from __future__ import annotations
 
+import json
+from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
+from importlib.resources import files
 from math import inf, sqrt
 from typing import Literal
 
@@ -47,7 +51,7 @@ from rocket_propulsion.core.validation import numeric_range_guard, real
 
 from .real_fluids import FluidState, RealFluid
 
-__all__ = ["CRITICAL_FLOW_METADATA", "CriticalFlowResult", "CriticalPoint", "critical_flow"]
+__all__ = ["CRITICAL_FLOW_METADATA", "CriticalFlowResult", "CriticalPoint", "FluxRange", "critical_flow"]
 
 CRITICAL_FLOW_METADATA = model_metadata("propellant-critical-flow")
 
@@ -57,6 +61,10 @@ QUALITY_OF_FULL_RATE = 0.14
 _TOP = 0.9999
 #: Above this fraction of the critical temperature a first bubble can be followed by a second, larger maximum of the flux.
 _GRAZING = 0.98
+
+#: Above this ratio of the saturation pressure on the isentrope to the inlet pressure the measured flows leave the model. Read off the comparison in
+#: ``validation/cryogenic_choked_flow`` after it had been made, so no measurement confirms it yet.
+CLOSE_TO_SATURATION = 0.6
 
 Place = Literal["single_phase", "first_bubble", "two_phase"]
 Model = Literal["equilibrium", "delayed_boiling"]
@@ -89,6 +97,43 @@ class CriticalPoint:
 
 
 @dataclass(frozen=True, slots=True)
+class FluxRange:
+    """What a smooth venturi with a throat of 3 to 4 mm would show for this inlet, from the errors that 227 measured flows of four liquids showed.
+
+    The error changes with the closeness to saturation. It was tested on fluids that were left out: the interval for 90 % held 97 % of their values.
+
+    Attributes
+    ----------
+    median, lower, upper : float
+        Mass flux in kg/(m^2 s), losses of the nozzle included.
+    coverage : float
+        Probability that the interval claims for a fluid that was not measured.
+    """
+
+    median: float
+    lower: float
+    upper: float
+    coverage: float
+
+
+@lru_cache(maxsize=1)
+def _error_table() -> tuple[float, tuple[tuple[float, float, float, float], ...]]:
+    stored = json.loads(files(__package__).joinpath("real_fluids", "data", "critical_flow_error.json").read_text("utf-8"))
+    return stored["coverage"], tuple(tuple(row) for row in stored["rows"])
+
+
+def _flux_range(flux: float, place: float) -> FluxRange | None:
+    """Range of the measured flux for a saturation pressure over the inlet pressure, or None where nothing was measured."""
+    coverage, rows = _error_table()
+    if not rows[0][0] <= place <= rows[-1][0]:
+        return None
+    k = min(max(bisect_right([row[0] for row in rows], place), 1), len(rows) - 1)
+    share = (place - rows[k - 1][0]) / (rows[k][0] - rows[k - 1][0])
+    median, lower, upper = (flux * ((1.0 - share) * rows[k - 1][i] + share * rows[k][i]) for i in (1, 2, 3))
+    return FluxRange(median, lower, upper, coverage)
+
+
+@dataclass(frozen=True, slots=True)
 class CriticalFlowResult:
     """Critical flow of a single-phase inlet state.
 
@@ -105,6 +150,8 @@ class CriticalFlowResult:
     delayed_boiling : CriticalPoint or None
         None for an inlet above the critical temperature or on the side of the vapor.
     recommended : {"equilibrium", "delayed_boiling"}
+    measured_range : FluxRange or None
+        What a smooth venturi would show, from measured flows. None for an inlet without delayed boiling, or outside the measured closeness to saturation.
     warnings : tuple of WarningMessage
     """
 
@@ -117,6 +164,7 @@ class CriticalFlowResult:
     equilibrium: CriticalPoint
     delayed_boiling: CriticalPoint | None
     recommended: Model
+    measured_range: FluxRange | None
     warnings: tuple[WarningMessage, ...]
 
     @property
@@ -389,12 +437,15 @@ def critical_flow(fluid: RealFluid, *, temperature_k: float, pressure_pa: float)
     if inlet.temperature_k < fluid.model.t_crit_k and expansion.side == "liquid" and equilibrium.place != "single_phase":
         delayed = expansion.delayed_boiling()
     first = expansion.first
-    if delayed is not None and delayed.mass_flux_kg_m2_s > 1.5 * equilibrium.mass_flux_kg_m2_s:
+    if delayed is not None and first is not None and first.pressure > CLOSE_TO_SATURATION * inlet.pressure_pa:
         warnings.append(WarningMessage(
-            "boiling_decides", "The two limits differ by more than half: close to saturation the flow depends on how fast "
-            "the liquid boils. A long passage or a rough wall moves it towards the smaller value.", "warning", "pressure_pa"))
+            "close_to_saturation", "The liquid is little subcooled, and the flow depends on how fast it boils. In smooth venturis of 3 to 4 mm the measured flow "
+            "was up to 20 % larger than with delayed boiling and the throat pressure up to 40 % lower. A long passage or a rough wall moves the flow the other "
+            "way, towards equilibrium.", "warning", "pressure_pa"))
     return CriticalFlowResult(
         fluid=fluid.model.name, density_kg_m3=inlet.density_kg_m3, enthalpy_j_kg=inlet.enthalpy_j_kg,
         entropy_j_kg_k=inlet.entropy_j_kg_k, saturation_pressure_pa=None if first is None else first.pressure,
         saturation_side=expansion.side, equilibrium=equilibrium, delayed_boiling=delayed,
-        recommended="equilibrium" if delayed is None else "delayed_boiling", warnings=tuple(warnings))
+        recommended="equilibrium" if delayed is None else "delayed_boiling",
+        measured_range=None if delayed is None or first is None else _flux_range(delayed.mass_flux_kg_m2_s, first.pressure / inlet.pressure_pa),
+        warnings=tuple(warnings))

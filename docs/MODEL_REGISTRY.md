@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->112<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->113<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -122,6 +122,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`launch-vehicle-aero`](../src/rocket_propulsion/models/launch-vehicle-aero.json) | [slender-body, viscous crossflow and Barrowman drag build-up](LAUNCH_VEHICLE_AERODYNAMICS.md) | correlation | 1 | C-63 |
 | [`loss-budget`](../src/rocket_propulsion/models/loss-budget.json) | [declared operating-basis factor ratios and first-order covariance proxy](COMBUSTION_EFFICIENCY.md) | lumped | 2 | C-51 |
 | [`model-discrepancy`](../src/rocket_propulsion/models/model-discrepancy.json) | [model and flight discrepancy as a constant factor](MODEL_DISCREPANCY_TRANSFER.md) | statistical | 2 | C-57 |
+| [`model-error`](../src/rocket_propulsion/models/model-error.json) | [error of a model in an experiment that nobody has made, from the experiments compared with it](MODEL_ERRORS.md) | statistical | 1 | C-58 |
 | [`normal-shock`](../src/rocket_propulsion/models/normal-shock.json) | [perfect-gas normal shock](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle`](../src/rocket_propulsion/models/nozzle.json) | [ideal choked converging-diverging nozzle](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |

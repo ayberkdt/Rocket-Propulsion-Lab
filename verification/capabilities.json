@@ -583,12 +583,12 @@
   {
    "id": "C-58",
    "group": "Statistics and uncertainty",
-   "name": "Discrepancy that varies over the domain",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "available in the separate package Uncertis",
-   "guide": ""
+   "name": "Error of a model in an experiment that nobody has made, constant or changing over the domain",
+   "class": 1,
+   "evidence": "Equal to the full covariance matrix of all readings; in 1,500 invented campaigns with 3 to 8 experiments intervals for 90 % hold 86 to 99 % of new experiments",
+   "measured": "yes: critical flow of each of four liquids predicted from the other three, 212 of 218 values inside intervals for 90 %, score 44 % below that of the model alone",
+   "limit": "at least three experiments that are exchangeable; heat flux in a fourth chamber is uncertain by a factor of 0.5 to 1.7 because only three were compared",
+   "guide": "MODEL_ERRORS.md"
   },
   {
    "id": "C-59",
@@ -816,8 +816,8 @@
    "name": "Critical flow of cryogenic propellants through venturis and leaks",
    "class": 1,
    "evidence": "Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure",
-   "measured": "declared, not yet calculated",
-   "limit": "one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet",
+   "measured": "yes, 289 runs with four fluids: 266 within 10 %; the declared limit of 95 % of the runs holds for methane and hydrogen, not for nitrogen and oxygen; the throat pressure is not predicted",
+   "limit": "liquids close to saturation pass up to 20 % more than calculated; one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet",
    "guide": "CRYOGENIC_CRITICAL_FLOW.md"
   }
  ]

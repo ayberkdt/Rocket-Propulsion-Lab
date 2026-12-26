@@ -1295,5 +1295,22 @@
    "transpiration-cooling",
    "variable-wall-tube"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "a warning for liquids close to saturation; no number moved",
+  "models": [
+   "propellant-critical-flow"
+  ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "the measured range of the critical flow is new; no older number moved",
+  "models": [
+   "model-error",
+   "propellant-critical-flow"
+  ]
  }
 ]

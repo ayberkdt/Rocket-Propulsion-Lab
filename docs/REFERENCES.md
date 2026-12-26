@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 48 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 72 |
+| not read | cited for its origin; the text was not read | 76 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -668,3 +668,7 @@ These entries index sources linked in the two pages. Each entry repeats the page
 
 - **NASA-TP-1484**: R. J. Simoneau and R. C. Hendricks, *Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles*, NASA TP-1484, 1979: critical flow of nitrogen, methane and hydrogen in Tables VI, X and XI, errors in Table IV, both flow models in the Appendix, Eqs. (A11)-(A22). <https://ntrs.nasa.gov/citations/19790021297> [read]
 - **NASA-TN-D-8169**: R. C. Hendricks, R. J. Simoneau and R. F. Barrows, *Two-Phase Choked Flow of Subcooled Oxygen and Nitrogen*, NASA TN D-8169, 1976: 102 choked flows of oxygen in Table IV. <https://ntrs.nasa.gov/citations/19760011288> [read]
+- **GNEITING-RAFTERY-2007**: T. Gneiting and A. E. Raftery, *Strictly Proper Scoring Rules, Prediction, and Estimation*, Journal of the American Statistical Association 102, 359-378, 2007: continuous ranked probability score and interval score. <https://doi.org/10.1198/016214506000001437> [not read]
+- **YAO-2018-STACKING**: Y. Yao, A. Vehtari, D. Simpson and A. Gelman, *Using Stacking to Average Bayesian Predictive Distributions*, Bayesian Analysis 13, 917-1007, 2018, Section 2.1. <https://arxiv.org/abs/1704.02030> [not read]
+- **RASMUSSEN-WILLIAMS-2006**: C. E. Rasmussen and C. K. I. Williams, *Gaussian Processes for Machine Learning*, MIT Press, 2006, Sections 2.2 and 4.2, Eq. (4.17). <https://gaussianprocess.org/gpml/> [not read]
+- **DLMF-8.17**: NIST Digital Library of Mathematical Functions, Section 8.17: incomplete beta functions, Eqs. (8.17.4) and (8.17.22). <https://dlmf.nist.gov/8.17> [not read]

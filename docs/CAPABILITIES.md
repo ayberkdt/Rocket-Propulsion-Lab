@@ -6,12 +6,12 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 49 |
+| 1 | implemented and independently verified | 50 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 6 |
+| 6 | missing | 5 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -93,7 +93,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-36 | [Acoustics of liquid passages and gas posts](INJECTOR_ELEMENTS.md) | 1 | Marched linearised Euler equations to 1e-7 | yes, two resonances of the BKD posts: 5 and 3 % high | single elements |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | 6 | – | – | no source that can be read freely was found |
 | C-76 | [Length of the flame of a coaxial element](COAXIAL_FLAME.md) | 3 | Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen | hydrogen: two flames within 8 %, one 45 to 57 % too long; first tangential mode of a chamber with 42 elements within 2 %. Natural gas: not confirmed | one element without neighbours; steady flame, oscillations shorten it to a fraction |
-| C-81 | [Critical flow of cryogenic propellants through venturis and leaks](CRYOGENIC_CRITICAL_FLOW.md) | 1 | Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure | declared, not yet calculated | one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet |
+| C-81 | [Critical flow of cryogenic propellants through venturis and leaks](CRYOGENIC_CRITICAL_FLOW.md) | 1 | Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure | yes, 289 runs with four fluids: 266 within 10 %; the declared limit of 95 % of the runs holds for methane and hydrogen, not for nitrogen and oxygen; the throat pressure is not predicted | liquids close to saturation pass up to 20 % more than calculated; one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet |
 
 ### Combustion stability
 
@@ -132,7 +132,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-55 | [Monte Carlo and global sensitivity for independent inputs](PROPULSION_UNCERTAINTY.md) | 1 | Ishigami function and rocket equation inside 99 % bootstrap intervals; 95 % intervals hold the exact index in 93 to 96 % of 1500 analyses with 256 and 1024 rows; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance | not applicable | independent inputs only |
 | C-56 | [Hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | 1 | NIST 7.4.4 variance components reproduced; variance between engines and consensus equal to statsmodels within 1e-5; in 84,000 invented campaigns the 95 % interval holds 94.5 to 99.8 % of new engines for 3 to 20 engines | no measured campaign | two engines give no interval; with three it is two to four times as wide as the true spread |
 | C-57 | [Constant model-discrepancy factor](MODEL_DISCREPANCY_TRANSFER.md) | 3 | Evidence bookkeeping; in 63,000 invented campaigns the 95 % interval holds 93.4 to 98.5 % of new validation cases for 3 to 20 cases | no measured campaign | constant inside a domain; checked with invented data only |
-| C-58 | Discrepancy that varies over the domain | 6 | – | – | available in the separate package Uncertis |
+| C-58 | [Error of a model in an experiment that nobody has made, constant or changing over the domain](MODEL_ERRORS.md) | 1 | Equal to the full covariance matrix of all readings; in 1,500 invented campaigns with 3 to 8 experiments intervals for 90 % hold 86 to 99 % of new experiments | yes: critical flow of each of four liquids predicted from the other three, 212 of 218 values inside intervals for 90 %, score 44 % below that of the model alone | at least three experiments that are exchangeable; heat flux in a fourth chamber is uncertain by a factor of 0.5 to 1.7 because only three were compared |
 | C-59 | [Sensitivity for dependent inputs](UNCERTAINTY_OF_RESULTS.md) | 1 | Shapley effects against the closed form of a linear model with three dependent normal inputs | not applicable | needs the separate package Uncertis, which has the same author |
 | C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
 | C-73 | [Derivatives of modes, neutral curves and cooling](ACOUSTIC_STABILITY.md) | 1 | Closed chambers exactly; twelve inputs of random chambers within 1e-6 and twelve inputs of cooled chambers within 1.5e-6 of differences of complete solutions | not applicable | a straight line: see the table of the guide for how far it carries; fin model of the wall only |

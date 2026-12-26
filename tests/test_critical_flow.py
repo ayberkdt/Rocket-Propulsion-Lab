@@ -141,7 +141,9 @@ def test_close_to_saturation_the_two_limits_part_and_the_result_says_so() -> Non
     fluid = reference_fluid("nitrogen")
     near = cf.critical_flow(fluid, temperature_k=100.0, pressure_pa=1.001 * fluid.saturation_t(100.0).pressure_pa)
     far = cf.critical_flow(fluid, temperature_k=100.0, pressure_pa=5.0e6)
-    assert "boiling_decides" in [warning.code for warning in near.warnings] and "boiling_decides" not in [warning.code for warning in far.warnings]
+    assert "close_to_saturation" in [warning.code for warning in near.warnings] and "close_to_saturation" not in [warning.code for warning in far.warnings]
+    assert near.delayed_boiling is not None and near.delayed_boiling.mass_flux_kg_m2_s > 1.5 * near.equilibrium.mass_flux_kg_m2_s
+    assert far.delayed_boiling is not None and isclose(far.delayed_boiling.mass_flux_kg_m2_s, far.equilibrium.mass_flux_kg_m2_s, rel_tol=2e-3)
     assert near.equilibrium.place == "two_phase" and far.equilibrium.place == "first_bubble"
 
 
