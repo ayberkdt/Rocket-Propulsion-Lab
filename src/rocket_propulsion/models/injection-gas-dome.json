@@ -1,0 +1,150 @@
+{
+ "id": "injection-gas-dome",
+ "revision": 1,
+ "title": "flow of a gas injected from a dome through short annuli while the chamber pressure oscillates",
+ "level": "lumped",
+ "capability": "C-85",
+ "guide": "SCREECH.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.injection.gas_dome.GasDome"
+ ],
+ "equations": [
+  {
+   "statement": "mass balance of the dome, entrance loss, inertia of the annulus, loss of the metering end, linearised with a real gas",
+   "source": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "locator": "Eqs. (5)-(19)"
+  }
+ ],
+ "boundary_conditions": [
+  "constant flow into the dome",
+  "the same chamber pressure at all elements"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "isentropic changes of the density with the sound speed of the gas"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "annulus-acts-by-inertia": "the annulus is much shorter than a wavelength",
+  "one-dome-pressure": "the dome has one pressure"
+ },
+ "range": [
+  {
+   "quantity": "volume_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "entrance_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "exit_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inertia_per_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1/m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "sound_speed_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a transverse mode whose pressure differs along the dome",
+   "behaviour": "not represented; the dome then holds less than the model says"
+  }
+ ],
+ "units": {
+  "admittance": "1",
+  "frequency": "Hz"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "admittance",
+   "kind": "independent_code",
+   "statement": "four balances of the report solved as linear equations for 50 random injectors: 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_gas_dome.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "closed form"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no measured admittance; its use in a stability limit is compared in validation/nasa_screech"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

@@ -237,10 +237,12 @@ def _history(drop: _Drop, level: int) -> tuple[tuple[_Step, ...], float, float]:
     # Rate at which the temperature returns to the wet-bulb value.
     back = k * drop.b * (1.0 - drop.heat_slope(1.0)) * drop.x / ((1.0 - drop.x) * -log1p(-drop.x))
     r, t, age, half, steps, corner = 1.0, drop.start, 0.0, None, [], 0.5 - sqrt(3.0) / 6.0
-    longest = min(0.1, max(0.4 / back, 0.005))
+    longest = min(0.1, max(3.0 / back, 0.02))
     while r > _END:
         warming = abs(rates(r, t)[1]) * drop.b / (t * t)
-        h = min(longest, 0.15 / warming) if warming > 0.0 else longest
+        h = min(0.1, longest * (1.0 + fast * r))
+        if warming > 0.0:
+            h = min(h, 0.15 / warming)
         first = moved(r, t, corner * h)
         second = moved(first[0], first[1], (1.0 - 2.0 * corner) * h)
         last = moved(second[0], second[1], corner * h)

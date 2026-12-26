@@ -4413,6 +4413,30 @@
       "status": "not_read",
       "basis": "Abstract read on 2026-12-26; the paper itself was not read."
      }
+    },
+    {
+     "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
+     "text": "C. E. Feiler and M. F. Heidmann, *Dynamic Response of Gaseous-Hydrogen Flow System and Its Application to High-Frequency Combustion Instability*, NASA TN D-4040, June 1967 — equations (5)-(19) of dome, annulus and orifice, the sum of responses (eq. (2)), Table I and Fig. 5. <https://ntrs.nasa.gov/citations/19670019411>",
+     "reading": {
+      "status": "read",
+      "basis": "Read on 2026-12-26 in the text of the scan at NTRS."
+     }
+    },
+    {
+     "key": "NASA-TN-D-3373-WANHAINEN-1966",
+     "text": "J. P. Wanhainen, H. C. Parish and E. W. Conrad, *Effect of Propellant Injection Velocity on Screech in 20,000-Pound Hydrogen-Oxygen Rocket Engine*, NASA TN D-3373, April 1966 — Tables I and II, 102 firings of 13 injectors. <https://ntrs.nasa.gov/citations/19660011747>",
+     "reading": {
+      "status": "read",
+      "basis": "Text read and Table II typed from the page images on 2026-12-26."
+     }
+    },
+    {
+     "key": "NASA-TN-D-4733-WANHAINEN-1968",
+     "text": "J. P. Wanhainen, C. E. Feiler and C. J. Morgan, *Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets*, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation. <https://ntrs.nasa.gov/citations/19680021046>",
+     "reading": {
+      "status": "read",
+      "basis": "Text read and two pages of Table II typed from the page images on 2026-12-26."
+     }
     }
    ]
   }

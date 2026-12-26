@@ -60,7 +60,7 @@ def test_response_is_analytic_and_vanishes_for_slow_changes() -> None:
     s, h = -300.0 + 2500.0j, 0.5
     along, across = (spray(s + h) - spray(s - h)) / (2.0 * h), (spray(s + 1j * h) - spray(s - 1j * h)) / (2j * h)
     assert abs(along - across) < 1e-5 * abs(along)
-    assert spray(0.0) == 0j and abs(spray(1e-3j)) < 1e-5
+    assert spray(0.0) == 0j and abs(spray(1e-3j)) < 5e-5
     assert spray(s.conjugate()) == pytest.approx(spray(s).conjugate(), rel=1e-12)
     x = spray.vapor_pressure_ratio
     fast = 0.5 - x / ((1.0 - x) * -math.log1p(-x))

@@ -849,6 +849,16 @@
    "measured": "yes, seven tests of one combustor with a burning rate that cannot become negative: amplitudes 1.45 to 1.9 times too large in six, 6.3 in one; three of seven within the declared factor of 1.5, five were asked; no pulse test compared",
    "limit": "longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model or from the clipped burning rate",
    "guide": "NONLINEAR_OSCILLATIONS.md"
+  },
+  {
+   "id": "C-85",
+   "group": "Combustion stability",
+   "name": "Coupling of the chamber with gas injected from a dome",
+   "class": 1,
+   "evidence": "The four balances of the source solved as linear equations",
+   "measured": "not compared",
+   "limit": "one pressure in the dome; the time to burning is an input",
+   "guide": "SCREECH.md"
   }
  ]
 }
