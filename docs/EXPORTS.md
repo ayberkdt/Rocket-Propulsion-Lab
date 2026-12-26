@@ -22,7 +22,7 @@ print(inside.text.splitlines()[0], len(inside.text.splitlines()), "lines")
 ```
 
 ```
-volume 16.586 litres, wall 906.4 cm3
+volume 16.586 litres, wall 906.3 cm3
 edges in the wall at x = [0.0] mm
 the curved wall leaves the straight lines between the stations by up to 28 micrometres
 ISO-10303-21; 357 lines
