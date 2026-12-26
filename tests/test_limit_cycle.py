@@ -64,7 +64,7 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(cycle.amplitudes[0] / first, 1.0, delta=0.02)
         for n in (2, 3, 4):
             self.assertAlmostEqual(cycle.amplitudes[n - 1] * n / cycle.amplitudes[0], 1.0, delta=0.03)
-        self.assertEqual(cycle.warnings, ())
+        self.assertEqual([warning.code for warning in cycle.warnings], ["flame_saturation_left_out"])
 
     def test_waveform_agrees_with_its_harmonics(self) -> None:
         cycle = longitudinal_limit_cycle(growth_rates_s=(80.0, -200.0, -700.0), gamma=GAMMA,
@@ -93,7 +93,7 @@ class Behaviour(unittest.TestCase):
     def test_warnings(self) -> None:
         cycle = longitudinal_limit_cycle(growth_rates_s=(200.0, -600.0), gamma=GAMMA, fundamental_frequency_hz=F1)
         self.assertEqual({warning.code for warning in cycle.warnings},
-                         {"truncated_spectrum", "outside_weakly_nonlinear_range"})
+                         {"flame_saturation_left_out", "truncated_spectrum", "outside_weakly_nonlinear_range"})
         # The amplitude is proportional to the growth rates; the limit is 0.3 from peak to peak.
         unit = longitudinal_limit_cycle(growth_rates_s=(100.0, -1200.0), gamma=GAMMA, fundamental_frequency_hz=F1).peak_to_peak
         for size, noted in ((0.299, False), (0.301, True)):

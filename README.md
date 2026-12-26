@@ -144,6 +144,8 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Ratios of its higher tangential modes [↗](validation/bkd/REPORT.md) | 3 | length of the flame | -4.2 (-5.7 … -2.4) | no | not decidable |
 | Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.5 (-4.0 … +5.2) | no | not decidable |
 | Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
+| Amplitude of its oscillation in the end, gas dynamics alone [↗](validation/cvrc_limit_cycle/REPORT.md) | 6 | – | +236 (+79 … +915) | no | not decidable |
+| The same, burning rate that cannot become negative, chosen after the first result [↗](validation/cvrc_limit_cycle/REPORT.md) | 7 | – | +64 (+45 … +526) | no | not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow, formula of Bartz [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |

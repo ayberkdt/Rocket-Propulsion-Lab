@@ -9,6 +9,8 @@ import pytest
 from rocket_propulsion.acoustics.limit_cycle import longitudinal_limit_cycle
 from rocket_propulsion.acoustics.triggering import (
     LongitudinalModes,
+    change_of_burning_rate,
+    clipped_burning_rate,
     oscillation_branch,
     pulse_threshold,
     tabulated_change,
@@ -93,6 +95,19 @@ def test_frequency_that_follows_the_amplitude() -> None:
     second = 1j * beta * a * a / complex(-alpha, 2.0 * turn)
     assert complex(20.0 + 300.0 * a, -2.0 * math.pi * 20.0 * a) + 1j * turn - 1j * beta * second == pytest.approx(0.0, abs=1e-6)
     assert found.amplitudes[1] == pytest.approx(abs(second), rel=1e-8)
+
+
+def test_burning_rate_that_cannot_become_negative() -> None:
+    """First harmonic of the clipped sinusoid by the trapezoidal rule."""
+    assert clipped_burning_rate(0.0) == clipped_burning_rate(1.0) == 1.0
+    for change in (1.01, 1.3, 2.0, 7.0):
+        angles = [2.0 * math.pi * k / 20000 for k in range(20000)]
+        harmonic = 2.0 * math.fsum(max(-1.0, min(1.0, change * math.sin(angle))) * math.sin(angle) for angle in angles) / 20000 / change
+        assert clipped_burning_rate(change) == pytest.approx(harmonic, rel=1e-7) and change_of_burning_rate(clipped_burning_rate(change)) == pytest.approx(change, rel=1e-9)
+    assert change_of_burning_rate(1.0) == 1.0 and clipped_burning_rate(1e6) == pytest.approx(4.0 / math.pi / 1e6, rel=1e-6)
+    for call in (lambda: clipped_burning_rate(-0.1), lambda: change_of_burning_rate(0.0), lambda: change_of_burning_rate(1.1)):
+        with pytest.raises(DomainError):
+            call()
 
 
 def test_what_is_refused() -> None:

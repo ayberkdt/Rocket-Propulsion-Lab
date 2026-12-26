@@ -123,6 +123,16 @@ one.
 
 The curve follower and the eigenvalues that decide about the stability come from [Uncertis](https://github.com/ayberkdt/Uncertis), a package of the same author ([record](../verification/borrowed_blocks.json)).
 
+## Against measured limit cycles
+
+Purdue measured growth rate and final amplitude in seven tests of the combustor CVRC. The comparison was [declared](../validation/cvrc_limit_cycle/declaration.json) before the calculation: five of seven amplitudes within a factor of
+1.5. **It is missed.** The [report](../validation/cvrc_limit_cycle/REPORT.md) shows every test.
+
+- Gas dynamics alone: 1.8 to 9 times too large, no test inside, one without any end of the growth.
+- With a burning rate that cannot become negative, `clipped_burning_rate`: 1.45 to 1.9 times too large in six tests, three of them inside; 6.3 times in the seventh, which grows slowly and stays small.
+
+So the flame ends the growth, not the steepening wave, and it saturates before its burning rate falls to zero. How it does so is the open question: a limit cycle can be bounded from above here, not predicted.
+
 ## Checked against
 
 - The sum over drops against closed forms: drops whose temperature follows at once, and drops that keep their temperature.
@@ -143,4 +153,6 @@ The curve follower and the eigenvalues that decide about the stability come from
 - **NASA-TN-D-3424-HEIDMANN-WIEBER-1966**: M. F. Heidmann and P. R. Wieber, *Analysis of n-Heptane Vaporization in Unstable Combustor with Traveling Transverse Oscillations*, NASA TN D-3424, 1966. <https://ntrs.nasa.gov/citations/19660015099>
 - **NASA-TN-D-3749-HEIDMANN-WIEBER-1966**: M. F. Heidmann and P. R. Wieber, *Analysis of Frequency Response Characteristics of Propellant Vaporization*, NASA TN D-3749, 1966. <https://ntrs.nasa.gov/citations/19670003840>
 - **CULICK-1976**: F. E. C. Culick, amplitude equations of longitudinal modes (bibliographic).
+- **DOWLING-1997**: A. P. Dowling, *Nonlinear self-excited oscillations of a ducted flame*, Journal of Fluid Mechanics 346, 271-290, 1997. <https://doi.org/10.1017/S0022112097006484>
+- **YU-2011-CVRC**: Y. C. Yu and others, *Integrated Method for Combustion Stability Prediction*, 2011, Table 1. <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf>
 - **ALLGOWER-GEORG-2003**: E. L. Allgower and K. Georg, curves followed by their arc length (bibliographic).

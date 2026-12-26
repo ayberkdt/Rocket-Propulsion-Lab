@@ -19,6 +19,7 @@ from rocket_propulsion.acoustics.chamber_modes import ChamberMode, chamber_modes
 from rocket_propulsion.acoustics.limit_cycle import longitudinal_limit_cycle
 from rocket_propulsion.acoustics.triggering import (
     LongitudinalModes,
+    change_of_burning_rate,
     oscillation_branch,
     tabulated_change,
 )
@@ -40,20 +41,6 @@ def modes(source: Mapping[str, Any], post_length_m: float, count: int, parameter
     return [first, *(min(found, key=lambda mode, n=n: abs(mode.frequency_hz - n * first.frequency_hz)) for n in range(2, count + 1))]
 
 
-def clipped(change: float) -> float:
-    """First harmonic of a sinusoidal burning rate that cannot become negative, over that without this limit, for a change ``change`` times the mean."""
-    return 1.0 if change <= 1.0 else 2.0 / math.pi * (math.asin(1.0 / change) + math.sqrt(1.0 - 1.0 / change ** 2) / change)
-
-
-def change_with_share(share: float) -> float:
-    """Change of the burning rate at which :func:`clipped` has a value."""
-    low, high = 1.0, 2.0 / share
-    for _ in range(80):
-        middle = 0.5 * (low + high)
-        low, high = (middle, high) if clipped(middle) > share else (low, middle)
-    return 0.5 * (low + high)
-
-
 def saturation(source: Mapping[str, Any], post_length_m: float, parameters: Mapping[str, float]) -> tuple[list[float], list[float], list[float], float]:
     """Amplitudes at the injector, and what growth rate and frequency of the first mode gain there; and the size of the linear response."""
     amplitudes, growth, frequency, size = [0.0], [0.0], [0.0], 0.0
@@ -68,7 +55,7 @@ def saturation(source: Mapping[str, Any], post_length_m: float, parameters: Mapp
         size = abs(response.parts[0](2j * math.pi * mode.frequency_hz)) / share
         if start is None:
             start = mode
-        amplitudes.append(change_with_share(share) / size if share < 1.0 else 1.0 / size)
+        amplitudes.append(change_of_burning_rate(share) / size)
         growth.append(mode.growth_rate_s - start.growth_rate_s)
         frequency.append(mode.frequency_hz - start.frequency_hz)
     return amplitudes, growth, frequency, 1.0 / amplitudes[1]

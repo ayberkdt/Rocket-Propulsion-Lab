@@ -456,8 +456,8 @@
    "name": "Limit cycle of longitudinal modes",
    "class": 1,
    "evidence": "Two-mode closed form and the sawtooth of Burgers' equation",
-   "measured": "not compared",
-   "limit": "no transverse limit cycle",
+   "measured": "yes, seven tests of one combustor: gas dynamics alone gives amplitudes 1.8 to 9 times too large, and no end of the growth in one test; the declared limit of a factor of 1.5 is missed by every test",
+   "limit": "an upper bound where the flame drives strongly; no transverse limit cycle",
    "guide": "ACOUSTIC_STABILITY.md"
   },
   {
@@ -846,8 +846,8 @@
    "name": "Triggered longitudinal oscillations: branch, turning point, threshold of a pulse",
    "class": 1,
    "evidence": "Closed form of two modes; integration in time; pulses against the unstable oscillation",
-   "measured": "not compared",
-   "limit": "longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model",
+   "measured": "yes, seven tests of one combustor with a burning rate that cannot become negative: amplitudes 1.45 to 1.9 times too large in six, 6.3 in one; three of seven within the declared factor of 1.5, five were asked; no pulse test compared",
+   "limit": "longitudinal modes; second-order gas dynamics; the gain of the growth rate over the amplitude is an input or comes from the spray model or from the clipped burning rate",
    "guide": "NONLINEAR_OSCILLATIONS.md"
   }
  ]

@@ -25,7 +25,10 @@ form ``|z_1| = sqrt(-alpha_1 alpha_2)/beta``, ``|z_2| = alpha_1/beta``.
 Limits: longitudinal modes whose frequencies are multiples of the first (small
 ``theta_n``); quadratic gas dynamics only. With nothing else nonlinear the
 oscillation cannot be triggered: if every ``alpha_n`` is negative the result is
-zero. Nonlinear combustion and absorber losses change the amplitude.
+zero. Nonlinear combustion and absorber losses change the amplitude: in the
+combustor CVRC the measured one was 1.8 to 10 times smaller
+(``validation/cvrc_limit_cycle``). :mod:`~rocket_propulsion.acoustics.triggering`
+takes a response that depends on the amplitude.
 
 References
 ----------
@@ -73,6 +76,7 @@ class LimitCycle:
     peak_to_peak : float
         Peak-to-peak pressure at the injector face over the mean pressure.
     warnings : tuple of WarningMessage
+        ``flame_saturation_left_out`` with every oscillation;
         ``truncated_spectrum`` when the highest mode still carries more than a
         tenth of the first; ``outside_weakly_nonlinear_range`` above 0.3.
 
@@ -212,7 +216,10 @@ def _finish(z: list[complex], linear: list[complex], beta: float) -> LimitCycle:
                    for n, (a, p) in enumerate(zip(amplitudes, phases), 1))
                for t in (2.0 * pi * k / 2048.0 for k in range(2048))]
     swing = max(samples) - min(samples)
-    warnings = []
+    warnings = [WarningMessage(
+        "flame_saturation_left_out", "The flame is taken to answer a strong wave like a weak one. In the one combustor "
+        "compared the measured amplitude was 1.8 to 10 times smaller, so read this as an upper bound.", "warning",
+        "growth_rates_s")]
     if amplitudes[-1] > 0.1 * amplitudes[0]:
         warnings.append(WarningMessage(
             "truncated_spectrum", "The highest mode still carries more than a tenth of the first; the "

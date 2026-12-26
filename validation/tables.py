@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import statistics
 from collections.abc import Callable, Iterable, Mapping
 from itertools import pairwise
@@ -84,6 +85,9 @@ _SUMMARY = (
     _Line("cvrc", "Frequency of a combustor with one element, at lengths of the post that were not fitted", "frequency of 1L",
           unknown="ten choices of the fitted lengths"),
     _Line("cvrc", "Growth rate of its oscillation there, related to 250 1/s", "growth rate of 1L", unknown="ten choices of the fitted lengths"),
+    _Line("cvrc_limit_cycle", "Amplitude of its oscillation in the end, gas dynamics alone", "limit-cycle amplitude of 1L", where={"model": "measured growth rate"}),
+    _Line("cvrc_limit_cycle", "The same, burning rate that cannot become negative, chosen after the first result", "limit-cycle amplitude of 1L",
+          where={"model": "measured growth rate, burning rate not below zero"}),
     _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
           "end correction of the tubes"),
     _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
@@ -224,6 +228,30 @@ def blend_densities() -> str:
         lines.append((blend, f"{min(temperatures):.0f} to {max(temperatures):.0f}", shown(of("liquid density", "mixture"), 2), shown(of("liquid density", "methane alone"), 1),
                       shown(of("bubble pressure", "mixture"), 1)))
     return table(("Mole fractions", "K", "Density, %", "Density as methane, %", "Bubble pressure, %"), lines)
+
+
+# Limit cycles of CVRC.
+
+def limit_cycles() -> str:
+    """Measured amplitude, three calculated ones over it, and what steepening can take from the growth at the measured amplitude."""
+    case = json.loads((protocol.ROOT / "tests" / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))["cvrc_2011"]
+    stored = result("cvrc_limit_cycle")
+    inputs = json.loads((protocol.FOLDER / "cvrc_limit_cycle" / "declaration.json").read_text("utf-8"))["inputs"]
+    mean, gamma, seen = case["conditions"]["chamber_pressure_pa"], case["conditions"]["burned_gamma"], math.cos(math.pi * inputs["sensor_m"] / case["chamber_length_m"])
+    lines: list[tuple[object, ...]] = []
+    for number, test in enumerate(case["tests"], 1):
+        rows = {row["condition"]["model"]: row["computed"] / row["measured"] for row in stored["rows"] if row["condition"]["row"] == number}
+        if test["growth_rate_s"] is None:
+            continue
+        modes = stored["extra"]["modes"][f"{1e3 * test['post_length_m']:.1f} mm, row {number}"]
+        first, second = modes["frequencies_hz"][:2]
+        amplitude, steepening = 1e3 * test["limit_cycle_kpa"] / (mean * seen), (gamma + 1.0) * 2.0 * math.pi * test["frequency_hz"] / (8.0 * gamma)
+        damping, detuning = -modes["growth_rates_1_s"][1], 2.0 * math.pi * (second - 2.0 * first)
+        taken = (steepening * amplitude) ** 2 * damping / (damping ** 2 + detuning ** 2)
+        lines.append((f"{1e3 * test['post_length_m']:.1f}", f"{test['growth_rate_s']:.0f}", f"{test['limit_cycle_kpa']:.0f}",
+                      *(f"{rows[name]:.2f}" if name in rows else "none" for name in ("measured growth rate", "calculated growth rate", "measured growth rate, burning rate not below zero")),
+                      f"{100.0 * taken / test['growth_rate_s']:.0f}", f"{modes['response_of_the_burning_rate']:.1f}"))
+    return table(("Post, mm", "Growth rate, 1/s", "Amplitude, kPa", "Gas dynamics alone", "Growth rate calculated too", "Burning rate not below zero", "Growth that steepening takes, %", "Response of the burning rate"), lines)
 
 
 # JPL nozzle.
@@ -672,7 +700,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
-    "blend-densities": blend_densities, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
+    "blend-densities": blend_densities, "limit-cycles": limit_cycles, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,

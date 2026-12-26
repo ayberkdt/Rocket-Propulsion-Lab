@@ -317,7 +317,7 @@
    "digest": "67e8d41a7a05664fc05b5d426f94f7aa29ac482c460531d6e82599382f78c0dc"
   },
   "acoustics-limit-cycle": {
-   "revision": 1,
+   "revision": 2,
    "files": [
     0,
     1,
@@ -326,7 +326,7 @@
     53,
     60
    ],
-   "digest": "e29e9ac343a2a63c43e644b94d9336d8bb870d2654938299bc288a58a7f49ea7"
+   "digest": "e9374fe2f6d7da049c559431465ca2709cd2990cc1598ce5c61940ff70c875c9"
   },
   "acoustics-neutral-curve": {
    "revision": 8,
@@ -417,7 +417,7 @@
     57,
     60
    ],
-   "digest": "2f59977a28d9626236c01007b63ab1028370931681243cc1fa484c495a8571d5"
+   "digest": "da0be2e142492fd1360d333079b9661a5e0600795e6126c32668cba17ca2cc55"
   },
   "airfoil": {
    "revision": 1,

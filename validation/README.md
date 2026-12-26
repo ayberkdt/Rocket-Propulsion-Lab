@@ -28,6 +28,7 @@ folder therefore starts with a declaration, which is committed before the calcul
 | [cryogenic_choked_flow](cryogenic_choked_flow/REPORT.md) | Critical flow of subcooled and supercritical nitrogen, oxygen, methane and hydrogen through venturis | 2 | all | no | 275 consistent, 146 model error, 384 not decidable |
 | [ct57](ct57/REPORT.md) | Impedance of a ceramic liner of narrow tubes without mean flow | 2 | none | yes | 70 not decidable, 2 fitted |
 | [cvrc](cvrc/REPORT.md) | First longitudinal mode of the combustor CVRC with an oxidizer post of variable length | 1 | none | yes | 58 not decidable, 92 fitted |
+| [cvrc_limit_cycle](cvrc_limit_cycle/REPORT.md) | Amplitude at which the first longitudinal mode of the combustor CVRC stops growing | 2 | none | yes | 20 not decidable |
 | [jpl_nozzle](jpl_nozzle/REPORT.md) | Heat transfer and wall pressure in a cooled nozzle with heated air | 1 | some | no | 185 consistent, 1209 model error, 483 not decidable |
 | [jpl_nozzle_layer](jpl_nozzle_layer/REPORT.md) | Heat transfer in a cooled nozzle with heated air, from the boundary layer | 2 | some | no | 688 consistent, 1790 model error, 1031 not decidable |
 | [kit_water](kit_water/REPORT.md) | Pressure drop, outlet and wall temperature of an electrically heated water tube | 1 | some | no | 28 consistent, 90 model error, 59 not decidable |

@@ -14,6 +14,9 @@ computed describing function; :func:`tabulated_change` makes it from a table.
 
 Steepening alone never triggers: with ``g = 0`` the branch leans forward and no oscillation exists while every mode is damped.
 
+:func:`clipped_burning_rate` is the one saturation that needs no further number: a burning rate cannot become negative. In the only combustor compared it brought the calculated amplitude from factors of 2 to 10 above
+the measured one down to 1.5 to 1.9 (``validation/cvrc_limit_cycle``).
+
 Limits: longitudinal modes with frequencies close to multiples of the first; second-order gas dynamics, which loses its accuracy above about 0.3 of the mean pressure from peak to peak; ``g_n`` of a mode depends on
 the amplitude of that mode alone; no transverse modes.
 
@@ -21,6 +24,7 @@ References
 ----------
 .. [1] CULICK-1976. F. E. C. Culick, "Nonlinear Behavior of Acoustic Waves in Combustion Chambers", Acta Astronautica 3, 715-757, 1976 (bibliographic citation).
 .. [2] ALLGOWER-GEORG-2003. E. L. Allgower and K. Georg, "Introduction to Numerical Continuation Methods", SIAM, 2003 (bibliographic citation).
+.. [3] DOWLING-1997. A. P. Dowling, "Nonlinear self-excited oscillations of a ducted flame", Journal of Fluid Mechanics 346, 271-290, 1997, https://doi.org/10.1017/S0022112097006484
 """
 
 from __future__ import annotations
@@ -29,7 +33,7 @@ from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
-from math import fsum, pi
+from math import asin, fsum, pi, sqrt
 
 from rocket_propulsion.core.continuation import CurvePoint, eigenvalues, trace_curve
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
@@ -40,10 +44,39 @@ from rocket_propulsion.core.validation import numeric_range_guard, real, real_tu
 from ._checks import counting, positive
 from .limit_cycle import _rates, wave_steepening_rate
 
-__all__ = ["LongitudinalModes", "OscillationBranch", "PulseThreshold", "SteadyOscillation", "oscillation_branch", "pulse_threshold", "tabulated_change"]
+__all__ = ["LongitudinalModes", "OscillationBranch", "PulseThreshold", "SteadyOscillation", "change_of_burning_rate", "clipped_burning_rate", "oscillation_branch", "pulse_threshold",
+           "tabulated_change"]
 
 #: ``change(n, amplitude)``: gain of the growth rate of mode ``n`` in 1/s, plus ``i`` times that of its angular frequency in rad/s.
 Change = Callable[[int, float], complex]
+
+
+def clipped_burning_rate(change: float) -> float:
+    """Share of the linear response that is left when the burning rate cannot become negative [3]_.
+
+    ``change`` is the amplitude of the burning rate over its mean without this limit, that is ``|R| A``. The first harmonic of a sinusoid that is cut off at one mean rate on both sides is
+    ``2/pi (asin(1/X) + sqrt(1 - 1/X^2)/X)`` for ``X > 1``.
+
+    References
+    ----------
+    .. [3] DOWLING-1997, for the saturation of the heat release.
+    """
+    size = real(change, "change")
+    if size < 0.0:
+        raise DomainError("The change of the burning rate cannot be negative.", field="change")
+    return 1.0 if size <= 1.0 else 2.0 / pi * (asin(1.0 / size) + sqrt(1.0 - 1.0 / size ** 2) / size)
+
+
+def change_of_burning_rate(share: float) -> float:
+    """Change of the burning rate at which :func:`clipped_burning_rate` leaves this share, 1 for a share of 1."""
+    wanted = real(share, "share")
+    if not 1e-6 <= wanted <= 1.0:
+        raise DomainError("The share must lie between 1e-6 and 1.", field="share")
+    low, high = 1.0, 2.0 / wanted
+    for _ in range(80):
+        middle = 0.5 * (low + high)
+        low, high = (middle, high) if clipped_burning_rate(middle) > wanted else (low, middle)
+    return 0.5 * (low + high) if wanted < 1.0 else 1.0
 
 
 def tabulated_change(amplitudes: Sequence[float], growth_changes_s: Sequence[float], frequency_changes_hz: Sequence[float] = ()) -> Change:

@@ -1,9 +1,9 @@
 {
  "case": "cvrc_limit_cycle",
  "declaration": {
-  "revision": 1,
-  "sha256": "ee56bfda17890f7efe9cd9b0fc8c8c8b864dc7a0c5950d0a679afac81f02e581",
-  "commit": "35169a77000bad05a088de8a6a16ff9f4b102ad2"
+  "revision": 2,
+  "sha256": "34ff5d99bf015dd9267cad466cde6d5077edc6d440d68e38a247e50e873af2c0",
+  "commit": "bb466623d4030c79be5277d92baed735f34414bc"
  },
  "data": {
   "../../tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e"
@@ -13,12 +13,142 @@
   "library": "0.12.0",
   "models": {
    "acoustics-limit-cycle": 1,
-   "acoustics-chamber-modes": 6
+   "acoustics-chamber-modes": 6,
+   "acoustics-triggering": 1
   },
   "python": "3.12.3",
   "system": "Linux"
  },
- "history": [],
+ "history": [
+  {
+   "reason": "Revision 2 adds a calculation in which the burning rate cannot become negative; the two first ones are unchanged.",
+   "changed": [
+    "declaration",
+    "computed values"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "ee56bfda17890f7efe9cd9b0fc8c8c8b864dc7a0c5950d0a679afac81f02e581",
+    "commit": "35169a77000bad05a088de8a6a16ff9f4b102ad2"
+   },
+   "calculated": {
+    "on": "2026-12-26",
+    "library": "0.12.0",
+    "models": {
+     "acoustics-limit-cycle": 1,
+     "acoustics-chamber-modes": 6
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "measured growth rate",
+     "group": "165.1 mm",
+     "split": "all",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 0.7853759224,
+      "median": 0.8311416388,
+      "largest": 0.8769073553
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "calculated growth rate",
+     "group": "165.1 mm",
+     "split": "all",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 0.7760378006,
+      "median": 0.8079146388,
+      "largest": 0.8397914771
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "measured growth rate",
+     "group": "139.7 mm",
+     "split": "all",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 2.010226263,
+      "median": 2.364047514,
+      "largest": 2.717868764
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "calculated growth rate",
+     "group": "139.7 mm",
+     "split": "all",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 2.519699745,
+      "median": 2.535534259,
+      "largest": 2.551368774
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "calculated growth rate",
+     "group": "101.6 mm",
+     "split": "all",
+     "points": 2,
+     "not_decidable": 2,
+     "relative_difference": {
+      "smallest": 8.36655918,
+      "median": 9.010280277,
+      "largest": 9.654001373
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "measured growth rate",
+     "group": "101.6 mm",
+     "split": "all",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 7.841597729,
+      "median": 7.841597729,
+      "largest": 7.841597729
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "measured growth rate",
+     "group": "95.3 mm",
+     "split": "all",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 9.153231651,
+      "median": 9.153231651,
+      "largest": 9.153231651
+     }
+    },
+    {
+     "quantity": "limit-cycle amplitude of 1L",
+     "model": "calculated growth rate",
+     "group": "95.3 mm",
+     "split": "all",
+     "points": 1,
+     "not_decidable": 1,
+     "relative_difference": {
+      "smallest": 12.23356354,
+      "median": 12.23356354,
+      "largest": 12.23356354
+     }
+    }
+   ]
+  }
+ ],
  "checks": [],
  "summary": [
   {
@@ -49,6 +179,19 @@
   },
   {
    "quantity": "limit-cycle amplitude of 1L",
+   "model": "measured growth rate, burning rate not below zero",
+   "group": "165.1 mm",
+   "split": "all",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.6387360447,
+    "median": 0.6497727687,
+    "largest": 0.6608094927
+   }
+  },
+  {
+   "quantity": "limit-cycle amplitude of 1L",
    "model": "measured growth rate",
    "group": "139.7 mm",
    "split": "all",
@@ -75,6 +218,19 @@
   },
   {
    "quantity": "limit-cycle amplitude of 1L",
+   "model": "measured growth rate, burning rate not below zero",
+   "group": "139.7 mm",
+   "split": "all",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.4658097311,
+    "median": 0.4713804485,
+    "largest": 0.476951166
+   }
+  },
+  {
+   "quantity": "limit-cycle amplitude of 1L",
    "model": "calculated growth rate",
    "group": "101.6 mm",
    "split": "all",
@@ -84,6 +240,19 @@
     "smallest": 8.36655918,
     "median": 9.010280277,
     "largest": 9.654001373
+   }
+  },
+  {
+   "quantity": "limit-cycle amplitude of 1L",
+   "model": "measured growth rate, burning rate not below zero",
+   "group": "101.6 mm",
+   "split": "all",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.4461294014,
+    "median": 0.6740510662,
+    "largest": 0.9019727311
    }
   },
   {
@@ -124,6 +293,19 @@
     "median": 12.23356354,
     "largest": 12.23356354
    }
+  },
+  {
+   "quantity": "limit-cycle amplitude of 1L",
+   "model": "measured growth rate, burning rate not below zero",
+   "group": "95.3 mm",
+   "split": "all",
+   "points": 1,
+   "not_decidable": 1,
+   "relative_difference": {
+    "smallest": 5.256039312,
+    "median": 5.256039312,
+    "largest": 5.256039312
+   }
   }
  ],
  "extra": {
@@ -140,6 +322,35 @@
      2640.7945,
      3593.024034,
      4794.890117
+    ],
+    "response_of_the_burning_rate": 3.6556489,
+    "amplitudes": [
+     0.0,
+     0.2735492459,
+     0.2992606836,
+     0.3393295009,
+     0.3976408675,
+     0.4670713544,
+     0.5563110633,
+     0.6787974908,
+     0.8605250966,
+     1.161627499,
+     1.762077454,
+     3.561163587
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -16.7570359,
+     -56.4426176,
+     -114.5831189,
+     -174.4472807,
+     -236.0275515,
+     -299.2692965,
+     -364.0547222,
+     -430.1859969,
+     -497.3705609,
+     -565.2131574
     ]
    },
    "165.1 mm, row 3": {
@@ -154,6 +365,35 @@
      2640.7945,
      3593.024034,
      4794.890117
+    ],
+    "response_of_the_burning_rate": 3.6556489,
+    "amplitudes": [
+     0.0,
+     0.2735492459,
+     0.2992606836,
+     0.3393295009,
+     0.3976408675,
+     0.4670713544,
+     0.5563110633,
+     0.6787974908,
+     0.8605250966,
+     1.161627499,
+     1.762077454,
+     3.561163587
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -16.7570359,
+     -56.4426176,
+     -114.5831189,
+     -174.4472807,
+     -236.0275515,
+     -299.2692965,
+     -364.0547222,
+     -430.1859969,
+     -497.3705609,
+     -565.2131574
     ]
    },
    "139.7 mm, row 4": {
@@ -168,6 +408,35 @@
      2414.497656,
      3726.576708,
      5242.154001
+    ],
+    "response_of_the_burning_rate": 5.558554635,
+    "amplitudes": [
+     0.0,
+     0.1799028823,
+     0.196677062,
+     0.22264234,
+     0.2602636862,
+     0.3049524342,
+     0.3623652911,
+     0.4412733054,
+     0.5587167293,
+     0.7542520143,
+     1.146479153,
+     2.328171785
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -21.17441896,
+     -71.83527888,
+     -147.5003825,
+     -227.4638573,
+     -312.2242937,
+     -402.2555697,
+     -497.8807576,
+     -599.0193677,
+     -704.7628529,
+     -812.8678289
     ]
    },
    "139.7 mm, row 5": {
@@ -182,6 +451,35 @@
      2414.497656,
      3726.576708,
      5242.154001
+    ],
+    "response_of_the_burning_rate": 5.558554635,
+    "amplitudes": [
+     0.0,
+     0.1799028823,
+     0.196677062,
+     0.22264234,
+     0.2602636862,
+     0.3049524342,
+     0.3623652911,
+     0.4412733054,
+     0.5587167293,
+     0.7542520143,
+     1.146479153,
+     2.328171785
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -21.17441896,
+     -71.83527888,
+     -147.5003825,
+     -227.4638573,
+     -312.2242937,
+     -402.2555697,
+     -497.8807576,
+     -599.0193677,
+     -704.7628529,
+     -812.8678289
     ]
    },
    "101.6 mm, row 6": {
@@ -197,6 +495,31 @@
      4292.56922,
      5920.673014
     ],
+    "response_of_the_burning_rate": 8.221052094,
+    "amplitudes": [
+     0.0,
+     0.1216389324,
+     0.1331496236,
+     0.1511671565,
+     0.1774159802,
+     0.2086508901,
+     0.2487637542,
+     0.3038311195,
+     0.3858011012,
+     0.5235564949
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -29.61258625,
+     -101.688879,
+     -213.2389636,
+     -337.8822512,
+     -480.9905907,
+     -652.7413337,
+     -877.5231445,
+     -1266.216543
+    ],
     "no limit cycle with the measured growth rate": true
    },
    "101.6 mm, row 7": {
@@ -211,6 +534,31 @@
      2402.477062,
      4292.56922,
      5920.673014
+    ],
+    "response_of_the_burning_rate": 8.221052094,
+    "amplitudes": [
+     0.0,
+     0.1216389324,
+     0.1331496236,
+     0.1511671565,
+     0.1774159802,
+     0.2086508901,
+     0.2487637542,
+     0.3038311195,
+     0.3858011012,
+     0.5235564949
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -29.61258625,
+     -101.688879,
+     -213.2389636,
+     -337.8822512,
+     -480.9905907,
+     -652.7413337,
+     -877.5231445,
+     -1266.216543
     ]
    },
    "95.3 mm, row 8": {
@@ -225,30 +573,75 @@
      2395.005471,
      4434.679573,
      5943.948368
+    ],
+    "response_of_the_burning_rate": 8.006036475,
+    "amplitudes": [
+     0.0,
+     0.1249057512,
+     0.1368418206,
+     0.1556897945,
+     0.1833642701,
+     0.2165809928,
+     0.2597218027,
+     0.3201023585,
+     0.4145589623,
+     0.5952589157,
+     0.9512536953,
+     1.98281328
+    ],
+    "gain_of_the_growth_rate_1_s": [
+     0.0,
+     0.0,
+     -31.92125728,
+     -109.8770586,
+     -231.3517511,
+     -368.4959706,
+     -528.1716239,
+     -723.1903552,
+     -975.7403219,
+     -1134.220883,
+     -1033.381587,
+     -923.7302112
     ]
    }
   },
   "declared_limit": {
-   "factor": 1.5,
-   "tests": 7,
-   "within_the_factor": 0,
-   "needed": 5,
-   "holds": false
+   "measured growth rate": {
+    "factor": 1.5,
+    "tests": 7,
+    "within_the_factor": 0,
+    "needed": 5,
+    "holds": false
+   },
+   "measured growth rate, burning rate not below zero": {
+    "factor": 1.5,
+    "tests": 7,
+    "within_the_factor": 3,
+    "needed": 5,
+    "holds": false
+   }
   }
  },
  "rows": [
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 2, "model": "measured growth rate", "group": "165.1 mm"}, "measured": 241320.0, "computed": 452935.283, "relative_difference": 0.8769073553, "beyond_band": 0.8769073553, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 2, "model": "calculated growth rate", "group": "165.1 mm"}, "measured": 241320.0, "computed": 428593.442, "relative_difference": 0.7760378006, "beyond_band": 0.7760378006, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 2, "model": "measured growth rate, burning rate not below zero", "group": "165.1 mm"}, "measured": 241320.0, "computed": 395459.7823, "relative_difference": 0.6387360447, "beyond_band": 0.6387360447, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 3, "model": "measured growth rate", "group": "165.1 mm"}, "measured": 227540.0, "computed": 406244.4374, "relative_difference": 0.7853759224, "beyond_band": 0.7853759224, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 3, "model": "calculated growth rate", "group": "165.1 mm"}, "measured": 227540.0, "computed": 418626.1527, "relative_difference": 0.8397914771, "beyond_band": 0.8397914771, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 165.1, "row": 3, "model": "measured growth rate, burning rate not below zero", "group": "165.1 mm"}, "measured": 227540.0, "computed": 377900.592, "relative_difference": 0.6608094927, "beyond_band": 0.6608094927, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 4, "model": "measured growth rate", "group": "139.7 mm"}, "measured": 220640.0, "computed": 820310.5642, "relative_difference": 2.717868764, "beyond_band": 2.717868764, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 4, "model": "calculated growth rate", "group": "139.7 mm"}, "measured": 220640.0, "computed": 776586.5516, "relative_difference": 2.519699745, "beyond_band": 2.519699745, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 4, "model": "measured growth rate, burning rate not below zero", "group": "139.7 mm"}, "measured": 220640.0, "computed": 325874.5053, "relative_difference": 0.476951166, "beyond_band": 0.476951166, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 5, "model": "measured growth rate", "group": "139.7 mm"}, "measured": 213740.0, "computed": 643405.7615, "relative_difference": 2.010226263, "beyond_band": 2.010226263, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 5, "model": "calculated growth rate", "group": "139.7 mm"}, "measured": 213740.0, "computed": 759069.5618, "relative_difference": 2.551368774, "beyond_band": 2.551368774, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 139.7, "row": 5, "model": "measured growth rate, burning rate not below zero", "group": "139.7 mm"}, "measured": 213740.0, "computed": 313302.1719, "relative_difference": 0.4658097311, "beyond_band": 0.4658097311, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 101.6, "row": 6, "model": "calculated growth rate", "group": "101.6 mm"}, "measured": 131010.0, "computed": 1395780.72, "relative_difference": 9.654001373, "beyond_band": 9.654001373, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 101.6, "row": 6, "model": "measured growth rate, burning rate not below zero", "group": "101.6 mm"}, "measured": 131010.0, "computed": 249177.4475, "relative_difference": 0.9019727311, "beyond_band": 0.9019727311, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 101.6, "row": 7, "model": "measured growth rate", "group": "101.6 mm"}, "measured": 144790.0, "computed": 1280174.935, "relative_difference": 7.841597729, "beyond_band": 7.841597729, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 101.6, "row": 7, "model": "calculated growth rate", "group": "101.6 mm"}, "measured": 144790.0, "computed": 1356184.104, "relative_difference": 8.36655918, "beyond_band": 8.36655918, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 101.6, "row": 7, "model": "measured growth rate, burning rate not below zero", "group": "101.6 mm"}, "measured": 144790.0, "computed": 209385.076, "relative_difference": 0.4461294014, "beyond_band": 0.4461294014, "outcome": "not_decidable"},
   {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 95.3, "row": 8, "model": "measured growth rate", "group": "95.3 mm"}, "measured": 27580.0, "computed": 280026.1289, "relative_difference": 9.153231651, "beyond_band": 9.153231651, "outcome": "not_decidable"},
-  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 95.3, "row": 8, "model": "calculated growth rate", "group": "95.3 mm"}, "measured": 27580.0, "computed": 364981.6825, "relative_difference": 12.23356354, "beyond_band": 12.23356354, "outcome": "not_decidable"}
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 95.3, "row": 8, "model": "calculated growth rate", "group": "95.3 mm"}, "measured": 27580.0, "computed": 364981.6825, "relative_difference": 12.23356354, "beyond_band": 12.23356354, "outcome": "not_decidable"},
+  {"quantity": "limit-cycle amplitude of 1L", "condition": {"post_length_mm": 95.3, "row": 8, "model": "measured growth rate, burning rate not below zero", "group": "95.3 mm"}, "measured": 27580.0, "computed": 172541.5642, "relative_difference": 5.256039312, "beyond_band": 5.256039312, "outcome": "not_decidable"}
  ]
 }

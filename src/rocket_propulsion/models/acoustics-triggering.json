@@ -10,7 +10,8 @@
  "implementation": [
   "rocket_propulsion.acoustics.triggering.oscillation_branch",
   "rocket_propulsion.acoustics.triggering.pulse_threshold",
-  "rocket_propulsion.acoustics.triggering.tabulated_change"
+  "rocket_propulsion.acoustics.triggering.tabulated_change",
+  "rocket_propulsion.acoustics.triggering.clipped_burning_rate"
  ],
  "equations": [
   {
@@ -122,6 +123,13 @@
    "statement": "threshold of a pulse with the shape of the unstable oscillation against that oscillation: 2e-5",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_triggering.py"
+  },
+  {
+   "output": "points",
+   "kind": "experiment",
+   "statement": "limit cycles of the combustor CVRC with a burning rate that cannot become negative: three of seven within a factor of 1.5, five were asked",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cvrc_limit_cycle/REPORT.md"
   }
  ],
  "references": [
@@ -131,6 +139,10 @@
   },
   {
    "key": "ALLGOWER-GEORG-2003",
+   "role": "background"
+  },
+  {
+   "key": "DOWLING-1997",
    "role": "background"
   }
  ],
@@ -146,7 +158,7 @@
    },
    "model": {
     "status": "unknown",
-    "basis": "no measured pulse test has been compared"
+    "basis": "calculated over measured amplitude 1.45 to 6.3 in seven tests of one combustor; no pulse test"
    },
    "measurement": {
     "status": "not_applicable",
