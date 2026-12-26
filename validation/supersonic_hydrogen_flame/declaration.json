@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "id": "supersonic_hydrogen_flame",
+ "title": "Mean temperature and composition of a supersonic flame of hydrogen in hot vitiated air, from the measured mean and fluctuation of the mixture",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-CR-189544-CHENG-1991",
+   "locator": "Appendix B, pp. 156-172; burner Table 6, p. 103; mixing times Table 8, p. 119; errors Table 3, p. 64"
+  }
+ ],
+ "data": [
+  "data/profiles.json"
+ ],
+ "transcription": "Text of the scan, compared with the page images number by number on 2026-12-26. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "presumed-mixture-distribution",
+   "role": "distribution of the mixture fraction from its measured mean and standard deviation"
+  },
+  {
+   "id": "hydrogen-flamelet",
+   "role": "state at a mixture fraction: unreacted, in equilibrium, and with finite reaction rates"
+  }
+ ],
+ "inputs": {
+  "statement": "Nothing is fitted. The two streams have the static temperature, pressure and composition that the report gives for the exit of the burner. Kinetic energy is not converted into heat: the velocities of the report near the burner, 1161 to 1244 m/s, and at the flame, 1150 to 1193 m/s, are nearly the same. Averages are over laser shots, so the distribution is taken as one over shots too.",
+  "mixture_fraction": [
+   0.005,
+   0.95
+  ],
+  "groups": {
+   "0.85": "mixed",
+   "10.8": "mixed",
+   "21.5": "flame base",
+   "32.3": "flame",
+   "43.1": "flame",
+   "64.7": "ambient air",
+   "86.1": "ambient air"
+  },
+  "mixing_time_ms": {
+   "0.85": [
+    1.0,
+    1.0
+   ],
+   "10.8": [
+    1.0,
+    1.0
+   ],
+   "21.5": [
+    0.4,
+    1.0
+   ],
+   "32.3": [
+    0.4,
+    1.0
+   ],
+   "43.1": [
+    1.1,
+    1.1
+   ],
+   "64.7": [
+    1.6,
+    1.6
+   ],
+   "86.1": [
+    2.1,
+    2.1
+   ]
+  },
+  "factor_on_the_mixing_time": 4.0,
+  "warmest_air_k": 1350.0,
+  "dissipation_table_1_s": [
+   0.01,
+   0.1,
+   1.0,
+   10.0,
+   100.0,
+   1000.0
+  ],
+  "error_of_the_temperature": 0.1,
+  "limits": {
+   "temperature": 0.1,
+   "water": 0.05
+  }
+ },
+ "quantities": [
+  {
+   "name": "mean temperature",
+   "unit": "K",
+   "points": "every place with a mean mixture fraction from 0.005 to 0.95",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "In flat calibration flames the temperature from the ratio of Stokes to anti-Stokes light lay between 5 % above and 10 % below the adiabatic one. At most 10 % is taken here; the smallest error is not known.",
+    "locator": "Table 3, p. 64"
+   }
+  },
+  {
+   "name": "mean mole fraction of O2",
+   "unit": "1",
+   "points": "the same",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Single shots scatter by 3 to 18 %. The error of the mean is not given.",
+    "locator": "Table 3, p. 64"
+   }
+  },
+  {
+   "name": "mean mole fraction of N2",
+   "unit": "1",
+   "points": "the same",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Single shots scatter by 3 to 7 %. The error of the mean is not given.",
+    "locator": "Table 3, p. 64"
+   }
+  },
+  {
+   "name": "mean mole fraction of H2O",
+   "unit": "1",
+   "points": "the same",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Single shots scatter by 8 to 11 %. The error of the mean is not given.",
+    "locator": "Table 3, p. 64"
+   }
+  },
+  {
+   "name": "mean mole fraction of H2",
+   "unit": "1",
+   "points": "the same",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Single shots scatter by 6 to 14 %. The error of the mean is not given.",
+    "locator": "Table 3, p. 64"
+   }
+  },
+  {
+   "name": "mean mole fraction of OH",
+   "unit": "1",
+   "points": "the same",
+   "model": [
+    "mixed",
+    "equilibrium",
+    "flamelet"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Single shots scatter by 13 to 49 %. The error of the mean is not given.",
+    "locator": "Table 3, p. 64"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "scalar dissipation rate",
+   "treatment": "twice the measured variance of the mixture fraction over the mixing time of the report; band for four times faster and slower mixing"
+  },
+  {
+   "name": "temperature of the air stream where it is not mixed yet",
+   "treatment": "1250 K at the exit; band up to 1350 K, which the unmixed air shows at x/D = 10.8"
+  },
+  {
+   "name": "ambient air",
+   "treatment": "none. It reaches the axis at x/D = 64.7 and 86.1, where nitrogen is higher than the two streams allow; these places are reported and not judged"
+  }
+ ],
+ "numerical_error": "None carried: the largest temperature of a flamelet changes by less than 1 K when its intervals are halved.",
+ "judgement": "A model holds for a group if the mean temperature lies within 10 % and the mean mole fraction of water within 0.05 at 80 % or more of its places. The unreacted mixture is judged at x/D = 0.85 and 10.8, equilibrium and flamelet at 32.3 and 43.1. At 21.5, the base of the flame, and in the ambient air nothing is judged.",
+ "known_before": [
+  "The authors compare single shots with the adiabatic equilibrium and find temperatures up to 400 K below it at x/D = 43.1, more OH than in equilibrium, and unburned hydrogen beside oxygen.",
+  "The tables were read while they were typed. No average over a distribution and no state of a flame had been calculated for this burner when this file was committed, except largest temperatures of its equilibrium (2622 K) and of five flamelets, with which the program was tried."
+ ]
+}

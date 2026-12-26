@@ -16,7 +16,9 @@ Adaptations, all recorded in :attr:`.kinetics.Mechanism.notes`:
 * Collision efficiencies of species outside the set (CH4, CO, CO2, C2H6, N2,
   AR) are dropped, because those species have zero concentration here; the
   collider-specific reactions ``H+O2+N2`` (line 62) and ``H+O2+AR`` (line 63)
-  are omitted for the same reason.
+  are omitted for the same reason. With ``nitrogen=True`` nitrogen is a
+  species that does not react, line 62 is included, and its efficiency in
+  ``H+O2+M`` is zero as in the file.
 * GRI-Mech 3.0 was optimized for natural-gas combustion [1]_; its use for
   rocket-nozzle recombination above about 2500 K and at tens of bar is outside
   the target set the authors list, so results carry that model-form
@@ -118,6 +120,10 @@ class _FalloffRow(TypedDict):
     efficiencies: tuple[tuple[str, float], ...]
 
 
+#: Line 62: H+O2+N2<=>HO2+N2 (cm, mol, s), only with nitrogen.
+_GRI30_NITROGEN_ROW = (62, "H+O2+N2<=>HO2+N2", (("H", 1), ("O2", 1), ("N2", 1)), (("HO2", 1), ("N2", 1)),
+                       2.600e19, -1.240, 0.00, None, False)
+
 _GRI30_FALLOFF: _FalloffRow = {
     "lines": "152-155",
     "equation": "2OH(+M)<=>H2O2(+M)",
@@ -132,9 +138,15 @@ def _order(reactants: tuple[tuple[str, int], ...], third_body: bool) -> int:
     return sum(count for _, count in reactants) + (1 if third_body else 0)
 
 
-@lru_cache(maxsize=1)
-def gri30_h2o2_mechanism() -> Mechanism:
+@lru_cache(maxsize=2)
+def gri30_h2o2_mechanism(nitrogen: bool = False) -> Mechanism:
     """Return the H2-O2 subset of GRI-Mech 3.0 (27 reactions, 8 species) [1]_.
+
+    Parameters
+    ----------
+    nitrogen : bool, default False
+        Add nitrogen as a species that takes part only as a third body, with
+        ``H+O2+N2<=>HO2+N2`` of the file.
 
     Returns
     -------
@@ -162,9 +174,14 @@ def gri30_h2o2_mechanism() -> Mechanism:
     """
 
     reactions: list[Reaction] = []
+    rows = _GRI30_H2O2_ROWS
+    if nitrogen:
+        rows = tuple(row for row in rows if row[0] < 62) + (_GRI30_NITROGEN_ROW,) + tuple(row for row in rows if row[0] > 62)
     for (line, equation, reactants, products, a, b, e, efficiencies,
-         duplicate) in _GRI30_H2O2_ROWS:
+         duplicate) in rows:
         third = efficiencies is not None
+        if nitrogen and line == 58:
+            efficiencies = (*efficiencies, ("N2", 0.00))
         reactions.append(Reaction(
             equation=equation,
             reactants=reactants,
@@ -187,15 +204,17 @@ def gri30_h2o2_mechanism() -> Mechanism:
                 source=f"GRI-Mech 3.0 grimech30.dat lines {data['lines']}",
             ))
     return Mechanism(
-        name="GRI-Mech 3.0 H2-O2 subset",
-        species=H2O2_SPECIES,
+        name="GRI-Mech 3.0 H2-O2 subset" + (" with nitrogen as third body" if nitrogen else ""),
+        species=(*H2O2_SPECIES, "N2") if nitrogen else H2O2_SPECIES,
         reactions=tuple(reactions),
         source="GRI-Mech 3.0, grimech30.dat (sha256 " + GRI30_SHA256 + ")",
         source_url=GRI30_URL,
         notes=(
             "Reverse rates from the NASA Glenn polynomials, not GRI-Mech thermo30.dat.",
-            "Efficiencies of CH4, CO, CO2, C2H6, N2 and AR dropped (species absent).",
-            "Lines 62 (H+O2+N2) and 63 (H+O2+AR) omitted (colliders absent).",
+            "Efficiencies of CH4, CO, CO2, C2H6 and AR dropped (species absent)." if nitrogen
+            else "Efficiencies of CH4, CO, CO2, C2H6, N2 and AR dropped (species absent).",
+            "Line 63 (H+O2+AR) omitted (collider absent)." if nitrogen
+            else "Lines 62 (H+O2+N2) and 63 (H+O2+AR) omitted (colliders absent).",
             ("GRI-Mech 3.0 targets natural-gas combustion; rocket-nozzle use is an "
             "extrapolation beyond its optimization targets."),
         ),

@@ -1,7 +1,7 @@
 """Distributions of predictions, and the scores that judge them.
 
 A model error is judged here by predicting what was not used: the prediction is a distribution, and its score is small only if the distribution is
-narrow and right. :func:`student_cdf`, :func:`matern_five_halves`, :func:`interval_score` and :func:`stacking_weights` were
+narrow and right. :func:`student_cdf`, :func:`regularized_incomplete_beta`, :func:`matern_five_halves`, :func:`interval_score` and :func:`stacking_weights` were
 carried over from Uncertis, a package of the same author, and adapted to this library. Their origin, the changes and the check against the original stand in
 ``verification/borrowed_blocks.json``.
 
@@ -30,10 +30,10 @@ from .errors import ConvergenceError, DomainError
 from .numerics import bracketed_zero
 from .validation import real
 
-__all__ = ["ModelWeights", "StudentMixture", "interval_score", "matern_five_halves", "stacking_weights", "student_cdf"]
+__all__ = ["ModelWeights", "StudentMixture", "interval_score", "matern_five_halves", "regularized_incomplete_beta", "stacking_weights", "student_cdf"]
 
-#: Terms after which the continued fraction of the incomplete beta function gives up; two hundred suffice up to a thousand degrees of freedom.
-_TERMS = 2000
+#: Terms after which the continued fraction of the incomplete beta function gives up. It needs about the root of the larger shape; two hundred suffice up to a thousand degrees of freedom.
+_TERMS = 20000
 
 
 def _positive(value: float, label: str) -> float:
@@ -72,6 +72,26 @@ def _beta(x: float, complement: float, a: float, b: float) -> float:
     if x < (a + 1.0) / (a + b + 2.0):
         return front * _beta_fraction(x, a, b) / a
     return 1.0 - front * _beta_fraction(complement, b, a) / b
+
+
+def regularized_incomplete_beta(x: float, a: float, b: float) -> float:
+    """``I_x(a, b)``, the probability that a beta variable with shapes ``a`` and ``b`` is at most ``x`` [4]_.
+
+    Parameters
+    ----------
+    x : float
+        From 0 to 1.
+    a, b : float
+        Positive shapes; up to about 1e8.
+
+    References
+    ----------
+    .. [4] DLMF-8.17. NIST Digital Library of Mathematical Functions, Eqs. (8.17.2) and (8.17.22), https://dlmf.nist.gov/8.17
+    """
+    place = real(x, "x")
+    if not 0.0 <= place <= 1.0:
+        raise DomainError("x must be from 0 to 1.", field="x")
+    return _beta(place, 1.0 - place, _positive(a, "a"), _positive(b, "b"))
 
 
 def student_cdf(value: float, degrees_of_freedom: float) -> float:

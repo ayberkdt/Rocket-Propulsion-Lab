@@ -4453,6 +4453,22 @@
       "status": "read",
       "basis": "Text read and both tables typed from the page images on 2026-12-26, after the comparison that uses them was declared."
      }
+    },
+    {
+     "key": "PETERS-1984-FLAMELETS",
+     "text": "N. Peters, *Laminar Diffusion Flamelet Models in Non-Premixed Turbulent Combustion*, Progress in Energy and Combustion Science 10, 319-339, 1984 — flamelet equations over the mixture fraction, scalar dissipation in a layer between opposed streams, presumed distribution. <https://doi.org/10.1016/0360-1285(84)90114-X>",
+     "reading": {
+      "status": "not_read",
+      "basis": "Not opened. The equations are derived in the guide from the balances of species and enthalpy, and compared with a flame that Cantera solves in physical space."
+     }
+    },
+    {
+     "key": "NASA-CR-189544-CHENG-1991",
+     "text": "T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, *Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames*, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species). <https://ntrs.nasa.gov/citations/19920006781>",
+     "reading": {
+      "status": "read",
+      "basis": "Chapter VI and the tables read, Appendix B typed and compared with the page images on 2026-12-26."
+     }
     }
    ]
   }

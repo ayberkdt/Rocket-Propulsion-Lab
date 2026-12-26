@@ -869,6 +869,26 @@
    "measured": "",
    "limit": "four models and one rule compared with 144 transitions of 17 injectors; none carries over to another injector series",
    "guide": "SCREECH.md"
+  },
+  {
+   "id": "C-87",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Mean temperature and composition of a mixture that fluctuates",
+   "class": 1,
+   "evidence": "Numerical integration of the distribution",
+   "measured": "pending",
+   "limit": "two streams; beta distribution presumed",
+   "guide": "TURBULENT_COMBUSTION.md"
+  },
+  {
+   "id": "C-88",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Hydrogen flamelets with finite reaction rates, and their extinction",
+   "class": 1,
+   "evidence": "Counterflow flame of Cantera in physical space",
+   "measured": "pending",
+   "limit": "hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 200 K or more",
+   "guide": "TURBULENT_COMBUSTION.md"
   }
  ]
 }
