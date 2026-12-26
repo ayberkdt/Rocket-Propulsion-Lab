@@ -36,6 +36,7 @@ from .equilibrium import (
     EquilibriumResult,
     LocalEquilibriumProvider,
 )
+from .isentrope import EquilibriumState, Isentrope, equilibrium_state
 from .species import CondensedReactant, get_reactant
 
 
@@ -404,8 +405,9 @@ def _isentropic_equilibrium_exit(
 
     Notes
     -----
-    The exit temperature is bisected in ``[200 K, T_c]`` until the
-    equilibrium entropy at the exit pressure equals the chamber entropy [1]_.
+    At the exit temperature the equilibrium entropy at the exit pressure
+    equals the chamber entropy [1]_; :class:`.isentrope.Isentrope` finds it
+    between 200 K and ``T_c``.
     The exit velocity follows from the energy equation,
     ``V_e = sqrt(2 (h_c - h_e))``, and thrust from
     ``F = mdot V_e + (p_e - p_a) A_e`` [2]_, with the frozen-chamber throat
@@ -419,41 +421,19 @@ def _isentropic_equilibrium_exit(
     .. [2] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
            Elements", 9th ed., Wiley, 2017.
     """
-    target_entropy = chamber.entropy_j_k
-    low = 200.0
-    high = chamber.temperature_k
-    latest: EquilibriumResult | None = None
+    def state_at(temperature: float, pressure: float) -> EquilibriumState:
+        return equilibrium_state(provider.solve(EquilibriumProblem.tp(reactants, temperature_k=temperature, pressure_pa=pressure)))
 
-    def residual(temperature: float) -> float:
-        nonlocal latest
-        latest = provider.solve(
-            EquilibriumProblem.tp(
-                reactants,
-                temperature_k=temperature,
-                pressure_pa=exit_pressure_pa,
-            )
-        )
-        return (latest.entropy_j_k - target_entropy) / max(abs(target_entropy), 1.0)
-
-    low_residual = residual(low)
-    high_residual = residual(high)
-    if low_residual * high_residual > 0.0:
+    try:
+        latest = Isentrope(state_at, equilibrium_state(chamber)).at_pressure(exit_pressure_pa).result
+    except DomainError as problem:
+        if problem.code != "rocket_station_not_bracketed":
+            raise
         raise DomainError(
             "Equilibrium exit entropy is not bracketed by the local model range.",
             code="equilibrium_expansion_not_bracketed",
-            details={"low_residual": low_residual, "high_residual": high_residual},
-        )
-    for _ in range(80):
-        midpoint = 0.5 * (low + high)
-        value = residual(midpoint)
-        if abs(value) <= 1.0e-9 or (high - low) <= 1.0e-7:
-            break
-        if low_residual * value <= 0.0:
-            high = midpoint
-        else:
-            low = midpoint
-            low_residual = value
-    assert latest is not None
+            details={"exit_pressure_pa": exit_pressure_pa},
+        ) from problem
     enthalpy_drop_j_kg = (chamber.enthalpy_j - latest.enthalpy_j) / chamber.total_mass_kg
     if enthalpy_drop_j_kg <= 0.0:
         raise DomainError(

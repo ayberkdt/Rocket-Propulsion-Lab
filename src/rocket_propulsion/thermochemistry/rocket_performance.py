@@ -27,23 +27,23 @@ References
 
 from __future__ import annotations
 
-from bisect import bisect_left
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
-from math import exp, fsum, isfinite, log, sqrt
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
+from math import fsum, isfinite
 from typing import Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
-from rocket_propulsion.core.numerics import minimize_bounded
 
 from .equilibrium import (
     MAXIMUM_IDEAL_GAS_PRESSURE_PA,
     EquilibriumProblem,
     EquilibriumProvider,
+    EquilibriumResult,
     LocalEquilibriumProvider,
 )
+from .isentrope import Isentrope, equilibrium_state
 from .mixtures import Mixture
 
 Chemistry = Literal["equilibrium", "frozen"]
@@ -158,54 +158,9 @@ class _State:
     enthalpy_j_kg: float
     entropy_j_kg_k: float
     mole_fractions: tuple[tuple[str, float], ...]
-
-
-def _illinois(function: Callable[[float], float], low: float, high: float,
-              f_low: float, f_high: float, tolerance: float) -> float:
-    """Return a root of ``function`` bracketed by ``[low, high]`` (Illinois method)."""
-    side = 0
-    for _ in range(100):
-        root = (low * f_high - high * f_low) / (f_high - f_low)
-        value = function(root)
-        if abs(value) <= tolerance or abs(high - low) <= tolerance * max(1.0, abs(root)):
-            return root
-        if value * f_high > 0.0:
-            high, f_high = root, value
-            if side == -1:
-                f_low *= 0.5
-            side = -1
-        else:
-            low, f_low = root, value
-            if side == 1:
-                f_high *= 0.5
-            side = 1
-    raise ConvergenceError("Rocket station root did not converge.", code="rocket_root_not_converged")
-
-
-def _maximize_bounded(function: Callable[[float], float], low: float, high: float,
-                      tolerance: float) -> float:
-    """Place of the maximum of a ``function`` with one maximum on ``[low, high]``."""
-    return minimize_bounded(lambda x: -function(x), low, high, tolerance)[0]
-
-
-def _bracket(function: Callable[[float], float], guess: float, lower_limit: float,
-             upper_limit: float, *, factor: float = 1.05) -> tuple[float, float, float, float]:
-    """Grow a multiplicative bracket around ``guess`` until ``function`` changes sign."""
-    low, high = max(lower_limit, guess / factor), min(upper_limit, guess * factor)
-    f_low, f_high = function(low), function(high)
-    for _ in range(60):
-        if f_low * f_high <= 0.0:
-            return low, high, f_low, f_high
-        if abs(f_low) < abs(f_high) and low > lower_limit:
-            low = max(lower_limit, low / 1.2)
-            f_low = function(low)
-        elif high < upper_limit:
-            high = min(upper_limit, high * 1.2)
-            f_high = function(high)
-        else:
-            break
-    raise DomainError("Rocket station is not bracketed by the model range.",
-                      code="rocket_station_not_bracketed")
+    cp_j_kg_k: float  #: at constant pressure, with the reactions that the chemistry allows
+    volume_per_temperature: float  #: ``(d ln v / d ln T)_p``
+    volume_per_pressure: float  #: ``(d ln v / d ln p)_T``
 
 
 class _Expansion:
@@ -217,23 +172,20 @@ class _Expansion:
         self.provider = provider
         self.chemistry = chemistry
         chamber = provider.solve(EquilibriumProblem.hp(self.reactants, pressure_pa=chamber_pressure_pa))
-        mass = chamber.total_mass_kg
         fractions = {item.species: item.mole_fraction for item in chamber.species
                      if item.mole_fraction > 1.0e-10}
         total = fsum(fractions.values())
         self.frozen_mixture = Mixture.from_fractions({key: value / total for key, value in fractions.items()})
-        self.chamber = _State(
-            pressure_pa=chamber.pressure_pa,
-            temperature_k=chamber.temperature_k,
-            density_kg_m3=chamber.pressure_pa / (chamber.gas_constant_j_kg_k * chamber.temperature_k),
-            molecular_mass_kg_mol=chamber.molecular_mass_kg_mol,
-            enthalpy_j_kg=chamber.enthalpy_j / mass,
-            entropy_j_kg_k=chamber.entropy_j_k / mass,
-            mole_fractions=_leading(fractions),
-        )
-        self.gamma = chamber.gamma
-        # Solved isentrope points (ln p, ln T), sorted by ln p, for warm starts.
-        self._log_points: list[tuple[float, float]] = []
+        self.chamber = self._shifting(chamber, _leading(fractions))
+        if chemistry == "frozen":
+            self.chamber = replace(self.chamber, cp_j_kg_k=chamber.cp_j_kg_k, volume_per_temperature=1.0, volume_per_pressure=-1.0)
+        self.path = Isentrope(self.state, self.chamber)
+
+    @staticmethod
+    def _shifting(result: EquilibriumResult, fractions: tuple[tuple[str, float], ...]) -> _State:
+        state = equilibrium_state(result)
+        return _State(state.pressure_pa, state.temperature_k, state.density_kg_m3, result.molecular_mass_kg_mol, state.enthalpy_j_kg,
+                      state.entropy_j_kg_k, fractions, state.cp_j_kg_k, state.volume_per_temperature, state.volume_per_pressure)
 
     def state(self, temperature_k: float, pressure_pa: float) -> _State:
         """Return the state at ``(T, p)`` with this expansion's chemistry."""
@@ -242,61 +194,21 @@ class _Expansion:
             return _State(pressure_pa, temperature_k,
                           pressure_pa / (properties.gas_constant_j_kg_k * temperature_k),
                           properties.molecular_mass_kg_mol, properties.enthalpy_j_kg,
-                          properties.entropy_j_kg_k, self.chamber.mole_fractions)
+                          properties.entropy_j_kg_k, self.chamber.mole_fractions, properties.cp_j_kg_k, 1.0, -1.0)
         result = self.provider.solve(EquilibriumProblem.tp(self.reactants, temperature_k=temperature_k,
                                                            pressure_pa=pressure_pa))
-        mass = result.total_mass_kg
-        return _State(pressure_pa, temperature_k,
-                      pressure_pa / (result.gas_constant_j_kg_k * temperature_k),
-                      result.molecular_mass_kg_mol, result.enthalpy_j / mass, result.entropy_j_k / mass,
-                      _leading({item.species: item.mole_fraction for item in result.species}))
+        return self._shifting(result, _leading({item.species: item.mole_fraction for item in result.species}))
 
     def isentrope(self, pressure_pa: float) -> _State:
         """Return the state on the chamber isentrope at ``pressure_pa``."""
-        target = self.chamber.entropy_j_kg_k
-        chamber = self.chamber
-        log_p = log(pressure_pa)
-        warm = self._warm_temperature(log_p)
-        if warm is None:
-            guess = chamber.temperature_k * (pressure_pa / chamber.pressure_pa) ** ((self.gamma - 1.0) / self.gamma)
-            factor = 1.05
-        else:
-            # Interpolated from solved points: the root is close, so start narrow.
-            guess, factor = warm, 1.003
-        cache: dict[float, _State] = {}
-
-        def residual(temperature: float) -> float:
-            cache[temperature] = self.state(temperature, pressure_pa)
-            return (cache[temperature].entropy_j_kg_k - target) / abs(target)
-
-        low, high, f_low, f_high = _bracket(residual, min(guess, chamber.temperature_k), 200.0,
-                                            chamber.temperature_k, factor=factor)
-        temperature = _illinois(residual, low, high, f_low, f_high, 1.0e-11)
-        index = bisect_left(self._log_points, (log_p, 0.0))
-        self._log_points.insert(index, (log_p, log(temperature)))
-        return cache.get(temperature) or self.state(temperature, pressure_pa)
-
-    def _warm_temperature(self, log_p: float) -> float | None:
-        """Interpolate ln T linearly in ln p between the nearest solved points."""
-        points = self._log_points
-        if len(points) < 2:
-            return None
-        index = min(max(bisect_left(points, (log_p, 0.0)), 1), len(points) - 1)
-        (x0, y0), (x1, y1) = points[index - 1], points[index]
-        if x1 == x0:
-            return exp(y0)
-        return exp(y0 + (y1 - y0) * (log_p - x0) / (x1 - x0))
+        return self.path.at_pressure(pressure_pa)
 
     def velocity(self, state: _State) -> float:
-        drop = self.chamber.enthalpy_j_kg - state.enthalpy_j_kg
-        if drop <= 0.0:
-            raise DomainError("Isentropic expansion produced no enthalpy drop.",
-                              code="invalid_rocket_expansion")
-        return sqrt(2.0 * drop)
+        return self.path.velocity(state)
 
     def mass_flux(self, pressure_pa: float) -> tuple[float, _State]:
         state = self.isentrope(pressure_pa)
-        return state.density_kg_m3 * self.velocity(state), state
+        return self.path.flux(state), state
 
 
 def _leading(fractions: Mapping[str, float]) -> tuple[tuple[str, float], ...]:
@@ -353,11 +265,11 @@ def solve_rocket_performance(
 
     Notes
     -----
-    The throat pressure maximizes ``rho u`` by golden-section search on
-    ``ln p`` between ``p_c/2.5`` and ``p_c/1.2`` to 1e-5; the exits solve
-    ``(rho u)_t / (rho u)_e = A_e/A_t`` on the supersonic branch by the
-    Illinois method on ``ln p``. Every state lies on the chamber isentrope
-    [1]_. Definitions of ``c*``, vacuum Isp and ``C_F`` follow [2]_.
+    The gas moves at its speed of sound in the throat, between ``p_c/2.5``
+    and ``p_c/1.2``; the exits solve ``(rho u)_t / (rho u)_e = A_e/A_t`` on
+    the supersonic side. Every state lies on the chamber isentrope [1]_ and
+    comes from :class:`.isentrope.Isentrope`. Definitions of ``c*``, vacuum
+    Isp and ``C_F`` follow [2]_.
 
     References
     ----------
@@ -384,32 +296,13 @@ def solve_rocket_performance(
     expansion = _Expansion(reactants, active, chemistry, chamber_pressure_pa)
     pc = chamber_pressure_pa
 
-    # The throat carries the largest mass flux on the isentrope: maximize it on ln p.
-    fluxes: dict[float, tuple[float, _State]] = {}
-
-    def flux_at(log_pressure: float) -> float:
-        fluxes[log_pressure] = expansion.mass_flux(exp(log_pressure))
-        return fluxes[log_pressure][0]
-
-    log_throat_pressure = _maximize_bounded(flux_at, log(pc / 2.5), log(pc / 1.2), 1.0e-5)
-    throat_flux, throat_state = fluxes.get(log_throat_pressure) or expansion.mass_flux(exp(log_throat_pressure))
+    throat_state = expansion.path.throat()
+    throat_flux = expansion.path.flux(throat_state)
     throat_velocity = expansion.velocity(throat_state)
-    log_throat = log(throat_state.pressure_pa)
 
     exits: list[RocketExit] = []
     for ratio in ratios:
-        states: dict[float, _State] = {}
-
-        def residual(log_pressure: float, ratio: float = ratio, *, states=states) -> float:
-            flux, state = expansion.mass_flux(exp(log_pressure))
-            states[log_pressure] = state
-            return log(throat_flux / flux) - log(ratio)
-
-        guess = log_throat - log(ratio) * expansion.gamma
-        lo, hi, f_lo, f_hi = _bracket(residual, guess, log_throat - 40.0,
-                                      log_throat - 1.0e-3)
-        root = _illinois(residual, lo, hi, f_lo, f_hi, 1.0e-12)
-        state = states.get(root) or expansion.isentrope(exp(root))
+        state = expansion.path.at_flux(throat_flux / ratio, supersonic=True)
         velocity = expansion.velocity(state)
         vacuum = velocity + state.pressure_pa * ratio / throat_flux
         exits.append(RocketExit(

@@ -18,13 +18,13 @@ from scipy import optimize
 
 from rocket_propulsion.core.errors import ConvergenceError
 from rocket_propulsion.thermochemistry.equilibrium import LocalEquilibriumProvider
+from rocket_propulsion.thermochemistry.isentrope import _maximize_bounded
 from rocket_propulsion.thermochemistry.rocket_equilibrium import (
     get_propellant_pair,
     reactants_for_mass_ratio,
 )
 from rocket_propulsion.thermochemistry.rocket_performance import (
     _Expansion,
-    _maximize_bounded,
     solve_rocket_performance,
 )
 

@@ -2,191 +2,86 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import lru_cache
-from itertools import combinations
-from math import exp, fsum, isfinite, lcm, log
+from math import exp, fsum, isfinite, log
+from operator import mul
 
 from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 
 from .mixtures import REFERENCE_PRESSURE_PA
+from .moment_program import WORTHWHILE, Balance, Weigh, program
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K
 from .species import Species, SpeciesProperties
+from .starting_mixtures import Basis, Formulas, Mixture, Mixtures
 
 R = UNIVERSAL_GAS_CONSTANT_J_MOL_K
 _TOLERANCE = 5.0e-12
 _LOG_REFERENCE_PRESSURE = log(REFERENCE_PRESSURE_PA)
 
 
-def solve_dense(matrix: tuple[tuple[float, ...], ...], rhs: tuple[float, ...]) -> tuple[float, ...]:
+def _eliminate(matrix: tuple[tuple[float, ...], ...]) -> linalg.Factors:
     """Small dense system with scaled partial pivoting."""
     factors = linalg.factor(matrix, singular=3.0e-15, scaled=True)
     if factors is None:
         raise ConvergenceError("Equilibrium Jacobian lost rank.", code="equilibrium_singular_jacobian")
-    return tuple(factors.solve(rhs))
+    return factors
 
 
-def _rref(rows: list[list[Fraction]], columns: int) -> tuple[int, ...]:
-    """Exact pivot columns of a small stoichiometric matrix."""
-
-    pivots: list[int] = []
-    for column in range(columns):
-        index = len(pivots)
-        pivot = next((j for j in range(index, len(rows)) if rows[j][column]), None)
-        if pivot is None:
-            continue
-        rows[index], rows[pivot] = rows[pivot], rows[index]
-        divisor = rows[index][column]
-        rows[index] = [value / divisor for value in rows[index]]
-        row = rows[index]
-        for j, target in enumerate(rows):
-            if j != index and (factor := target[column]):
-                rows[j] = [a - factor * b for a, b in zip(target, row, strict=True)]
-        pivots.append(column)
-        if len(pivots) == len(rows):
-            break
-    return tuple(pivots)
+def solve_dense(matrix: tuple[tuple[float, ...], ...], rhs: tuple[float, ...]) -> tuple[float, ...]:
+    """Solution of one such system."""
+    return tuple(_eliminate(matrix).solve(rhs))
 
 
-def _integer_inverse(matrix: list[list[int]]) -> tuple[int, list[list[int]]] | None:
-    """``(d, N)`` with ``matrix^-1 = N/d`` and ``d > 0``, or None for a singular matrix.
-
-    Bareiss's elimination keeps every intermediate value an integer.
-    """
-    size = len(matrix)
-    rows = [[*row, *(int(i == j) for j in range(size))] for i, row in enumerate(matrix)]
-    previous = 1
-    for column in range(size):
-        pivot = next((k for k in range(column, size) if rows[k][column]), None)
-        if pivot is None:
-            return None
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        row = rows[column]
-        lead = row[column]
-        for k in range(size):
-            if k != column:
-                factor = rows[k][column]
-                rows[k] = [(lead * a - factor * b) // previous for a, b in zip(rows[k], row, strict=True)]
-        previous = lead
-    if previous < 0:
-        return -previous, [[-value for value in row[size:]] for row in rows]
-    return previous, [row[size:] for row in rows]
+@lru_cache(maxsize=256)
+def _formulas(formulas: tuple[tuple[tuple[str, float], ...], ...], elements: tuple[str, ...]) -> Formulas:
+    """Atoms of every element in every species."""
+    return Formulas(tuple(tuple(Fraction(dict(formula).get(element, 0.0)) for element in elements) for formula in formulas))
 
 
-@dataclass(frozen=True, slots=True)
-class _Basis:
-    indices: tuple[int, ...]
-    denominator: int
-    numerators: tuple[tuple[int, ...], ...]  #: inverse of the basis, times the denominator
-    active: tuple[tuple[Fraction, ...], ...]  #: independent elements in every species, shared by all bases
+@lru_cache(maxsize=64)
+def _mixtures(formulas: Formulas, inventory: tuple[Fraction, ...]) -> Mixtures:
+    return Mixtures(formulas, inventory)
 
 
-@lru_cache(maxsize=1024)
-def _transformed(basis: _Basis) -> tuple[tuple[float, ...], ...]:
-    """Every species in the coordinates of one basis.
-
-    A solution starts from one of the feasible bases. Four elements and 36 species have
-    59 000 bases, so this is computed for those that are used, not for all.
-    """
-    return tuple(
-        tuple(
-            float(sum(a * b for a, b in zip(row, column, strict=True)) / basis.denominator)
-            for row in basis.numerators
-        )
-        for column in basis.active
-    )
-
-
-@lru_cache(maxsize=128)
-def _basis_library(
-    columns: tuple[tuple[Fraction, ...], ...],
-) -> tuple[tuple[int, ...], tuple[_Basis, ...]]:
-    independent = _rref([list(column) for column in columns], len(columns[0]))
-    active = tuple(tuple(column[i] for i in independent) for column in columns)
-    size = len(independent)
-    # A species in multiples of its smallest whole-numbered formula, so that the elimination uses integers.
-    scales = [lcm(*(value.denominator for value in column)) for column in active]
-    whole = [[int(value * scale) for value in column] for column, scale in zip(active, scales, strict=True)]
-    bases = []
-    for indices in combinations(range(len(columns)), size):
-        inverse = _integer_inverse([[whole[index][i] for index in indices] for i in range(size)])
-        if inverse is None:
-            continue
-        denominator, numerators = inverse
-        bases.append(
-            _Basis(
-                indices,
-                denominator,
-                tuple(
-                    tuple(scales[index] * value for value in row)
-                    for index, row in zip(indices, numerators, strict=True)
-                ),
-                active,
-            )
-        )
-    return independent, tuple(bases)
-
-
-@dataclass(frozen=True, slots=True)
-class _Vertex:
-    basis: _Basis
-    amounts: tuple[float, ...]
-    log_amounts: tuple[float | None, ...]
-
-
-@lru_cache(maxsize=32)
-def _feasible_vertices(
-    columns: tuple[tuple[Fraction, ...], ...], inventory: tuple[Fraction, ...]
-) -> tuple[tuple[_Vertex, ...], tuple[int, ...]]:
-    independent, bases = _basis_library(columns)
-    scale = lcm(*(inventory[i].denominator for i in independent))
-    whole = tuple(int(inventory[i] * scale) for i in independent)
-    support: set[int] = set()
-    vertices = []
-    for basis in bases:
-        parts = [
-            sum(value * coefficient for value, coefficient in zip(whole, row, strict=True))
-            for row in basis.numerators
-        ]
-        if min(parts) < 0:
-            continue
-        amounts = tuple(Fraction(part, basis.denominator * scale) for part in parts)
-        if any(
-            sum(
-                columns[i][element] * quantity
-                for i, quantity in zip(basis.indices, amounts, strict=True)
-            )
-            != target
-            for element, target in enumerate(inventory)
-            if element not in independent
-        ):
-            continue
-        support.update(i for i, amount in zip(basis.indices, amounts, strict=True) if amount)
-        vertices.append(
-            _Vertex(
-                basis,
-                tuple(float(amount) for amount in amounts),
-                tuple(log(float(amount)) if float(amount) > 0 else None for amount in amounts),
-            )
-        )
-    return tuple(vertices), tuple(sorted(support))
-
-
-def _log_weights(values: tuple[float, ...]) -> tuple[float, tuple[float, ...]]:
+def _log_weights(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     maximum = max(values)
     exponentials = tuple(exp(value - maximum) for value in values)
     total = fsum(exponentials)
     return maximum + log(total), tuple(value / total for value in exponentials)
 
 
+class _Usage:
+    """How often the balances of one basis were evaluated, and their written-out form once that is worth it."""
+
+    __slots__ = ("count", "program")
+
+    def __init__(self) -> None:
+        self.count = 0
+        self.program: tuple[Balance, Weigh] | None = None
+
+
+@lru_cache(maxsize=1024)
+def _usage(basis: Basis, occupied: tuple[bool, ...], at_pressure: bool) -> _Usage:
+    return _Usage()
+
+
+@lru_cache(maxsize=256)
+def _balances(mixture: Mixture) -> _MomentSystem:
+    return _MomentSystem(mixture)
+
+
 class _MomentSystem:
     """Log-positive minus log-negative balance rows in a stoichiometric basis."""
 
-    def __init__(self, vertex: _Vertex) -> None:
-        self.columns = _transformed(vertex.basis)
+    def __init__(self, vertex: Mixture) -> None:
+        self.basis, self.columns = vertex.basis, vertex.basis.coordinates
         self.size = len(vertex.amounts)
+        self.log_amounts = vertex.log_amounts
+        self.occupied = tuple(value is not None for value in vertex.log_amounts)
         self.groups = []
         for i in range(self.size):
             positive = tuple(
@@ -200,7 +95,7 @@ class _MomentSystem:
             self.groups.append((positive, negative))
 
     def _rows(
-        self, weights: tuple[float, ...]
+        self, weights: Sequence[float]
     ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
         residual = []
         coefficients = []
@@ -213,7 +108,7 @@ class _MomentSystem:
 
     @staticmethod
     def _side(
-        terms: tuple[tuple[int, float], ...], weights: tuple[float, ...]
+        terms: tuple[tuple[int, float], ...], weights: Sequence[float]
     ) -> tuple[float, list[float]]:
         total, normalized = _log_weights(
             tuple(term + weights[index] if index >= 0 else term for index, term in terms)
@@ -224,8 +119,18 @@ class _MomentSystem:
                 coefficients[index] = fraction
         return total, coefficients
 
+    def functions(self, at_pressure: bool, uses: int = 0) -> tuple[Balance, Weigh]:
+        """:meth:`evaluate` and :meth:`weights`, or their written-out form for a basis that is used often."""
+        usage = _usage(self.basis, self.occupied, at_pressure)
+        usage.count += uses
+        if usage.program is None:
+            if usage.count < WORTHWHILE:
+                return (lambda weights, _, total: self.evaluate(weights, total)), (lambda base, state: self.weights(base, state, at_pressure))
+            usage.program = program(self.columns, self.occupied, at_pressure)
+        return usage.program
+
     def evaluate(
-        self, weights: tuple[float, ...], total_coordinate: float | None
+        self, weights: Sequence[float], total_coordinate: float | None
     ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...]]:
         residuals, coefficients = self._rows(weights)
         if total_coordinate is not None:
@@ -247,7 +152,7 @@ class _MomentSystem:
         return residuals, tuple(matrix), coefficients
 
     def weights(
-        self, base: tuple[float, ...], state: tuple[float, ...], at_pressure: bool
+        self, base: Sequence[float], state: Sequence[float], at_pressure: bool
     ) -> tuple[float, ...]:
         offset = state[-1] if at_pressure else 0.0
         return tuple(
@@ -271,17 +176,24 @@ class GasEquilibrium:
     excluded_species: tuple[str, ...]
     _weights: tuple[float, ...]
     _moment: _MomentSystem
+    _factors: dict[bool, tuple[linalg.Factors, tuple[tuple[float, ...], ...], Weigh]] = field(default_factory=dict, compare=False, repr=False)
+
+    def _eliminated(self, at_pressure: bool) -> tuple[linalg.Factors, tuple[tuple[float, ...], ...], Weigh]:
+        """The balances at the solution, eliminated once for all their responses."""
+        if at_pressure not in self._factors:
+            balance, weigh = self._moment.functions(at_pressure, uses=1)
+            _, matrix, coefficients = balance(self._weights, self._moment.log_amounts, _log_weights(self._weights)[0] if at_pressure else None)
+            self._factors[at_pressure] = _eliminate(matrix), coefficients, weigh
+        return self._factors[at_pressure]
 
     def _amount_response(
         self, forcing: tuple[float, ...], *, at_pressure: bool
     ) -> tuple[float, ...]:
         if len(self.species) == self._moment.size:
             return tuple(0.0 for _ in self.species)
-        total_coordinate = _log_weights(self._weights)[0] if at_pressure else None
-        _, matrix, coefficients = self._moment.evaluate(self._weights, total_coordinate)
-        rhs = tuple(-fsum(a * b for a, b in zip(row, forcing, strict=True)) for row in coefficients)
-        gradient = solve_dense(matrix, rhs)
-        log_derivatives = self._moment.weights(forcing, gradient, at_pressure)
+        factors, coefficients, weigh = self._eliminated(at_pressure)
+        gradient = factors.solve([-fsum(map(mul, row, forcing)) for row in coefficients])
+        log_derivatives = weigh(forcing, gradient)
         return tuple(n * slope for n, slope in zip(self.amounts, log_derivatives, strict=True))
 
     def log_pressure_amount_response(self) -> tuple[float, ...]:
@@ -335,30 +247,26 @@ class IdealGasEquilibrium:
         self.species = species
         self.elements = tuple(inventory)
         exact = tuple(value / self.scale for value in inventory.values())
-        columns = self._columns(species)
-        vertices, support = _feasible_vertices(columns, exact)
-        if not vertices:
+        self.mixtures = _mixtures(self._formulas(species), exact)
+        possible = self.mixtures.possible
+        if not possible:
             raise DomainError(
                 "The selected products cannot represent the reactant elemental inventory.",
                 code="equilibrium_infeasible_elements",
                 field="candidate_species",
             )
         self.excluded_species = tuple(
-            item.key for i, item in enumerate(species) if i not in support
+            item.key for i, item in enumerate(species) if i not in possible
         )
         if self.excluded_species:
-            self.species = tuple(species[i] for i in support)
-            columns = self._columns(self.species)
-            vertices, _ = _feasible_vertices(columns, exact)
-        self.vertices = vertices
+            self.species = tuple(species[i] for i in possible)
+            self.mixtures = _mixtures(self._formulas(self.species), exact)
+        self._linear = self.mixtures.linear_start()
         self.minimum_temperature = max(item.minimum_temperature_k for item in self.species)
         self.maximum_temperature = min(6000.0, *(item.maximum_temperature_k for item in self.species))
 
-    def _columns(self, species: tuple[Species, ...]) -> tuple[tuple[Fraction, ...], ...]:
-        return tuple(
-            tuple(Fraction(dict(item.formula).get(e, 0.0)) for e in self.elements)
-            for item in species
-        )
+    def _formulas(self, species: tuple[Species, ...]) -> Formulas:
+        return _formulas(tuple(item.formula for item in species), self.elements)
 
     def solve(
         self, temperature: float, *, pressure: float | None = None, volume: float | None = None
@@ -385,19 +293,8 @@ class IdealGasEquilibrium:
             for p in properties
         )
 
-        def cost(vertex: _Vertex) -> float:
-            total = fsum(vertex.amounts)
-            offset = log(total) if at_pressure else 1.0
-            return fsum(
-                n * (ln - base[i] - offset)
-                for i, n, ln in zip(
-                    vertex.basis.indices, vertex.amounts, vertex.log_amounts, strict=True
-                )
-                if ln is not None
-            )
-
-        for vertex in sorted(self.vertices, key=cost):
-            moment = _MomentSystem(vertex)
+        for vertex in self.mixtures.starts(base, at_pressure, self._linear):
+            moment = _balances(vertex)
             solution = self._solve_basis(base, vertex, moment, at_pressure)
             if solution is not None:
                 break
@@ -445,8 +342,10 @@ class IdealGasEquilibrium:
 
     @staticmethod
     def _solve_basis(
-        base: tuple[float, ...], vertex: _Vertex, moment: _MomentSystem, at_pressure: bool
+        base: tuple[float, ...], vertex: Mixture, moment: _MomentSystem, at_pressure: bool
     ) -> tuple[tuple[float, ...], int, float, tuple[float, ...]] | None:
+        balance, weigh = moment.functions(at_pressure)
+        amounts = vertex.log_amounts
         initial_total = log(fsum(vertex.amounts))
         occupied = [value for value in vertex.log_amounts if value is not None]
         for vacancy in (8.0, 24.0, 2.0, 55.0):
@@ -457,13 +356,12 @@ class IdealGasEquilibrium:
             )
             if at_pressure:
                 state += (offset,)
+            weights = weigh(base, state)
+            residuals, jacobian, _ = balance(weights, amounts, state[-1] if at_pressure else None)
             for iteration in range(1, 101):
-                weights = moment.weights(base, state, at_pressure)
-                residuals, jacobian, _ = moment.evaluate(
-                    weights, state[-1] if at_pressure else None
-                )
                 norm = max(map(abs, residuals))
                 if norm <= _TOLERANCE:
+                    moment.functions(at_pressure, uses=iteration)
                     return weights, iteration, norm, state
                 try:
                     direction = solve_dense(jacobian, tuple(-value for value in residuals))
@@ -472,11 +370,11 @@ class IdealGasEquilibrium:
                 damping = 1.0
                 while damping >= 2.0**-24:
                     trial = tuple(a + damping * b for a, b in zip(state, direction, strict=True))
-                    if all(isfinite(value) for value in trial):
-                        test = moment.weights(base, trial, at_pressure)
-                        values, _, _ = moment.evaluate(test, trial[-1] if at_pressure else None)
-                        if max(map(abs, values)) < norm:
-                            state = trial
+                    if all(map(isfinite, trial)):
+                        test = weigh(base, trial)
+                        found = balance(test, amounts, trial[-1] if at_pressure else None)
+                        if max(map(abs, found[0])) < norm:
+                            state, weights, (residuals, jacobian, _) = trial, test, found
                             break
                     damping *= 0.5
                 else:

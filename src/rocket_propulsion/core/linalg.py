@@ -22,6 +22,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from math import copysign, fsum, hypot, inf, isfinite, prod, sqrt
+from operator import mul
 
 from .errors import ConvergenceError, DomainError
 
@@ -65,9 +66,9 @@ class Factors:
             raise DomainError("The right-hand side does not fit the matrix.", field="rhs")
         x = [rhs[place] for place in self.order]
         if summed:
-            for row in range(size):
-                line = rows[row]
-                x[row] -= fsum(line[k] * x[k] for k in range(row))
+            for row in range(1, size):
+                # ``map`` ends with the shorter list, the part of ``x`` in front of this row.
+                x[row] -= fsum(map(mul, rows[row], x[:row]))
         else:
             for column in range(size):
                 head = x[column]
@@ -77,7 +78,7 @@ class Factors:
                         x[row] -= multiplier * head
         for row in range(size - 1, -1, -1):
             line = rows[row]
-            x[row] = (x[row] - fsum(line[k] * x[k] for k in range(row + 1, size))) / line[row]
+            x[row] = (x[row] - fsum(map(mul, line[row + 1:], x[row + 1:]))) / line[row]
         return x
 
     def solve_transposed(self, rhs: Sequence[float]) -> list[float]:
@@ -161,7 +162,7 @@ def factor(matrix: Matrix, *, singular: float = 1e-14, scaled: bool = False) -> 
     """
     rows = _square(matrix)
     size = len(rows)
-    norm = max(fsum(abs(row[column]) for row in rows) for column in range(size))
+    norm = max(fsum(map(abs, column)) for column in zip(*rows, strict=True))
     if not isfinite(norm):
         return None
     sizes = [max(map(abs, row)) for row in rows]
@@ -171,10 +172,10 @@ def factor(matrix: Matrix, *, singular: float = 1e-14, scaled: bool = False) -> 
         return None
     order = list(range(size))
     for column in range(size):
+        candidates = [abs(row[column]) for row in rows[column:]]
         if scaled:
-            pivot = max(range(column, size), key=lambda k: abs(rows[k][column]) / sizes[k])
-        else:
-            pivot = max(range(column, size), key=lambda k: abs(rows[k][column]))
+            candidates = [value / limit for value, limit in zip(candidates, sizes[column:], strict=True)]
+        pivot = column + candidates.index(max(candidates))
         if not abs(rows[pivot][column]) > singular * sizes[pivot]:
             return None
         rows[column], rows[pivot] = rows[pivot], rows[column]

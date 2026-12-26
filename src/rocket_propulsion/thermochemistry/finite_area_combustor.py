@@ -50,13 +50,11 @@ from .rocket_performance import (
     RocketExit,
     RocketStation,
     _Expansion,
-    _illinois,
     _State,
     _station,
     solve_rocket_performance,
 )
 
-_GOLDEN = (sqrt(5.0) - 1.0) / 2.0
 #: Momentum-closure tolerance of RP-1311 Part I equation (6.29).
 RP1311_FAC_MOMENTUM_TOLERANCE = 2.0e-5
 
@@ -174,56 +172,16 @@ def rp1311_stagnation_pressure_estimate(contraction_ratio: float) -> float:
     return (1.0257 - 1.2318 * contraction_ratio) / (1.0 - 1.26505 * contraction_ratio)
 
 
-def _throat(expansion: _Expansion, stagnation_pressure_pa: float) -> tuple[float, _State]:
-    """Maximum mass flux on the expansion isentrope (golden section on ``ln p``)."""
-    low, high = log(stagnation_pressure_pa / 2.5), log(stagnation_pressure_pa / 1.2)
-    first = high - _GOLDEN * (high - low)
-    second = low + _GOLDEN * (high - low)
-    flux_first = expansion.mass_flux(exp(first))[0]
-    flux_second = expansion.mass_flux(exp(second))[0]
-    while high - low > 1.0e-5:
-        if flux_first > flux_second:
-            high, second, flux_second = second, first, flux_first
-            first = high - _GOLDEN * (high - low)
-            flux_first = expansion.mass_flux(exp(first))[0]
-        else:
-            low, first, flux_first = first, second, flux_second
-            second = low + _GOLDEN * (high - low)
-            flux_second = expansion.mass_flux(exp(second))[0]
-    return expansion.mass_flux(exp(0.5 * (low + high)))
-
-
-def _subsonic_station(expansion: _Expansion, throat_flux: float, throat_pressure_pa: float,
-                      contraction_ratio: float) -> _State:
+def _combustor_end(expansion: _Expansion, throat_flux: float, contraction_ratio: float) -> _State:
     """Subsonic isentrope state whose mass flux is ``throat_flux / contraction_ratio``."""
-    log_inf = log(expansion.chamber.pressure_pa)
-    states: dict[float, _State] = {}
-
-    def residual(log_pressure: float) -> float:
-        flux, state = expansion.mass_flux(exp(log_pressure))
-        states[log_pressure] = state
-        return log(throat_flux / flux) - log(contraction_ratio)
-
-    low = log(throat_pressure_pa)
-    f_low = residual(low)
-    gap = 0.5 * (log_inf - low)
-    for _ in range(12):
-        high = log_inf - gap
-        f_high = residual(high)
-        if f_high > 0.0:
-            break
-        low, f_low = high, f_high
-        gap *= 0.1
-    else:
+    try:
+        return expansion.path.at_flux(throat_flux / contraction_ratio, supersonic=False)
+    except DomainError as problem:
+        if problem.code != "rocket_station_not_bracketed":
+            raise
         raise DomainError("Combustor-end station is not bracketed.",
                           code="fac_combustor_end_not_bracketed",
-                          details={"contraction_ratio": contraction_ratio})
-    if f_low >= 0.0:
-        raise DomainError("Combustor-end station is not bracketed.",
-                          code="fac_combustor_end_not_bracketed",
-                          details={"contraction_ratio": contraction_ratio})
-    root = _illinois(residual, low, high, f_low, f_high, 1.0e-12)
-    return states.get(root) or expansion.isentrope(exp(root))
+                          details={"contraction_ratio": contraction_ratio}) from problem
 
 
 def solve_finite_area_combustor(
@@ -342,13 +300,13 @@ def solve_finite_area_combustor(
     previous: tuple[float, float] | None = None
     for iteration in range(1, maximum_iterations + 1):
         expansion = _Expansion(reactants, active, "equilibrium", p_inf)
-        throat_flux, throat_state = _throat(expansion, p_inf)
+        throat_flux = expansion.path.flux(expansion.path.throat())
         if mass_flux is not None:
             ratio = throat_flux / mass_flux  # equation (6.33)
             if ratio <= 1.0:
                 raise DomainError("Mass flux per chamber area is too large: contraction ratio below one.",
                                   code="fac_mass_flux_too_large", field="mass_flux_per_chamber_area_kg_m2_s")
-        combustor = _subsonic_station(expansion, throat_flux, throat_state.pressure_pa, ratio)
+        combustor = _combustor_end(expansion, throat_flux, ratio)
         combustor_velocity = expansion.velocity(combustor)
         p_check = combustor.pressure_pa + (throat_flux / ratio) * combustor_velocity
         residual = abs(p_inj - p_check) / p_inj

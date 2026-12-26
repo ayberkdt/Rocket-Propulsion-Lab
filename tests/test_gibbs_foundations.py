@@ -18,11 +18,11 @@ from rocket_propulsion.thermochemistry import (
     LocalEquilibriumProvider,
     get_species,
 )
-from rocket_propulsion.thermochemistry.gibbs import (
-    _basis_library,
-    _feasible_vertices,
-    _integer_inverse,
-    _transformed,
+from rocket_propulsion.thermochemistry.starting_mixtures import (
+    Formulas,
+    LinearStart,
+    Mixtures,
+    integer_inverse,
 )
 
 R = UNIVERSAL_GAS_CONSTANT_J_MOL_K
@@ -174,7 +174,7 @@ class GibbsBasisTests(unittest.TestCase):
         for size in (1, 2, 3, 4, 5):
             for _ in range(60):
                 matrix = [[source.choice((0, 0, 1, 1, 2, 3, -1, 7)) for _ in range(size)] for _ in range(size)]
-                determinant, result = _determinant(matrix), _integer_inverse(matrix)
+                determinant, result = _determinant(matrix), integer_inverse(matrix)
                 if determinant == 0:
                     self.assertIsNone(result)
                     continue
@@ -191,8 +191,8 @@ class GibbsBasisTests(unittest.TestCase):
             (1, 0, 0, 1), (1, 0, 0, 2), (0, 2, 0, 1), (0, 2, 0, 0), (0, 0, 2, 0), (0, 0, 1, 1), (0, 0, 0, 2),
             (1, "39/20", 0, 0), (0, 3, 1, 0), (1, 1, 1, 0)))
         inventory = tuple(map(Fraction, ("1/3", "6/5", 1, "4/7")))
-        independent, bases = _basis_library(columns)
-        self.assertEqual(independent, (0, 1, 2, 3))
+        formulas = Formulas(columns)
+        self.assertEqual(formulas.independent, (0, 1, 2, 3))
         expected = {}
         for indices in combinations(range(len(columns)), 4):
             matrix = [[columns[j][i] for j in indices] for i in range(4)]
@@ -201,19 +201,71 @@ class GibbsBasisTests(unittest.TestCase):
                 expected[indices] = tuple(
                     _determinant([row[:k] + [inventory[i]] + row[k + 1:] for i, row in enumerate(matrix)]) / determinant
                     for k in range(4))
-        self.assertEqual([basis.indices for basis in bases], list(expected))
-        vertices, support = _feasible_vertices(columns, inventory)
+        self.assertEqual([basis.indices for basis in formulas.bases], list(expected))
+        mixtures = Mixtures(formulas, inventory)
+        vertices, support = mixtures.corners, mixtures.possible
         feasible = {indices: amounts for indices, amounts in expected.items() if min(amounts) >= 0}
         self.assertEqual([vertex.basis.indices for vertex in vertices], list(feasible))
         for vertex in vertices:
             amounts = feasible[vertex.basis.indices]
             self.assertEqual(vertex.amounts, tuple(map(float, amounts)))
-            for column, coordinates in zip(columns, _transformed(vertex.basis), strict=True):
+            for column, coordinates in zip(columns, vertex.basis.coordinates, strict=True):
                 for i in range(4):
                     rebuilt = sum(columns[j][i] * Fraction(c) for j, c in zip(vertex.basis.indices, coordinates, strict=True))
                     self.assertAlmostEqual(float(rebuilt), float(column[i]), places=14)
         self.assertEqual(set(support), {i for indices, amounts in feasible.items()
                                         for i, amount in zip(indices, amounts, strict=True) if amount})
+
+    def test_the_simplex_method_finds_the_corner_of_least_energy(self):
+        # Species of random formulas over one to four elements, with one of nothing else for each element.
+        source = random.Random(26)
+        for _ in range(300):
+            elements = source.randint(1, 4)
+            columns = [tuple(Fraction(source.choice((1, 2, 2, 4)) if i == element else 0) for i in range(elements)) for element in range(elements)]
+            while len(columns) < elements + 6:
+                column = tuple(Fraction(source.choice((0, 0, 1, 1, 2, 3))) for _ in range(elements))
+                if any(column):
+                    columns.append(column)
+            source.shuffle(columns)
+            mixtures = Mixtures(Formulas(tuple(columns)), tuple(Fraction(source.randint(1, 40), source.randint(1, 40)) for _ in range(elements)))
+            self.assertEqual(mixtures.possible, tuple(range(len(columns))))
+            self.assertEqual(mixtures.possible, tuple(sorted({index for corner in mixtures.corners for index in corner.present})))
+            start = mixtures.linear_start()
+            for _ in range(4):  # each solution begins with the last one
+                costs = [source.uniform(-30.0, 30.0) for _ in columns]
+
+                def energy(corner, costs=costs):
+                    return sum(costs[index] * amount for index, amount in zip(corner.basis.indices, corner.amounts, strict=True))
+
+                least = min(map(energy, mixtures.corners))
+                found = mixtures.of(mixtures.formulas.basis(start.solve(costs)))
+                self.assertAlmostEqual(energy(found), least, delta=1e-9 * sum(map(abs, costs)) * max(found.amounts))
+
+    def test_a_start_that_fails_leads_to_the_other_corners(self):
+        columns = tuple(tuple(map(Fraction, column)) for column in ((2, 0), (0, 2), (2, 1), (1, 1), (1, 0), (0, 1)))
+        mixtures = Mixtures(Formulas(columns), (Fraction(2), Fraction(1)))
+        base = (0.0, 0.0, 9.0, 3.0, -20.0, -20.0)
+        in_order = sorted(mixtures.corners, key=lambda corner: corner.energy(base, True))
+        self.assertEqual(list(mixtures.starts(base, True, None)), in_order)
+        with_simplex = list(mixtures.starts(base, True, mixtures.linear_start()))
+        self.assertEqual(with_simplex[0].present, (2,))
+        self.assertEqual(len(with_simplex), len(in_order))
+        self.assertEqual({id(corner) for corner in with_simplex}, {id(corner) for corner in in_order})
+
+        class Lost(LinearStart):
+            def solve(self, costs):
+                return None
+
+        self.assertEqual(list(mixtures.starts(base, True, Lost([[1.0]], (0,)))), in_order)
+
+    def test_without_pure_species_every_corner_is_looked_at(self):
+        # Carbon with one or two oxygen atoms: at two oxygen atoms for each carbon only carbon dioxide is left.
+        columns = tuple(tuple(map(Fraction, column)) for column in ((1, 1), (1, 2)))
+        formulas = Formulas(columns)
+        self.assertIsNone(formulas.pure)
+        self.assertEqual(Mixtures(formulas, (Fraction(1), Fraction(2))).possible, (1,))
+        self.assertEqual(Mixtures(formulas, (Fraction(1), Fraction(3, 2))).possible, (0, 1))
+        self.assertEqual(Mixtures(formulas, (Fraction(1), Fraction(3))).possible, ())
 
 
 class GibbsClosureTests(unittest.TestCase):

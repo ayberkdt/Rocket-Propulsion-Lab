@@ -40,6 +40,7 @@ from dataclasses import fields, is_dataclass
 from itertools import islice
 from math import isfinite
 from numbers import Integral, Real
+from operator import attrgetter
 from types import UnionType
 from typing import ParamSpec, TypeVar, Union, get_args, get_origin
 
@@ -458,6 +459,16 @@ def _scalar_kind(annotation):
     return None
 
 
+@functools.cache
+def _scalar_fields(kind: type) -> tuple[tuple[tuple[str, str], ...], Callable[[object], tuple[float, ...]] | None, tuple[tuple[str, str], ...]]:
+    """Scalar fields of a dataclass with their kinds, a getter for two or more ``float`` fields at once, and the fields that are not ``float``."""
+    every = tuple((item.name, annotation) for item in fields(kind) if (annotation := _scalar_kind(item.type)) is not None)
+    names = [name for name, annotation in every if annotation == 'float']
+    if len(names) < 2:
+        return every, None, every
+    return every, attrgetter(*names), tuple(item for item in every if item[1] != 'float')
+
+
 def coerce_fields(instance: object, label: str) -> None:
     """Validate and normalize a frozen dataclass's annotated scalar fields in place.
 
@@ -491,17 +502,19 @@ def coerce_fields(instance: object, label: str) -> None:
 
     if not is_dataclass(instance) or isinstance(instance, type):
         raise TypeError("coerce_fields requires a dataclass instance.")
-    prepared = []
-    for item in fields(instance):
-        annotation = _scalar_kind(item.type)
-        if annotation is None:
-            continue
-        value = getattr(instance, item.name)
-        if annotation == 'float' and type(value) is float and isfinite(value):
+    every, numbers, others = _scalar_fields(type(instance))
+    if numbers is not None:
+        values = numbers(instance)
+        if set(map(type, values)) == {float} and all(map(isfinite, values)):
             # Already normalized; finiteness is checked on every visit.
             # Subclasses and nonfinite values retain real()'s protocol.
+            every = others
+    prepared = []
+    for item, annotation in every:
+        value = getattr(instance, item)
+        if annotation == 'float' and type(value) is float and isfinite(value):
             continue
-        name = f"{label} {item.name}"
+        name = f"{label} {item}"
         if annotation == "float":
             value = real(value, name)
         elif annotation == 'optional_float':
@@ -510,7 +523,7 @@ def coerce_fields(instance: object, label: str) -> None:
             value = integer(value, name)
         elif annotation == "str":
             value = text(value, name)
-        prepared.append((item.name, value))
+        prepared.append((item, value))
     for name, value in prepared:
         object.__setattr__(instance, name, value)
 
