@@ -18,6 +18,7 @@ References
 from __future__ import annotations
 
 import cmath
+import json
 import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
@@ -33,6 +34,7 @@ from rocket_propulsion.api import acoustics_routes
 from rocket_propulsion.injection.gas_dome import GasDome
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
+from .. import protocol
 from ..protocol import Comparison, Row
 
 SOURCE = "data/tests.json"
@@ -280,23 +282,37 @@ class Candidate:
         return min(self.choices, key=lambda constants: statistics.median(difference(self.transition(constants, test), test) for test in chosen))
 
 
+def _firings(text: Mapping[str, Any], data: Mapping[str, Any]) -> list[Test]:
+    stored = data[SOURCE]
+    engine = tuple((name, float(value)) for name, value in stored["engine"].items() if isinstance(value, int | float))
+    return tests({**stored, "reference_injector": text["inputs"]["reference_injector"]}, engine)
+
+
+def _row(split: str, name: str, test: Test, found: float | None, role: str) -> Row:
+    where = {"test": test.number, "report": test.report, "injector": test.injector, "group": test.group, "model": name, "mixture_ratio": round(test.mixture_ratio, 2)}
+    if found is None or math.isinf(found):
+        where["no_transition"] = "stable" if found is None else "unstable"
+        found = TEMPERATURES[0] if found is None else TEMPERATURES[-1]
+    return Row("hydrogen temperature at the transition", where, test.temperature_k, found, role=role, split=split)
+
+
+def sample(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
+    """Every ninth transition with the constants that the stored result has for the reference injector. Finding the constants again takes four minutes."""
+    constants = json.loads((protocol.FOLDER / "nasa_screech" / "result.json").read_text("utf-8"))["extra"]["constants"]
+    rules = {"velocity ratio": velocity_ratio, "correlation": correlation, "feed coupling": feed_coupling, "chamber": chamber}
+    chosen = [test for test in _firings(text, data) if test.outcome == "transition"][::9]
+    return Comparison([_row("reference injector", name, test, transition(excess, test), "fitted" if test.injector == text["inputs"]["reference_injector"] else "predicted")
+                       for name in MODELS for excess in (rules[name](*constants[name]["reference injector"]),) for test in chosen])
+
+
 def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
     """Transition temperature of every firing with four models, in both splits."""
-    stored, limit = data[SOURCE], text["inputs"]["limit"]
-    engine = tuple((name, float(value)) for name, value in stored["engine"].items() if isinstance(value, int | float))
-    firings = tests({**stored, "reference_injector": text["inputs"]["reference_injector"]}, engine)
+    limit, firings = text["inputs"]["limit"], _firings(text, data)
     moving = [test for test in firings if test.outcome == "transition"]
     first = [test for test in moving if test.injector == text["inputs"]["reference_injector"]]
     injectors = list(dict.fromkeys(test.injector for test in moving if test.group == "injectors"))
     rows: list[Row] = []
     extra: dict[str, Any] = {"constants": {}, "right_side": {}, "within_the_limit": {}}
-
-    def add(split: str, name: str, test: Test, found: float | None, role: str) -> None:
-        where = {"test": test.number, "report": test.report, "injector": test.injector, "group": test.group, "model": name, "mixture_ratio": round(test.mixture_ratio, 2)}
-        if found is None or math.isinf(found):
-            where["no_transition"] = "stable" if found is None else "unstable"
-            found = TEMPERATURES[0] if found is None else TEMPERATURES[-1]
-        rows.append(Row("hydrogen temperature at the transition", where, test.temperature_k, found, role=role, split=split))
 
     for name in MODELS:
         model = Candidate(name, text)
@@ -305,7 +321,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
         within = {group: {"within": 0, "of": 0} for group in ("injectors", "operating points")}
         for test in moving:
             found, known = model.transition(constants, test), test in first
-            add("reference injector", name, test, found, "fitted" if known else "predicted")
+            rows.append(_row("reference injector", name, test, found, "fitted" if known else "predicted"))
             if not known:
                 within[test.group]["of"] += 1
                 within[test.group]["within"] += difference(found, test) <= limit
@@ -323,7 +339,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
             for test in moving:
                 if test.injector == left_out:
                     found = model.transition(others, test)
-                    add("all other injectors", name, test, found, "predicted")
+                    rows.append(_row("all other injectors", name, test, found, "predicted"))
                     inside += difference(found, test) <= limit
         extra["within_the_limit"][name]["injectors, constants from all others"] = {"within": inside, "of": sum(test.group == "injectors" for test in moving)}
     return Comparison(rows, extra=extra)

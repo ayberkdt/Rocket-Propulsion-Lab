@@ -128,7 +128,7 @@ The curve follower and the eigenvalues that decide about the stability come from
 Purdue measured growth rate and final amplitude in seven tests of the combustor CVRC. The comparison was [declared](../validation/cvrc_limit_cycle/declaration.json) before the calculation: five of seven amplitudes within a factor of
 1.5. **It is missed.** The [report](../validation/cvrc_limit_cycle/REPORT.md) shows every test.
 
-- Gas dynamics alone: 1.8 to 9 times too large, no test inside, one without any end of the growth.
+- Gas dynamics alone: 1.8 to 10 times too large, no test inside, one without any end of the growth.
 - With a burning rate that cannot become negative, `clipped_burning_rate`: 1.45 to 1.9 times too large in six tests, three of them inside; 6.3 times in the seventh, which grows slowly and stays small.
 
 So the flame ends the growth, not the steepening wave, and it saturates before its burning rate falls to zero. How it does so is the open question: a limit cycle can be bounded from above here, not predicted.

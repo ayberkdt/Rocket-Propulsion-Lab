@@ -611,7 +611,7 @@ have no other nonlinearity: if every mode is damped the oscillation dies out,
 however strong it starts.
 
 **Read the amplitude as an upper bound.** In the combustor CVRC, the only one with
-measured limit cycles that was compared, it comes out 1.8 to 9 times too large, and in
+measured limit cycles that was compared, it comes out 1.8 to 10 times too large, and in
 one test the calculation finds no end of the growth at all
 ([report](../validation/cvrc_limit_cycle/REPORT.md)). There the flame ends the growth,
 not the steepening wave. A response that depends on the amplitude, and oscillations that

@@ -114,12 +114,27 @@
    "statement": "four balances of the report solved as linear equations for 50 random injectors: 1e-9",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_gas_dome.py"
+  },
+  {
+   "output": "transition into screech",
+   "kind": "experiment",
+   "statement": "engine with 421 elements, 118 transitions: sum of responses with one time lag fitted to one injector; 20 of 63 transitions of other injectors and 26 of 39 at other operating points within 20 %, declared limit 80 %",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_screech/REPORT.md"
   }
  ],
  "references": [
   {
    "key": "NASA-TN-D-4040-FEILER-HEIDMANN-1967",
    "role": "equations"
+  },
+  {
+   "key": "NASA-TN-D-3373-WANHAINEN-1966",
+   "role": "measurements"
+  },
+  {
+   "key": "NASA-TN-D-4733-WANHAINEN-1968",
+   "role": "measurements"
   }
  ],
  "uncertainty": {

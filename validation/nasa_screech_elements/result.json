@@ -1,13 +1,13 @@
 {
  "case": "nasa_screech_elements",
  "declaration": {
-  "revision": 1,
-  "sha256": "dd2f73c45f18be9d85fb3f458e1adc609b62982d8731a9da017f9c4d920e1f86",
-  "commit": "458aec7a2a8036e2dbf0d894c5e69e9c891ff351"
+  "revision": 2,
+  "sha256": "c09883385c934d9d47ff10ecd438c48d6ac439e1e7aa2f5799b0ad24f2e8ab72",
+  "commit": "6c398cfc5281a0c43ef2ffeb932f3f6ac22a84c3"
  },
  "data": {
   "data/firings.json": "9c2bd1a36fb3c88973efec3e4fd52df5013249f5ef8309d697a9df308b4a22d9",
-  "../../src/rocket_propulsion/injection/data/screech_rule.json": "bb53d426bfb7981637bef2756c4ec9fb49865dbb62a060bad9ac4befa0fcc527"
+  "data/rule.json": "f65adbe0a38c55c1d49cbf80ed346b5ef1c6af8987e0d3ff1ddc6da781aea76b"
  },
  "calculated": {
   "on": "2026-12-26",
@@ -18,7 +18,135 @@
   "python": "3.12.3",
   "system": "Linux"
  },
- "history": [],
+ "history": [
+  {
+   "reason": "Revision 2 of the declaration: the file of the rule moved, the error for a new injector series is new",
+   "changed": [
+    "declaration",
+    "data"
+   ],
+   "declaration": {
+    "revision": 1,
+    "sha256": "dd2f73c45f18be9d85fb3f458e1adc609b62982d8731a9da017f9c4d920e1f86",
+    "commit": "458aec7a2a8036e2dbf0d894c5e69e9c891ff351"
+   },
+   "calculated": {
+    "on": "2026-12-26",
+    "library": "0.12.0",
+    "models": {
+     "real-fluid": 1
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+   },
+   "summary": [
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "bore",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": -0.4703626492,
+      "median": 2.125367961,
+      "largest": 4.734532892
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "oxygen area",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": 0.147826837,
+      "median": 0.5965642217,
+      "largest": 5.790759857
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "velocity ratio",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": 0.3037722839,
+      "median": 0.8283320545,
+      "largest": 6.77288428
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "correlation",
+     "group": "usual elements",
+     "split": "all",
+     "points": 15,
+     "not_decidable": 15,
+     "relative_difference": {
+      "smallest": -0.418688085,
+      "median": 1.733994693,
+      "largest": 5.593363678
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "bore",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.5983790218,
+      "median": -0.3335415496,
+      "largest": 1.961584881
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "oxygen area",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.1296094649,
+      "median": 0.4443446898,
+      "largest": 1.961584881
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "velocity ratio",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": 0.0709674682,
+      "median": 0.7771863472,
+      "largest": 2.177496008
+     }
+    },
+    {
+     "quantity": "hydrogen velocity at the transition",
+     "model": "correlation",
+     "group": "other elements",
+     "split": "all",
+     "points": 11,
+     "not_decidable": 11,
+     "relative_difference": {
+      "smallest": -0.5591944948,
+      "median": -0.2685179066,
+      "largest": 2.073597035
+     }
+    }
+   ]
+  }
+ ],
  "checks": [],
  "summary": [
   {
@@ -184,7 +312,21 @@
   "range": [
    0.752385223,
    1.332307254
-  ]
+  ],
+  "factor_for_a_new_series": {
+   "bore": {
+    "series": 5,
+    "median": 0.5063555349,
+    "lower": 0.05881823971,
+    "upper": 4.340617214
+   },
+   "oxygen area": {
+    "series": 5,
+    "median": 0.4404784617,
+    "lower": 0.05977590658,
+    "upper": 3.211762355
+   }
+  }
  },
  "rows": [
   {"quantity": "hydrogen velocity at the transition", "condition": {"report": "NASA TM X-2982", "configuration": "parallel hydrogen", "elements": 157, "group": "usual elements", "model": "bore"}, "measured": 292.8983276, "computed": 155.1298943, "band": [116.7174401, 206.6806835], "relative_difference": -0.4703626492, "beyond_band": 0.2943603153, "outcome": "not_decidable"},

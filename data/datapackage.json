@@ -1803,6 +1803,155 @@
    ]
   },
   {
+   "name": "coaxial-injector-screech",
+   "title": "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition",
+   "path": "coaxial_injector_screech.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 21584,
+   "hash": "sha256:cbcc5f79d8c6c726d0bd36a15d0cfa4d87daaaedbe3ce75df6bcb39bf88f3767",
+   "schema": {
+    "fields": [
+     {
+      "name": "report",
+      "type": "string",
+      "description": "report that gives the firing",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "firing",
+      "type": "string",
+      "description": "number of the test, row of the table, or row of the cross plots",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "injector",
+      "type": "string",
+      "description": "bores of oxygen and hydrogen in inches with the form of the element, or what is special about it"
+     },
+     {
+      "name": "elements",
+      "type": "integer",
+      "description": "number of elements"
+     },
+     {
+      "name": "oxygen_bore_m",
+      "type": "number",
+      "unit": "m",
+      "description": "diameter of the oxygen tube at its end"
+     },
+     {
+      "name": "hydrogen_area_m2",
+      "type": "number",
+      "unit": "m^2",
+      "description": "section of all hydrogen annuli at their end"
+     },
+     {
+      "name": "contraction_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "section of the chamber over that of the throat"
+     },
+     {
+      "name": "hydrogen_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the hydrogen in the injector at the transition, or while it was stable or unstable"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure at the injector"
+     },
+     {
+      "name": "hydrogen_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "hydrogen flow"
+     },
+     {
+      "name": "oxygen_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "oxygen flow"
+     },
+     {
+      "name": "outcome",
+      "type": "string",
+      "description": "transition: screech began at this state; stable or unstable: no change was seen"
+     }
+    ],
+    "primaryKey": [
+     "report",
+     "firing"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "J. P. Wanhainen, H. C. Parish and E. W. Conrad, Effect of Propellant Injection Velocity on Screech in 20,000-Pound Hydrogen-Oxygen Rocket Engine, NASA TN D-3373, April 1966 — Tables I and II, 102 firings of 13 injectors",
+     "path": "https://ntrs.nasa.gov/citations/19660011747",
+     "key": "NASA-TN-D-3373-WANHAINEN-1966",
+     "locator": "Tables I and II, pp. 6, 12-13"
+    },
+    {
+     "title": "J. P. Wanhainen, C. E. Feiler and C. J. Morgan, Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation",
+     "path": "https://ntrs.nasa.gov/citations/19680021046",
+     "key": "NASA-TN-D-4733-WANHAINEN-1968",
+     "locator": "Table II (a), pp. 12-13"
+    },
+    {
+     "title": "N. P. Hannum, L. M. Russell, D. W. Vincent and E. W. Conrad, Some Injector Element Detail Effects on Screech in Hydrogen-Oxygen Rockets, NASA TM X-2982, February 1974 — Table II and Fig. 4",
+     "path": "https://ntrs.nasa.gov/citations/19740009393",
+     "key": "NASA-TM-X-2982-HANNUM-1974",
+     "locator": "Table II, p. 23; elements Fig. 4, p. 29"
+    },
+    {
+     "title": "R. J. Salmi, J. P. Wanhainen and N. P. Hannum, Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines, NASA TN D-4851, October 1968 — Tables I and II",
+     "path": "https://ntrs.nasa.gov/citations/19680027043",
+     "key": "NASA-TN-D-4851-SALMI-1968",
+     "locator": "Tables I and II, pp. 9 and 14"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "hydrogen temperature at the transition",
+     "status": "not_stated",
+     "statement": "No error of the temperature is given. Tests of one injector at nearly equal mixture ratio scatter by 5 to 20 %. The first report says that hydrogen stored in the lines makes flow and mixture ratio uncertain during the ramp.",
+     "locator": "NASA-TN-D-3373-WANHAINEN-1966, pp. 14, 20"
+    }
+   ],
+   "remarks": [
+    "The cylinder was 0.324 m long in the first two reports, 0.305 m in NASA TN D-4851 and 0.432 m in NASA TM X-2982.",
+    "The rows of NASA TM X-2982 are its cross plots at a mixture ratio of 5, not single firings.",
+    "The oxygen flow of test 432 is printed as 53.34 lb/s; the mixture ratio and the velocity of the same row belong to 58.34, which is given here.",
+    "The firings of NASA TN D-4733 with warmed oxygen are left out because its authors found the stability limit of that injector shifted.",
+    "NASA TN D-4851 prints total flow and mixture ratio, from which the two flows follow here."
+   ],
+   "fixed": {
+    "propellants": "liquid oxygen and hydrogen",
+    "chamber_diameter_m": 0.273558
+   },
+   "originals": [
+    "validation/nasa_screech/data/tests.json",
+    "validation/nasa_screech_elements/data/firings.json"
+   ],
+   "usedBy": [
+    "validation/nasa_screech",
+    "validation/nasa_screech_elements"
+   ]
+  },
+  {
    "name": "ct57-liner-impedance",
    "title": "Ceramic liner of narrow tubes without mean flow: impedance",
    "path": "ct57_liner_impedance.csv",

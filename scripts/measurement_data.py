@@ -311,6 +311,28 @@ def _liner() -> list[Row]:
             for name in ("2D-FEM", "Q3D-FEM") for k, frequency in enumerate(stored["frequency_hz"])]
 
 
+SCREECH, SCREECH_ELEMENTS = "validation/nasa_screech/data/tests.json", "validation/nasa_screech_elements/data/firings.json"
+
+
+def _screech() -> list[Row]:
+    stored, rows = _read(SCREECH), []
+    engine = stored["engine"]
+    for item in stored["injectors"]:
+        shared = (item["name"], engine["elements"], item["oxygen_diameter_in"] * INCH, item["hydrogen_area_in2"] * INCH**2, engine["contraction_ratio_of_the_first_report"])
+        rows += [("NASA TN D-3373", str(number), *shared, heat * RANKINE, pressure * PSI, hydrogen * POUND, oxygen * POUND, outcome)
+                 for number, heat, pressure, hydrogen, oxygen, _, _, _, outcome in item["rows"]]
+    first = stored["injectors"][2]
+    for series in stored["operating_points"]:
+        shared = (first["name"], engine["elements"], first["oxygen_diameter_in"] * INCH, first["hydrogen_area_in2"] * INCH**2, series["contraction_ratio"])
+        rows += [("NASA TN D-4733", str(number), *shared, heat * RANKINE, pressure * PSI, hydrogen * POUND, oxygen * POUND, outcome)
+                 for number, heat, pressure, _, _, hydrogen, oxygen, _, outcome in series["rows"]]
+    for report in _read(SCREECH_ELEMENTS)["reports"]:
+        rows += [(report["report"], f"cross plot {number}" if "cross" in report["values"] else f"row {number}", item["configuration"].split(", firing")[0], item["elements"], item["oxygen_bore_in"] * INCH,
+                  item["hydrogen_area_in2"] * INCH**2, engine["contraction_ratio_of_the_first_report"], item["hydrogen_temperature_k"], item["pressure_pa"], item["hydrogen_flow_kg_s"],
+                  item["oxygen_flow_kg_s"], item["outcome"]) for number, item in enumerate(report["rows"], 1)]
+    return rows
+
+
 def _ring_fixed() -> dict[str, object]:
     return {name: _read(RING)["experiment"][name] for name in ("gas", "chamber_diameter_m", "absorber_count", "absorber_diameter_m", "not_stated")}
 
@@ -503,6 +525,22 @@ TABLES = (
           _ring, ("cold_absorber", ("frequency", "decay_rate")), reading="1.5 Hz for a sign, 2.5 Hz for a peak of a spectrum, 0.3 1/s and 0.002 in the length over the radius",
           remarks=("The source is open access under CC BY-NC 3.0, stated on its first page.",),
           used_by=("validation/cold_absorber",), fixed=_ring_fixed),
+    Table("coaxial_injector_screech", "Engine of 89 kN with oxygen and hydrogen from coaxial elements, hydrogen cooled until the chamber screeched: state at the transition", (SCREECH, SCREECH_ELEMENTS),
+          (("NASA-TN-D-3373-WANHAINEN-1966", "Tables I and II, pp. 6, 12-13"), ("NASA-TN-D-4733-WANHAINEN-1968", "Table II (a), pp. 12-13"), ("NASA-TM-X-2982-HANNUM-1974", "Table II, p. 23; elements Fig. 4, p. 29"),
+           ("NASA-TN-D-4851-SALMI-1968", "Tables I and II, pp. 9 and 14")), TYPED, ("report", "firing"),
+          (Field("report", "report that gives the firing", kind="string"), Field("firing", "number of the test, row of the table, or row of the cross plots", kind="string"),
+           Field("injector", "bores of oxygen and hydrogen in inches with the form of the element, or what is special about it", kind="string"), Field("elements", "number of elements", kind="integer"),
+           Field("oxygen_bore_m", "diameter of the oxygen tube at its end", "m"), Field("hydrogen_area_m2", "section of all hydrogen annuli at their end", "m^2"),
+           Field("contraction_ratio", "section of the chamber over that of the throat", "1"), Field("hydrogen_temperature_k", "temperature of the hydrogen in the injector at the transition, or while it was stable or unstable", "K"),
+           Field("chamber_pressure_pa", "pressure at the injector", "Pa"), Field("hydrogen_flow_kg_s", "hydrogen flow", "kg/s"), Field("oxygen_flow_kg_s", "oxygen flow", "kg/s"),
+           Field("outcome", "transition: screech began at this state; stable or unstable: no change was seen", kind="string")),
+          _screech, ("nasa_screech", ("hydrogen temperature at the transition",)), used_by=("validation/nasa_screech", "validation/nasa_screech_elements"),
+          remarks=("The cylinder was 0.324 m long in the first two reports, 0.305 m in NASA TN D-4851 and 0.432 m in NASA TM X-2982.",
+                   "The rows of NASA TM X-2982 are its cross plots at a mixture ratio of 5, not single firings.",
+                   "The oxygen flow of test 432 is printed as 53.34 lb/s; the mixture ratio and the velocity of the same row belong to 58.34, which is given here.",
+                   "The firings of NASA TN D-4733 with warmed oxygen are left out because its authors found the stability limit of that injector shifted.",
+                   "NASA TN D-4851 prints total flow and mixture ratio, from which the two flows follow here."),
+          fixed=lambda: {"propellants": "liquid oxygen and hydrogen", "chamber_diameter_m": _read(SCREECH)["engine"]["chamber_diameter_in"] * INCH}),
     Table("ct57_liner_impedance", "Ceramic liner of narrow tubes without mean flow: impedance", (LINER,), (("JONES-WATSON-PARROTT-2005", "Table 9, p. 18; liner p. 6"),), TYPED,
           ("frequency_hz", "evaluation"),
           (Field("frequency_hz", "frequency", "Hz"), Field("evaluation", "program of the authors that finds the impedance from the sound pressure along the duct", kind="string"),

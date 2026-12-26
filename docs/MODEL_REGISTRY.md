@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->117<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->118<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -111,6 +111,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`heat-radiation`](../src/rocket_propulsion/models/heat-radiation.json) | [gray diffuse enclosure and radiative equilibrium](HEAT_RADIATION.md) | lumped | 1 | C-30 |
 | [`ideal-gas`](../src/rocket_propulsion/models/ideal-gas.json) | [calorically perfect ideal gas](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`injection-flashing`](../src/rocket_propulsion/models/injection-flashing.json) | [flashing orifice flow: incompressible, equilibrium and nonequilibrium](INJECTOR_ELEMENTS.md) | lumped | 1 | C-33 |
+| [`injection-gas-dome`](../src/rocket_propulsion/models/injection-gas-dome.json) | [flow of a gas injected from a dome through short annuli while the chamber pressure oscillates](SCREECH.md) | lumped | 1 | C-85 |
 | [`injection-gas-post`](../src/rocket_propulsion/models/injection-gas-post.json) | [acoustics of gas posts with mean flow](INJECTOR_ELEMENTS.md) | quasi 1d | 1 | C-36 |
 | [`injection-impinging`](../src/rocket_propulsion/models/injection-impinging.json) | [impinging jets: inviscid sheet, linear breakup, momentum balance](INJECTOR_ELEMENTS.md) | analytical | 1 | C-35 |
 | [`injection-passage`](../src/rocket_propulsion/models/injection-passage.json) | [acoustics of injector passages](INJECTOR_ELEMENTS.md) | quasi 1d | 1 | C-36 |

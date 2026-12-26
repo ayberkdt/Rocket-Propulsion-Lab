@@ -107,19 +107,19 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->84<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->86<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 53 |
+| 1 | implemented and independently verified | 54 |
 | 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 4 |
+| 6 | missing | 5 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -146,6 +146,8 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
 | Amplitude of its oscillation in the end, gas dynamics alone [↗](validation/cvrc_limit_cycle/REPORT.md) | 6 | – | +236 (+79 … +915) | no | not decidable |
 | The same, burning rate that cannot become negative, chosen after the first result [↗](validation/cvrc_limit_cycle/REPORT.md) | 7 | – | +64 (+45 … +526) | no | not decidable |
+| Hydrogen temperature at which an engine with 421 coaxial elements begins to screech, chamber model with the constants of one injector [↗](validation/nasa_screech/REPORT.md) | 63 | – | +68 (-30 … +184) | no | not decidable |
+| Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine [↗](validation/nasa_screech_elements/REPORT.md) | 15 | injector that is not among those of the rule | +213 (-60 … +664) | no | not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow, formula of Bartz [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |

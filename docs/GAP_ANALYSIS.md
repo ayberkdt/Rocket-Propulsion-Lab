@@ -15,6 +15,7 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-44 | Response of a coaxial flame | missing | the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6) |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag | missing | sources for a model exist; none is implemented |
 | C-54 | Line priming, column separation, two-phase feed | missing | no primary source found |
+| C-86 | Onset of screech for an injector that was never fired | missing | four models and one rule compared with 144 transitions of 17 injectors; none carries over to another injector series |
 <!-- /evidence -->
 
 ## Limits of what is implemented

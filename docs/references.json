@@ -4448,10 +4448,10 @@
     },
     {
      "key": "NASA-TN-D-4851-SALMI-1968",
-     "text": "R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, 1968 — firings with other numbers of elements.",
+     "text": "R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, October 1968 — Tables I and II. <https://ntrs.nasa.gov/citations/19680027043>",
      "reading": {
-      "status": "not_read",
-      "basis": "Named by NASA TM X-2982; not opened when its use was declared."
+      "status": "read",
+      "basis": "Text read and both tables typed from the page images on 2026-12-26, after the comparison that uses them was declared."
      }
     }
    ]

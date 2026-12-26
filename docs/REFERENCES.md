@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 54 |
+| read | read, or the passages that are used were read | 59 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
 | not read | cited for its origin; the text was not read | 82 |
@@ -684,3 +684,8 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **NASA-TN-D-3424-HEIDMANN-WIEBER-1966**: M. F. Heidmann and P. R. Wieber, *Analysis of n-Heptane Vaporization in Unstable Combustor with Traveling Transverse Oscillations*, NASA TN D-3424, May 1966 — method of the array of drops (pp. 6-11), equations (5)-(8), peak and end of the driving region (pp. 13, 19-21, 25). <https://ntrs.nasa.gov/citations/19660015099> [read]
 - **ALLGOWER-GEORG-2003**: E. L. Allgower and K. Georg, *Introduction to Numerical Continuation Methods*, Classics in Applied Mathematics 45, SIAM, 2003 — curves followed by their arc length (bibliographic citation; not read). [not read]
 - **DOWLING-1997**: A. P. Dowling, *Nonlinear self-excited oscillations of a ducted flame*, Journal of Fluid Mechanics 346, 271-290, 1997 — the heat release saturates and sets the amplitude of the limit cycle; a describing function gives a good estimate of it (abstract). <https://doi.org/10.1017/S0022112097006484> [not read]
+- **NASA-TN-D-4040-FEILER-HEIDMANN-1967**: C. E. Feiler and M. F. Heidmann, *Dynamic Response of Gaseous-Hydrogen Flow System and Its Application to High-Frequency Combustion Instability*, NASA TN D-4040, June 1967 — equations (5)-(19) of dome, annulus and orifice, the sum of responses (eq. (2)), Table I and Fig. 5. <https://ntrs.nasa.gov/citations/19670019411> [read]
+- **NASA-TN-D-3373-WANHAINEN-1966**: J. P. Wanhainen, H. C. Parish and E. W. Conrad, *Effect of Propellant Injection Velocity on Screech in 20,000-Pound Hydrogen-Oxygen Rocket Engine*, NASA TN D-3373, April 1966 — Tables I and II, 102 firings of 13 injectors. <https://ntrs.nasa.gov/citations/19660011747> [read]
+- **NASA-TN-D-4733-WANHAINEN-1968**: J. P. Wanhainen, C. E. Feiler and C. J. Morgan, *Effect of Chamber Pressure, Flow per Element, and Contraction Ratio on Acoustic-Mode Instability in Hydrogen-Oxygen Rockets*, NASA TN D-4733, August 1968 — Table II (a), 50 firings, chamber length and correlation. <https://ntrs.nasa.gov/citations/19680021046> [read]
+- **NASA-TM-X-2982-HANNUM-1974**: N. P. Hannum, L. M. Russell, D. W. Vincent and E. W. Conrad, *Some Injector Element Detail Effects on Screech in Hydrogen-Oxygen Rockets*, NASA TM X-2982, February 1974 — Table II and Fig. 4. <https://ntrs.nasa.gov/citations/19740009393> [read]
+- **NASA-TN-D-4851-SALMI-1968**: R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, October 1968 — Tables I and II. <https://ntrs.nasa.gov/citations/19680027043> [read]

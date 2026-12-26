@@ -1374,5 +1374,36 @@
   "decision": "kept",
   "reason": "new functions; no number of an existing model moves",
   "models": []
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "texts and evidence",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve",
+   "acoustics-spray-response",
+   "coaxial-flame",
+   "design-feed-network",
+   "design-thrust-chamber",
+   "flow-boiling-burnout",
+   "fluid-mixture",
+   "heat-convection",
+   "injection-flashing",
+   "injection-gas-dome",
+   "injection-gas-post",
+   "injection-passage",
+   "injection-swirl",
+   "kit-water-replay",
+   "kit-water-rig",
+   "kit-water-transient",
+   "propellant-critical-flow",
+   "propellant-vaporization",
+   "real-fluid",
+   "regen-chamber",
+   "robust-cooling-channels",
+   "transpiration-cooling",
+   "variable-wall-tube"
+  ]
  }
 ]

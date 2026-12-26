@@ -88,6 +88,10 @@ _SUMMARY = (
     _Line("cvrc_limit_cycle", "Amplitude of its oscillation in the end, gas dynamics alone", "limit-cycle amplitude of 1L", where={"model": "measured growth rate"}),
     _Line("cvrc_limit_cycle", "The same, burning rate that cannot become negative, chosen after the first result", "limit-cycle amplitude of 1L",
           where={"model": "measured growth rate, burning rate not below zero"}),
+    _Line("nasa_screech", "Hydrogen temperature at which an engine with 421 coaxial elements begins to screech, chamber model with the constants of one injector",
+          "hydrogen temperature at the transition", ("injectors",), ("reference injector",), where={"model": "chamber"}),
+    _Line("nasa_screech_elements", "Hydrogen velocity there for injectors with 157 to 992 elements, rule from that engine", "hydrogen velocity at the transition", ("usual elements",),
+          unknown="injector that is not among those of the rule", where={"model": "bore"}),
     _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
           "end correction of the tubes"),
     _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
@@ -252,6 +256,74 @@ def limit_cycles() -> str:
                       *(f"{rows[name]:.2f}" if name in rows else "none" for name in ("measured growth rate", "calculated growth rate", "measured growth rate, burning rate not below zero")),
                       f"{100.0 * taken / test['growth_rate_s']:.0f}", f"{modes['response_of_the_burning_rate']:.1f}"))
     return table(("Post, mm", "Growth rate, 1/s", "Amplitude, kPa", "Gas dynamics alone", "Growth rate calculated too", "Burning rate not below zero", "Growth that steepening takes, %", "Response of the burning rate"), lines)
+
+
+# Screech of NASA's engine with coaxial elements.
+
+SCREECH_MODELS = ("velocity ratio", "correlation", "feed coupling", "chamber")
+SCREECH_RULES = {"bore": "bore of the oxygen tube", "oxygen area": "area of all oxygen tubes", "velocity ratio": "velocity ratio", "correlation": "correlation"}
+
+
+def screech_models() -> str:
+    """How many unseen transitions each model gives within 20 %, and how many firings without a transition lie on its right side."""
+    extra = result("nasa_screech")["extra"]
+    lines: list[tuple[object, ...]] = []
+    for name in SCREECH_MODELS:
+        within, right = extra["within_the_limit"][name], extra["right_side"][name]
+        lines.append((name, *(f"{within[key]['within']} of {within[key]['of']}" for key in ("injectors", "operating points", "injectors, constants from all others")), f"{right['right']} of {right['of']}"))
+    return table(("Model", "Constants from one injector: other injectors", "The same injector at other pressures and contraction ratios", "Constants from all injectors but the one asked for",
+                  "Firings without a transition on the right side"), lines)
+
+
+def screech_injectors() -> str:
+    """Measured transition of every injector and operating point, and the median of computed over measured for each model with the constants of one injector."""
+    lines: dict[tuple[str, str], dict[str, list[float]]] = {}
+    for row in result("nasa_screech")["rows"]:
+        if row["split"] == "reference injector":
+            found = lines.setdefault((row["condition"]["group"], row["condition"]["injector"]), {name: [] for name in ("measured", *SCREECH_MODELS)})
+            found[row["condition"]["model"]].append(row["computed"] / row["measured"])
+            if row["condition"]["model"] == SCREECH_MODELS[0]:
+                found["measured"].append(row["measured"])
+    return table(("Injector: oxygen bore / hydrogen bore, or contraction ratio", "Transitions", "Hydrogen temperature, K", *SCREECH_MODELS),
+                 [(name, len(found["measured"]), f"{min(found['measured']):.0f} to {max(found['measured']):.0f}", *(f"{statistics.median(found[model]):.2f}" for model in SCREECH_MODELS))
+                  for (_, name), found in lines.items()])
+
+
+def _screech_elements() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    stored = result("nasa_screech_elements")
+    return stored, stored["rows"]
+
+
+def screech_series() -> str:
+    """Measured velocity of the hydrogen over the one that each rule gives, for usual elements of other injector series."""
+    lines: dict[tuple[str, int], dict[str, list[float]]] = {}
+    for row in _screech_elements()[1]:
+        where = row["condition"]
+        if where["group"] == "usual elements":
+            found = lines.setdefault((where["report"], where["elements"]), {name: [] for name in ("measured", *SCREECH_RULES)})
+            found[where["model"]].append(row["measured"] / row["computed"])
+            if where["model"] == "bore":
+                found["measured"].append(row["measured"])
+    return table(("Injectors", "Transitions", "Hydrogen velocity, m/s", *(f"Measured over rule: {name}" for name in SCREECH_RULES.values())),
+                 [(f"{elements} elements, {report}", len(found["measured"]), f"{min(found['measured']):.0f} to {max(found['measured']):.0f}" if len(found["measured"]) > 1 else f"{found['measured'][0]:.0f}",
+                   *(f"{min(found[name]):.2f} to {max(found[name]):.2f}" if len(found[name]) > 1 else f"{found[name][0]:.2f}" for name in SCREECH_RULES)) for (report, elements), found in lines.items()])
+
+
+def screech_details() -> str:
+    """Transition of injectors that differ in one detail of the element."""
+    firings = json.loads((protocol.FOLDER / "nasa_screech_elements" / "data" / "firings.json").read_text("utf-8"))["reports"][0]["rows"]
+    velocity = {row["condition"]["configuration"]: row["measured"] for row in _screech_elements()[1] if row["condition"]["report"] == "NASA TM X-2982"}
+    return table(("Injector", "Hydrogen temperature, K", "Hydrogen velocity, m/s"),
+                 [(row["configuration"], f"{row['hydrogen_temperature_k']:.1f}" if row["outcome"] == "transition" else f"stable at {row['hydrogen_temperature_k']:.1f}",
+                   f"{velocity[row['configuration']]:.0f}" if row["outcome"] == "transition" else "–") for row in firings])
+
+
+def screech_new_series() -> str:
+    """Range that holds 90 % of new injectors: of the same series, and of another one."""
+    extra = _screech_elements()[0]["extra"]
+    same = f"{extra['range'][0]:.2f} to {extra['range'][1]:.2f}"
+    return table(("Rule over the", "Measured over rule, new injector of the same series", "Injector of another series"),
+                 [(SCREECH_RULES[name], same, f"{found['lower']:.2f} to {found['upper']:.1f}") for name, found in extra["factor_for_a_new_series"].items()])
 
 
 # JPL nozzle.
@@ -700,6 +772,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
+    "screech-models": screech_models, "screech-injectors": screech_injectors, "screech-series": screech_series, "screech-details": screech_details, "screech-new-series": screech_new_series,
     "blend-densities": blend_densities, "limit-cycles": limit_cycles, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,

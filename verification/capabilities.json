@@ -456,7 +456,7 @@
    "name": "Limit cycle of longitudinal modes",
    "class": 1,
    "evidence": "Two-mode closed form and the sawtooth of Burgers' equation",
-   "measured": "yes, seven tests of one combustor: gas dynamics alone gives amplitudes 1.8 to 9 times too large, and no end of the growth in one test; the declared limit of a factor of 1.5 is missed by every test",
+   "measured": "yes, seven tests of one combustor: gas dynamics alone gives amplitudes 1.8 to 10 times too large, and no end of the growth in one test; the declared limit of a factor of 1.5 is missed by every test",
    "limit": "an upper bound where the flame drives strongly; no transverse limit cycle",
    "guide": "ACOUSTIC_STABILITY.md"
   },
@@ -856,8 +856,18 @@
    "name": "Coupling of the chamber with gas injected from a dome",
    "class": 1,
    "evidence": "The four balances of the source solved as linear equations",
-   "measured": "not compared",
+   "measured": "only inside a stability limit, 118 transitions of one engine: with one fitted time lag 20 of 63 for other injectors within 20 %",
    "limit": "one pressure in the dome; the time to burning is an input",
+   "guide": "SCREECH.md"
+  },
+  {
+   "id": "C-86",
+   "group": "Combustion stability",
+   "name": "Onset of screech for an injector that was never fired",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "four models and one rule compared with 144 transitions of 17 injectors; none carries over to another injector series",
    "guide": "SCREECH.md"
   }
  ]
