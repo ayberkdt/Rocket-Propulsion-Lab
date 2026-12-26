@@ -41,7 +41,7 @@ followed drop by drop: drops that enter cold answer the pressure about twice as 
 
 **Faster.** Equilibrium of mixtures with four elements 22 times, vaporising spray 15 times, rocket performance 10 times, saturation curve and states of fluids 8 to 9 times, losses of combustion 7 times, march over a two-dimensional wall, sweep
 of the mixture ratio and nozzle with finite reaction rates 5 times, cooling march 4 times. Contours, blowdown, Pogo and chamber modes with absorbers take as long as before. Both versions ran in turn on one machine. The results stay the same
-within 1e-11 except for the throat of a nozzle in equilibrium, see below. What was done, and what was tried and left out: [benchmarks](../benchmarks/README.md)
+within 1e-11, except where a search had stopped earlier, see below. What was done, and what was tried and left out: [benchmarks](../benchmarks/README.md)
 
 **Blocks from two other packages.** Eight parts come from [Uncertis](https://github.com/ayberkdt/Uncertis) and [YKN](https://github.com/ayberkdt/YKN), packages of the same author under the BSD licence: distributions, kernels and scores for the error
 of models, a curve follower with eigenvalues, and linear inequalities whose answers carry a proof. Each is recorded with its file and commit, and a test compares it with the original where that is present
@@ -56,6 +56,7 @@ of models, a curve follower with eigenvalues, and linear inequalities whose answ
 | Pressure in the throat of a nozzle in chemical equilibrium | place of the largest mass flux, known to 2e-6 | place where the gas moves at its speed of sound, known to 1e-10 | Results that rest on it move by up to 3e-6 of their value |
 | Nozzle of a very fuel-rich mixture whose exit stays above 200 K, such as oxygen and hydrogen at a mixture ratio of 0.6 | refused, because the search left the range of the species data | answered | Newton's method stays near the answer. An exit below 200 K is refused as before |
 | `dissociation.exit_recovered_fraction` of `/api/v1/combustion-products` | the ratio of two rounding errors where nothing is dissociated | null there | |
+| Largest flow of a flashing liquid, `/api/v1/injection/flashing` | | its pressure drop moves by 4e-7 | The flow has a flat maximum there, and the saturation curve is calculated in another way |
 | State of a fluid within 1e-4 of its critical temperature | sometimes refused as not converged | found | The liquid above the critical pressure no longer asks for the vapor pressure |
 | `/api/v1/acoustics/limit-cycle` | warnings on the gas dynamics | also `flame_saturation_left_out` | In the seven tests compared the flame ended the growth, not the steepening wave |
 
