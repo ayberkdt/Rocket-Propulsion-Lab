@@ -60,7 +60,11 @@ def saturation(source: Mapping[str, Any], post_length_m: float, parameters: Mapp
     start = None
     for share in SHARES:
         combustor, response = chamber(source, post_length_m, **{**parameters, "interaction_index": share * parameters["interaction_index"]})
-        mode = max((item for item in chamber_modes(combustor, tangential_order=0, minimum_frequency_hz=900.0, maximum_frequency_hz=1750.0, response=response)), key=lambda item: item.growth_rate_s)
+        found = chamber_modes(combustor, tangential_order=0, minimum_frequency_hz=900.0, maximum_frequency_hz=1750.0, response=response)
+        if not found:
+            # So strongly damped that the search leaves it out; far beyond every limit cycle.
+            break
+        mode = max(found, key=lambda item: item.growth_rate_s)
         size = abs(response.parts[0](2j * math.pi * mode.frequency_hz)) / share
         if start is None:
             start = mode
