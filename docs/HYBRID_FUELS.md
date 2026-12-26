@@ -50,3 +50,8 @@ the check covers the calculation and not the data of HTPB.
 motor widens during the burn and its mixture ratio shifts, so a stated ratio is one
 moment of a burn. Nitrous oxide is bundled as a gas; as an oxidizer stored liquid it
 brings more enthalpy into this calculation than it has in the tank.
+
+## References
+
+- **THOMAS-PETERSEN-2021**: J. C. Thomas and E. L. Petersen, *HTPB Heat of Formation: Literature Survey, Group Additive Estimations, and Theoretical Performance Effects*. <https://doi.org/10.2514/6.2021-1971>
+- **NASA-CEA-THERMO**: NASA Glenn Research Center, CEA thermodynamic database `data/thermo.inp`. <https://github.com/nasa/cea/blob/2f79a647e85737742fb08a127da00d1ea1d069da/data/thermo.inp>

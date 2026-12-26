@@ -33,7 +33,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from math import fsum, pi, sqrt
 
-from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
+from rocket_propulsion.core.constants import (
+    MOLAR_GAS_CONSTANT_J_MOL_K,
+    USSA1976_SEA_LEVEL_PRESSURE_PA,
+)
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import real
@@ -56,7 +59,8 @@ LENGTH_CONSTANT = 5.4
 LENGTH_CONSTANT_RANGE = (4.6, 6.5)
 
 #: What the 12 flames cover.
-_MEASURED = {"velocity ratio": (2.1, 8.2), "density ratio": (0.062, 0.071), "pressure": (4.4 * 101325.0, 8.4 * 101325.0)}
+_MEASURED = {"velocity ratio": (2.1, 8.2), "density ratio": (0.062, 0.071),
+             "pressure": (4.4 * USSA1976_SEA_LEVEL_PRESSURE_PA, 8.4 * USSA1976_SEA_LEVEL_PRESSURE_PA)}
 #: Fluids of :data:`.injected_state.INJECTED_FLUIDS` that burn or let burn.
 _SPECIES = {"oxygen": "O2", "parahydrogen": "H2", "normal_hydrogen": "H2", "methane": "CH4", "nitrous_oxide": "N2O"}
 

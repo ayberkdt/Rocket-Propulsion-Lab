@@ -88,3 +88,8 @@ They are listed in [`pogo_lewis_1969.json`](../tests/reference_data/pogo_lewis_1
 - Linear: whether an oscillation grows, not how far.
 - One line per propellant. Feed lines with branches, several engines on one line and sloshing need more.
 - The damping of the structure, its modes and masses are inputs, and they change during the flight.
+
+## References
+
+- **NASA-TN-D-5394**: W. Lewis, *Simplified Analytical Model for Use in Design of Pump-Inlet Accumulators for the Prevention of Liquid-Rocket Longitudinal Oscillation (Pogo)*. <https://ntrs.nasa.gov/citations/19690023941>
+- **BRENNEN-2013-PUMPS**: C. E. Brennen, *A Review of the Dynamics of Cavitating Pumps*. <https://authors.library.caltech.edu/records/pay03-6qt22>

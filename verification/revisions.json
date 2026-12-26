@@ -888,5 +888,15 @@
    "transpiration-cooling",
    "variable-wall-tube"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "constants of the package in place of copied numbers; the values are the same",
+  "models": [
+   "coaxial-flame",
+   "nozzle-layer",
+   "robust-cooling-channels"
+  ]
  }
 ]

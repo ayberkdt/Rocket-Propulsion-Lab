@@ -113,4 +113,7 @@ the throat ([NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md)). With `layer_g
 
 ## References
 
-[FLETCHER-1987], [POWELL-1978], [GOLDFARB-IDNANI-1983], [HOCK-SCHITTKOWSKI-1981]: full entries in [REFERENCES.md](REFERENCES.md).
+- **FLETCHER-1987**: R. Fletcher, *Practical Methods of Optimization*. (bibliographic citation)
+- **POWELL-1978**: M. J. D. Powell, "A fast algorithm for nonlinearly constrained optimization calculations", *Numerical Analysis*. (bibliographic citation)
+- **GOLDFARB-IDNANI-1983**: D. Goldfarb and A. Idnani, "A numerically stable dual method for solving strictly convex quadratic programs", *Mathematical Programming*. (bibliographic citation)
+- **HOCK-SCHITTKOWSKI-1981**: W. Hock and K. Schittkowski, *Test Examples for Nonlinear Programming Codes*. (bibliographic citation)

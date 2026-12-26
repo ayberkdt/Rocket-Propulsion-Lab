@@ -125,3 +125,11 @@ after the results were known. Heated air in a cooled nozzle:
 - The layer does not act on the outer flow. A warning appears when it fills more than 30 % of the radius.
 - `layer_loss` contains neither the divergence of the flow nor its two-dimensionality.
 - Above an acceleration parameter of 3e-6 a warning says that the layer may become laminar.
+
+## References
+
+- **NASA-CR-2742-STAN5**: M. E. Crawford and W. M. Kays, *STAN5 - A Program for Numerical Computation of Two-Dimensional Internal and External Boundary Layer Flows*. <https://ntrs.nasa.gov/citations/19770009347>
+- **NASA-TM-83207**: J. E. Harris and D. K. Blanchard, *Computer Program for Solving Laminar, Transitional, or Turbulent Compressible Boundary-Layer Equations for Two-Dimensional and Axisymmetric Flow*. <https://ntrs.nasa.gov/citations/19830024829>
+- **NASA-TR-R-368-HARRIS-1971**: J. E. Harris, *Numerical Solution of the Equations for Compressible Laminar, Transitional, and Turbulent Boundary Layers and Comparisons With Experimental Data*. <https://ntrs.nasa.gov/citations/19710022688>
+- **BACK-MASSIER-GIER-1965**: L. H. Back, P. F. Massier and H. L. Gier, *Convective Heat Transfer in a Convergent-Divergent Nozzle*, JPL TR 32-415. <https://ntrs.nasa.gov/citations/19650010083>
+- **NASA-TP-3380-QUENTMEYER-RONCACE-1993**: R. J. Quentmeyer and E. A. Roncace, *Hot-Gas-Side Heat Transfer Characteristics of Subscale, Plug-Nozzle Rocket Calorimeter Chamber*. <https://ntrs.nasa.gov/citations/19940008097>

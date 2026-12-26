@@ -91,8 +91,13 @@ The last three columns are results, not conditions: with them you can compare yo
 model with this one. The heat flux on the gas side is
 `gas_film_coefficient * (adiabatic_wall_temperature - wall temperature) + radiative_heat_flux`.
 
-**Before you compute a life with it**, read what the heat flux is worth: the film
-coefficient of Bartz was up to 1.6 times and the boundary layer 0.7 to 1.35 times the
-measured one in the chambers that were compared. See
+**Before you compute a life with it**, read what the heat flux is worth. In the
+chambers and nozzles that were compared, the measured heat load was 0.6 to 1.2 times
+the one computed with Bartz and 0.7 to 1.35 times the one of the boundary layer. See
 [NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md) and
 [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md).
+
+## References
+
+- **ISO-10303-21**: ISO 10303-21, *Industrial automation systems and integration - Product data representation and exchange - Part 21: Clear text encoding of the exchange structure*. (bibliographic citation)
+- **ISO-10303-214**: ISO 10303-214, *Part 214: Application protocol: Core data for automotive mechanical design processes*. (bibliographic citation)

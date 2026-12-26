@@ -63,6 +63,7 @@ from itertools import pairwise
 from math import erf, exp, fsum, hypot, inf, isfinite, log, pi, sqrt
 from typing import Any, NamedTuple
 
+from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import integer, real, real_tuple, text
@@ -1155,7 +1156,7 @@ def layer_loss(layer: NozzleLayer, edge: LayerEdge) -> LayerLoss:
         flow = expansion.throat_mass_flux_kg_m2_s * throat_area
         pressure, _, velocity, density = expansion.state(expansion.place_of_area_ratio(exit_area / throat_area, True))
         thrust = density * velocity**2 * (exit_area - slow) + pressure * exit_wall
-        return thrust / flow / 9.80665, flow
+        return thrust / flow / STANDARD_GRAVITY_M_S2, flow
 
     areas = [pi * item.radius_m**2 for item in (throat, leaving)]
     blocked = [2.0 * pi * item.radius_m * item.displacement_thickness_m for item in (throat, leaving)]

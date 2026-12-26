@@ -60,3 +60,9 @@ The lengths for natural gas and the third point were predicted before the result
 - The outer stream must be the faster one and must be able to burn the whole inner one. The model refuses other elements, among them that of the combustor CVRC.
 - Flames of the same laboratory at 1 atm, with a tenth of the Reynolds number, are 1.3 to 2.1 times shorter than computed. The model has no Reynolds number.
 - Drops that leave the oxidizer at pressures below the critical one are not part of the picture.
+
+## References
+
+- **SCHUMAKER-2008-COAX**: S. A. Schumaker and J. F. Driscoll, *Mixing Lengths of Reacting and Nonreacting Coaxial Injectors in a Laboratory Rocket Combustor*. <https://deepblue.lib.umich.edu>
+- **MARTIN-2022-BKN**: J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, *Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access*. <https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf>
+- **MARTIN-2025-BKN-FTF**: J. Martin, W. Armbruster, M. Börner, J. Hardi and M. Oschwald, *Flame response of a sub- and supercritical LOX/H2 and LOX/LNG rocket combustor with large optical access*. <https://elib.dlr.de/215204/1/Martin2025_JESA-BKN_FTF.pdf>

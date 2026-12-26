@@ -564,7 +564,7 @@
     227,
     228
    ],
-   "digest": "b88c4deab7573d60b0a320786d3b07b0b17d91f993ce42ad106c81f4326004e5"
+   "digest": "df5bc6bd101b734e9ea9fc06f7d7e387f4bdbd2cf077cfcfd93fb87c9c73397b"
   },
   "combustion": {
    "revision": 1,
@@ -1656,7 +1656,7 @@
     214,
     215
    ],
-   "digest": "e15b143f4353ace1ed001c8949a8bf921842243716c12824dc5cb6c50eebc4f1"
+   "digest": "c2d85f17e577d8edde552e1033d1f0398121fe9d662ca3fe875967d8cf621532"
   },
   "nozzle-off-design": {
    "revision": 1,
@@ -1986,7 +1986,7 @@
     227,
     228
    ],
-   "digest": "3ea31eb6519a42933e1405350760e42c5b948df6fcbd0ca5643386a5eea2b3ad"
+   "digest": "274d2504e0e7792fddc986f1c5b7f62f12342fc338572c0187b2e762b71d0513"
   },
   "rocket-equation": {
    "revision": 2,
