@@ -16,6 +16,7 @@ from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.studies.optimisation import (
     DesignVariable,
     Evaluation,
+    _bfgs,
     optimise,
     quadratic_program,
 )
@@ -116,6 +117,31 @@ class Published(unittest.TestCase):
         other = minimize(function, [-1.2, 1.0], method="trust-constr", options={"gtol": 1e-10, "maxiter": 3000},
                          constraints=[{"type": "ineq", "fun": lambda x: 1.0 - x[0] ** 2 - x[1] ** 2}])
         self.assertAlmostEqual(found.objective, other.fun, delta=1e-6)
+
+
+class SecondDerivatives(unittest.TestCase):
+    """The matrix of the quadratic model after a step ``s`` along which the gradient changed by ``y``."""
+
+    def test_update(self):
+        """It maps the step to the change. Where that would bend the model the wrong way or hardly at all, Powell's mean keeps a fifth of the old curvature."""
+        chance, damped = np.random.default_rng(4), 0
+        for _ in range(40):
+            size = int(chance.integers(1, 6))
+            root = chance.normal(size=(size, size))
+            matrix, step, change = root @ root.T + 0.1 * np.eye(size), chance.normal(size=size), chance.normal(size=size)
+            found = np.array(_bfgs(matrix.tolist(), step.tolist(), change.tolist()))
+            np.testing.assert_allclose(found, found.T, atol=1e-9)
+            self.assertGreater(np.linalg.eigvalsh(found).min(), 0.0)
+            bent, measured = step @ matrix @ step, step @ change
+            if measured >= 0.2 * bent:
+                np.testing.assert_allclose(found @ step, change, atol=1e-8)
+            else:
+                damped += 1
+                self.assertAlmostEqual(step @ found @ step / bent, 0.2, delta=1e-9)
+                share = 0.8 * bent / (bent - measured)
+                np.testing.assert_allclose(found @ step, share * change + (1.0 - share) * matrix @ step, atol=1e-8)
+        self.assertGreater(damped, 10)
+        self.assertEqual(_bfgs([[1.0]], [0.0], [1.0]), [[1.0]])
 
 
 class Conditions(unittest.TestCase):

@@ -55,12 +55,24 @@ class Band(unittest.TestCase):
         """The upper end decides, and it stands at the limit."""
         found = design()
         self.assertTrue(found.optimum.converged and found.nominal_optimum.converged)
+        for optimum, scenarios in ((found.optimum, 3), (found.nominal_optimum, 1)):
+            self.assertGreaterEqual(optimum.evaluations, 3 * scenarios)
+            self.assertLess(optimum.evaluations, 60 * scenarios)
+            self.assertGreater(optimum.iterations, 1)
         walls = {name: item.maximum_hot_wall_temperature_k for name, item in found.cooling.items()}
         self.assertAlmostEqual(walls["high"], 900.0, delta=0.2)
         self.assertLess(walls["low"], walls["nominal"])
         self.assertLess(walls["nominal"], 800.0)
         self.assertLess(found.between, 1e-4)
         self.assertEqual({item.scenario for item in found.optimum.active if item.name.startswith("wall ") and item.price > 0.0}, {"high"})
+
+    def test_what_happens_inside_the_band(self):
+        """``between`` is the largest value of a limit at nine heat fluxes between the ends. Here only the wall can decide."""
+        found = design_cooling_channels(arguments(), RANGES, replace(LIMITS, largest_aspect_ratio=50.0), heat_flux_band=BAND)
+        hottest = max(solve_regen_chamber(**{**arguments(), "channels": found.channels}, film_factors=0.7 + 0.065 * k).maximum_hot_wall_temperature_k
+                      for k in range(1, 10))
+        self.assertAlmostEqual(found.between, hottest / 900.0 - 1.0, delta=1e-9)
+        self.assertLess(found.between, -0.005)
 
     def test_the_design_for_the_calculated_flux_fails(self):
         found = design()
@@ -174,7 +186,9 @@ class Limits(unittest.TestCase):
     def test_a_wall_that_cannot_hold(self):
         """If the calculated heat flux alone leaves no design, the band leaves none: the best one is shown with a warning, and there is no second search."""
         found = design_cooling_channels(arguments(), RANGES, ChannelLimits(wall_temperature_k=560.0), heat_flux_band=BAND, iterations=25)
-        self.assertIn("no_feasible_design", [note.code for note in found.warnings])
+        codes = [note.code for note in found.warnings]
+        self.assertIn("no_feasible_design", codes)
+        self.assertNotIn("ends_do_not_decide", codes)  # inside the band the limit is broken by less than at its upper end
         self.assertIs(found.optimum, found.nominal_optimum)
         self.assertGreater(found.cooling["high"].maximum_hot_wall_temperature_k, found.cooling["nominal"].maximum_hot_wall_temperature_k)
         self.assertGreater(found.between, 0.0)

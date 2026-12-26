@@ -41,6 +41,27 @@ class NozzleLayer(unittest.TestCase):
         self.assertAlmostEqual(low / data["heat_load_w"], 0.7, delta=1e-12)
         self.assertAlmostEqual(high / data["heat_load_w"], 1.35, delta=1e-12)
 
+    def test_the_area_that_the_layer_leaves(self):
+        """Exit over throat without the displacement thicknesses, from the table of the answer; and the first cell lies inside the viscous sublayer."""
+        data = answer("nozzle-layer")
+        throat, leaving = min(data["stations"], key=lambda row: row["radius_m"]), data["stations"][-1]
+        free = [row["radius_m"] ** 2 - 2.0 * row["radius_m"] * row["displacement_thickness_m"] for row in (leaving, throat)]
+        self.assertAlmostEqual(data["loss"]["effective_area_ratio"], free[0] / free[1], delta=1e-9)
+        cells = [row["first_cell"] for row in data["stations"][1:]]
+        self.assertGreater(min(cells), 0.0)
+        self.assertLess(max(cells), 1.0)
+
+    def test_the_table_of_the_gas_covers_the_nozzle(self):
+        """It reaches from the chamber to 2.5 times below the exit pressure of the one-dimensional flow, found here by halving."""
+        gamma, wanted, low, high = 1.2, 40.0, 1.0, 20.0
+        for _ in range(80):
+            mach = 0.5 * (low + high)
+            area = ((2.0 + 0.2 * mach**2) / 2.2) ** (2.2 / 0.4) / mach
+            low, high = (mach, high) if area < wanted else (low, mach)
+        gas = layer_gas_of("LOX_LH2", 6.0, 7.0e6, area_ratio=wanted, gamma=gamma)
+        self.assertAlmostEqual(gas.pressures_pa[0] * 2.5 / (7.0e6 * (1.0 + 0.1 * mach**2) ** (-gamma / 0.2)), 1.0, delta=1e-9)
+        self.assertAlmostEqual(gas.pressures_pa[-1] / 7.0e6, 1.0, delta=1e-12)
+
     def test_only_the_closure_that_was_compared_carries_a_range(self):
         for fields in ({"closure": "two_layer"}, {"wall": "adiabatic"}):
             with self.subTest(fields=fields):
@@ -132,6 +153,12 @@ class ChannelDesign(unittest.TestCase):
         self.assertTrue(data["search"]["converged"])
         widths = {item["width_m"] for item in data["robust"]["channels"]}
         self.assertEqual(len(widths), 1)
+        for name in ("robust", "nominal"):  # the coolant enters at the exit of the nozzle with 120 bar and leaves at the injector
+            for drop, rows in (("pressure_drop_pa", "stations"), ("pressure_drop_at_upper_end_pa", "stations_at_upper_end")):
+                self.assertAlmostEqual(data[name][drop], 1.2e7 - data[name][rows][0]["coolant_pressure_pa"], delta=1e-3)
+        # One per cent more room for the wall is nine kelvin.
+        self.assertAlmostEqual(sum(item["price_pa_per_percent"] for item in data["limits_that_decide"] if item["limit"] == "wall temperature")
+                               / (9.0 * data["price_of_a_kelvin_pa"]), 1.0, delta=1e-9)
         self.assertEqual(len(data["robust"]["stations"]), 41)
 
     def test_refusals(self):
@@ -163,6 +190,20 @@ class Flame(unittest.TestCase):
         self.assertEqual(data["burned"][0]["nominal"], 0.0)
         self.assertAlmostEqual(42 * (data["element"]["oxidizer_mass_flow_kg_s"] + data["element"]["fuel_mass_flow_kg_s"]), 5.56, delta=1e-12)
 
+    def test_the_numbers_of_the_element(self):
+        """Velocities from mass, density and diameter; momentum, excess and length from them and the constant of the laboratory flames."""
+        data = answer("injection/coaxial-flame")
+        element, flame = data["element"], data["flame"]
+        oxidizer = element["oxidizer_mass_flow_kg_s"] / (element["oxidizer_density_kg_m3"] * 0.25 * math.pi * 0.0036**2)
+        fuel = element["fuel_mass_flow_kg_s"] / (element["fuel_density_kg_m3"] * 0.25 * math.pi * (0.0045**2 - 0.004**2))
+        push = [flame["effective_density_kg_m3"] * fuel**2, element["fuel_density_kg_m3"] * fuel**2]
+        effective, plain = (value / (element["oxidizer_density_kg_m3"] * oxidizer**2) for value in push)
+        for found, expected in ((element["oxidizer_velocity_m_s"], oxidizer), (element["fuel_velocity_m_s"], fuel), (element["velocity_ratio"], fuel / oxidizer),
+                                (flame["momentum_flux_ratio"], plain), (flame["effective_momentum_flux_ratio"], effective),
+                                (flame["length_m"], 5.4 * 0.0036 / (flame["stoichiometric_volume_fraction"] * math.sqrt(effective)))):
+            self.assertAlmostEqual(found / expected, 1.0, delta=1e-12)
+        self.assertAlmostEqual(flame["inner_excess"], 4.0 / (15.9994 / 2.01588), delta=1e-5)  # one mole of oxygen burns two of hydrogen
+
     def test_a_wide_gap_has_no_flame(self):
         data = answer("injection/coaxial-flame", annulus_outer_diameter_m=0.012)
         self.assertIsNone(data["gap_curve"][-1]["length_m"])
@@ -187,7 +228,9 @@ class Pogo(unittest.TestCase):
         self.assertAlmostEqual(data["margin"]["needed_damping_over_given"], 1.38, delta=0.01)
         held = answer("acoustics/pogo", structural_damping_ratio=data["margin"]["needed_damping_ratio"])
         self.assertAlmostEqual(held["worst"]["growth_rate_1_s"], 0.0, delta=1e-4)
-        self.assertLess(data["margin"]["damping_margin_db"], 0.0)
+        self.assertAlmostEqual(data["margin"]["damping_margin_db"], -20.0 * math.log10(data["margin"]["needed_damping_over_given"]), delta=1e-9)
+        first = answer("acoustics/pogo", structural_damping_ratio=data["margin"]["first_order_damping_ratio"])
+        self.assertLess(abs(first["worst"]["growth_rate_1_s"]), 0.1 * data["worst"]["growth_rate_1_s"])
 
     def test_the_curves_meet_the_vehicle(self):
         data = answer("acoustics/pogo", oxidizer_accumulator_volume_m3=0.002)
@@ -196,7 +239,11 @@ class Pogo(unittest.TestCase):
         bare = data["accumulator_curves"]["oxidizer"][0]
         self.assertEqual(bare["volume_m3"], 0.0)
         self.assertAlmostEqual(bare["growth_rate_1_s"], answer("acoustics/pogo")["worst"]["growth_rate_1_s"], delta=1e-9)
-        self.assertEqual(len(data["frequency_curve"]), 41)
+        curve = data["frequency_curve"]
+        self.assertEqual((len(curve), curve[0]["structural_frequency_hz"], curve[-1]["structural_frequency_hz"]), (41, 6.35, 25.4))
+        beside = sorted(curve, key=lambda item: abs(item["structural_frequency_hz"] - 12.7))[:2]
+        rates = [item["growth_rate_1_s"] for item in beside]
+        self.assertTrue(min(rates) - 0.05 < data["worst"]["growth_rate_1_s"] < max(rates) + 0.05, (rates, data["worst"]))
 
     def test_an_error_names_the_field_of_the_request(self):
         for field, value in (("fuel_line_length_m", -1.0), ("oxidizer_line_sound_speed_m_s", -5.0), ("structural_damping_ratio", 0.0),

@@ -48,6 +48,7 @@ class Table(unittest.TestCase):
             self.assertEqual(list(rows[0]), list(COLUMNS))
             for row, item in zip(rows, stations, strict=True):
                 self.assertEqual((row["x_m"], row["heat_flux_w_m2"], row["coolant_pressure_pa"]), (item.x_m, item.heat_flux_w_m2, item.coolant_pressure_pa))
+            self.assertIn("\n0.0,", cooled_wall_table(*reversed(case(tapered))), "the throat, without a minus sign")
 
     def test_heat_balance_from_the_table_alone(self):
         """Gas film, wall and a channel with its fins, solved from the columns: the wall temperatures of the result come out."""

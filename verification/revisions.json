@@ -1129,5 +1129,16 @@
    "wing",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "two conditions that nothing needed are gone from the gas of the layer and from the optimiser; every stored answer keeps its value",
+  "models": [
+   "constrained-optimisation",
+   "nozzle-layer",
+   "regen-chamber",
+   "robust-cooling-channels"
+  ]
  }
 ]

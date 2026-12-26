@@ -619,10 +619,8 @@ def optimise(model: Model, variables: Sequence[DesignVariable], *, scenarios: Se
 
     best = min(runs, key=rank)
     broken, value = max(0.0, *best.found[1], 0.0), problem.objective(best.found[0])
-    names = problem.names or []
-    dearest = max(best.prices, default=0.0)
     active = [LimitResult(name, case, level, price) for (name, case), level, price
-              in zip(names, best.found[1], best.prices, strict=True) if price > 1e-6 * dearest or level > -limit]
+              in zip(problem.names or [], best.found[1], best.prices, strict=True) if price > 0.0 or level > -limit]
     notes = []
     if broken > limit:
         notes.append(WarningMessage("no_feasible_design", f"No design obeys all limits; the best one breaks one by {broken:.3g}.",

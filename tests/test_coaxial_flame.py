@@ -105,6 +105,9 @@ class Model(unittest.TestCase):
         density = 7.0e6 * mass / (MOLAR_GAS_CONSTANT_J_MOL_K * temperature)
         self.assertAlmostEqual(flame.effective_density_kg_m3 / density, 1.0, delta=1e-5)
         momentum = density * fast**2 / (oxygen * slow**2)
+        self.assertAlmostEqual(flame.effective_momentum_flux_ratio / momentum, 1.0, delta=1e-5)
+        self.assertAlmostEqual(flame.momentum_flux_ratio / (hydrogen * fast**2 / (oxygen * slow**2)), 1.0, delta=1e-9)
+        self.assertAlmostEqual(flame.inner_excess, (0.1057 / 0.0264) / (31.9988 / (2.0 * 2.01588)), delta=1e-5)
         self.assertAlmostEqual(flame.length_m / (5.4 * 3.6e-3 / (share * math.sqrt(momentum))), 1.0, delta=1e-5)
 
     def test_the_equivalent_stream_reaches_the_flame(self):

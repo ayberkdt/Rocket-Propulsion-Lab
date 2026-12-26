@@ -19,7 +19,7 @@ settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "fixed"))
 SLOW_FILES = frozenset([
     "test_acoustic_parts", "test_adversarial_epochs", "test_adversarial_json_readers", "test_adversarial_pulse_mode",
     "test_api_acoustics", "test_api_adversarial_fuzz", "test_api_combustion_dynamics", "test_api_extreme_pairs",
-    "test_api_thermal", "test_benchmarks", "test_burn_input_robustness", "test_burn_uncertainty",
+    "test_api_layers", "test_api_thermal", "test_benchmarks", "test_burn_input_robustness", "test_burn_uncertainty",
     "test_burn_variational", "test_calibration_prediction", "test_cavity_benchmark", "test_cea_gate", "test_certify",
     "test_certify_index", "test_chain", "test_chamber_modes", "test_combustion_efficiency", "test_contour_flow",
     "test_cooling_design", "test_cross_validation", "test_euler_modes", "test_evidence", "test_finite_rate_kinetics",

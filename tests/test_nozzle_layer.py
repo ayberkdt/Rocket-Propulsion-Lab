@@ -16,6 +16,7 @@ import math
 import statistics
 import unittest
 from itertools import pairwise
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -25,7 +26,10 @@ from scipy.optimize import brentq
 from rocket_propulsion.aerodynamics.boundary_layer import van_driest_ii
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.heat_transfer import nozzle_layer
 from rocket_propulsion.heat_transfer.layer_gas import (
+    LayerGas,
+    PropertySlice,
     equilibrium_layer_gas,
     expand,
     frozen_layer_gas,
@@ -319,6 +323,46 @@ class Gas(unittest.TestCase):
         self.assertAlmostEqual(flow.throat_mass_flux_kg_m2_s,
                                7.0e6 * math.sqrt(GAMMA / (R * 3500.0)) * (2.0 / 2.2) ** 5.5, delta=1e-6)
 
+    def test_where_the_expansion_ends(self):
+        """At the asked pressure ratio, or where the table ends. A larger area is refused."""
+        for ratio, coldest in ((1.0e-3, 3500.0 * 1.0e-3 ** (1.0 / 6.0)), (1.0e-9, 250.0)):
+            flow = expand(ENGINE, 7.0e6, lowest_pressure_ratio=ratio)
+            last = (len(flow.density_kg_m3) - 1) * flow.step
+            self.assertAlmostEqual(flow.enthalpy_j_kg[-1] / (CP * coldest), 1.0, delta=2e-3)
+            largest = flow.throat_mass_flux_kg_m2_s / flow.mass_flux(last)
+            self.assertAlmostEqual(flow.place_of_area_ratio(0.9999 * largest, True), last, delta=1e-3)
+            with self.assertRaises(DomainError) as caught:
+                flow.place_of_area_ratio(1.0001 * largest, True)
+            self.assertEqual(caught.exception.code, "outside_property_table")
+        self.assertEqual(flow.place_of_area_ratio(1.0, True), flow.throat)
+
+    def test_places_in_a_table(self):
+        """Straight lines between the nodes, and the last ones go on beyond the ends."""
+        table = PropertySlice(100.0, 50.0, (300.0, 320.0, 350.0, 390.0), (1.0,) * 4, (2.0, 3.0, 5.0, 9.0), (0.7,) * 4)
+        for enthalpy, place, viscosity in ((100.0, (0, 0.0), 2.0), (175.0, (1, 0.5), 4.0), (249.0, (2, 0.98), 8.92), (250.0, (2, 1.0), 9.0),
+                                           (300.0, (2, 2.0), 13.0), (75.0, (0, -0.5), 1.5)):
+            with self.subTest(enthalpy=enthalpy):
+                index, weight = table.place(enthalpy)
+                self.assertEqual(index, place[0])
+                self.assertAlmostEqual(weight, place[1], delta=1e-12)
+                self.assertAlmostEqual(table.value(table.viscosity_pa_s, enthalpy), viscosity, delta=1e-12)
+        for temperature, enthalpy in ((300.0, 100.0), (335.0, 175.0), (350.0, 200.0), (390.0, 250.0)):
+            self.assertAlmostEqual(table.enthalpy(temperature), enthalpy, delta=1e-12)
+        for temperature in (299.9, 390.1):
+            with self.assertRaises(DomainError):
+                table.enthalpy(temperature)
+
+    def test_between_two_pressures(self):
+        """Linear in the logarithm of the pressure, and constant beyond the ends."""
+        def slice_of(value: float) -> PropertySlice:
+            return PropertySlice(0.0, 1.0, (value, 2.0 * value), (3.0 * value,) * 2, (4.0 * value,) * 2, (5.0 * value,) * 2)
+
+        gas = LayerGas("test", "equilibrium", 1.0, 1.0, (1.0e4, 1.0e6, 4.0e6), (slice_of(1.0), slice_of(2.0), slice_of(5.0)))
+        for pressure, value in ((1.0e3, 1.0), (1.0e4, 1.0), (1.0e5, 1.5), (1.0e6, 2.0), (2.0e6, 3.5), (4.0e6, 5.0), (9.0e6, 5.0)):
+            found = gas.at(pressure)
+            for column, times in ((found.temperature_k, 1.0), (found.flow_energy_j_kg, 3.0), (found.viscosity_pa_s, 4.0), (found.prandtl_number, 5.0)):
+                self.assertAlmostEqual(column[0], times * value, delta=1e-12)
+
     def test_frozen_gas(self):
         """The table gives back enthalpy, viscosity and Prandtl number, and the expansion keeps the entropy."""
         shares = {"H2O": 0.6, "H2": 0.35, "OH": 0.05}
@@ -353,6 +397,9 @@ class Gas(unittest.TestCase):
 
         reactants = {"H2": 1.0, "O2": 0.35}
         gas = equilibrium_layer_gas(reactants, chamber_pressure_pa=5.0e6, lowest_pressure_pa=5.0e4)
+        self.assertEqual(len(gas.pressures_pa), 12)
+        for k, pressure in enumerate(gas.pressures_pa):
+            self.assertAlmostEqual(pressure / (5.0e4 * 100.0 ** (k / 11.0)), 1.0, delta=1e-12)
         solver = LocalEquilibriumProvider()
         chamber = solver.solve(EquilibriumProblem.hp(reactants, pressure_pa=5.0e6))
         flow = expand(gas, 5.0e6)
@@ -364,6 +411,55 @@ class Gas(unittest.TestCase):
             _, _, found, dense = flow.state(place)
             self.assertAlmostEqual(found / velocity, 1.0, delta=1e-4)
             self.assertAlmostEqual(dense / density, 1.0, delta=2e-4)
+
+
+class Steps(unittest.TestCase):
+    """What the march along the wall does between two stations."""
+
+    def followed(self, edge: LayerEdge, wall, **options) -> list[tuple]:
+        """Every accepted step: the march before it (place, origin, limit, heat, exchanged), and the layers at both of its ends."""
+        rows, towards = [], nozzle_layer._Wall.towards
+
+        def watched(self, end, place_at):
+            before, first, state = self.now, self.before is None, (self.origin, self.longest, self.heat, self.exchanged)
+            after = towards(self, end, place_at)
+            rows.append((state, before, after, first, end, self.heat, self.exchanged))
+            return after
+
+        with mock.patch.object(nozzle_layer._Wall, "towards", watched):
+            solve_nozzle_layer(ENGINE, edge, wall, **options)
+        return rows
+
+    def test_length_of_a_step(self):
+        """At most 12 % of the distance run, and no needlessly short one: three stations far apart on a plate."""
+        rows = self.followed(plate(ENGINE, 3400.0, 600.0, 3.0e6, [0.0, 0.1, 1.0, 4.0]), 800.0)
+        self.assertGreater(len(rows), 40)
+        for (origin, longest, _, _), before, after, _, end, _, _ in rows:
+            here, ds = before.place.s, after.place.s - before.place.s
+            allowed = min(0.12 * (here - origin), longest)
+            self.assertLessEqual(ds, max(allowed, 0.0) * (1.0 + 1e-9) if end - here > allowed else (end - here) * (1.0 + 1e-9))
+            self.assertGreaterEqual(ds, min(0.5 * (end - here), allowed) * (1.0 - 1e-9))
+
+    def test_heat_of_a_step(self):
+        """The first one takes the heat flux at its end, the others the mean of both ends; the layer brings what it lost before its start."""
+        x, r = compare.wall()
+        edge = nozzle_edge(ENGINE, 7.0e6, x, r)
+        rows = self.followed(edge, [(-0.2, 900.0), (0.0, 700.0), (0.2, 900.0)])
+        self.assertAlmostEqual(rows[0][0][2] / (2.0 * math.pi * rows[0][1].deficit), 1.0, delta=1e-12)
+        self.assertEqual([row[3] for row in rows[:3]], [True, False, False])
+        for (_, _, heat, exchanged), before, after, first, _, later, gone in rows:
+            one, two = (item.place.radius * item.heat for item in (before, after))
+            taken = math.pi * (after.place.s - before.place.s) * (2.0 * two if first else one + two)
+            self.assertAlmostEqual((later - heat) / taken, 1.0, delta=1e-6)
+            self.assertAlmostEqual((gone - exchanged) / abs(taken), 1.0, delta=1e-6)
+
+    def test_the_wall_between_two_stations(self):
+        one, two = (mock.Mock(s=s, wall_enthalpy=h) for s, h in ((1.0, 5.0), (3.0, 9.0)))
+        for s, expected in ((1.0, 5.0), (1.5, 6.0), (2.5, 8.0), (3.0, 9.0)):
+            self.assertAlmostEqual(nozzle_layer._wall_between(one, two, s), expected, delta=1e-12)
+        free = mock.Mock(s=1.0, wall_enthalpy=None)
+        self.assertEqual(nozzle_layer._wall_between(free, two, 1.5), 9.0)  # the cooling begins right behind an uncooled station
+        self.assertIsNone(nozzle_layer._wall_between(two, free, 1.5))
 
 
 class Nozzle(unittest.TestCase):

@@ -15,6 +15,7 @@ import random
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -57,7 +58,12 @@ def vehicle(k: int, damping: float = 0.015) -> PogoSystem:
 
 
 def cells(system: PogoSystem, count: int) -> np.ndarray:
-    """Eigenvalues of ``E dy/dt = A y`` with every feed line cut into cells.
+    """Eigenvalues of ``E dy/dt = A y`` with every feed line cut into cells."""
+    return oscillations(system, count)[0]
+
+
+def oscillations(system: PogoSystem, count: int) -> tuple[np.ndarray, list[dict[tuple, complex]]]:
+    """Eigenvalues of ``E dy/dt = A y`` with every feed line cut into cells, and the amplitudes of each.
 
     Unknowns are velocity and displacement of the structure, flows between and pressures in the cells, suction pressures,
     pump flows, flows into and volumes in the accumulators, and the chamber pressure. Nothing is eliminated.
@@ -114,8 +120,25 @@ def cells(system: PogoSystem, count: int) -> np.ndarray:
         largest = np.maximum(100.0 * np.abs(e).max(axis), np.abs(a).max(axis))
         shape = (-1, 1) if axis == 1 else (1, -1)
         e, a = e / largest.reshape(shape), a / largest.reshape(shape)
-    found = eig(a, e, right=False)
-    return found[np.isfinite(found)]
+    values, vectors = eig(a, e)
+    finite = np.isfinite(values)
+    return values[finite], [{name: column[place] / largest[place] for name, place in at.items()} for column in vectors.T[finite]]
+
+
+def energies(system: PogoSystem, count: int, amplitude: dict[tuple, complex]) -> tuple[float, float]:
+    """Mean energy of the structure and of everything in the feed systems for one oscillation, element by element."""
+    structure = sum(0.5 * mode.modal_mass_kg * (abs(amplitude["v", k]) ** 2 + (mode.angular_frequency_rad_s * abs(amplitude["x", k])) ** 2)
+                    for k, mode in enumerate(system.modes))
+    feeds = 0.0
+    for j, feed in enumerate(system.feeds):
+        n = count if feed.sound_speed_m_s else 0
+        step, area = feed.line_length_m / max(n, 1), feed.line_area_m2
+        feeds += sum(0.5 * feed.density_kg_m3 * step / area * (0.5 if n and i in (0, n) else 1.0) * abs(amplitude["Q", j, i]) ** 2 for i in range(n + 1))
+        feeds += sum(0.5 * area * step / (feed.density_kg_m3 * feed.sound_speed_m_s**2) * abs(amplitude["p", j, i]) ** 2 for i in range(1, n + 1))
+        feeds += 0.5 * (feed.inertance_kg_m4 * abs(amplitude["pump", j]) ** 2 + feed.cavitation_compliance_m3_pa * abs(amplitude["s", j]) ** 2)
+        for i, item in enumerate(feed.accumulators):
+            feeds += 0.5 * (item.inertance_kg_m4 * abs(amplitude["q", j, i]) ** 2 + abs(amplitude["w", j, i]) ** 2 / item.compliance_m3_pa)
+    return structure, feeds
 
 
 def anything(chance: random.Random) -> PogoSystem:
@@ -248,6 +271,44 @@ class SecondCalculation(unittest.TestCase):
                 inside = [z for z in best if 1.01 * low < z.imag < 0.99 * high and abs(z.real) < 0.249 * high]
                 for other in inside:
                     self.assertLess(abs(found - other).min() / abs(other), 1e-4)
+
+    def test_share_of_the_structure(self):
+        """The energy of every mass, spring, cell and bubble, summed one by one. A line with waves is exact only where the oscillation neither grows nor decays."""
+        chance, checked = random.Random(11), 0
+        for case in range(16):
+            system = anything(chance)
+            if case % 2 == 0:
+                system = replace(system, feeds=tuple(replace(feed, sound_speed_m_s=None) for feed in system.feeds))
+            values, amplitudes = oscillations(system, 40)
+            for mode in pogo_modes(system):
+                place = int(np.argmin(abs(values - mode.root_1_s)))
+                structure, feeds = energies(system, 40, amplitudes[place])
+                travel = max((feed.line_length_m / feed.sound_speed_m_s if feed.sound_speed_m_s else 0.0) for feed in system.feeds)
+                with self.subTest(case=case, frequency=round(mode.frequency_hz, 2)):
+                    self.assertAlmostEqual(mode.structural_share, structure / (structure + feeds), delta=1e-6 if travel == 0.0 else 2e-3 + abs(mode.growth_rate_1_s) * travel)
+                checked += 1
+        self.assertGreater(checked, 30)
+
+    def test_share_where_the_line_rings_with_the_structure(self):
+        """A blocked line tuned to the structure: each mode of the pair has half of its energy in either, found by hand from the frequency.
+
+        The balance of the structure gives the pressure ``p`` at the blocked pump, where the liquid moves with the structure, velocity ``v``. Steady waves in the
+        line then hold ``V |p|^2/(2 rho a^2) + rho V |v|^2/2``.
+        """
+        speed, natural, mass = 300.0, 60.0, 4.0e4
+        line = replace(FEED, sound_speed_m_s=speed, line_length_m=0.5 * math.pi * speed / natural, cavitation_compliance_m3_pa=0.0)
+        system = PogoSystem((StructuralMode(natural, mass, 0.0, (1.0,), (0.0,)),), (line,), 0.0, 0.0)
+        modes = pogo_modes(system)
+        self.assertEqual(len(modes), 2)
+        for mode in modes:
+            omega = 2.0 * math.pi * mode.frequency_hz
+            pressure = mass * abs(natural**2 - omega**2) / (omega * line.line_area_m2)  # per velocity of the gimbal point
+            volume, density = line.line_area_m2 * line.line_length_m, line.density_kg_m3
+            inside = 0.5 * volume * (pressure**2 / (density * speed**2) + density)
+            outside = 0.5 * mass * (1.0 + (natural / omega) ** 2)
+            self.assertAlmostEqual(mode.structural_share, outside / (outside + inside), delta=1e-6)
+            self.assertAlmostEqual(mode.structural_share, 0.5, delta=0.1)
+            self.assertAlmostEqual(mode.growth_rate_1_s, 0.0, delta=1e-5)
 
     def test_neutral_damping(self):
         """With the damping of the neutral factor the most dangerous eigenvalue lies on the axis."""
@@ -394,6 +455,17 @@ class Refusals(unittest.TestCase):
                       lambda: replace(FEED, accumulators=(1.0,))):
             with self.assertRaises(InputError):
                 wrong()
+
+    def test_the_window_of_the_search(self):
+        """From half the lowest to twice the highest frequency of the structure, and a quarter of that angular frequency to either side of the axis."""
+        two = PogoSystem((replace(HEAVY, angular_frequency_rad_s=40.0), HEAVY), (FEED,), 0.0, 0.0)
+        for asked, window in (({}, (-30.0, 30.0, 20.0, 120.0)),
+                              ({"lowest_hz": 5.0, "highest_hz": 10.0}, (-5.0 * math.pi, 5.0 * math.pi, 10.0 * math.pi, 20.0 * math.pi)),
+                              ({"largest_growth_1_s": 3.0, "largest_decay_1_s": 7.0}, (-7.0, 3.0, 20.0, 120.0))):
+            with mock.patch("rocket_propulsion.acoustics.pogo.zeros_in_rectangle", return_value=[]) as search:
+                pogo_modes(two, **asked)
+            found = search.call_args.args[1]
+            np.testing.assert_allclose((found.real_minimum, found.real_maximum, found.imag_minimum, found.imag_maximum), window, rtol=1e-12)
 
     def test_a_line_with_many_waves(self):
         """Thirty half waves at the top of the window are the limit. Up to there every resonance of the line is found; the error names the line."""

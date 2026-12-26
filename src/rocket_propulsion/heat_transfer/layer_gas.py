@@ -97,7 +97,7 @@ class LayerGas:
     def at(self, pressure_pa: float) -> PropertySlice:
         """Table at a pressure, linear in its logarithm between two tables."""
         pressures, tables = self.pressures_pa, self.tables
-        if len(tables) == 1 or pressure_pa <= pressures[0]:
+        if pressure_pa <= pressures[0]:
             return tables[0]
         if pressure_pa >= pressures[-1]:
             return tables[-1]
