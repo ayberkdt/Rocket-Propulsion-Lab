@@ -1,0 +1,143 @@
+{
+ "id": "wall-life",
+ "revision": 1,
+ "title": "number of firings that a cooled chamber wall survives: thermal strain, thinning, creep and fatigue together",
+ "level": "lumped",
+ "capability": "C-82",
+ "guide": "WALL_LIFE.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.wall_life.wall_life",
+  "rocket_propulsion.heat_transfer.wall_life.strip_life"
+ ],
+ "equations": [
+  {
+   "statement": "plastic strain of a half cycle from the thermal expansion that the jacket forbids",
+   "source": "NASA-CR-165585",
+   "locator": "Eqs. (21)-(29)"
+  },
+  {
+   "statement": "bulge of a cycle from the yield surface for bending, tension and shear; thinning at constant volume",
+   "source": "NASA-CR-165585",
+   "locator": "Eqs. (6)-(18), (56)"
+  },
+  {
+   "statement": "necking, and the strain of the thinnest place",
+   "source": "NASA-CR-165585",
+   "locator": "Eqs. (45)-(57)"
+  },
+  {
+   "statement": "creep deflection and creep rupture",
+   "source": "NASA-CR-168261",
+   "locator": "Eqs. (24), (32)-(35)"
+  }
+ ],
+ "boundary_conditions": [
+  "strip clamped between two ribs",
+  "jacket stays elastic and sets the strain of the strip"
+ ],
+ "initial_conditions": [
+  "flat strip of constant thickness"
+ ],
+ "constitutive_relations": [
+  "rigid-plastic bending without hardening",
+  "tables of strength, modulus, expansion and fatigue"
+ ],
+ "numerical_limits": [
+  "damage summed cycle by cycle, up to 200,000 cycles"
+ ],
+ "assumptions": {
+  "same-every-cycle": "every cycle has the same temperatures and bulges the strip by the same amount until thinning stops",
+  "linear-thickness": "the thickness changes linearly from rib to middle",
+  "linear-damage": "fatigue and creep rupture add up linearly",
+  "thinning-stops": "thinning ends after 750 q^1.25 cycles, an empirical rule"
+ },
+ "range": [
+  {
+   "quantity": "thickness_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "hardening",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the pressure alone bends the strip beyond its yield strength",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "strain within the elastic limit",
+   "behaviour": "refused with the reason"
+  },
+  {
+   "condition": "temperature outside the property tables",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "cycles": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "cycles",
+   "kind": "published_table",
+   "statement": "three worked examples of two NASA reports: bulge, thinning, necking and fatigue within the printed digits",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_wall_life.py"
+  },
+  {
+   "output": "bulge_per_cycle_m",
+   "kind": "independent_code",
+   "statement": "yield surface integrated along the strip with moment and shear: within 3 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_wall_life.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-CR-165585",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-168261",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CR-134806",
+   "role": "data"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "unknown",
+    "basis": "the scatter of the property tables is not carried"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

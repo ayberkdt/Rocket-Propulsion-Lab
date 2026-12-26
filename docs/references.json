@@ -4317,6 +4317,38 @@
       "status": "not_read",
       "basis": "cited for its origin; the continued fraction came with the code from Uncertis and is tested against closed forms and an integral"
      }
+    },
+    {
+     "key": "NASA-CR-165585",
+     "text": "J. S. Porowski, M. Badlani, B. Kasraie, W. J. O'Donnell and D. Peterson, *Development of a Simplified Procedure for Thrust Chamber Life Prediction*, NASA CR-165585, 1981: Eqs. (1)-(57), examples in Appendix A. <https://ntrs.nasa.gov/citations/19820013379>",
+     "reading": {
+      "status": "read",
+      "basis": "text and Appendix A read; the worked numbers were calculated again"
+     }
+    },
+    {
+     "key": "NASA-CR-168261",
+     "text": "M. Badlani, J. S. Porowski, W. J. O'Donnell and D. B. Peterson, *Development of a Simplified Procedure for Rocket Engine Thrust Chamber Life Prediction with Creep*, NASA CR-168261, 1983: Eqs. (1)-(35), Table I, examples in Appendix A. <https://ntrs.nasa.gov/citations/19840011404>",
+     "reading": {
+      "status": "read",
+      "basis": "text read, equations and the output of the examples checked on the page images"
+     }
+    },
+    {
+     "key": "NASA-CR-134806",
+     "text": "J. J. Esposito and R. F. Zabora, *Thrust Chamber Life Prediction, Volume I: Mechanical and Physical Properties of High Performance Rocket Nozzle Materials*, NASA CR-134806, 1975: strength, modulus, expansion and low-cycle fatigue of copper alloys. <https://ntrs.nasa.gov/citations/19750021165>",
+     "reading": {
+      "status": "read",
+      "basis": "Figs. 2, 5, 6, 10, 12, 15, 16, 19, 21, 24, 25 and 27 read from the page images"
+     }
+    },
+    {
+     "key": "NASA-TM-X-73665",
+     "text": "R. J. Quentmeyer, *Experimental Fatigue Life Investigation of Cylindrical Thrust Chambers*, NASA TM X-73665, 1977: cycles to failure in Table I, temperatures in Figs. 14 to 19. <https://ntrs.nasa.gov/citations/19770024295>",
+     "reading": {
+      "status": "read",
+      "basis": "text read, Table I and Figs. 14 to 19 read from the page images"
+     }
     }
    ]
   }

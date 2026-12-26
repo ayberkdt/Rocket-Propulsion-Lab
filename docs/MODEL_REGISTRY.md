@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->113<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->114<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -169,6 +169,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`variable-wall-tube`](../src/rocket_propulsion/models/variable-wall-tube.json) | [smooth-tube momentum and energy march with local wall properties](WALL_TRANSPORT.md) | quasi 1d | 1 | C-18 |
 | [`verification-cavity`](../src/rocket_propulsion/models/verification-cavity.json) | [2D incompressible square lid-driven cavity](CFD_CAVITY_BENCHMARK.md) | multidimensional | 9 | C-64 |
 | [`wall-absorbers`](../src/rocket_propulsion/models/wall-absorbers.json) | [Helmholtz and quarter-wave absorber impedance](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-72 |
+| [`wall-life`](../src/rocket_propulsion/models/wall-life.json) | [number of firings that a cooled chamber wall survives: thermal strain, thinning, creep and fatigue together](WALL_LIFE.md) | lumped | 1 | C-82 |
 | [`wall-transport`](../src/rocket_propulsion/models/wall-transport.json) | [NIST reference transport tables](WALL_TRANSPORT.md) | correlation | 1 | C-18 |
 | [`water-equilibrium`](../src/rocket_propulsion/models/water-equilibrium.json) | [IAPWS-95 ordinary-water liquid-vapor equilibrium](WATER_EQUILIBRIUM.md) | analytical | 4 | C-19 |
 | [`water-hammer`](../src/rocket_propulsion/models/water-hammer.json) | [water hammer in one pipe](DISTRIBUTED_FEED_DYNAMICS.md) | quasi 1d | 1 | C-50 |

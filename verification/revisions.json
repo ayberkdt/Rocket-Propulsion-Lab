@@ -1312,5 +1312,13 @@
    "model-error",
    "propellant-critical-flow"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "new model",
+  "models": [
+   "wall-life"
+  ]
  }
 ]

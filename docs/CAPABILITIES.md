@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 50 |
+| 1 | implemented and independently verified | 51 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -81,6 +81,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-31 | [Gas radiation at chamber pressure](HEAT_RADIATION.md) | 4 | Fits at 1 atm; other pressures are refused unless the user accepts a critical warning | not compared | no model for the rocket chamber; no alumina |
 | C-75 | [Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust](NOZZLE_BOUNDARY_LAYER.md) | 1 | Similar laminar layers within 1e-3; a second program in other coordinates within 0.7 % in the median of eight nozzles; friction of plates against Karman-Schoenherr and Van Driest II | yes. Declared before: heated air within 5 % below to 19 % above 27 heat loads (Bartz 19 to 75 % above); two chambers with hydrogen up to 53 % too low. The default closure was chosen afterwards: 26 % below to 50 % above in the chambers, 12 % below to 44 % above with air | the closure decides at a wall far colder than the gas, and no blind test has confirmed the default one yet; smooth wall, no transition law, nothing of the injector |
 | C-79 | [Cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | 3 | No neighbouring design is better; the price of a kelvin agrees with a second design; the slopes of all limits agree with differences between designs | not compared | the band is an input; stress, creep and fatigue are not among the limits |
+| C-82 | [Life of a cooled chamber wall: thermal strain, thinning, necking, creep and fatigue together](WALL_LIFE.md) | 1 | Every number of three worked examples of two NASA reports; bulge and strain against integrals along the strip | declared, not yet calculated | copper alloys with tables from 33 to 811 K; the rule for the end of thinning makes the life jump |
 
 ### Injection
 

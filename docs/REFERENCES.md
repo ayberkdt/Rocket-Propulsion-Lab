@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 48 |
+| read | read, or the passages that are used were read | 52 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
 | not read | cited for its origin; the text was not read | 76 |
@@ -672,3 +672,7 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **YAO-2018-STACKING**: Y. Yao, A. Vehtari, D. Simpson and A. Gelman, *Using Stacking to Average Bayesian Predictive Distributions*, Bayesian Analysis 13, 917-1007, 2018, Section 2.1. <https://arxiv.org/abs/1704.02030> [not read]
 - **RASMUSSEN-WILLIAMS-2006**: C. E. Rasmussen and C. K. I. Williams, *Gaussian Processes for Machine Learning*, MIT Press, 2006, Sections 2.2 and 4.2, Eq. (4.17). <https://gaussianprocess.org/gpml/> [not read]
 - **DLMF-8.17**: NIST Digital Library of Mathematical Functions, Section 8.17: incomplete beta functions, Eqs. (8.17.4) and (8.17.22). <https://dlmf.nist.gov/8.17> [not read]
+- **NASA-CR-165585**: J. S. Porowski, M. Badlani, B. Kasraie, W. J. O'Donnell and D. Peterson, *Development of a Simplified Procedure for Thrust Chamber Life Prediction*, NASA CR-165585, 1981: Eqs. (1)-(57), examples in Appendix A. <https://ntrs.nasa.gov/citations/19820013379> [read]
+- **NASA-CR-168261**: M. Badlani, J. S. Porowski, W. J. O'Donnell and D. B. Peterson, *Development of a Simplified Procedure for Rocket Engine Thrust Chamber Life Prediction with Creep*, NASA CR-168261, 1983: Eqs. (1)-(35), Table I, examples in Appendix A. <https://ntrs.nasa.gov/citations/19840011404> [read]
+- **NASA-CR-134806**: J. J. Esposito and R. F. Zabora, *Thrust Chamber Life Prediction, Volume I: Mechanical and Physical Properties of High Performance Rocket Nozzle Materials*, NASA CR-134806, 1975: strength, modulus, expansion and low-cycle fatigue of copper alloys. <https://ntrs.nasa.gov/citations/19750021165> [read]
+- **NASA-TM-X-73665**: R. J. Quentmeyer, *Experimental Fatigue Life Investigation of Cylindrical Thrust Chambers*, NASA TM X-73665, 1977: cycles to failure in Table I, temperatures in Figs. 14 to 19. <https://ntrs.nasa.gov/citations/19770024295> [read]
