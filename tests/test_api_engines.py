@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import math
+import re
 import unittest
 from functools import cache
+from pathlib import Path
 
 from rocket_propulsion.acoustics.chamber_modes import chamber_modes
 from rocket_propulsion.acoustics.spray_response import SprayResponse
 from rocket_propulsion.api import acoustics_routes
 from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.compressible import calculate_isentropic
+from rocket_propulsion.core.equality import differences
 from rocket_propulsion.core.errors import (
     ConvergenceError,
     DomainError,
@@ -26,10 +30,40 @@ from rocket_propulsion.heat_transfer.wall_life import (
 from rocket_propulsion.thermodynamics.critical_flow import critical_flow
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
+PAGE = (Path(__file__).resolve().parents[1] / "src" / "rocket_propulsion" / "web" / "index.html").read_text("utf-8")
+#: Routes of this file and the forms that call them.
+FORMS = {"expander-engine": "expander-engine-form", "propellant-critical-flow": "propellant-critical-flow-form", "fluid-mixture": "fluid-mixture-form",
+         "wall-life": "wall-life-form", "fluctuating-flame": "fluctuating-flame-form", "injection/gas-dome": "gas-dome-form",
+         "acoustics/oscillation-branch": "oscillation-branch-form", "model-error": "model-error-form"}
+
 
 @cache
 def answer(route: str, **fields):
     return dispatch_calculation(f"/api/v1/{route}", fields)
+
+
+def form_values(name: str) -> dict[str, object]:
+    """What a form sends when nobody has touched it."""
+    body = PAGE[PAGE.index(f'id="{name}"'):]
+    body = body[:body.index("</form>")]
+    values: dict[str, object] = {m[1]: m[2] for m in re.finditer(r'<input name="([^"]+)"[^>]*? value="([^"]*)"', body)}
+    values |= {m[1]: (re.search(r'value="([^"]*)" selected', m[2]) or re.search(r'value="([^"]*)"', m[2]))[1] for m in re.finditer(r'<select name="([^"]+)"[^>]*>(.*?)</select>', body, re.DOTALL)}
+    for m in re.finditer(r'<textarea name="([^"]+)"[^>]*>(.*?)</textarea>', body, re.DOTALL):
+        if m[2].strip():
+            values[m[1]] = [[float(value) for value in re.split(r"[\s,;]+", line.strip())] for line in m[2].strip().splitlines()]
+    if "growth_rates_s" in values:
+        values["growth_rates_s"] = [float(value) for value in str(values["growth_rates_s"]).split(",")]
+    return values
+
+
+class Forms(unittest.TestCase):
+    def test_a_form_starts_with_the_example_of_its_route(self) -> None:
+        """A default stands in the route and in the page. Both say the same."""
+        for route, form, chosen in [*((route, form, {}) for route, form in FORMS.items()), ("injection/gas-dome", "gas-dome-form", {"fluid": "stated"})]:
+            with self.subTest(route, **chosen):
+                sent = {**form_values(form), **chosen}
+                self.assertGreater(len(sent), 3)
+                self.assertEqual(differences(dispatch_calculation(f"/api/v1/{route}", sent), answer(route, **chosen), "tolerance", tolerance=1e-12), ())
 
 
 class Errors(unittest.TestCase):
@@ -53,6 +87,7 @@ class Errors(unittest.TestCase):
 
     def test_a_table_is_refused_as_a_whole(self) -> None:
         for route, field, rows in (("model-error", "comparison_table", [[1, 10.0, 10.8, 0.1]]), ("model-error", "comparison_table", [[1, 10.0, 11.0, 0.0], [1, 10.0, 9.0, 0.0], [2, 10.0, 10.0, 0.0]]),
+                                   ("model-error", "comparison_table", [[k % 5, 10.0, 10.8, 0.1 * k] for k in range(401)]),
                                    ("model-error", "comparison_table", [[1, 10.0, 10.8], [2, 10.0, 10.8]]), ("model-error", "comparison_table", [[1, -10.0, 10.8, 0.1]] * 5),
                                    ("acoustics/oscillation-branch", "gain_table", [[0.1, 0.0], [0.2, 5.0], [0.3, 1.0]]), ("acoustics/oscillation-branch", "gain_table", [[0.0, 0.0], [0.2, 5.0], [2.0, 1.0]]),
                                    ("acoustics/oscillation-branch", "growth_rates_s", [-100.0, 50.0]), ("expander-engine", "turbine_efficiency", [[0.2, 0.5]]), ("expander-engine", "fuel_pump_head", [[0.06, 0.5], [0.02, 0.6]])):
@@ -141,6 +176,20 @@ class FluctuatingFlame(unittest.TestCase):
         self.assertEqual(max(row["dissipation_1_s"] for row in data["extinction"]["states"]), max(row["dissipation_1_s"] for row in data["extinction"]["states"][1:-1]))
 
 
+class HottestStation(unittest.TestCase):
+    def test_it_is_the_station_with_the_hottest_wall(self) -> None:
+        """What the cooled chamber hands over to the life of its wall."""
+        data = answer("regen-chamber")
+        place, station = data["hottest_station"], max(data["stations"], key=lambda row: row["hot_wall_temperature_k"])
+        self.assertEqual((place["x_m"], place["hot_wall_temperature_k"]), (station["x_m"], data["maximum_hot_wall_temperature_k"]))
+        self.assertAlmostEqual(place["temperature_drop_k"], station["hot_wall_temperature_k"] - station["cold_wall_temperature_k"], delta=1e-9)
+        gas = calculate_isentropic(mach=station["mach"], gamma=data["gas"]["gamma"]).pressure_total_ratio * data["gas"]["chamber_pressure_pa"]
+        self.assertAlmostEqual(place["pressure_difference_pa"], station["coolant_pressure_pa"] - gas, delta=1e-6 * gas)
+        # A hundred channels and the ribs between them go around the outside of the hot wall.
+        around = 2.0 * math.pi * (station["radius_m"] + place["hot_wall_thickness_m"])
+        self.assertAlmostEqual(100 * (place["channel_width_m"] + place["rib_width_m"]), around, delta=1e-12)
+
+
 class WallLife(unittest.TestCase):
     def test_the_curve_meets_the_answer(self) -> None:
         data = answer("wall-life")
@@ -219,7 +268,8 @@ class ExpanderEngine(unittest.TestCase):
 class ModelErrors(unittest.TestCase):
     def test_the_range_of_a_new_experiment(self) -> None:
         data = answer("model-error")
-        self.assertEqual(data["measured_value"]["median"], 12.0 * data["factor"]["median"])
+        for name in ("median", "lower", "upper"):
+            self.assertEqual(data["measured_value"][name], 12.0 * data["factor"][name])
         self.assertLess(data["factor"]["lower"], min(row["mean_factor"] for row in data["experiments"]))
         self.assertGreater(data["factor"]["upper"], max(row["mean_factor"] for row in data["experiments"]))
         self.assertEqual((data["inside_share"], [row["count"] for row in data["experiments"]]), (1.0, [3, 3, 2, 2, 2]))
@@ -240,6 +290,8 @@ class ModelErrors(unittest.TestCase):
         medians = [row["median"] for row in data["curve"]]
         self.assertGreater(medians[0], 1.05)
         self.assertLess(medians[-1], 0.95)
+        with self.assertRaises(InputError):  # such a table would take minutes
+            dispatch_calculation("/api/v1/model-error", {"comparison_table": [[k % 5, 10.0, 10.8, 0.1 * k] for k in range(151)], "varying": "true"})
 
 
 class Triggering(unittest.TestCase):

@@ -140,6 +140,20 @@ def test_strain_of_a_cycle_from_the_temperatures() -> None:
     assert math.isclose(found.plastic_strain_per_cycle, 2.0 * (thermal - 2.0 * strength / modulus), rel_tol=1e-12)
 
 
+def test_the_drop_through_the_strip_adds_the_strain_of_its_bending() -> None:
+    """``E (e_hot - e_cold)^2 / (12 (1 - nu)^2 S)`` with the expansions on both sides, here for a drop of 200 K from 800 K."""
+    metal = wl.chamber_metal("narloy_z")
+    moment = {"jacket_temperature_k": 350.0, "cold_strip_temperature_k": 50.0, "cold_jacket_temperature_k": 90.0}
+    found = wl.wall_life(STRIP, metal, hot_side_temperature_k=800.0, temperature_drop_k=200.0, **moment)
+    even = wl.wall_life(STRIP, metal, hot_side_temperature_k=700.0, temperature_drop_k=0.0, **moment)
+    strength = 0.5 * (metal.at("yield_strength", 700.0) + metal.at("yield_strength", 130.0))
+    modulus = 0.5 * (metal.at("modulus", 700.0) + metal.at("modulus", 50.0))
+    across = metal.at("expansion", 800.0) - metal.at("expansion", 600.0)
+    bending = modulus * across ** 2 / (12.0 * (1.0 - metal.poisson_ratio) ** 2 * strength)
+    assert found.average_strain_range == even.average_strain_range
+    assert math.isclose(found.plastic_strain_per_cycle - even.plastic_strain_per_cycle, 2.0 * bending, rel_tol=1e-10)
+
+
 def test_a_stress_outside_the_rupture_table_is_told() -> None:
     """Inside the table of the second report's example nothing is said. A table that starts above the stress of the strip or ends below it is told."""
     rows = ((0.1, 6.0), (0.8, 4.0), (8.0, 2.5), (100.0, 1.5), (1000.0, 1.0))

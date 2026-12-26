@@ -176,7 +176,7 @@ class ModelError:
     experiments: tuple[str, ...]
     count: int
     places: tuple[float, float] | None
-    _knots: tuple[float, ...]
+    _knots: int
     _candidates: tuple[_Candidate, ...]
     _correlations: tuple[list[list[float]], ...]
 
@@ -192,7 +192,7 @@ class ModelError:
         margin = 1e-9 * (high - low)
         if not low - margin <= at <= high + margin:
             raise DomainError("No experiment was compared there.", code="outside_compared_places", field="place", details={"lowest": low, "highest": high})
-        return _hats(at, low, high, len(self._knots))
+        return _hats(at, low, high, self._knots)
 
     def factor(self, place: float | None = None, *, coverage: float = 0.95, reading: bool = True) -> FactorPrediction:
         """Factor between measured and computed value in an experiment that has not been compared.
@@ -335,7 +335,7 @@ def fit_model_error(values: Sequence[ComparedValue], *, varying: bool = False, k
     kept = [(exp(value - top), item) for value, item in found if value > top - 12.0]
     total = fsum(weight for weight, _ in kept)
     candidates = tuple(_Candidate(weight / total, item.level, item.own_curve, item.length, item.centre, item.factor, item.variance) for weight, item in kept)
-    return ModelError(tuple(block.name for block in blocks), count, places, tuple(k / (size - 1) for k in range(size)) if varying else (), candidates, correlations)
+    return ModelError(tuple(block.name for block in blocks), count, places, size, candidates, correlations)
 
 
 def _with_common_curves(blocks: Sequence[_Block], count: int, level: float, own: float, inverse: list[list[float]], log_correlation: float, length: int,

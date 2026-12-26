@@ -1704,5 +1704,13 @@
    "wing",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "The number of knots takes the place of a list of which only the length was used; a limit for tables whose error varies",
+  "models": [
+   "model-error"
+  ]
  }
 ]

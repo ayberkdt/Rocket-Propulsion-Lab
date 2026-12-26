@@ -31,8 +31,9 @@ elements and flight certification are outside `1.0.0`. This limit is stated so t
 
 Injector design and combustion instability were outside the first plan and came in with phase 6b in
 December 2026. The scope is the flow and the dynamics of a single injector element and the linear
-stability of the chamber. A model that predicts the response of a coaxial flame, chambers with baffles and
-instability triggered by a large disturbance are still outside.
+stability of the chamber. A model that predicts the response of a coaxial flame and chambers with baffles are
+still outside. An instability that only a large disturbance starts can be followed since phase 6e, but only with a
+given gain of the growth rate over the amplitude.
 
 ## 2. Principles
 
