@@ -685,6 +685,31 @@ class Nozzle(unittest.TestCase):
             self.assertLess(widest, 1.1 * nozzle_layer.FIRST_CELL)
             self.assertGreater(widest, 0.3 * nozzle_layer.FIRST_CELL)
 
+    def test_loss_by_hand(self):
+        """Impulse with and without the layer from the relations of a perfect gas and the thicknesses at the throat and the exit, and the ratios made of them."""
+        throat, leaving = min(self.layer.stations, key=lambda item: item.radius_m), self.layer.stations[-1]
+        flux = 7.0e6 * math.sqrt(GAMMA / (R * 3500.0)) * (0.5 * (GAMMA + 1.0)) ** (-0.5 * (GAMMA + 1.0) / (GAMMA - 1.0))
+
+        def area_ratio(mach: float) -> float:
+            return (2.0 / (GAMMA + 1.0) * (1.0 + 0.5 * (GAMMA - 1.0) * mach**2)) ** (0.5 * (GAMMA + 1.0) / (GAMMA - 1.0)) / mach
+
+        def impulse(through: float, out: float, wall: float, missing: float) -> tuple[float, float]:
+            mach = brentq(lambda value: area_ratio(value) - out / through, 1.001, 20.0, xtol=1e-14)
+            temperature = 3500.0 / (1.0 + 0.5 * (GAMMA - 1.0) * mach**2)
+            pressure = 7.0e6 * (temperature / 3500.0) ** (GAMMA / (GAMMA - 1.0))
+            momentum = pressure * GAMMA * mach**2  # rho u^2
+            return (momentum * (out - missing) + pressure * wall) / (flux * through) / 9.80665, flux * through
+
+        whole = [math.pi * item.radius_m**2 for item in (throat, leaving)]
+        left = [area - 2.0 * math.pi * item.radius_m * item.displacement_thickness_m for area, item in zip(whole, (throat, leaving), strict=True)]
+        slope = math.atan2(self.r[-1] - self.r[-2], self.x[-1] - self.x[-2])
+        ideal, mass = impulse(whole[0], whole[1], whole[1], 0.0)
+        real, less = impulse(left[0], left[1], whole[1], 2.0 * math.pi * leaving.radius_m * leaving.momentum_thickness_m * math.cos(slope))
+        found = layer_loss(self.layer, self.edge)
+        for value, wanted, delta in ((found.ideal_vacuum_specific_impulse_s, ideal, 1e-5), (found.vacuum_specific_impulse_s, real, 1e-5), (found.loss_s, ideal - real, 1e-3),
+                                     (found.efficiency, real / ideal, 1e-5), (found.discharge_coefficient, less / mass, 1e-9), (found.effective_area_ratio, left[1] / left[0], 1e-9)):
+            self.assertAlmostEqual(value / wanted, 1.0, delta=delta)
+
     def test_values_between_the_stations(self):
         """Linear between two stations; in front of the first and behind the last one the value of that station."""
         stations = self.layer.stations
