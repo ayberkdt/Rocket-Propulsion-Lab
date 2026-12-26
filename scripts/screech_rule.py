@@ -5,7 +5,8 @@
 
 113 transitions of 12 injectors and of four contraction ratios at several pressures (``validation/nasa_screech/data/tests.json``) give the velocity of the hydrogen at the moment of the transition. Its logarithm is a straight
 line over the logarithm of the oxygen bore. The recessed injector is left out: it is another kind of element. The error for an injector that is not among them comes from ``rocket_propulsion.studies.model_error``;
-injectors and operating points count as experiments. ``src/rocket_propulsion/injection/data/screech_rule.json`` holds what the library needs.
+injectors and operating points count as experiments. The rule failed on injectors of other series (``validation/nasa_screech_elements``), so the library does not offer it; that comparison reads
+the file written here.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRINGS = ROOT / "validation" / "nasa_screech" / "data" / "tests.json"
-STORED = ROOT / "src" / "rocket_propulsion" / "injection" / "data" / "screech_rule.json"
+STORED = ROOT / "validation" / "nasa_screech_elements" / "data" / "rule.json"
 INCH, POUND, PSI, RANKINE = 0.0254, 0.45359237, 6894.757293168361, 5.0 / 9.0
 #: Bore to which the constant belongs, m, and the share of new injectors that the stated range covers.
 BORE, COVERAGE = 0.052 * INCH, 0.90
@@ -83,7 +84,8 @@ def study() -> dict[str, Any]:
     inside = {name: [min(row[name] for _, row in firings), max(row[name] for _, row in firings)] for name in ("bore_m", "pressure_pa", "contraction_ratio", "mixture_ratio", "hydrogen_area_m2", "velocity_m_s")}
     return {"about": "Written by scripts/screech_rule.py from validation/nasa_screech/data/tests.json.", "transitions": len(firings), "injectors_and_operating_points": len({name for name, _ in firings}),
             "bore_m": BORE, "velocity_m_s": exp(constant), "exponent": slope, "exponent_standard_error": errors[1], "scatter": scatter,
-            "coverage": COVERAGE, "factor": {"median": factor.median, "lower": factor.lower, "upper": factor.upper}, "other_exponents": others, "range": inside, "elements": 421, "chamber_diameter_m": 10.77 * INCH}
+            "coverage": COVERAGE, "factor": {"median": factor.median, "lower": factor.lower, "upper": factor.upper}, "other_exponents": others, "range": inside, "elements": 421, "chamber_diameter_m": 10.77 * INCH,
+            "measured_over_rule": [[item.experiment, item.measured / item.computed] for item in values]}
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

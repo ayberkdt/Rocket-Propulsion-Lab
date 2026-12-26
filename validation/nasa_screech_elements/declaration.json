@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "nasa_screech_elements",
  "title": "Hydrogen velocity at which injectors with other numbers of coaxial elements begin to screech, against rules from injectors with 421 elements",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {
@@ -16,7 +16,7 @@
  ],
  "data": [
   "data/firings.json",
-  "../../src/rocket_propulsion/injection/data/screech_rule.json"
+  "data/rule.json"
  ],
  "transcription": "Typed from the page images on 2026-12-26. Nobody else has checked the values yet.",
  "models": [
@@ -42,7 +42,7 @@
    "measurement_uncertainty": {
     "status": "not_stated",
     "statement": "No error is given. The rule comes with a scatter of 17 %.",
-    "locator": "src/rocket_propulsion/injection/data/screech_rule.json"
+    "locator": "data/rule.json"
    }
   }
  ],
@@ -64,5 +64,11 @@
  "known_before": [
   "The rule over the bore was committed (96cd5932243b58416e4d549c3eb25a4e32f39324) before the report NASA TM X-2982 was opened. While its values were typed, the outcome for the element with parallel hydrogen was worked out by hand: the measured velocity is 1.9 times the one of the rule over the bore. That the area of all tubes together brings it within 14 % was found then, so this report cannot test the rule over the area.",
   "NASA TN D-4851 varies the thrust per element. When this file was first committed nobody here had opened it; its title and that it belongs to the same program are all that was known. It is the test of the rule over the area. Its firings are added to the data afterwards, without a change of anything else in this file."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "Written after the first result, which is in the history of this folder. The file of the rule moved from the package into this folder, because the rule failed and the library does not offer it. The file lists the deviations of its own transitions too; from them and the new firings the error for an injector series that is not among them is calculated. Rules, constants, rows and judgement are the same."
+  }
  ]
 }

@@ -66,7 +66,6 @@ rocket_propulsion = [
     "web/**/*.svg", "web/**/*.woff2", "web/**/*.LICENSE",
     "models/*.json",
     "heat_transfer/data/*.json",
-    "injection/data/*.json",
     "notices/*.txt",
     "thermochemistry/data/*.json",
     "thermodynamics/real_fluids/data/*.json",
