@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->111<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->112<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -136,6 +136,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`pogo`](../src/rocket_propulsion/models/pogo.json) | [longitudinal oscillation of a vehicle with its feed lines, pumps and thrust](POGO.md) | reduced order | 1 | C-77 |
 | [`polytropic`](../src/rocket_propulsion/models/polytropic.json) | [closed-system polytropic process](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
 | [`propagator-bridge`](../src/rocket_propulsion/models/propagator-bridge.json) | [force, mass flow and partial derivatives for orbit propagators](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 1 | C-48 |
+| [`propellant-critical-flow`](../src/rocket_propulsion/models/propellant-critical-flow.json) | [critical flow of a boiling propellant through a nozzle: equilibrium and delayed boiling](CRYOGENIC_CRITICAL_FLOW.md) | quasi 1d | 1 | C-81 |
 | [`propellant-vaporization`](../src/rocket_propulsion/models/propellant-vaporization.json) | [Priem-Heidmann generalized length and TN 4219 c* efficiency](PROPELLANT_VAPORIZATION.md) | correlation | 1 | C-42 |
 | [`propellants`](../src/rocket_propulsion/models/propellants.json) | [preliminary propellant screening catalog](USER_GUIDE.md) | service | 1 | C-53 |
 | [`real-fluid`](../src/rocket_propulsion/models/real-fluid.json) | [reference Helmholtz equations of state](REAL_FLUIDS.md) | analytical | 1 | C-17 |

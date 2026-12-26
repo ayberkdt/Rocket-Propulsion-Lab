@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 46 |
+| read | read, or the passages that are used were read | 48 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
 | not read | cited for its origin; the text was not read | 72 |
@@ -663,3 +663,8 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **ISO-10303-21**: ISO 10303-21, *Industrial automation systems and integration - Product data representation and exchange - Part 21: Clear text encoding of the exchange structure*. Bibliographic citation; the files are checked by reading them with OpenCASCADE. [not read]
 - **ISO-10303-214**: ISO 10303-214, *Part 214: Application protocol: Core data for automotive mechanical design processes*. Bibliographic citation; the files are checked by reading them with OpenCASCADE. [not read]
 - **CHANDRUPATLA-1997**: T. R. Chandrupatla, "A new hybrid quadratic/bisection algorithm for finding the zero of a nonlinear function without using derivatives", *Advances in Engineering Software* 28, 145-149, 1997. Bibliographic citation; the method is written from general knowledge and checked against bisection. [not read]
+
+## Two-phase flow, mixtures, wall life, nonlinear dynamics and errors of models (added 2026-12-26)
+
+- **NASA-TP-1484**: R. J. Simoneau and R. C. Hendricks, *Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles*, NASA TP-1484, 1979: critical flow of nitrogen, methane and hydrogen in Tables VI, X and XI, errors in Table IV, both flow models in the Appendix, Eqs. (A11)-(A22). <https://ntrs.nasa.gov/citations/19790021297> [read]
+- **NASA-TN-D-8169**: R. C. Hendricks, R. J. Simoneau and R. F. Barrows, *Two-Phase Choked Flow of Subcooled Oxygen and Nitrogen*, NASA TN D-8169, 1976: 102 choked flows of oxygen in Table IV. <https://ntrs.nasa.gov/citations/19760011288> [read]

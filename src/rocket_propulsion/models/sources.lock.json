@@ -224,6 +224,7 @@
   "thermochemistry/transport.py",
   "thermochemistry/vaporization.py",
   "thermodynamics/bartz_numerics.py",
+  "thermodynamics/critical_flow.py",
   "thermodynamics/flow_state.py",
   "thermodynamics/frozen_gas.py",
   "thermodynamics/heat_transfer.py",
@@ -302,11 +303,11 @@
     219,
     220,
     221,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "16e2ded4d14547d5f060f6ad47a9a9f83b7949bfb5f90b9b2498e1bb1376e05c"
+   "digest": "67e8d41a7a05664fc05b5d426f94f7aa29ac482c460531d6e82599382f78c0dc"
   },
   "acoustics-limit-cycle": {
    "revision": 1,
@@ -366,11 +367,11 @@
     218,
     219,
     221,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "8938ca55ef7f741be5c58025f637dd2eec78462241ea1ea92e16630853fffbf4"
+   "digest": "95d5888be4f23f0e08051ed20cfc95aa5200ada83bfc659a332472f3336ff8bf"
   },
   "acoustics-nozzle-admittance": {
    "revision": 2,
@@ -566,11 +567,11 @@
     217,
     218,
     219,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "c8b197ca16f336f89c9302055f0fc7b7c0a48e93f3380442f8f6221056ac064a"
+   "digest": "f61a25abe6cb62ffee56db39d11ad7b1aeeeb31a1388d0eef30853434ce07b8c"
   },
   "combustion": {
    "revision": 1,
@@ -790,10 +791,10 @@
     214,
     219,
     220,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "e277481b23ec85da9f5e33f0601ee1d633588b7790e6d5f8e5815ff995171d42"
+   "digest": "26674e57a519c2761c4c911728beefb0fac0e4d5db8467504d998ce91e3e69bc"
   },
   "design-injector-orifice": {
    "revision": 1,
@@ -865,11 +866,11 @@
     217,
     218,
     219,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "6722943676bd6f2aeb7d62de3e1ba05662c0f6c01afeb002694882ddec2e9ee4"
+   "digest": "18aae536b5cb42ab4b5f705b1ae5331754d78d65bff45ccfe8235490565c9952"
   },
   "duct-flow": {
    "revision": 1,
@@ -1042,10 +1043,10 @@
     214,
     219,
     220,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "6540654bf5797aeff519d1296388718893194841b55f71c049c37d21113ceb23"
+   "digest": "93ab94b0d0764e670430269f17cc7de6ed68c1d13885664dffb50ffe33b88f48"
   },
   "frozen-gas-process": {
    "revision": 1,
@@ -1062,7 +1063,7 @@
     213,
     214,
     219,
-    224
+    225
    ],
    "digest": "a34fea72ed6054ce86d17b30fd892f00ca3e27a71ef4309f1eb1744b3fe82967"
   },
@@ -1081,7 +1082,7 @@
     213,
     214,
     219,
-    224
+    225
    ],
    "digest": "a34fea72ed6054ce86d17b30fd892f00ca3e27a71ef4309f1eb1744b3fe82967"
   },
@@ -1130,11 +1131,11 @@
     214,
     219,
     220,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "ea94d6a079944497e077f2d2644301b8049937785ea782886228e9b4105df14c"
+   "digest": "9f48ff70935721be56d2b53a4db378a27e6b2e89c6725dec7f54219f49b32943"
   },
   "heat-radiation": {
    "revision": 1,
@@ -1154,7 +1155,7 @@
     30,
     49,
     50,
-    226
+    227
    ],
    "digest": "6af098d7b82dbbcec345db73b33e38287551920d395bf18e197220ff448f56e5"
   },
@@ -1169,10 +1170,10 @@
     106,
     109,
     113,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "355bf4154ad5c02eec2e5cabaff3b1c6b925e968019a23e91b57643772c07673"
+   "digest": "0c55020733f1beafeeb2bb441838f897237bc5b61e3e9f9e1a4cb53cc3c2231b"
   },
   "injection-gas-post": {
    "revision": 1,
@@ -1196,11 +1197,11 @@
     213,
     214,
     219,
-    231,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "2c4bfb23d674a92e4d5af7bd182bd6004ebfeb0f5e0eec99ff885d9d594b1150"
+   "digest": "d5dacfe3b94ed54f92247249b0ed1f503479f2352727be652c443c8cf77b9b60"
   },
   "injection-impinging": {
    "revision": 1,
@@ -1277,10 +1278,10 @@
     214,
     219,
     220,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "3c42e2a873feb444f40ae761d72a6ccb79ea78be3cae8ce324f659fa5bedf9d1"
+   "digest": "e7c27390b1a3c8de22c8703b7c338908b098df834d534bb570b4fd7aa021ce34"
   },
   "injection-plain-orifice": {
    "revision": 1,
@@ -1318,10 +1319,10 @@
     214,
     219,
     220,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "4c1c6563054c13b4d4d3d86b97c05c42e800b444485769422e1128dac686ee54"
+   "digest": "22ab983107c9cd9f32757f3b33be457efaec56737f2884faad38eecdd0fca9f4"
   },
   "integrations-sidera-capabilities": {
    "revision": 2,
@@ -1389,12 +1390,12 @@
     214,
     219,
     220,
-    230,
     231,
     232,
-    234
+    233,
+    235
    ],
-   "digest": "d80c89a6498684df79ed697aca27bb9158a85415a44462612d06801adc09d8b9"
+   "digest": "38b1bf86027960f3bc0824a30dfd9ea5720d98d347d63a421874cbc8bdd530a0"
   },
   "kit-water-rig": {
    "revision": 2,
@@ -1420,12 +1421,12 @@
     214,
     219,
     220,
-    230,
     231,
     232,
-    234
+    233,
+    235
    ],
-   "digest": "d8e4b3f70ce0759b1a3873d0c46cd6401afed8d3be99bb94d16048c531aa4708"
+   "digest": "5795ab184cd826d266c7e44673414d6b00d91ad11cc2740283fdc77902a5d589"
   },
   "kit-water-transient": {
    "revision": 8,
@@ -1458,12 +1459,12 @@
     214,
     219,
     220,
-    230,
     231,
     232,
-    234
+    233,
+    235
    ],
-   "digest": "0c976b94e95c969580b093befe84c1eeb862e209dd12828f4d18760858e85eee"
+   "digest": "cd9c380c9138cdaaa11406cfb607c19161cedb6016b6dca7b351327413fee7be"
   },
   "launch-vehicle-aero": {
    "revision": 1,
@@ -1719,11 +1720,11 @@
     89,
     90,
     222,
-    225,
-    227,
-    235,
+    226,
+    228,
     236,
-    237
+    237,
+    238
    ],
    "digest": "ae3aa7e9beb907f827bd2d5ec4b04a2d77c0b7b72fb84f097c0d49f47958dbb2"
   },
@@ -1805,7 +1806,7 @@
     213,
     214,
     219,
-    228
+    229
    ],
    "digest": "b5bc03a94907518f12c4fa0bfdd22ac9b7af3e141796654a28a2f9bdcdcb2549"
   },
@@ -1836,6 +1837,18 @@
     167
    ],
    "digest": "eff2a7e403b6195afe844ff22d0b273c61c47e510aea7b4d5bf66d412d704a7e"
+  },
+  "propellant-critical-flow": {
+   "revision": 1,
+   "files": [
+    0,
+    50,
+    54,
+    56,
+    223,
+    232
+   ],
+   "digest": "83b5e137d42c51b704b069d8fdb567ad94fe3ff6a02ef1b5e6b8246d5678b5ab"
   },
   "propellant-vaporization": {
    "revision": 1,
@@ -1869,10 +1882,10 @@
     218,
     219,
     221,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "494593f89c3630d1ea36efaa827ec0490e54ca20022736ed02dd8ecf8bca77f0"
+   "digest": "c29436d03b733f12dd5ae70388bc4c522edc032118234302a0beaca5b9669fc3"
   },
   "propellants": {
    "revision": 1,
@@ -1890,11 +1903,11 @@
     49,
     50,
     56,
-    229,
-    231,
-    232
+    230,
+    232,
+    233
    ],
-   "digest": "be49e74f888ec709025e8479551e464eee5501ff72f0c6637a339eaf9041d3c2"
+   "digest": "4b607e90b3ff6feb9bcf7233f4e5783a28987a118eb3fff6fb4ad8a138a9cebe"
   },
   "regen-chamber": {
    "revision": 2,
@@ -1939,13 +1952,13 @@
     219,
     220,
     222,
-    225,
-    227,
-    231,
+    226,
+    228,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "11489f6f14d3d2168c20cd133a77bb17af6c95453e3e784d29cf145eb585fced"
+   "digest": "49cde5ce718b1b4cd5f88e0b196e0d3fafb9b5e8bf2e96c59e4ebfe050959b3e"
   },
   "robust-cooling-channels": {
    "revision": 1,
@@ -1995,13 +2008,13 @@
     219,
     220,
     222,
-    225,
-    227,
-    231,
+    226,
+    228,
     232,
-    233
+    233,
+    234
    ],
-   "digest": "ccd4f4aeafd3f8b61919677dcd96b3dcf218289269ea2af300b52c6e50ac9fb6"
+   "digest": "1cdedcbee092b64efe7e168fc60529a8779afeed2e5dd39d2025d97c024ff4e7"
   },
   "rocket-equation": {
    "revision": 2,
@@ -2122,8 +2135,8 @@
     213,
     214,
     219,
-    223,
-    224
+    224,
+    225
    ],
    "digest": "a226edd6766032684c64bafefe87668a939ed029a6660922fe367b10cbd1bfbd"
   },
@@ -2181,8 +2194,8 @@
     213,
     214,
     219,
-    223,
-    224
+    224,
+    225
    ],
    "digest": "a226edd6766032684c64bafefe87668a939ed029a6660922fe367b10cbd1bfbd"
   },
@@ -2495,10 +2508,10 @@
     214,
     219,
     220,
-    231,
-    232
+    232,
+    233
    ],
-   "digest": "9cedac80afbfd44848777faa2d090252fd452283f6692b93dd37f7649c74a4ac"
+   "digest": "774678d8f438ebf63365ec4325584f839d8a04c804c466aead601d48d8a6edcf"
   },
   "two-phase-band": {
    "revision": 2,
@@ -2536,8 +2549,8 @@
     50,
     56,
     104,
-    230,
-    234
+    231,
+    235
    ],
    "digest": "281b34e498d848396ee073b5601bdf5782faf9ae5b650f40542a08ffc5e214c1"
   },
@@ -2564,12 +2577,12 @@
     214,
     219,
     220,
-    230,
     231,
     232,
-    234
+    233,
+    235
    ],
-   "digest": "8c298ca92584979687741e71f50fe9e9baac204c20698b57288ddd5b3d10e4c8"
+   "digest": "4834903b21477db43c8a8a644dd3ff77c61fa93aba918f8aa3582d2ce7f8322f"
   },
   "verification-cavity": {
    "revision": 9,
@@ -2605,8 +2618,8 @@
     31,
     50,
     56,
-    230,
-    234
+    231,
+    235
    ],
    "digest": "dfd5d6bb97bb50a641c3cadc5843e969b4fffc947439b997b236542688f0bd54"
   },
@@ -2617,7 +2630,7 @@
     50,
     54,
     56,
-    238
+    239
    ],
    "digest": "981a4fd63722e73672b8d08f1c94606cffea1a68efb79817d1fe65e223f43c27"
   },
@@ -2637,7 +2650,7 @@
     50,
     54,
     56,
-    238
+    239
    ],
    "digest": "981a4fd63722e73672b8d08f1c94606cffea1a68efb79817d1fe65e223f43c27"
   },
@@ -2648,7 +2661,7 @@
     50,
     54,
     56,
-    238
+    239
    ],
    "digest": "981a4fd63722e73672b8d08f1c94606cffea1a68efb79817d1fe65e223f43c27"
   },
@@ -2659,7 +2672,7 @@
     50,
     54,
     56,
-    238
+    239
    ],
    "digest": "981a4fd63722e73672b8d08f1c94606cffea1a68efb79817d1fe65e223f43c27"
   },

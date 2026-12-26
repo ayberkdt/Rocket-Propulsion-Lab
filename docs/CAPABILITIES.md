@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 48 |
+| 1 | implemented and independently verified | 49 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -93,6 +93,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-36 | [Acoustics of liquid passages and gas posts](INJECTOR_ELEMENTS.md) | 1 | Marched linearised Euler equations to 1e-7 | yes, two resonances of the BKD posts: 5 and 3 % high | single elements |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | 6 | – | – | no source that can be read freely was found |
 | C-76 | [Length of the flame of a coaxial element](COAXIAL_FLAME.md) | 3 | Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen | hydrogen: two flames within 8 %, one 45 to 57 % too long; first tangential mode of a chamber with 42 elements within 2 %. Natural gas: not confirmed | one element without neighbours; steady flame, oscillations shorten it to a fraction |
+| C-81 | [Critical flow of cryogenic propellants through venturis and leaks](CRYOGENIC_CRITICAL_FLOW.md) | 1 | Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure | declared, not yet calculated | one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet |
 
 ### Combustion stability
 

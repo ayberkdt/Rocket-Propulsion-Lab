@@ -4265,6 +4265,28 @@
      }
     }
    ]
+  },
+  {
+   "text": [],
+   "title": "Two-phase flow, mixtures, wall life, nonlinear dynamics and errors of models (added 2026-12-26)",
+   "references": [
+    {
+     "key": "NASA-TP-1484",
+     "text": "R. J. Simoneau and R. C. Hendricks, *Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles*, NASA TP-1484, 1979: critical flow of nitrogen, methane and hydrogen in Tables VI, X and XI, errors in Table IV, both flow models in the Appendix, Eqs. (A11)-(A22). <https://ntrs.nasa.gov/citations/19790021297>",
+     "reading": {
+      "status": "read",
+      "basis": "text and appendix read on the page images; Tables IV, VI, X and XI typed from them"
+     }
+    },
+    {
+     "key": "NASA-TN-D-8169",
+     "text": "R. C. Hendricks, R. J. Simoneau and R. F. Barrows, *Two-Phase Choked Flow of Subcooled Oxygen and Nitrogen*, NASA TN D-8169, 1976: 102 choked flows of oxygen in Table IV. <https://ntrs.nasa.gov/citations/19760011288>",
+     "reading": {
+      "status": "read",
+      "basis": "text read; Table IV (a) to (d) typed from the page images"
+     }
+    }
+   ]
   }
  ]
 }

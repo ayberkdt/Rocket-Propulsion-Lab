@@ -809,6 +809,16 @@
    "measured": "not applicable",
    "limit": "bodies of revolution: no channels, flanges or tolerances",
    "guide": "EXPORTS.md"
+  },
+  {
+   "id": "C-81",
+   "group": "Injection",
+   "name": "Critical flow of cryogenic propellants through venturis and leaks",
+   "class": 1,
+   "evidence": "Largest flux of the isentrope from CoolProp for 1,200 random inlets of four fluids; perfect gas at low pressure",
+   "measured": "declared, not yet calculated",
+   "limit": "one-dimensional, no influence of size, roughness or dissolved gas; single-phase inlet",
+   "guide": "CRYOGENIC_CRITICAL_FLOW.md"
   }
  ]
 }

@@ -1,0 +1,129 @@
+{
+ "id": "propellant-critical-flow",
+ "revision": 1,
+ "title": "critical flow of a boiling propellant through a nozzle: equilibrium and delayed boiling",
+ "level": "quasi_1d",
+ "capability": "C-81",
+ "guide": "CRYOGENIC_CRITICAL_FLOW.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.critical_flow.critical_flow"
+ ],
+ "equations": [
+  {
+   "statement": "homogeneous equilibrium flow is critical at G^2 = -1/(dv/dp)_s",
+   "source": "NASA-TP-1484",
+   "locator": "Eqs. (A11)-(A16)"
+  },
+  {
+   "statement": "rate of vapor formation at the throat of a subcooled liquid, G^2 = (sg - sl)/(N (vg - vl) dsl/dp)",
+   "source": "NASA-TP-1484",
+   "locator": "Eqs. (A17)-(A22)"
+  }
+ ],
+ "boundary_conditions": [
+  "stagnation state of one phase upstream",
+  "back pressure below the throat pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "Helmholtz equation of state of the fluid"
+ ],
+ "numerical_limits": [
+  "zeros of (u/c)^2 - 1 to 1e-12 of temperature or density",
+  "saturation line used up to 0.9999 of the critical temperature"
+ ],
+ "assumptions": {
+  "one-dimensional-isentropic": "one-dimensional flow without friction or heat transfer up to the critical section",
+  "one-velocity": "both phases have the same velocity",
+  "two-limits-of-boiling": "vapor forms either in equilibrium or only at the rate of Henry and Fauske at the throat",
+  "no-geometry": "size, length, wall roughness and dissolved gas have no influence"
+ },
+ "range": [
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "two-phase inlet",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "the expansion ends below the lowest temperature of the equation of state",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "mass_flux": "kg/(m^2 s)",
+  "pressure": "Pa",
+  "temperature": "K"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "equilibrium/mass_flux_kg_m2_s",
+   "kind": "independent_code",
+   "statement": "largest flux of the isentrope from CoolProp, 1,200 random inlets of four fluids: within 1e-5, within 1e-3 next to the critical point",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_critical_flow.py"
+  },
+  {
+   "output": "equilibrium/mass_flux_kg_m2_s",
+   "kind": "exact_solution",
+   "statement": "perfect gas at low pressure",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_critical_flow.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-1484",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference from an independent search for the largest flux, reached next to the critical point",
+    "form": "interval",
+    "lower": -0.001,
+    "upper": 0.001,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}
