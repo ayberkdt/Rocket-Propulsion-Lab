@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 63 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 85 |
+| not read | cited for its origin; the text was not read | 87 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -125,7 +125,7 @@ Registered with value, unit and source in `rocket_propulsion.core.constants`; `t
 - **NASA-SP-8112**: NASA SP-8112, **Pressurization Systems for Liquid Rockets** — pressure-fed architectures, ullage expansion, blowdown pressure decay and sizing context: <https://ntrs.nasa.gov/citations/19760015212> [passage named]
 - **NASA-CR-131400**: NASA CR-131400, **Reliability Model of a Monopropellant Auxiliary Propulsion System** — performance time histories for an unregulated hydrazine blowdown system: <https://ntrs.nasa.gov/citations/19730012094> [reading not recorded]
 - **NASA-CR-122347**: NASA CR-122347, **Monopropellant Hydrazine Resisto Jet** — measured supply-pressure effects on thrust/Isp plus pulse rise and tailoff behavior: <https://ntrs.nasa.gov/citations/19720011120> [reading not recorded]
-- **NASA-TM-107318**: NASA TM-107318, **RL10A-3-3A Rocket Engine Modeling Project** — component transient model assembly and comparison with start/steady/shutdown data: <https://ntrs.nasa.gov/citations/19970010379> [reading not recorded]
+- **NASA-TM-107318**: NASA TM-107318, **RL10A-3-3A Rocket Engine Modeling Project** — component transient model assembly and comparison with start/steady/shutdown data; the same report as NASA-TM-107318-BINDER, where the parts that were read are named: <https://ntrs.nasa.gov/citations/19970010379> [reading not recorded]
 - **NASA-20040000363**: NASA, **Transient Mathematical Modeling for Liquid Rocket Engine Systems** — governing-equation, numerical and test-correlation guidance for transient simulations: <https://ntrs.nasa.gov/citations/20040000363> [passage named]
 - **NASA-CR-140800**: NASA CR-140800, **Investigation of the Starting Transients of High Performance Solid-Propellant Motors** — ignition transient and measured-history context: <https://ntrs.nasa.gov/citations/19750003988> [reading not recorded]
 - **CCSDS-502.0-B-3**: CCSDS 502.0-B-3, **Orbit Data Messages** — versioned, unit-explicit exchange and maneuver-metadata context: <https://ccsds.org/Pubs/502x0b3e1.pdf> [reading not recorded]
@@ -696,3 +696,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **TOMSIK-1994-RECOP**: T. M. Tomsik, *A Hydrogen-Oxygen Rocket Engine Coolant Passage Design Program (RECOP) for Fluid-Cooled Thrust Chambers and Nozzles*, NASA Propulsion Engineering Research Center Symposium, November 1994 — Figs. 4, 5 and 10: wall and tubes of the RL10A-3-3A. <https://ntrs.nasa.gov/citations/19950002773> [read]
 - **FEELEY-2004-CONSISTENCY**: R. Feeley, P. Seiler, A. Packard and M. Frenklach, *Consistency of a Reaction Dataset*, Journal of Physical Chemistry A 108, 9573-9583, 2004 — consistency measure of a set of measurements with bounded parameters. <https://doi.org/10.1021/jp047524w> [not read]
 - **SCHRIJVER-1986**: A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, Chichester, 1986 — Sections 7.3 (Farkas' lemma) and 11 (simplex method) (bibliographic). [not read]
+- **ANDERSON-1965**: D. G. Anderson, Iterative Procedures for Nonlinear Integral Equations, Journal of the ACM 12, 547-560 (1965). doi:10.1145/321296.321305 [not read]
+- **WALKER-NI-2011**: H. F. Walker and P. Ni, Anderson Acceleration for Fixed-Point Iterations, SIAM Journal on Numerical Analysis 49, 1715-1735 (2011). doi:10.1137/10078356X [not read]

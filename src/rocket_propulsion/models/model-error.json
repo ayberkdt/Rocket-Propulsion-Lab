@@ -6,7 +6,9 @@
  "capability": "C-58",
  "guide": "MODEL_ERRORS.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/model-error"
+ ],
  "implementation": [
   "rocket_propulsion.studies.model_error.fit_model_error",
   "rocket_propulsion.studies.model_error.leave_one_experiment_out",
@@ -89,8 +91,95 @@
  "units": {
   "factor": "1"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "comparison_table",
+   "unit": "1",
+   "meaning": "Rows of experiment number, computed value, measured value and place"
+  },
+  {
+   "name": "computed_value",
+   "unit": "1",
+   "meaning": "What the model gives for the new experiment"
+  },
+  {
+   "name": "coverage",
+   "unit": "1",
+   "meaning": "Probability that the range holds the measurement"
+  },
+  {
+   "name": "new_place",
+   "unit": "1",
+   "meaning": "Where the new value lies"
+  },
+  {
+   "name": "varying",
+   "unit": "1",
+   "meaning": "Whether the error may change over the place, true or false"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "factor/median",
+   "unit": "1",
+   "meaning": "Measured over computed in a new experiment"
+  },
+  {
+   "name": "factor/lower",
+   "unit": "1",
+   "meaning": "Lower end of its range"
+  },
+  {
+   "name": "factor/upper",
+   "unit": "1",
+   "meaning": "Upper end of its range"
+  },
+  {
+   "name": "measured_value/lower",
+   "unit": "1",
+   "meaning": "Lower end for the measured value, in the unit of the table"
+  },
+  {
+   "name": "measured_value/upper",
+   "unit": "1",
+   "meaning": "Upper end for the measured value"
+  },
+  {
+   "name": "inside_share",
+   "unit": "1",
+   "meaning": "Compared values inside the range predicted from the other experiments"
+  },
+  {
+   "name": "deviations/between_experiments",
+   "unit": "1",
+   "meaning": "Standard deviation of the logarithm between experiments"
+  },
+  {
+   "name": "deviations/readings",
+   "unit": "1",
+   "meaning": "Standard deviation of the logarithm inside an experiment"
+  },
+  {
+   "name": "curve/place",
+   "unit": "1",
+   "meaning": "Place in the domain"
+  },
+  {
+   "name": "curve/median",
+   "unit": "1",
+   "meaning": "Measured over computed there"
+  },
+  {
+   "name": "curve/lower",
+   "unit": "1",
+   "meaning": "Lower end"
+  },
+  {
+   "name": "curve/upper",
+   "unit": "1",
+   "meaning": "Upper end"
+  }
+ ],
  "evidence": [
   {
    "output": "factor",

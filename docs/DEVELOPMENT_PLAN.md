@@ -320,6 +320,23 @@ packages correct outputs, state errors, and let others repeat and question a res
 
 The equilibrium solver was left alone. It agrees with NASA CEA within 2e-5, and the models that use its gas are off by some to some tens of per cent.
 
+### Phase 6e, `0.13.0`: seven open questions, and faster solvers
+
+**State:** done (2026-12-26). Each question was asked to measurements that can be read freely, with the limits committed before the calculation. **Most limits were missed.** What remains open is research, not software.
+
+| Question | Result |
+|---|---|
+| How wrong is a model in an experiment that nobody has made? | answered for the critical flow of cryogens, where each fluid was predicted from the others: 212 of 218 values inside ranges for 90 %. For heat flux only stated: three experiments do not allow a test. [MODEL_ERRORS.md](MODEL_ERRORS.md) |
+| Real fluids that are blends, or boil on the way | densities of natural gas: limit met. Critical flow: met for two of four fluids. [FLUID_MIXTURES.md](FLUID_MIXTURES.md), [CRYOGENIC_CRITICAL_FLOW.md](CRYOGENIC_CRITICAL_FLOW.md) |
+| Life of a cooled wall by strain, thinning, creep and fatigue together | missed: 7 of 16 cylinders within a factor of three. [WALL_LIFE.md](WALL_LIFE.md) |
+| Oscillations that are no longer small | methods checked. Limit cycles of a combustor missed. No pulse test was compared. [NONLINEAR_OSCILLATIONS.md](NONLINEAR_OSCILLATIONS.md) |
+| When does an injector screech that was never fired? | no rule carries over from one injector series to the next, neither three published ones nor one of our own. None is offered. [SCREECH.md](SCREECH.md) |
+| Flames in a fluctuating mixture, with finite reaction rates | missed in a supersonic hydrogen flame. [TURBULENT_COMBUSTION.md](TURBULENT_COMBUSTION.md) |
+| A whole engine from its parts | seven of ten quantities at five firings, so missed; the measurements point to the pressure loss of the cooling tubes. [ENGINE_BALANCE.md](ENGINE_BALANCE.md) |
+
+Eight blocks came from two packages of the same author, Uncertis and YKN, each with its origin and a test against it ([record](../verification/borrowed_blocks.json)). Solvers were measured and rebuilt
+where the time went ([benchmarks](../benchmarks/README.md)).
+
 ### Phase 7, `1.0.0`: verification and a stable release (8–12 days)
 
 **State:** the local gates and the CEA gate with nine points are closed. Tolerance matrix, user and API guide, example

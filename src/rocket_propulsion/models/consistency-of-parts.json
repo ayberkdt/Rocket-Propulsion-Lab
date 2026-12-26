@@ -40,7 +40,7 @@
  "failure_modes": [
   {
    "condition": "no errors of any size give the measurements",
-   "behaviour": "share None; the proof names the measurements that contradict each other"
+   "behaviour": "no share is given; the proof names the measurements that contradict each other"
   }
  ],
  "units": {

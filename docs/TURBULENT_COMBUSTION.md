@@ -82,6 +82,8 @@ flame_out
 A rate of 1e5 1/s means that the gas mixes within ten microseconds, and even then the flame at 70 bar loses only 3 % of its temperature: in a kilogram of gas, reactions between two molecules run faster in proportion to the pressure. For a hydrogen
 engine the fluctuation of the mixture matters more than the rate of the reactions. In air at 1 atm the flame is 200 K below equilibrium at 1 1/s already.
 
+The form **Combustion → Products and efficiency → Fluctuating flame** and the route `/api/v1/fluctuating-flame` show both steps for hydrogen with oxygen or air.
+
 ## Gas that has to ignite by itself
 
 Close to an injector less time has passed than the reactions need. `flamelet_history` starts with the unreacted mixture and follows it. Hydrogen in air of 1250 K, with the traces of hydroxyl that hot combustion gas often has and without:

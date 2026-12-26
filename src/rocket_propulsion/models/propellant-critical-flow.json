@@ -6,7 +6,9 @@
  "capability": "C-81",
  "guide": "CRYOGENIC_CRITICAL_FLOW.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/propellant-critical-flow"
+ ],
  "implementation": [
   "rocket_propulsion.thermodynamics.critical_flow.critical_flow"
  ],
@@ -83,8 +85,80 @@
   "pressure": "Pa",
   "temperature": "K"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Name of a reference fluid"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "In front of the venturi, at rest"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "In front of the venturi, at rest"
+  },
+  {
+   "name": "throat_diameter_m",
+   "unit": "m",
+   "meaning": "Bore of the throat"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Largest flow by the recommended model"
+  },
+  {
+   "name": "equilibrium_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Largest flow if the liquid boils as soon as it can"
+  },
+  {
+   "name": "throat_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure in the throat by the recommended model"
+  },
+  {
+   "name": "recommended",
+   "unit": "1",
+   "meaning": "equilibrium or delayed_boiling"
+  },
+  {
+   "name": "measured_flow_kg_s/lower",
+   "unit": "kg/s",
+   "meaning": "Lower end of the range that measured flows of smooth venturis give"
+  },
+  {
+   "name": "measured_flow_kg_s/upper",
+   "unit": "kg/s",
+   "meaning": "Upper end of this range"
+  },
+  {
+   "name": "inlet/saturation_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure at which the liquid would begin to boil on the way"
+  },
+  {
+   "name": "curve/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure in front of the venturi"
+  },
+  {
+   "name": "curve/equilibrium_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow in equilibrium"
+  },
+  {
+   "name": "curve/delayed_boiling_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow with delayed boiling"
+  }
+ ],
  "evidence": [
   {
    "output": "equilibrium/mass_flux_kg_m2_s",

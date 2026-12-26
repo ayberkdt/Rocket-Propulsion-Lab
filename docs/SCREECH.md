@@ -46,6 +46,8 @@ damps, because less is injected when the pressure is high. It drives when it bur
 
 Four balances of the source, solved as linear equations for 50 random injectors, give the same response to nine digits.
 
+The form **Combustion → Injector elements → Gas dome** and the route `/api/v1/injection/gas-dome` draw the response over the frequency and its largest value over the temperature of the hydrogen.
+
 ## Can a model foretell an injector it has not seen?
 
 NASA cooled the hydrogen of one engine with 13 injectors of 421 elements, and one of them at seven pairs of pressure and contraction ratio, until it screeched [NASA-TN-D-3373-WANHAINEN-1966] [NASA-TN-D-4733-WANHAINEN-1968]. Four models get

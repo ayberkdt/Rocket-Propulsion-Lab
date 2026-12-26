@@ -19,6 +19,8 @@ density 450.2 kg/m3, methane alone 423.0; sound 1397 and 1361 m/s
 at 150 K it boils from 10.4 to 0.13 bar; the first vapor holds 7.4% nitrogen
 ```
 
+The form **Thermodynamics → Real fluids → Blend** and the route `/api/v1/fluid-mixture` take five mole fractions and draw the pressures between which liquid and vapor exist side by side.
+
 ## Model
 
 The residual Helmholtz energy of the mixture is the mean of those of the components at the same reduced density and temperature, plus a departure function for the pairs that were measured best. The reducing density and temperature

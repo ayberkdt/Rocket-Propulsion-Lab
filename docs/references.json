@@ -793,7 +793,7 @@
     },
     {
      "key": "NASA-TM-107318",
-     "text": "NASA TM-107318, **RL10A-3-3A Rocket Engine Modeling Project** — component transient model assembly and comparison with start/steady/shutdown data: <https://ntrs.nasa.gov/citations/19970010379>",
+     "text": "NASA TM-107318, **RL10A-3-3A Rocket Engine Modeling Project** — component transient model assembly and comparison with start/steady/shutdown data; the same report as NASA-TM-107318-BINDER, where the parts that were read are named: <https://ntrs.nasa.gov/citations/19970010379>",
      "reading": {
       "status": "not_recorded",
       "basis": "nobody noted what was read"
@@ -4508,6 +4508,22 @@
      "reading": {
       "status": "not_read",
       "basis": "Not opened. Every answer carries its proof, which is checked by substitution."
+     }
+    },
+    {
+     "key": "ANDERSON-1965",
+     "text": "D. G. Anderson, Iterative Procedures for Nonlinear Integral Equations, Journal of the ACM 12, 547-560 (1965). doi:10.1145/321296.321305",
+     "reading": {
+      "status": "not_read",
+      "basis": "The title and the pages come from the reference lists of later papers, for example arXiv:2203.14627. The paper itself was not open."
+     }
+    },
+    {
+     "key": "WALKER-NI-2011",
+     "text": "H. F. Walker and P. Ni, Anderson Acceleration for Fixed-Point Iterations, SIAM Journal on Numerical Analysis 49, 1715-1735 (2011). doi:10.1137/10078356X",
+     "reading": {
+      "status": "not_read",
+      "basis": "The title and the pages come from the reference lists of later papers, for example arXiv:2203.14627. The paper itself was not open."
      }
     }
    ]

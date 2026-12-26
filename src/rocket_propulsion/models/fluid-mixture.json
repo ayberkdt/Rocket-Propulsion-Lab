@@ -6,7 +6,9 @@
  "capability": "C-21",
  "guide": "FLUID_MIXTURES.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/fluid-mixture"
+ ],
  "implementation": [
   "rocket_propulsion.thermodynamics.real_fluids.mixtures.FluidMixture",
   "rocket_propulsion.thermodynamics.real_fluids.mixtures.mixture_component"
@@ -75,8 +77,100 @@
   "pressure": "Pa",
   "temperature": "K"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "ethane",
+   "unit": "1",
+   "meaning": "Mole fraction"
+  },
+  {
+   "name": "methane",
+   "unit": "1",
+   "meaning": "Mole fraction"
+  },
+  {
+   "name": "nitrogen",
+   "unit": "1",
+   "meaning": "Mole fraction"
+  },
+  {
+   "name": "oxygen",
+   "unit": "1",
+   "meaning": "Mole fraction"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "propane",
+   "unit": "1",
+   "meaning": "Mole fraction"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "phase",
+   "unit": "1",
+   "meaning": "liquid, vapor, supercritical or two phases"
+  },
+  {
+   "name": "state/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density of the blend, if it is one phase"
+  },
+  {
+   "name": "state/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "state/cp_j_kg_k",
+   "unit": "J/(kg K)",
+   "meaning": "Heat capacity at constant pressure"
+  },
+  {
+   "name": "bubble_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Below it the liquid boils"
+  },
+  {
+   "name": "dew_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Above it the vapor condenses"
+  },
+  {
+   "name": "split/vapor_fraction",
+   "unit": "1",
+   "meaning": "Moles of vapor over all, if it is two phases"
+  },
+  {
+   "name": "largest_component/density_over_blend",
+   "unit": "1",
+   "meaning": "Density of the main substance alone over that of the blend"
+  },
+  {
+   "name": "boundary/temperature_k",
+   "unit": "K",
+   "meaning": "Temperature"
+  },
+  {
+   "name": "boundary/bubble_pa",
+   "unit": "Pa",
+   "meaning": "Bubble pressure"
+  },
+  {
+   "name": "boundary/dew_pa",
+   "unit": "Pa",
+   "meaning": "Dew pressure"
+  }
+ ],
  "evidence": [
   {
    "output": "density_kg_m3",

@@ -418,13 +418,16 @@ def bounded_states() -> str:
 
 
 def benchmark_times() -> str:
-    """Calls and median time of every case."""
+    """Calls and median time of every case, with the time of the last release."""
     work, times = _benchmark("work.json")["cases"], _benchmark("timing.json")
-    rows = [(name, f"{item['calls']:,}", f"{times['cases'][name]['median_s']:.2f}" if name in times["cases"] else "")
-            for name, item in work.items()]
-    return (_table(("Calculation", "Function calls", "Median time, s"), rows)
-            + f"\n\nLibrary {times['library']}, Python {times['python']} on {times['system']} ({times['machine']}), one processor "
-              "of a virtual machine, empty caches.")
+    before = times["other"]
+    rows = []
+    for name, item in work.items():
+        old, now = before["cases"][name]["median_s"], times["cases"][name]["median_s"]
+        rows.append((name, f"{item['calls']:,}", f"{old:.3g}", f"{now:.3g}", f"{old / now:.1f}"))
+    return (_table(("Calculation", "Function calls", f"Release {before['library']}, s", "Now, s", "Times faster"), rows)
+            + f"\n\nMedian times of five runs. Python {times['python']} on {times['system']} ({times['machine']}), one processor of a virtual machine, empty caches. The runs "
+              "of both versions took turns.")
 
 
 def benchmark_start() -> str:

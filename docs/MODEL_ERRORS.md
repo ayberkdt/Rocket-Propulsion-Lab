@@ -17,6 +17,8 @@ print(f"in a fourth chamber the measured value is {factor.median:.2f} times the 
 in a fourth chamber the measured value is 1.01 times the computed one, with 90 % between 0.75 and 1.35
 ```
 
+The form **Mission & system → System analysis → Model error** and the route `/api/v1/model-error` take a table with one row for each compared value.
+
 ## Method
 
 The logarithm of measured over computed is the sum of five parts: a level that all experiments share, a curve over a place in the domain that they share, a level and a curve of each

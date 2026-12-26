@@ -20,6 +20,8 @@ boiling at once: 71843 kg/(m2 s)
 a venturi would show 67953, with 90 % between 62949 and 73378
 ```
 
+The form **Thermodynamics → Real fluids → Choked flow** and the route `/api/v1/propellant-critical-flow` start with liquid oxygen and draw the flow over the pressure in front of the throat.
+
 ## The two limits
 
 Everything happens on the isentrope of the inlet, with the equation of state of the fluid. How fast the vapor forms decides between two limits:

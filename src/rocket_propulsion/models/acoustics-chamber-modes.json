@@ -295,6 +295,11 @@
    "meaning": "Adds the derivatives of one mode with respect to the numerical inputs"
   },
   {
+   "name": "drop_size_deviation",
+   "unit": "1",
+   "meaning": "For the spray: geometric standard deviation of the drop sizes"
+  },
+  {
    "name": "element_count",
    "unit": "1",
    "meaning": "Number of liquid passages (response \"injection\")"
@@ -358,6 +363,11 @@
    "name": "injection_axial_velocity_m_s",
    "unit": "m/s",
    "meaning": "Velocity of the propellant from the face to where it burns; empty: one lag for all planes"
+  },
+  {
+   "name": "injection_temperature_ratio",
+   "unit": "1",
+   "meaning": "For the spray: injection temperature over wet-bulb temperature"
   },
   {
    "name": "injection_time_lag_s",
@@ -543,6 +553,16 @@
    "name": "throat_curvature_ratio",
    "unit": "1",
    "meaning": "Upstream wall radius of curvature at the throat over r_t"
+  },
+  {
+   "name": "transfer_number",
+   "unit": "1",
+   "meaning": "For the spray: heat of the hot gas over heat of evaporation"
+  },
+  {
+   "name": "vapor_pressure_exponent",
+   "unit": "1",
+   "meaning": "For the spray: rise of the logarithm of the vapor pressure with that of the temperature"
   },
   {
    "name": "vapor_pressure_ratio",
@@ -819,7 +839,8 @@
  },
  "depends_on": [
   "acoustics-nozzle-admittance",
-  "equilibrium"
+  "equilibrium",
+  "acoustics-spray-response"
  ],
  "optional_packages": [],
  "history": [

@@ -123,6 +123,9 @@ one.
 
 The curve follower and the eigenvalues that decide about the stability come from [Uncertis](https://github.com/ayberkdt/Uncertis), a package of the same author ([record](../verification/borrowed_blocks.json)).
 
+The form **Combustion → Chamber acoustics → Triggering** and the route `/api/v1/acoustics/oscillation-branch` start with the example above. The chamber modes hand over growth rates and frequency; what the growth
+rate gains at an amplitude stays an input.
+
 ## Against measured limit cycles
 
 Purdue measured growth rate and final amplitude in seven tests of the combustor CVRC. The comparison was [declared](../validation/cvrc_limit_cycle/declaration.json) before the calculation: five of seven amplitudes within a factor of

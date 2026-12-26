@@ -6,7 +6,9 @@
  "capability": "C-85",
  "guide": "SCREECH.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/injection/gas-dome"
+ ],
  "implementation": [
   "rocket_propulsion.injection.gas_dome.GasDome"
  ],
@@ -105,8 +107,120 @@
   "admittance": "1",
   "frequency": "Hz"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "For a stated gas"
+  },
+  {
+   "name": "dome_volume_m3",
+   "unit": "m^3",
+   "meaning": "Behind the face plate, all elements"
+  },
+  {
+   "name": "entrance_area_m2",
+   "unit": "m^2",
+   "meaning": "All annuli at their entrance"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "All metering ends"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Name of the gas, or stated"
+  },
+  {
+   "name": "fluid_temperature_k",
+   "unit": "K",
+   "meaning": "In the injector"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Of this gas"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "End of the curve"
+  },
+  {
+   "name": "passage_inertia_per_m",
+   "unit": "1/m",
+   "meaning": "Sum of length over section along the passage"
+  },
+  {
+   "name": "sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "For a stated gas"
+  },
+  {
+   "name": "total_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Of all propellant"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "resonance_hz",
+   "unit": "Hz",
+   "meaning": "Mass of the annulus on the gas of the dome"
+  },
+  {
+   "name": "peak/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Where the flow follows the chamber most"
+  },
+  {
+   "name": "peak/magnitude",
+   "unit": "1",
+   "meaning": "Relative flow over relative pressure there, by the share of this gas"
+  },
+  {
+   "name": "drop_over_chamber_pressure",
+   "unit": "1",
+   "meaning": "Pressure drop of the injector over the chamber pressure"
+  },
+  {
+   "name": "curve/frequency_hz",
+   "unit": "Hz",
+   "meaning": "Frequency"
+  },
+  {
+   "name": "curve/magnitude",
+   "unit": "1",
+   "meaning": "Relative flow over relative pressure"
+  },
+  {
+   "name": "curve/phase_deg",
+   "unit": "deg",
+   "meaning": "Its phase"
+  },
+  {
+   "name": "temperature_curve/temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the gas"
+  },
+  {
+   "name": "temperature_curve/largest_response",
+   "unit": "1",
+   "meaning": "Largest response over the frequency"
+  },
+  {
+   "name": "temperature_curve/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Of the injector"
+  }
+ ],
  "evidence": [
   {
    "output": "admittance",

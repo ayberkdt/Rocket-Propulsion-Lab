@@ -179,7 +179,7 @@ made after that, so it measures the improved tests. Its gaps were closed too.
 |---|---|---|---|---|
 | Acoustics, first draw | 60 | 46 | 10 | 4 |
 | Acoustics, second draw | 60 | 45 | 7 | 8 |
-| Cooling, first draw | 50 | 34 | 15 | 1 |
+| Cooling, first draw | 50 | 33 | 15 | 2 |
 | Cooling, second draw | 50 | 41 | 7 | 2 |
 | Correlations of convection, every place | 628 | 434 | 191 | 3 |
 <!-- /evidence -->

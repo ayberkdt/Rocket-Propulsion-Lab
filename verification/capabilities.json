@@ -896,7 +896,7 @@
    "name": "Whole expander engine from the maps of its parts",
    "class": 1,
    "evidence": "NASA's program ROCETS with the same maps at one operating point; balance of enthalpy",
-   "measured": "pending",
+   "measured": "yes, five operating points of a fired RL10A-3-3A: seven of ten quantities within 5 % at every point, speed 5 to 7 % and the pressures behind both pumps 8 to 15 % too low, so the declared limit is missed; the cooling tubes lose 35 to 60 % more pressure than calculated",
    "limit": "closed expander with one turbine; steady; maps, resistances and discharge coefficient come from tests of the parts",
    "guide": "ENGINE_BALANCE.md"
   },

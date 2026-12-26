@@ -413,6 +413,41 @@
    "name": "layer/efficiency",
    "unit": "1",
    "meaning": "Specific impulse with the boundary layer over that without it"
+  },
+  {
+   "name": "hottest_station/x_m",
+   "unit": "m",
+   "meaning": "Place on the axis where the side of the gas is hottest, from the throat"
+  },
+  {
+   "name": "hottest_station/hot_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the side of the gas there"
+  },
+  {
+   "name": "hottest_station/temperature_drop_k",
+   "unit": "K",
+   "meaning": "Drop through the hot wall there"
+  },
+  {
+   "name": "hottest_station/channel_width_m",
+   "unit": "m",
+   "meaning": "Width of a channel there"
+  },
+  {
+   "name": "hottest_station/rib_width_m",
+   "unit": "m",
+   "meaning": "Width of the land between two channels there"
+  },
+  {
+   "name": "hottest_station/hot_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Thickness of the hot wall there"
+  },
+  {
+   "name": "hottest_station/pressure_difference_pa",
+   "unit": "Pa",
+   "meaning": "Pressure of the coolant above that of the gas there"
   }
  ],
  "evidence": [

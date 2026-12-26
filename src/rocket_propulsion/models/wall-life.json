@@ -6,7 +6,9 @@
  "capability": "C-82",
  "guide": "WALL_LIFE.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/wall-life"
+ ],
  "implementation": [
   "rocket_propulsion.heat_transfer.wall_life.wall_life",
   "rocket_propulsion.heat_transfer.wall_life.strip_life"
@@ -91,8 +93,140 @@
  "units": {
   "cycles": "1"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "channel_width_m",
+   "unit": "m",
+   "meaning": "Width of a cooling channel"
+  },
+  {
+   "name": "cold_jacket_temperature_k",
+   "unit": "K",
+   "meaning": "Outer wall at the coldest moment of a cycle"
+  },
+  {
+   "name": "cold_strip_temperature_k",
+   "unit": "K",
+   "meaning": "Strip at the coldest moment of a cycle"
+  },
+  {
+   "name": "creep_exponent",
+   "unit": "1",
+   "meaning": "Power of the stress in the creep rate"
+  },
+  {
+   "name": "creep_rate_at_100_mpa_1_h",
+   "unit": "1/h",
+   "meaning": "Steady creep rate at 100 MPa and the temperature of the wall; zero leaves the creep out"
+  },
+  {
+   "name": "hot_side_temperature_k",
+   "unit": "K",
+   "meaning": "Largest temperature on the side of the gas"
+  },
+  {
+   "name": "hot_time_s",
+   "unit": "s",
+   "meaning": "Time at full temperature in one firing, in which the wall creeps"
+  },
+  {
+   "name": "jacket_temperature_k",
+   "unit": "K",
+   "meaning": "Outer wall at that moment"
+  },
+  {
+   "name": "pressure_difference_pa",
+   "unit": "Pa",
+   "meaning": "Coolant less hot gas"
+  },
+  {
+   "name": "rib_width_m",
+   "unit": "m",
+   "meaning": "Width of the rib beside it"
+  },
+  {
+   "name": "rupture_table",
+   "unit": "1",
+   "meaning": "Rows of time to rupture (h) and stress (Pa); without them creep adds to the bulge but not to the damage"
+  },
+  {
+   "name": "strip_thickness_m",
+   "unit": "m",
+   "meaning": "Wall between channel and hot gas"
+  },
+  {
+   "name": "temperature_drop_k",
+   "unit": "K",
+   "meaning": "Drop through the strip at that moment"
+  },
+  {
+   "name": "wall_metal",
+   "unit": "1",
+   "meaning": "narloy_z, ofhc_copper or amzirc_half_hard"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "life/cycles",
+   "unit": "1",
+   "meaning": "Firings until the strip fails"
+  },
+  {
+   "name": "life/mode",
+   "unit": "1",
+   "meaning": "necking or fatigue"
+  },
+  {
+   "name": "life/cycles_to_necking",
+   "unit": "1",
+   "meaning": "Firings until the strip necks"
+  },
+  {
+   "name": "life/cycles_to_fatigue",
+   "unit": "1",
+   "meaning": "Firings until a crack by fatigue"
+  },
+  {
+   "name": "life/creep_share",
+   "unit": "1",
+   "meaning": "Share of creep rupture in the damage"
+  },
+  {
+   "name": "life/plastic_strain_per_cycle",
+   "unit": "1",
+   "meaning": "Plastic strain of one firing"
+  },
+  {
+   "name": "life/thinning_per_cycle_m",
+   "unit": "m",
+   "meaning": "Loss of thickness in the middle of the channel per firing"
+  },
+  {
+   "name": "life/bulge_per_cycle_m",
+   "unit": "m",
+   "meaning": "Growth of the bulge per firing"
+  },
+  {
+   "name": "curve/hot_side_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature on the side of the gas"
+  },
+  {
+   "name": "curve/narloy_z",
+   "unit": "1",
+   "meaning": "Firings, NARloy-Z"
+  },
+  {
+   "name": "curve/ofhc_copper",
+   "unit": "1",
+   "meaning": "Firings, copper"
+  },
+  {
+   "name": "curve/amzirc_half_hard",
+   "unit": "1",
+   "meaning": "Firings, half-hard amzirc"
+  }
+ ],
  "evidence": [
   {
    "output": "cycles",

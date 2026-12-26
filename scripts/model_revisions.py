@@ -20,6 +20,7 @@ import argparse
 import ast
 import json
 import sys
+from collections.abc import Iterable
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -163,6 +164,15 @@ def changed_models(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     return [name for name in sorted({*old["models"], *new["models"]}) if facts(old, name) != facts(new, name)]
 
 
+def leave_open(new: dict[str, Any], old: dict[str, Any], names: Iterable[str]) -> None:
+    """Keep the decision about these models open: a known one has its old digest in the new lock, and a new one does not stand there yet."""
+    for name in names:
+        if name in old["models"]:
+            new["models"][name] = {**new["models"][name], "digest": old["models"][name]["digest"]}
+        else:
+            del new["models"][name]
+
+
 # Numbers.
 
 def undecided() -> list[str]:
@@ -250,9 +260,7 @@ def main() -> int:
         _write(ANSWERS, {**stored, **fresh}, None)
     if not arguments.keep:
         _write(ANSWERS, {**stored, **fresh}, None)
-        for name in set(changed) - set(affected):  # still open
-            if name in old["models"]:
-                new["models"][name] = {**new["models"][name], "digest": old["models"][name]["digest"]}
+        leave_open(new, old, set(changed) - set(affected))
     _write(LOCK, new)
     log = json.loads(DECISIONS.read_text("utf-8")) if DECISIONS.exists() else []
     log.append({"date": date.today().isoformat(),

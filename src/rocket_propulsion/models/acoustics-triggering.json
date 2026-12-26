@@ -6,7 +6,9 @@
  "capability": "C-84",
  "guide": "NONLINEAR_OSCILLATIONS.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/acoustics/oscillation-branch"
+ ],
  "implementation": [
   "rocket_propulsion.acoustics.triggering.oscillation_branch",
   "rocket_propulsion.acoustics.triggering.pulse_threshold",
@@ -100,8 +102,70 @@
   "growth_rate": "1/s",
   "frequency": "Hz"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "fundamental_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Of 1L"
+  },
+  {
+   "name": "gain_table",
+   "unit": "1",
+   "meaning": "Rows of pressure amplitude and gain of the growth rate of 1L"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Ratio of specific heats"
+  },
+  {
+   "name": "growth_rates_s",
+   "unit": "1/s",
+   "meaning": "Of small oscillations of 1L, 2L, ..."
+  }
+ ],
+ "outputs": [
+  {
+   "name": "trigger_amplitude",
+   "unit": "1",
+   "meaning": "Pressure amplitude of 1L over the chamber pressure above which a push starts an oscillation"
+  },
+  {
+   "name": "loudest_stable_amplitude",
+   "unit": "1",
+   "meaning": "Largest amplitude of 1L that stays"
+  },
+  {
+   "name": "lowest_growth_rate_s",
+   "unit": "1/s",
+   "meaning": "Below it nothing starts an oscillation"
+  },
+  {
+   "name": "margin_s",
+   "unit": "1/s",
+   "meaning": "This growth rate less the given one; negative values are damping that is missing"
+  },
+  {
+   "name": "steepening_rate_s",
+   "unit": "1/s",
+   "meaning": "How fast the wave steepens at an amplitude of one"
+  },
+  {
+   "name": "branch/growth_rate_s",
+   "unit": "1/s",
+   "meaning": "Growth rate of a small oscillation of 1L"
+  },
+  {
+   "name": "branch/amplitude",
+   "unit": "1",
+   "meaning": "Of 1L over the chamber pressure"
+  },
+  {
+   "name": "branch/stable",
+   "unit": "1",
+   "meaning": "Whether the oscillation returns after a small disturbance"
+  }
+ ],
  "evidence": [
   {
    "output": "points",

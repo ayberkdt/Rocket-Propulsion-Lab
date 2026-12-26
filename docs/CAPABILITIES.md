@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 56 |
+| 1 | implemented and independently verified | 58 |
 | 2 | implemented and experimentally validated within a declared domain | 2 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -131,6 +131,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-52 | [Electric propulsion, pulse mode, engine-out scenarios](ELECTRIC_PROPULSION.md) | 3 | Closed-form limits, probability completeness; pulse mode and scenarios follow a change of size, a heavier vehicle accelerates less and nothing else changes | not compared | declared performance |
 | C-53 | [Propellant catalogue and mission trade](USER_GUIDE.md) | 3 | Screening ranges with sources | not applicable | ranges, not predictions |
 | C-54 | Line priming, column separation, two-phase feed | 6 | – | – | no primary source found |
+| C-89 | [Whole expander engine from the maps of its parts](ENGINE_BALANCE.md) | 1 | NASA's program ROCETS with the same maps at one operating point; balance of enthalpy | yes, five operating points of a fired RL10A-3-3A: seven of ten quantities within 5 % at every point, speed 5 to 7 % and the pressures behind both pumps 8 to 15 % too low, so the declared limit is missed; the cooling tubes lose 35 to 60 % more pressure than calculated | closed expander with one turbine; steady; maps, resistances and discharge coefficient come from tests of the parts |
 
 ### Statistics and uncertainty
 
@@ -144,6 +145,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
 | C-73 | [Derivatives of modes, neutral curves and cooling](ACOUSTIC_STABILITY.md) | 1 | Closed chambers exactly; twelve inputs of random chambers within 1e-6 and twelve inputs of cooled chambers within 1.5e-6 of differences of complete solutions | not applicable | a straight line: see the table of the guide for how far it carries; fin model of the wall only |
 | C-78 | [Constrained optimisation whose limits hold in several scenarios](OPTIMISATION.md) | 1 | Published problems within 2e-6; conditions of an optimum on 80 random problems with derivatives on paper; same points as SciPy | not applicable | local optima; needs a model with derivatives |
+| C-90 | [Do the known errors of the parts explain the measured whole?](ENGINE_BALANCE.md) | 1 | Every answer carries a proof in rational arithmetic; the block of YKN it came from | not applicable | results linear in the errors; the errors found need not be the true ones |
 
 ### Aerodynamics and flow benchmarks
 

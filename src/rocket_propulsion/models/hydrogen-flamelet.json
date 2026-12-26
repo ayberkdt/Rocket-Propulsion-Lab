@@ -6,7 +6,9 @@
  "capability": "C-88",
  "guide": "TURBULENT_COMBUSTION.md",
  "reviews": [],
- "routes": [],
+ "routes": [
+  "/api/v1/fluctuating-flame"
+ ],
  "implementation": [
   "rocket_propulsion.thermochemistry.flamelets.flamelet",
   "rocket_propulsion.thermochemistry.flamelets.flamelet_history",
@@ -92,8 +94,115 @@
   "mole_fractions": "1",
   "stoichiometric_dissipation_1_s": "1/s"
  },
- "inputs": [],
- "outputs": [],
+ "inputs": [
+  {
+   "name": "dissipation_1_s",
+   "unit": "1/s",
+   "meaning": "Scalar dissipation rate at the stoichiometric mixture; zero leaves the flamelet out"
+  },
+  {
+   "name": "find_extinction",
+   "unit": "1",
+   "meaning": "true looks for the largest dissipation rate of a burning flame"
+  },
+  {
+   "name": "fuel_temperature_k",
+   "unit": "K",
+   "meaning": "Hydrogen"
+  },
+  {
+   "name": "mixture_ratio",
+   "unit": "1",
+   "meaning": "Oxidizer over hydrogen by mass, mean of the mixture"
+  },
+  {
+   "name": "oxidizer",
+   "unit": "1",
+   "meaning": "oxygen, air or vitiated_air"
+  },
+  {
+   "name": "oxidizer_temperature_k",
+   "unit": "K",
+   "meaning": "Oxidizer"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "standard_deviation",
+   "unit": "1",
+   "meaning": "Of the mass fraction of hydrogen"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "stoichiometric_mixture_fraction",
+   "unit": "1",
+   "meaning": "Mass of hydrogen over all where both suffice for each other"
+  },
+  {
+   "name": "mean/flamelet/temperature_k",
+   "unit": "K",
+   "meaning": "Mean temperature of the fluctuating mixture, reactions with finite rates"
+  },
+  {
+   "name": "mean/flamelet/temperature_at_the_mean_k",
+   "unit": "K",
+   "meaning": "Temperature of the mean mixture"
+  },
+  {
+   "name": "mean/equilibrium/temperature_k",
+   "unit": "K",
+   "meaning": "Mean temperature in equilibrium"
+  },
+  {
+   "name": "mean/equilibrium/temperature_at_the_mean_k",
+   "unit": "K",
+   "meaning": "Temperature of the mean mixture in equilibrium"
+  },
+  {
+   "name": "mean/flamelet/water",
+   "unit": "1",
+   "meaning": "Mean mole fraction of water"
+  },
+  {
+   "name": "mean/equilibrium/water",
+   "unit": "1",
+   "meaning": "Mean mole fraction of water in equilibrium"
+  },
+  {
+   "name": "extinction/dissipation_1_s",
+   "unit": "1/s",
+   "meaning": "Largest dissipation rate of a burning flame"
+  },
+  {
+   "name": "profile/mixture_fraction",
+   "unit": "1",
+   "meaning": "Mass of hydrogen over all"
+  },
+  {
+   "name": "profile/flamelet_k",
+   "unit": "K",
+   "meaning": "Temperature with finite rates"
+  },
+  {
+   "name": "profile/equilibrium_k",
+   "unit": "K",
+   "meaning": "Temperature in equilibrium"
+  },
+  {
+   "name": "profile/unreacted_k",
+   "unit": "K",
+   "meaning": "Temperature without reaction"
+  },
+  {
+   "name": "distribution/probability_density",
+   "unit": "1",
+   "meaning": "Of the mixture fraction"
+  }
+ ],
  "evidence": [
   {
    "output": "temperatures_k",
