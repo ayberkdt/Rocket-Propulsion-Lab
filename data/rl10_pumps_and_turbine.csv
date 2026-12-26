@@ -1,0 +1,85 @@
+number,characteristic,power,pressure_ratio,place,value,area_m2
+1,"hydrogen pump, stage 1: head coefficient",,,0.02,0.635,
+2,"hydrogen pump, stage 1: head coefficient",,,0.03,0.612,
+3,"hydrogen pump, stage 1: head coefficient",,,0.035,0.596,
+4,"hydrogen pump, stage 1: head coefficient",,,0.04,0.579,
+5,"hydrogen pump, stage 1: head coefficient",,,0.045,0.563,
+6,"hydrogen pump, stage 1: head coefficient",,,0.05,0.543,
+7,"hydrogen pump, stage 1: head coefficient",,,0.054,0.527,
+8,"hydrogen pump, stage 1: head coefficient",,,0.06,0.502,
+9,"hydrogen pump, stage 1: head coefficient",,,0.07,0.458,
+10,"hydrogen pump, stage 2: head coefficient",,,0.02,0.657,
+11,"hydrogen pump, stage 2: head coefficient",,,0.03,0.64,
+12,"hydrogen pump, stage 2: head coefficient",,,0.035,0.628,
+13,"hydrogen pump, stage 2: head coefficient",,,0.04,0.614,
+14,"hydrogen pump, stage 2: head coefficient",,,0.045,0.602,
+15,"hydrogen pump, stage 2: head coefficient",,,0.05,0.588,
+16,"hydrogen pump, stage 2: head coefficient",,,0.054,0.576,
+17,"hydrogen pump, stage 2: head coefficient",,,0.06,0.558,
+18,"hydrogen pump, stage 2: head coefficient",,,0.07,0.525,
+19,"hydrogen pump, stage 1: efficiency",,,0.02,0.39,
+20,"hydrogen pump, stage 1: efficiency",,,0.03,0.488,
+21,"hydrogen pump, stage 1: efficiency",,,0.035,0.523,
+22,"hydrogen pump, stage 1: efficiency",,,0.04,0.55,
+23,"hydrogen pump, stage 1: efficiency",,,0.045,0.567,
+24,"hydrogen pump, stage 1: efficiency",,,0.05,0.577,
+25,"hydrogen pump, stage 1: efficiency",,,0.054,0.578,
+26,"hydrogen pump, stage 1: efficiency",,,0.06,0.573,
+27,"hydrogen pump, stage 1: efficiency",,,0.07,0.543,
+28,"hydrogen pump, stage 2: efficiency",,,0.02,0.365,
+29,"hydrogen pump, stage 2: efficiency",,,0.03,0.455,
+30,"hydrogen pump, stage 2: efficiency",,,0.035,0.495,
+31,"hydrogen pump, stage 2: efficiency",,,0.04,0.53,
+32,"hydrogen pump, stage 2: efficiency",,,0.045,0.563,
+33,"hydrogen pump, stage 2: efficiency",,,0.05,0.585,
+34,"hydrogen pump, stage 2: efficiency",,,0.054,0.595,
+35,"hydrogen pump, stage 2: efficiency",,,0.06,0.601,
+36,"hydrogen pump, stage 2: efficiency",,,0.07,0.58,
+37,hydrogen pump: factor on the efficiency over the speed,,,0.8,0.963,
+38,hydrogen pump: factor on the efficiency over the speed,,,0.9,0.982,
+39,hydrogen pump: factor on the efficiency over the speed,,,1,0.995,
+40,hydrogen pump: factor on the efficiency over the speed,,,1.1,1.01,
+41,hydrogen pump: factor on the efficiency over the speed,,,1.2,1.03,
+42,hydrogen pump: factor on the efficiency over the speed,,,1.3,1.03,
+43,oxygen pump: head coefficient,0,,,0.745045,
+44,oxygen pump: head coefficient,1,,,0.011015,
+45,oxygen pump: head coefficient,2,,,-0.0873252,
+46,oxygen pump: head coefficient,3,,,-0.0315996,
+47,oxygen pump: efficiency,0,,,0.658865,
+48,oxygen pump: efficiency,1,,,0.117474,
+49,oxygen pump: efficiency,2,,,-0.29185,
+50,oxygen pump: efficiency,3,,,0.0126244,
+51,oxygen pump: efficiency,4,,,-0.144745,
+52,oxygen pump: efficiency,5,,,0.0689711,
+53,oxygen pump: factor on the efficiency over the speed,0,,,0.90279,
+54,oxygen pump: factor on the efficiency over the speed,1,,,0.276326,
+55,oxygen pump: factor on the efficiency over the speed,2,,,-0.099587,
+56,oxygen pump: factor on the efficiency over the speed,3,,,-0.0591929,
+57,oxygen pump: factor on the efficiency over the speed,4,,,-0.310033,
+58,oxygen pump: factor on the efficiency over the speed,5,,,0.26755,
+59,turbine: efficiency,0,,,0,
+60,turbine: efficiency,1,,,3.99912,
+61,turbine: efficiency,2,,,-8.26206,
+62,turbine: efficiency,3,,,8.41619,
+63,turbine: efficiency,4,,,-3.90371,
+64,turbine: effective area,,1.2,0.3,,0.000761289
+65,turbine: effective area,,1.2,0.35,,0.000741934
+66,turbine: effective area,,1.2,0.4,,0.000729031
+67,turbine: effective area,,1.2,0.45,,0.000712902
+68,turbine: effective area,,1.2,0.5,,0.000701289
+69,turbine: effective area,,1.2,0.55,,0.000693547
+70,turbine: effective area,,1.2,0.6,,0.000690321
+71,turbine: effective area,,1.4,0.3,,0.000791611
+72,turbine: effective area,,1.4,0.35,,0.000772257
+73,turbine: effective area,,1.4,0.4,,0.000756128
+74,turbine: effective area,,1.4,0.45,,0.000743869
+75,turbine: effective area,,1.4,0.5,,0.000732257
+76,turbine: effective area,,1.4,0.55,,0.000722579
+77,turbine: effective area,,1.4,0.6,,0.000718063
+78,turbine: effective area,,1.8,0.3,,0.000833547
+79,turbine: effective area,,1.8,0.35,,0.000817418
+80,turbine: effective area,,1.8,0.4,,0.00080645
+81,turbine: effective area,,1.8,0.45,,0.000794837
+82,turbine: effective area,,1.8,0.5,,0.000782579
+83,turbine: effective area,,1.8,0.55,,0.000774192
+84,turbine: effective area,,1.8,0.6,,0.000764515

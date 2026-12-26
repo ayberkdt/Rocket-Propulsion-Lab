@@ -40,6 +40,7 @@ folder therefore starts with a declaration, which is committed before the calcul
 | [nasa_screech](nasa_screech/REPORT.md) | Hydrogen temperature at which an engine with 421 concentric elements begins to screech, for injectors and operating points that a model has not seen | 1 | none | yes | 724 not decidable, 64 fitted |
 | [nasa_screech_elements](nasa_screech_elements/REPORT.md) | Hydrogen velocity at which injectors with other numbers of coaxial elements begin to screech, against rules from injectors with 421 elements | 2 | none | no | 104 not decidable |
 | [nitrous_oxide](nitrous_oxide/REPORT.md) | Critical flow of saturated nitrous oxide through a hole of 1.5 mm | 2 | all | no | 1 consistent, 2 model error |
+| [rl10_engine](rl10_engine/REPORT.md) | Ten measured quantities of a whole expander engine, RL10A-3-3A, at five operating points, calculated from its parts | 1 | none | no | 100 not decidable |
 | [supersonic_hydrogen_flame](supersonic_hydrogen_flame/REPORT.md) | Mean temperature and composition of a supersonic flame of hydrogen in hot vitiated air, from the measured mean and fluctuation of the mixture | 2 | some | no | 31 consistent, 108 model error, 1097 not decidable |
 <!-- /evidence -->
 

@@ -1,6 +1,6 @@
 # Measurements from public reports, in one form
 
-<!-- evidence:measurement-count -->25 tables with 3,053 rows<!-- /evidence --> about heat transfer, flames, choked flow, liquid fuels, wall life and oscillations in rocket chambers and nozzles. Each number was typed or read from a figure of a public report to
+<!-- evidence:measurement-count -->29 tables with 3,215 rows<!-- /evidence --> about heat transfer, flames, choked flow, liquid fuels, wall life and oscillations in rocket chambers and nozzles. Each number was typed or read from a figure of a public report to
 compare it with this library. They are collected here because a report of 1965 is hard to compute with, and nobody should have to type the same table twice.
 
 **The numbers belong to the reports that measured them. Cite those**; every table names its source with the page.
@@ -32,6 +32,10 @@ compare it with this library. They are collected here because a report of 1965 i
 | [`cryogenic_choked_flow`](cryogenic_choked_flow.csv) | Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure | 289 | [NASA-TP-1484](https://ntrs.nasa.gov/citations/19790021297), [NASA-TN-D-8169](https://ntrs.nasa.gov/citations/19760011288) | typed from a printed table | yes |
 | [`liquid_blend_densities`](liquid_blend_densities.csv) | Liquid blends of methane, ethane, propane and nitrogen at their boiling point: density and pressure | 101 | [NBS-MONOGRAPH-172](https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf) | typed from a printed table | partly |
 | [`cooled_cylinder_life`](cooled_cylinder_life.csv) | Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures | 17 | [NASA-TM-X-73665](https://ntrs.nasa.gov/citations/19770024295) | cycles typed from a printed table, temperatures read from figures | no |
+| [`rl10_engine`](rl10_engine.csv) | Engine RL10A-3-3A on a ground test stand: ten measured values at five operating points | 5 | [NASA-CR-190786-BINDER-1993](https://ntrs.nasa.gov/citations/19950017370), [NASA-TM-107318-BINDER](https://ntrs.nasa.gov/citations/19970010379) | typed from a printed table | no |
+| [`rl10_wall_and_tubes`](rl10_wall_and_tubes.csv) | The same engine: radius of the wall and outside dimensions of the cooling tubes | 66 | [TOMSIK-1994-RECOP](https://ntrs.nasa.gov/citations/19950002773), [NASA-TM-107318-BINDER](https://ntrs.nasa.gov/citations/19970010379) | read from a figure | no |
+| [`rl10_pumps_and_turbine`](rl10_pumps_and_turbine.csv) | The same engine: characteristics of pumps and turbine as its maker gave them to NASA | 84 | [NASA-TM-107318-BINDER](https://ntrs.nasa.gov/citations/19970010379) | points read from figures, polynomials typed from the text beside them | no |
+| [`rl10_lines`](rl10_lines.csv) | The same engine: loss of total pressure in lines and injectors | 7 | [NASA-TM-107318-BINDER](https://ntrs.nasa.gov/citations/19970010379) | typed from a printed table | no |
 | [`nitrous_oxide_critical_flow`](nitrous_oxide_critical_flow.csv) | Saturated nitrous oxide through one hole: critical flow | 1 | [AEROSPACE-2021-N2O](https://www.mdpi.com/2226-4310/8/11/317) | typed from tables and text | yes |
 <!-- /evidence -->
 

@@ -1,0 +1,67 @@
+part,axial_distance_m,wall_radius_m,tube_height_m,tube_width_m
+wall on the side of the gas,-0.3048,0.130302,,
+wall on the side of the gas,-0.1778,0.125222,,
+wall on the side of the gas,-0.127,0.1143,,
+wall on the side of the gas,-0.1016,0.103632,,
+wall on the side of the gas,-0.0762,0.090678,,
+wall on the side of the gas,-0.0508,0.07747,,
+wall on the side of the gas,-0.0254,0.069088,,
+wall on the side of the gas,0,0.062738,,
+wall on the side of the gas,0.0254,0.075184,,
+wall on the side of the gas,0.0508,0.090678,,
+wall on the side of the gas,0.0762,0.110998,,
+wall on the side of the gas,0.1016,0.130048,,
+wall on the side of the gas,0.127,0.143002,,
+wall on the side of the gas,0.1651,0.165862,,
+wall on the side of the gas,0.2032,0.185928,,
+wall on the side of the gas,0.2286,0.199136,,
+wall on the side of the gas,0.25908,0.21463,,
+wall on the side of the gas,0.28956,0.228854,,
+wall on the side of the gas,0.3175,0.243332,,
+wall on the side of the gas,0.34798,0.25527,,
+wall on the side of the gas,0.39116,0.27432,,
+wall on the side of the gas,0.44196,0.29337,,
+wall on the side of the gas,0.50292,0.317246,,
+wall on the side of the gas,0.5588,0.336296,,
+wall on the side of the gas,0.635,0.360172,,
+wall on the side of the gas,0.6858,0.376936,,
+wall on the side of the gas,0.74422,0.394716,,
+wall on the side of the gas,0.80264,0.41148,,
+wall on the side of the gas,0.86868,0.42799,,
+wall on the side of the gas,0.92964,0.443484,,
+wall on the side of the gas,1.016,0.462788,,
+wall on the side of the gas,1.07442,0.474726,,
+wall on the side of the gas,1.143,0.48768,,
+wall on the side of the gas,1.17094,0.489966,,
+180 long tubes,-0.3048,,0.005334,0.0046482
+180 long tubes,-0.1778,,0.0049403,0.0043434
+180 long tubes,-0.127,,0.0048514,0.0040132
+180 long tubes,-0.1016,,0.0045974,0.0037338
+180 long tubes,-0.0762,,0.004318,0.0033528
+180 long tubes,-0.0508,,0.0039624,0.0028448
+180 long tubes,-0.0254,,0.003683,0.0025146
+180 long tubes,0,,0.0035814,0.0022352
+180 long tubes,0.0254,,0.0033528,0.002667
+180 long tubes,0.0508,,0.0039624,0.0032258
+180 long tubes,0.0762,,0.004318,0.0038354
+180 long tubes,0.1016,,0.0047498,0.0044196
+180 long tubes,0.127,,0.0051562,0.0048768
+180 long tubes,0.1651,,0.0059436,0.0055626
+180 long tubes,0.2032,,0.006604,0.0059436
+180 long tubes,0.2286,,0.0071374,0.0064008
+180 long tubes,0.25908,,0.0076708,0.006858
+180 long tubes,0.28956,,0.0081788,0.0074168
+180 long tubes,0.3175,,0.0096012,0.0077978
+180 long and 180 short tubes,0.34798,,0.0105664,0.004572
+180 long and 180 short tubes,0.39116,,0.0105664,0.0048514
+180 long and 180 short tubes,0.44196,,0.0102362,0.0052324
+180 long and 180 short tubes,0.508,,0.0100584,0.005588
+180 long and 180 short tubes,0.5588,,0.0098806,0.0059436
+180 long and 180 short tubes,0.635,,0.0095758,0.0064008
+180 long and 180 short tubes,0.6858,,0.0094234,0.006604
+180 long and 180 short tubes,0.74422,,0.0092456,0.0070104
+180 long and 180 short tubes,0.80264,,0.0091186,0.0072898
+180 long and 180 short tubes,0.8636,,0.0089408,0.0075692
+180 long and 180 short tubes,0.92964,,0.0087884,0.0078486
+180 long and 180 short tubes,1.016,,0.0086614,0.0081534
+180 long and 180 short tubes,1.17094,,0.008763,0.008763

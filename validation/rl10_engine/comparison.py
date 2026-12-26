@@ -22,6 +22,7 @@ from itertools import pairwise
 from typing import Any, NamedTuple
 
 from rocket_propulsion.compressible.isentropic import mach_from_isentropic
+from rocket_propulsion.core.numerics import bracketed_zero
 from rocket_propulsion.design.expander_engine import (
     EngineBalance,
     ExpanderEngine,
@@ -330,6 +331,22 @@ def _with_errors(data: Mapping[str, Any], point: Point, error: Errors) -> list[f
     return results(data, balance, _flows(data, point.given, point.chamber, error, warmer)[2])
 
 
+def with_the_measured_jacket_loss(data: Mapping[str, Any], point: Point, names: list[str], measured: list[float]) -> dict[str, Any]:
+    """The ten quantities if the tubes lost so much pressure that the measured difference from the pump to the venturi comes out.
+
+    Added after the first result, which has this loss too low at every point. Two measured values are then used, and eight are left to compare.
+    """
+
+    def difference(share: float) -> float:
+        found = _with_errors(data, point, Errors(jacket_loss=share))
+        return found[0] - found[2] - (measured[0] - measured[2])
+
+    low, high = -0.5, 1.5
+    share = bracketed_zero(difference, low, high, difference(low), difference(high), relative_tolerance=1e-9)
+    values = _with_errors(data, point, Errors(jacket_loss=share))
+    return {"loss_over_calculated": 1.0 + share, "relative_difference": {name: value / test - 1.0 for name, value, test in zip(names, values, measured, strict=True)}}
+
+
 def check_of_the_balance(data: Mapping[str, Any]) -> dict[str, list[float]]:
     """The balance at the state that NASA's program calculated with the same parts: value here and there."""
     state = data["calculated_state"]
@@ -370,7 +387,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
     engine, tests, inputs = data[ENGINE], data[TESTS], text["inputs"]
     names = [item["name"] for item in tests["quantities"]]
     rows: list[Row] = []
-    extra: dict[str, Any] = {"check_of_the_balance": check_of_the_balance(engine), "within_the_limits": {}, "inside_the_range": {}, "heat_w": {}, "bypass_share": {}, "chamber": {}, "start_of_the_last_pass": {}, "explanation": {}}
+    extra: dict[str, Any] = {"check_of_the_balance": check_of_the_balance(engine), "within_the_limits": {}, "inside_the_range": {}, "heat_w": {}, "bypass_share": {}, "chamber": {}, "start_of_the_last_pass": {}, "with_the_measured_jacket_loss": {}, "explanation": {}}
     for model in MODELS:
         observed: list[WholeResult] = []
         solved = []
@@ -385,6 +402,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
             extra["bypass_share"][place] = found.balance.bypass_flow_kg_s / flow
             extra["chamber"][place] = {"impulse_s": found.chamber.impulse_m_s / GRAVITY, **found.chamber.shares}
             extra["start_of_the_last_pass"][place] = list(found.start)
+            extra["with_the_measured_jacket_loss"][place] = with_the_measured_jacket_loss(engine, found, names, item["measured"])
         mine = [row for row in rows if row.condition["model"] == model]
         extra["within_the_limits"][model] = {name: sum(abs(row.computed / row.measured - 1.0) <= inputs["limits"].get(name, inputs["limits"]["other"]) for row in mine if row.quantity == name) for name in names}
         extra["inside_the_range"][model] = [sum(row.band is not None and row.band[0] <= row.measured <= row.band[1] for row in mine), len(mine)]

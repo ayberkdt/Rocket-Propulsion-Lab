@@ -32,6 +32,7 @@ REFERENCE = "tests/reference_data/"
 
 INCH, FOOT, PSI, POUND, RANKINE = 0.0254, 0.3048, 6894.757293168361, 0.45359237, 5.0 / 9.0
 ATMOSPHERE, BTU = 101325.0, 1055.05585262
+GALLON, POUND_FORCE, RPM = 231.0 * INCH**3, POUND * 9.80665, math.pi / 30.0
 
 TYPED, WORDS, FIGURE = "typed from a printed table", "typed from tables and text", "read from a figure"
 Row = tuple[object, ...]
@@ -333,6 +334,63 @@ def _screech() -> list[Row]:
     return rows
 
 
+RL10 = "validation/rl10_engine/data/"
+#: Factors of the ten measured quantities, in the order of the report.
+_RL10_UNITS = (PSI, GALLON / 60.0, PSI, RANKINE, PSI, PSI, RPM, GALLON / 60.0, PSI, PSI)
+
+
+def _rl10_points() -> list[Row]:
+    rows = []
+    for item in _read(RL10 + "tests.json")["points"]:
+        thrust, ratio, fuel_pressure, fuel_temperature, oxygen_pressure, oxygen_temperature = item["given"]
+        rows.append((item["point"], thrust * POUND_FORCE, float(ratio), fuel_pressure * PSI, fuel_temperature * RANKINE, oxygen_pressure * PSI, oxygen_temperature * RANKINE,
+                     *(value * factor for value, factor in zip(item["measured"], _RL10_UNITS, strict=True))))
+    return rows
+
+
+def _rl10_shape() -> list[Row]:
+    stored = _read(RL10 + "engine.json")
+    rows: list[Row] = [("wall on the side of the gas", x * INCH, radius * INCH, None, None) for x, radius in stored["wall"]["rows"]]
+    for part, name in (("180 long tubes", "long"), ("180 long and 180 short tubes", "nozzle")):
+        rows += [(part, x * INCH, None, height * INCH, width * INCH) for x, height, width in stored["tubes"][name]]
+    return rows
+
+
+def _rl10_shape_fixed() -> dict[str, object]:
+    stored = _read(RL10 + "engine.json")
+    chamber, tubes = stored["chamber"], stored["tubes"]
+    return {"throat_radius_m": chamber["throat_radius_in"] * INCH, "chamber_radius_m": chamber["chamber_radius_in"] * INCH, "area_ratio": chamber["area_ratio"], "tube_wall_m": tubes["wall_in"] * INCH,
+            "tube_roughness_m": tubes["roughness_in"] * INCH, "tube_material": tubes["material"], "exposed_arc_deg": tubes["exposed_arc_deg"]}
+
+
+def _rl10_maps() -> list[Row]:
+    """Points of the maps in their order, then the coefficients of the polynomials with their powers."""
+    stored = _read(RL10 + "engine.json")
+    fuel, oxygen, turbine = stored["fuel_pump"], stored["oxygen_pump"], stored["turbine"]
+    points = [(f"hydrogen pump, stage {stage}: {name}", at, value) for name, key in (("head coefficient", "head"), ("efficiency", "efficiency")) for stage, rows in enumerate(fuel[key], 1) for at, value in rows]
+    points += [("hydrogen pump: factor on the efficiency over the speed", at, value) for at, value in fuel["speed_factor"]]
+    rows = [(name, None, None, at, value, None) for name, at, value in points]
+    for name, coefficients in (("oxygen pump: head coefficient", oxygen["head"]), ("oxygen pump: efficiency", oxygen["efficiency"]), ("oxygen pump: factor on the efficiency over the speed", oxygen["speed_factor"]),
+                               ("turbine: efficiency", turbine["efficiency"])):
+        rows += [(name, power, None, None, value, None) for power, value in enumerate(coefficients)]
+    rows += [("turbine: effective area", None, ratio, at, None, area * INCH**2) for ratio, found in turbine["area_in2"] for at, area in found]
+    return [(number, *row) for number, row in enumerate(rows, 1)]
+
+
+def _rl10_maps_fixed() -> dict[str, object]:
+    stored = _read(RL10 + "engine.json")
+    fuel, oxygen, turbine = stored["fuel_pump"], stored["oxygen_pump"], stored["turbine"]
+    return {"hydrogen_pump_tip_diameter_m": fuel["tip_diameter_in"] * INCH, "hydrogen_pump_exit_width_1_m": fuel["exit_widths_in"][0] * INCH, "hydrogen_pump_exit_width_2_m": fuel["exit_widths_in"][1] * INCH,
+            "hydrogen_pump_design_speed_rad_s": fuel["design_speed_rpm"] * RPM, "oxygen_pump_tip_diameter_m": oxygen["tip_diameter_in"] * INCH, "oxygen_pump_design_speed_rad_s": oxygen["design_speed_rpm"] * RPM,
+            "oxygen_pump_speed_over_turbine_speed": oxygen["speed_ratio"], "turbine_mean_diameter_m": turbine["mean_diameter_in"] * INCH}
+
+
+def _rl10_lines() -> list[Row]:
+    cubic = POUND / FOOT**3
+    return [(name.replace("_", " "), drop * PSI, flow * POUND, density * cubic) for name, (drop, flow, density) in
+            ((name, row) for name, row in _read(RL10 + "engine.json")["lines"].items() if name not in ("source", "columns"))]
+
+
 SUPERSONIC_FLAME = "validation/supersonic_hydrogen_flame/data/profiles.json"
 
 
@@ -597,6 +655,35 @@ TABLES = (
           _cylinders, ("cooled_cylinder_life", ("cycles to failure",)), reading="about 1 % of a temperature",
           remarks=("The marks 2000 and 4000 on the axes in kelvin of the report are misplaced. The scale in degrees Rankine agrees with the other figures and was used.",),
           used_by=("validation/cooled_cylinder_life",), fixed=_cylinder_fixed),
+    Table("rl10_engine", "Engine RL10A-3-3A on a ground test stand: ten measured values at five operating points", (RL10 + "tests.json",),
+          (("NASA-CR-190786-BINDER-1993", "Tables 1 to 5"), ("NASA-TM-107318-BINDER", "engine and run, p. 25")), TYPED, ("point",),
+          (Field("point", "number of the table", kind="integer"), Field("thrust_n", "thrust; the comparison takes it for the thrust in vacuum", "N"), Field("mixture_ratio", "oxygen over hydrogen by mass at the inlets of the engine", "1"),
+           Field("hydrogen_tank_pressure_pa", "total pressure in the hydrogen tank", "Pa"), Field("hydrogen_tank_temperature_k", "temperature there", "K"),
+           Field("oxygen_tank_pressure_pa", "total pressure in the oxygen tank", "Pa"), Field("oxygen_tank_temperature_k", "temperature there", "K"),
+           Field("hydrogen_pump_discharge_pressure_pa", "static pressure behind the hydrogen pump", "Pa"), Field("hydrogen_pump_inlet_flow_m3_s", "volume flow into the hydrogen pump", "m^3/s"),
+           Field("venturi_inlet_pressure_pa", "static pressure in front of the venturi behind the cooling jacket", "Pa"), Field("turbine_inlet_temperature_k", "temperature in front of the turbine", "K"),
+           Field("hydrogen_manifold_pressure_pa", "static pressure in the manifold of the hydrogen injector", "Pa"), Field("oxygen_pump_discharge_pressure_pa", "static pressure behind the oxygen pump", "Pa"),
+           Field("oxygen_pump_speed_rad_s", "speed of the oxygen pump; the turbine turns 2.5 times as fast", "rad/s"), Field("oxygen_pump_inlet_flow_m3_s", "volume flow into the oxygen pump", "m^3/s"),
+           Field("oxygen_plenum_pressure_pa", "static pressure in front of the oxygen injector", "Pa"), Field("chamber_pressure_pa", "static pressure in the chamber", "Pa")),
+          _rl10_points, "The report gives no error for these values.", used_by=("validation/rl10_engine",), remarks=("The original also holds what NASA's simulation program calculated for the same points.",)),
+    Table("rl10_wall_and_tubes", "The same engine: radius of the wall and outside dimensions of the cooling tubes", (RL10 + "engine.json",),
+          (("TOMSIK-1994-RECOP", "Figs. 4, 5 and 10"), ("NASA-TM-107318-BINDER", "Table 2.5.1, p. 6")), FIGURE, ("part", "axial_distance_m"),
+          (Field("part", "wall, or the tubes that lie side by side at this place", kind="string"), Field("axial_distance_m", "distance from the throat, negative upstream", "m"),
+           Field("wall_radius_m", "radius of the wall", "m"), Field("tube_height_m", "outside height of a tube, away from the gas", "m"), Field("tube_width_m", "outside width of a tube around the circumference", "m")),
+          _rl10_shape, "Design values without a tolerance.", reading="about 1 % of the height and width of a tube", used_by=("validation/rl10_engine",), fixed=_rl10_shape_fixed),
+    Table("rl10_pumps_and_turbine", "The same engine: characteristics of pumps and turbine as its maker gave them to NASA", (RL10 + "engine.json",),
+          (("NASA-TM-107318-BINDER", "Tables 2.2.1 and 2.3.1, pp. 4-5; Figs. 4.1.1 to 4.1.8, 4.1.16 and 4.1.17, pp. 46-49 and 54"),), "points read from figures, polynomials typed from the text beside them", ("number",),
+          (Field("number", "order of the rows here", kind="integer"), Field("characteristic", "part and quantity", kind="string"), Field("power", "power that a coefficient belongs to; empty for a point of a curve", kind="integer"),
+           Field("pressure_ratio", "of the turbine, for its area", "1"),
+           Field("place", "flow coefficient Q/(pi D b U) of a hydrogen stage, speed over design speed, or blade speed over the velocity of an ideal stage", "1"),
+           Field("value", "head coefficient g H/U^2, efficiency, factor, or the coefficient of a polynomial", "1"), Field("area_m2", "effective area of the turbine", "m^2")),
+          _rl10_maps, "Not stated.", reading="about 0.003 in a coefficient or an efficiency", used_by=("validation/rl10_engine",), fixed=_rl10_maps_fixed,
+          remarks=("Variables of the polynomials: 14.81481 phi - 1 with phi = 5.495 Q/N in gal/min and rev/min for the head of the oxygen pump, 2.105263 Q N_d/N - 1.021052 in ft3/s for its efficiency.",
+                   "N/7500 - 1 in rev/min for the factor on that efficiency, and the velocity ratio for the turbine.", "The second coefficient of the head of the oxygen pump is printed ten times as large; the printed curve and its points need the value given here.")),
+    Table("rl10_lines", "The same engine: loss of total pressure in lines and injectors", (RL10 + "engine.json",), (("NASA-TM-107318-BINDER", "Table 6.1.1, p. 37"),), TYPED, ("place",),
+          (Field("place", "from where to where", kind="string"), Field("total_pressure_drop_pa", "loss of total pressure", "Pa"), Field("mass_flow_kg_s", "mass flow", "kg/s"),
+           Field("inlet_density_kg_m3", "density at the inlet", "kg/m^3")),
+          _rl10_lines, "Calculated state of the engine with the resistances of its maker, not a measurement.", used_by=("validation/rl10_engine",)),
     Table("nitrous_oxide_critical_flow", "Saturated nitrous oxide through one hole: critical flow", (FIRED,), (("AEROSPACE-2021-N2O", "single injectors, critical point of the flow curve"),), WORDS,
           ("orifice_diameter_m",),
           (Field("orifice_diameter_m", "diameter of the hole", "m"), Field("orifice_length_m", "length of the hole", "m"), Field("upstream_pressure_pa", "pressure in front, saturated liquid", "Pa"),

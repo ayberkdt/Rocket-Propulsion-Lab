@@ -285,24 +285,40 @@ def _state(fluid: RealFluid, pressure: float, guess: float, *, enthalpy: float |
     raise ConvergenceError("The state of a propellant was not found.", code="engine_state")
 
 
+def _on_the_isentrope(fluid: RealFluid, start: FluidState, work: float) -> FluidState:
+    """State with the entropy of ``start`` and ``work`` more enthalpy.
+
+    Newton's method for temperature and pressure together, with ``ds = cp dT/T - v_T dp`` and ``dh = T ds + v dp``.
+    """
+    def expansion(state: FluidState) -> float:
+        """``(dv/dT)_p``."""
+        return state.dp_dt_rho_pa_k / (state.density_kg_m3 ** 2 * state.dp_drho_t_pa_m3_kg)
+
+    pressure = start.pressure_pa + work * start.density_kg_m3
+    temperature = start.temperature_k * (1.0 + expansion(start) * (pressure - start.pressure_pa) / start.cp_j_kg_k)
+    for _ in range(60):
+        try:
+            state = fluid.state_tp(temperature, pressure)
+        except DomainError as problem:
+            raise DomainError(f"A propellant would leave the range of its equation of state: {problem}", code="engine_state", field="chamber_pressure_pa") from problem
+        missing = start.entropy_j_kg_k - state.entropy_j_kg_k
+        rise = (start.enthalpy_j_kg + work - state.enthalpy_j_kg - state.temperature_k * missing) * state.density_kg_m3
+        warming = state.temperature_k * (missing + expansion(state) * rise) / state.cp_j_kg_k
+        if abs(rise) < 1e-9 * pressure and abs(warming) < 1e-9 * temperature:
+            return state
+        pressure += max(rise, -0.5 * pressure)
+        temperature += min(max(warming, -0.2 * temperature), 0.2 * temperature)
+    raise ConvergenceError("The pressure behind a pump stage was not found.", code="engine_state")
+
+
 def _pumped(fluid: RealFluid, stages: Sequence[PumpMap], leakage: Sequence[float], speed: float, flow: float, state: FluidState) -> tuple[FluidState, float, float]:
     """State behind the stages, power, and the flow that is left."""
     power = 0.0
     for stage, lost in zip(stages, leakage, strict=True):
         ideal, efficiency = stage.work(flow / state.density_kg_m3, speed)
-        target = state.enthalpy_j_kg + ideal
-        # Pressure on the isentrope: dp = rho dh. The density hardly changes, so a few steps are enough.
-        pressure = state.pressure_pa + ideal * state.density_kg_m3
-        for _ in range(60):
-            end = _state(fluid, pressure, state.temperature_k * 1.02, entropy=state.entropy_j_kg_k)
-            step = (target - end.enthalpy_j_kg) * end.density_kg_m3
-            pressure += step
-            if abs(step) < 1e-9 * pressure:
-                break
-        else:
-            raise ConvergenceError("The pressure behind a pump stage was not found.", code="engine_state")
-        power += flow * ideal / efficiency
-        state = _state(fluid, pressure, end.temperature_k, enthalpy=state.enthalpy_j_kg + ideal / efficiency)
+        end, whole = _on_the_isentrope(fluid, state, ideal), ideal / efficiency
+        power += flow * whole
+        state = _state(fluid, end.pressure_pa, end.temperature_k + (whole - ideal) / end.cp_j_kg_k, enthalpy=state.enthalpy_j_kg + whole)
         flow *= 1.0 - lost
     return state, power, flow
 
@@ -320,10 +336,12 @@ def _before(fluid: RealFluid, line: FlowLine, flow: float, enthalpy: float, exit
     pressure = exit_pressure
     for _ in range(200):
         state = _state(fluid, pressure, guess, enthalpy=enthalpy)
-        new = exit_pressure + line.drop_pa(flow, state.density_kg_m3)
-        if abs(new - pressure) < 1e-10 * new:
+        drop = line.drop_pa(flow, state.density_kg_m3)
+        # The denser the fluid in front, the smaller the loss: Newton's step with the change of the density at constant temperature.
+        step = (exit_pressure + drop - pressure) / (1.0 + drop / (state.density_kg_m3 * state.dp_drho_t_pa_m3_kg))
+        if abs(step) < 1e-10 * pressure:
             return state
-        pressure, guess = new, state.temperature_k
+        pressure, guess = pressure + step, state.temperature_k
     raise ConvergenceError("The pressure in front of a line was not found.", code="engine_state")
 
 
@@ -372,6 +390,9 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
         second, extra, _ = _pumped(oxidizer, engine.oxidizer_stages, none, speed * engine.oxidizer_speed_ratio, oxidizer_flow, other_inlet)
         return behind, power, left, second, extra
 
+    #: Temperatures that the last speed gave; the search for the next ones starts there.
+    warm = {"jacket outlet": 0.0, "fuel plenum": 0.0, "turbine exit": 0.0, "ideal": 0.0}
+
     def solve(speed: float) -> tuple[float, dict[str, FluidState], dict[str, float]]:
         """Power of the turbine minus the power that is needed, with the states and numbers on the way."""
         behind, power, left, second, extra = pumps(speed)
@@ -379,20 +400,20 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
         into = _behind(fuel, engine.pump_to_jacket, left, behind)
         if loss >= into.pressure_pa:
             raise DomainError("The jacket takes more pressure than there is.", code="engine_pressure", field="jacket")
-        out = _state(fuel, into.pressure_pa - loss, max(into.temperature_k, 150.0), enthalpy=into.enthalpy_j_kg + heat)
+        out = _state(fuel, into.pressure_pa - loss, warm["jacket outlet"] or max(into.temperature_k, 150.0), enthalpy=into.enthalpy_j_kg + heat)
         first = _behind(fuel, engine.jacket_to_turbine, left, out)
         rest = first.enthalpy_j_kg - needed / left
-        plenum = _before(fuel, engine.fuel_injector, left, rest, chamber, first.temperature_k)
-        exit_state = _before(fuel, engine.turbine_to_injector, left, rest, plenum.pressure_pa, plenum.temperature_k)
+        plenum = _before(fuel, engine.fuel_injector, left, rest, chamber, warm["fuel plenum"] or first.temperature_k)
+        exit_state = _before(fuel, engine.turbine_to_injector, left, rest, plenum.pressure_pa, warm["turbine exit"] or plenum.temperature_k)
+        warm.update({"jacket outlet": out.temperature_k, "fuel plenum": plenum.temperature_k, "turbine exit": exit_state.temperature_k})
         states = {"fuel pump discharge": behind, "jacket inlet": into, "jacket outlet": out, "turbine inlet": first, "turbine exit": exit_state, "fuel plenum": plenum, "oxidizer pump discharge": second}
         numbers = {"left": left, "fuel": power, "oxidizer": extra, "needed": needed}
         if exit_state.pressure_pa >= first.pressure_pa:
             return -needed, states, numbers
-        ideal = _state(fuel, exit_state.pressure_pa, exit_state.temperature_k, entropy=first.entropy_j_kg_k)
+        ideal = _state(fuel, exit_state.pressure_pa, warm["ideal"] or exit_state.temperature_k, entropy=first.entropy_j_kg_k)
+        warm["ideal"] = ideal.temperature_k
         drop, ratio = first.enthalpy_j_kg - ideal.enthalpy_j_kg, first.pressure_pa / exit_state.pressure_pa
         velocity = engine.turbine.velocity_ratio(speed, drop)
-        if velocity > engine.turbine.efficiency[-1][0]:
-            return -needed, states, numbers
         efficiency = _read(engine.turbine.efficiency, velocity, "efficiency")
         swallowed = engine.turbine.area(ratio, velocity) * ideal.density_kg_m3 * sqrt(2.0 * drop)
         numbers |= {"ratio": ratio, "velocity": velocity, "efficiency": efficiency, "swallowed": swallowed, "turbine": swallowed * efficiency * drop}
@@ -414,10 +435,31 @@ def balance_expander_engine(engine: ExpanderEngine, *, chamber_pressure_pa: floa
         while low * (1.0 - 1e-12) <= here <= high * (1.0 + 1e-12):
             there = here / 1.02 if down else here * 1.02
             other = excess(there)
-            if value is not None and other is not None and (value >= 0.0) != (other >= 0.0):
-                return bracketed_zero(lambda speed: solve(speed)[0], min(here, there), max(here, there), *((other, value) if down else (value, other)), relative_tolerance=1e-10)
+            (slow, below), (fast, above) = ((there, other), (here, value)) if down else ((here, value), (there, other))
+            if above is not None and above >= 0.0:
+                if below is None:
+                    slow, below = lowest_on_the_maps(slow, fast, above)
+                if below < 0.0:
+                    return bracketed_zero(lambda speed: solve(speed)[0], slow, fast, below, above, relative_tolerance=1e-10)
+                if below > 0.0 and slow == fast:
+                    raise ConvergenceError(f"At {fast:.5g} rad/s, the lowest speed at which all parts are on their maps, the turbine already gives more than is needed. The balance lies beyond the maps.",
+                                           code="no_power_balance")
             here, value = there, other
         raise ConvergenceError("The turbine does not drive the pumps at any speed of the range that the maps allow.", code="no_power_balance")
+
+    def lowest_on_the_maps(outside: float, inside: float, value: float) -> tuple[float, float]:
+        """Speed next to the end of a map between two speeds, and the power left there; ``inside`` itself where the turbine gives enough down to that end."""
+        edge = inside
+        while inside - outside > 1e-9 * inside:
+            middle = 0.5 * (outside + inside)
+            found = excess(middle)
+            if found is None:
+                outside = middle
+            else:
+                inside, value = middle, found
+                if found < 0.0:
+                    return inside, value
+        return edge, value
 
     speed = 0.0
     for _ in range(30):

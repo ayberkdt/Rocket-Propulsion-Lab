@@ -57,6 +57,11 @@ def listed() -> str:
     return table(("Case", "What was measured", "Revision of the declaration", "Errors stated by the source", "Fits", "Rows"), lines)
 
 
+def counted() -> str:
+    """Number of cases."""
+    return str(len(protocol.cases()))
+
+
 class _Line(NamedTuple):
     """Line of the short table: which rows of a case it shows and how it names them."""
 
@@ -96,6 +101,10 @@ _SUMMARY = (
           unknown="scalar dissipation rate", where={"model": "flamelet"}),
     _Line("supersonic_hydrogen_flame", "The same, flamelets in time from the measured state in front of the flame, chosen after the first result", "mean temperature", ("flame",),
           unknown="cause of the hydroxyl in the air", where={"model": "flamelet in time"}),
+    _Line("rl10_engine", "A whole expander engine, RL10A-3-3A, at five operating points, from the characteristics of its parts: chamber pressure", "chamber pressure", where={"model": "layer"}),
+    _Line("rl10_engine", "Its temperature in front of the turbine", "turbine inlet temperature", where={"model": "layer"}),
+    _Line("rl10_engine", "Its speed", "oxygen pump speed", where={"model": "layer"}),
+    _Line("rl10_engine", "Pressure behind its fuel pump", "fuel pump discharge pressure", where={"model": "layer"}),
     _Line("cold_absorber", "Modes of a cold cylinder with 42 tubes, without a flame", "frequency", None, ("plates from 0.70",),
           "end correction of the tubes"),
     _Line("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
@@ -335,6 +344,47 @@ def screech_new_series() -> str:
 FLAME_MODELS = {"mixed": "unreacted mixture", "equilibrium": "equilibrium", "flamelet": "steady flamelet", "flamelet in time": "flamelet in time", "flamelet in time, no radicals": "the same without hydroxyl in the air",
                 "mixed, no fluctuation": "unreacted mixture, no fluctuation", "equilibrium, no fluctuation": "equilibrium, no fluctuation"}
 FLAME_GROUPS = {"mixed": "in front of the flame", "flame base": "its base", "flame": "in the flame", "ambient air": "ambient air has come in"}
+
+
+ENGINE_MODELS = {"layer": "boundary layer", "formula": "Bartz's formula"}
+
+
+def engine_points() -> str:
+    """Smallest and largest relative difference of every measured quantity over the five points."""
+    found, limits = result("rl10_engine"), protocol.declaration("rl10_engine")["inputs"]["limits"]
+    rows = []
+    for item in protocol.declaration("rl10_engine")["quantities"]:
+        limit = limits.get(item["name"], limits["other"])
+        cells = [item["name"], item["unit"], f"{limit:.0%}"]
+        for model in ENGINE_MODELS:
+            shares = [row["relative_difference"] for row in found["rows"] if row["quantity"] == item["name"] and row["condition"]["model"] == model]
+            cells += [f"{100 * min(shares):+.1f} to {100 * max(shares):+.1f} %", "yes" if max(map(abs, shares)) <= limit else "**no**"]
+        rows.append(cells)
+    return table(("Measured quantity", "Unit", "Limit", "Calculated with the boundary layer", "Holds", "Calculated with Bartz's formula", "Holds"), rows)
+
+
+def engine_heat() -> str:
+    """Heat into the tubes and temperature in front of the turbine at every point."""
+    found, rows = result("rl10_engine"), []
+    heat = found["extra"]["heat_w"]
+    for point in range(1, 6):
+        here = {row["condition"]["model"]: row for row in found["rows"] if row["quantity"] == "turbine inlet temperature" and row["condition"]["point"] == point}
+        rows.append((point, here["layer"]["condition"]["mixture_ratio"], f"{here['layer']['measured'] / 1.8:.0f}",
+                     *(cell for model in ENGINE_MODELS for cell in (f"{here[model]['computed'] / 1.8:.0f}", f"{heat[f'{model}, point {point}'] / 1e6:.2f}"))))
+    return table(("Point", "Mixture ratio", "Measured temperature, K", "Boundary layer, K", "its heat, MW", "Bartz's formula, K", "its heat, MW"), rows)
+
+
+def engine_jacket() -> str:
+    """The quantities that failed, once more with the pressure loss of the tubes that the tests show."""
+    found = result("rl10_engine")["extra"]["with_the_measured_jacket_loss"]
+    names = ("fuel pump discharge pressure", "venturi inlet pressure", "turbine inlet temperature", "oxygen pump speed", "oxygen pump discharge pressure")
+    rows = []
+    for model, label in ENGINE_MODELS.items():
+        points = [item for name, item in found.items() if name.startswith(model)]
+        factors = [item["loss_over_calculated"] for item in points]
+        rows.append((label, f"{min(factors):.2f} to {max(factors):.2f}",
+                     *(f"{100 * min(shares):+.1f} to {100 * max(shares):+.1f} %" for shares in ([item["relative_difference"][name] for item in points] for name in names))))
+    return table(("Heat from", "Measured over calculated loss", *(name.capitalize() for name in names)), rows)
 
 
 def flame_models() -> str:
@@ -805,9 +855,10 @@ def flashing_flow() -> str:
 
 SECTIONS: dict[str, Callable[[], str]] = {
     "flame-models": flame_models, "flame-profile": flame_profile,
+    "engine-points": engine_points, "engine-heat": engine_heat, "engine-jacket": engine_jacket,
     "screech-models": screech_models, "screech-injectors": screech_injectors, "screech-series": screech_series, "screech-details": screech_details, "screech-new-series": screech_new_series,
     "blend-densities": blend_densities, "limit-cycles": limit_cycles, "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
-    "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
+    "validation-cases": listed, "validation-count": counted, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
     "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure, "layer-overall": layer_overall,

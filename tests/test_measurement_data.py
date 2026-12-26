@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = json.loads((ROOT / "data" / "datapackage.json").read_text("utf-8"))
 TABLES = {item["name"]: item for item in PACKAGE["resources"]}
 #: End of a column name and the unit that it announces.
-ENDS = {"_pa": "Pa", "_k": "K", "_m": "m", "_m2": "m^2", "_m_s": "m/s", "_kg_s": "kg/s", "_kg_m2_s": "kg/(m^2*s)", "_kg_m3": "kg/m^3", "_hz": "Hz", "_1_s": "1/s", "_s": "s", "_deg": "deg", "_w_m2": "W/m^2",
+ENDS = {"_pa": "Pa", "_k": "K", "_m": "m", "_m2": "m^2", "_m_s": "m/s", "_kg_s": "kg/s", "_kg_m2_s": "kg/(m^2*s)", "_kg_m3": "kg/m^3", "_hz": "Hz", "_1_s": "1/s", "_s": "s", "_n": "N", "_m3_s": "m^3/s", "_rad_s": "rad/s", "_deg": "deg", "_w_m2": "W/m^2",
         "_w_m2_k": "W/(m^2*K)", "_m_k_s": "m*K/s"}
 
 

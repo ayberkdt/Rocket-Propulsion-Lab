@@ -8,6 +8,8 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.design.expander_engine import (
     ExpanderEngine,
@@ -35,6 +37,8 @@ def balance(engine: ExpanderEngine, *, heat: float = 3e6, chamber: float = 3e6, 
 
 
 class NasaTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.expander_engine_balance#rocets", kind="independent_numerical_test", scope={"case": {"set": ["the state of NASA TM-107318, Table 6.1.1"]}},
+                           oracle={"kind": "independent_implementation", "revision": "ROCETS, NASA TM-107318, Table 6.1.1", "shared_dependencies": []})
     def test_the_state_that_nasa_calculated_from_the_same_maps(self) -> None:
         """ROCETS defines the head of a stage otherwise and reads the maps from tables of its own; a little over one per cent remains."""
         found = comparison.check_of_the_balance(DATA)
@@ -54,6 +58,8 @@ class NasaTests(unittest.TestCase):
 
 
 class BalanceTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.expander_engine_balance#conservation", scope={"case": {"set": ["an engine with flat maps"]}},
+                           oracle={"kind": "hand_derivation", "revision": "first law and balance of mass"})
     def test_energy_and_flow_are_conserved(self) -> None:
         engine = flat_engine(drag_torque_n_m=2.0, fuel_leakage=(0.01,), fuel_injector=FlowLine.from_point(4e5, 2.0, 4.0), turbine_to_injector=FlowLine.from_point(1e5, 2.0, 4.0), pump_to_jacket=FlowLine.from_point(2e5, 2.0, 70.0))
         found = balance(engine)

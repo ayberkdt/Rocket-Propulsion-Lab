@@ -7,6 +7,7 @@ import unittest
 from fractions import Fraction
 
 import numpy as np
+import pytest
 from scipy.optimize import linprog
 
 from rocket_propulsion.core.errors import DomainError
@@ -15,6 +16,8 @@ from rocket_propulsion.studies.consistency import PartError, WholeResult, explai
 
 
 class LinearBoundTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.consistency_of_parts#largest_value", scope={"case": {"set": ["60 random sets of inequalities"]}},
+                           oracle={"kind": "independent_implementation", "revision": "HiGHS in SciPy"})
     def test_against_another_solver(self) -> None:
         numbers = random.Random(7)
         answers = 0
@@ -47,6 +50,8 @@ class LinearBoundTests(unittest.TestCase):
 class ConsistencyTests(unittest.TestCase):
     PARTS = (PartError("a", -0.1, 0.1), PartError("b", -0.2, 0.1))
 
+    @pytest.mark.ykn_claim("rpl.consistency_of_parts#largest_value", scope={"case": {"set": ["one part and one measurement"]}},
+                           oracle={"kind": "hand_derivation", "revision": "one part and one measurement"})
     def test_the_smallest_share_can_be_written_down(self) -> None:
         """``y = 10 (1 + a)`` measured as 10.5 needs ``a = 0.05``, half of what is allowed; a tolerance of 1 % saves a part of it."""
         for tolerance, share in ((0.0, 0.5), (0.01, 0.395)):
