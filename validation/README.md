@@ -22,20 +22,28 @@ folder therefore starts with a declaration, which is committed before the calcul
 | Case | What was measured | Revision of the declaration | Errors stated by the source | Fits | Rows |
 |---|---|---|---|---|---|
 | [bkd](bkd/REPORT.md) | First tangential mode of the combustor BKD with hydrogen and with natural gas | 1 | none | yes | 44 not decidable, 7 fitted |
+| [coaxial_flame](coaxial_flame/REPORT.md) | Length of the flame of a coaxial element with liquid oxygen and hydrogen or natural gas | 1 | none | no | 11 not decidable |
 | [cold_absorber](cold_absorber/REPORT.md) | Frequencies and decay rates of a cylinder of cold air with a ring of 42 quarter-wave tubes | 1 | none | yes | 372 not decidable, 6 fitted |
 | [ct57](ct57/REPORT.md) | Impedance of a ceramic liner of narrow tubes without mean flow | 2 | none | yes | 70 not decidable, 2 fitted |
 | [cvrc](cvrc/REPORT.md) | First longitudinal mode of the combustor CVRC with an oxidizer post of variable length | 1 | none | yes | 58 not decidable, 92 fitted |
 | [jpl_nozzle](jpl_nozzle/REPORT.md) | Heat transfer and wall pressure in a cooled nozzle with heated air | 1 | some | no | 185 consistent, 1209 model error, 483 not decidable |
+| [jpl_nozzle_layer](jpl_nozzle_layer/REPORT.md) | Heat transfer in a cooled nozzle with heated air, from the boundary layer | 2 | some | no | 688 consistent, 1790 model error, 1031 not decidable |
 | [kit_water](kit_water/REPORT.md) | Pressure drop, outlet and wall temperature of an electrically heated water tube | 1 | some | no | 28 consistent, 90 model error, 59 not decidable |
 | [nasa_dump_cooled](nasa_dump_cooled/REPORT.md) | Heat load of a dump-cooled engine with oxygen and hydrogen | 2 | none | no | 3 not decidable |
 | [nasa_heat_sink](nasa_heat_sink/REPORT.md) | Film coefficient at chamber and throat of a heat-sink chamber with oxygen and hydrogen | 1 | none | no | 20 not decidable |
+| [nasa_heat_sink_layer](nasa_heat_sink_layer/REPORT.md) | Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer | 2 | none | no | 100 not decidable |
+| [nasa_plug_chamber](nasa_plug_chamber/REPORT.md) | Heat flux along a water-cooled chamber with oxygen and hydrogen whose wall is very cold | 2 | none | no | 284 not decidable |
 | [nitrous_oxide](nitrous_oxide/REPORT.md) | Critical flow of saturated nitrous oxide through a hole of 1.5 mm | 2 | all | no | 1 consistent, 2 model error |
 <!-- /evidence -->
 
 One line for each measured quantity, with the range of the prediction, stands in the [README](../README.md#comparisons-with-measurements).
-The first three declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits. The other six
+Six declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits: `jpl_nozzle`, `cold_absorber`, `ct57`,
+`jpl_nozzle_layer`, `nasa_heat_sink_layer` and `nasa_plug_chamber`. In the last three only the closures named in the declaration count as predictions; others were added after the results were known, and the reports
+say so. For `coaxial_flame` the lengths with natural gas were [registered](coaxial_flame/registration.json) before the results of the source had been read, those with hydrogen were not. The other six
 bring earlier comparisons into this form. Their numbers were known, so they are not blind; new are the bands, the other choices of fitted values
 and the test of what a fit determines.
+
+The values that were digitised for these cases stand in one form, in SI units, in the [open tables](../data/README.md).
 
 ## Files of a case
 

@@ -1,11 +1,11 @@
 """Calculate and check the declared comparisons.
 
     PYTHONPATH=src python -m validation list
-    PYTHONPATH=src python -m validation check [CASE ...]
+    PYTHONPATH=src python -m validation check [CASE ...] [--complete]
     PYTHONPATH=src python -m validation run CASE [--reason TEXT]
 
 ``check`` ends with exit code 1 if a declaration, a data file or a computed value no longer agrees
-with a stored result.
+with a stored result. A case that takes minutes is calculated again in part, with ``--complete`` as a whole.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ def main() -> None:
     commands.add_parser("list", help="name the cases")
     check = commands.add_parser("check", help="compare stored results with declarations, data and code")
     check.add_argument("case", nargs="*", choices=[*protocol.cases(), []])
+    check.add_argument("--complete", action="store_true", help="calculate long cases again as a whole")
     run = commands.add_parser("run", help="calculate a case and store the result")
     run.add_argument("case", choices=protocol.cases())
     run.add_argument("--reason", help="why a calculated case is calculated again")
@@ -42,7 +43,7 @@ def main() -> None:
         return
     found = []
     for case in arguments.case or protocol.cases():
-        found += protocol.problems(case)
+        found += protocol.problems(case, complete=arguments.complete)
         wrong = protocol.order(case)
         found += [wrong] if wrong else []
     print("\n".join(found) if found else "Declarations, data and results agree.")

@@ -1,7 +1,7 @@
 # JSON API guide
 
 All calculations use `POST /api/v1/...` with a JSON object. There are
-<!-- evidence:routes -->93<!-- /evidence --> routes. Success returns:
+<!-- evidence:routes -->97<!-- /evidence --> routes. Success returns:
 
 ```json
 {
@@ -559,13 +559,17 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/variable-wall-layer` | `fluid`, `pressure_pa`, `distance_along_wall_m`, `edge_velocity_m_s`, `edge_temperature_k`, `wall_temperature_k`, optional `viscous_dissipation` and `samples` | Resolved wall-normal velocity, temperature and transport, wall shear, heat flux and layer thicknesses. Requires the `wall-layers` extra. |
 | `/api/v1/variable-wall-tube` | `fluid`, `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, `inner_diameter_m`, `length_m`, `boundary`, optional `cells` and `sample_positions_m` | Axial bulk and wall states, heat flux, pressure losses, exact-position observations and conservation residuals |
 | `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
-| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401) | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors |
+| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401), `gas_side` (`bartz`, `boundary_layer`), `closure`, `chamber_length_m` (0.15), `heat_flux_factor` (1), `include_table` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors; `layer` with the boundary layer, `table` as comma-separated text for a structural model |
+| `/api/v1/nozzle-layer` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio`, `chamber_pressure_pa` (7e6), `throat_area_m2` (0.01), `area_ratio` (10), `contour` (`conical`, `preliminary`), `chamber_radius_ratio` (2.5), `chamber_length_m` (0.15), `wall` (`temperature`, `adiabatic`), `wall_temperature_k` (800), `closure` (`two_layer_wall`, `two_layer`, `mixing_length`, `laminar`), `chemistry` (`equilibrium`, `frozen`) | Heat flux, shear and thicknesses along the wall beside Bartz's heat flux; heat load with the range that measurements suggest; `loss` with the lost specific impulse and `efficiency` |
+| `/api/v1/cooling-channels` | the chamber, coolant and wall of `regen-chamber`; ranges `minimum_channel_width_m` to `maximum_channel_height_m`, `channel_shape` (`tapered`, `constant`), `wall_temperature_limit_k` (that of the material), `smallest_land_m`, `largest_aspect_ratio`, `highest_heat_flux_factor` (1.2 with Bartz, 1.35 with the layer) | Channels with the smallest loss of pressure that survive the highest heat flux, those designed for the calculated heat flux alone, the price of the certainty, and the limits that decide |
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
 | `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O at 41 fixed A/A*) and the ODE → delivered Isp chain |
 
 Model details and verification: [HEAT_CONDUCTION.md](HEAT_CONDUCTION.md),
 [HEAT_CONVECTION.md](HEAT_CONVECTION.md), [HEAT_RADIATION.md](HEAT_RADIATION.md),
 [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md),
+[NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md),
+[OPTIMISATION.md](OPTIMISATION.md),
 [COMBUSTION_EFFICIENCY.md](COMBUSTION_EFFICIENCY.md) and
 [FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md).
 
@@ -759,7 +763,7 @@ breakdown. Replay accepts `pressure.reduced_nickel_span_pa` and
 
 ### Injector elements and chamber acoustics
 
-Ten routes in `api/injection_routes.py` and `api/acoustics_routes.py`. `{}`
+Twelve routes in `api/injection_routes.py`, `api/acoustics_routes.py` and `api/pogo_routes.py`. `{}`
 returns a worked case for each. Unknown options, inconsistent geometry and
 unresolved mode counts are refused with a code.
 
@@ -771,14 +775,16 @@ unresolved mode counts are refused with a code.
 | `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
 | `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
 | `/api/v1/injection/gas-post` | `fluid` (oxygen, or `stated`), `fluid_temperature_k` (700), `post_count` (19), `post_length_m` (0.10), `post_diameter_m` (0.012), `post_inlet` (`choked`, `plenum`), flows (8 of 10 kg/s), `chamber_radius_m` (0.10) | Mach number, resonances, admittance over frequency |
+| `/api/v1/injection/coaxial-flame` | `propellant_pair` (LOX_LH2 or LOX_CH4), `chamber_pressure_pa` (7e6), `mass_flow_kg_s` (5.56), `oxidizer_fuel_ratio` (4, methane 3.4), `element_count` (42), `oxidizer_temperature_k` (112), `fuel_temperature_k` (94, methane 250), `post_inner_diameter_m` (3.6e-3), `post_outer_diameter_m` (4.0e-3), `annulus_outer_diameter_m` (4.5e-3) | Length of the flame with the range of its constant, share of the oxygen burned over the distance, length over the width of the fuel gap |
 | `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `propellant_enthalpy` (`injected`, or `storage` with uniform gas), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
 | `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
 | `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
 | `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
+| `/api/v1/acoustics/pogo` | `structural_frequency_hz` (12.7), `modal_mass_kg` (4e4), `structural_damping_ratio` (0.01), `thrust_per_pressure_m2` (0.45), `chamber_time_constant_s` (0.002); for each of `oxidizer_` and `fuel_`: line, pump, resistance, inertance, bubbles, shapes of the mode, `accumulator_volume_m3` (0) and `accumulator_pressure_pa` (4e5) | Modes near the frequency of the structure with growth rate and damping, the damping that the structure needs, growth over the volume of an accumulator and over the frequency |
 
-All fields, with units and defaults, are in the docstrings of the two route
-modules. Models, checks and limits: [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md)
-and [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md).
+All fields, with units and defaults, are in the docstrings of the three route
+modules. Models, checks and limits: [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md),
+[COAXIAL_FLAME.md](COAXIAL_FLAME.md), [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md) and [POGO.md](POGO.md).
 
 `gas_profile` is `uniform` unless stated, which keeps the answers of earlier versions. When a
 propellant enters as a gas the response then carries the warning `uniform_gas`: transverse
@@ -871,8 +877,8 @@ through the contour: its vacuum specific impulse over that of one-dimensional fl
 (`divergence_efficiency`), the mass-averaged exit Mach number (`mean_exit_mach`), the
 values at 10, 50 and 90 % of the exit radius (`exit_samples`), the exit Mach number at the
 wall, the mean exit angle, the exit profile and the total pressure lost in shocks. The fields
-that end in `_error` bound the error of the grid and nothing else. `exit_mach_axis` is not
-converged and will be removed after version 0.11; `deprecated_fields` says so in the answer.
+that end in `_error` bound the error of the grid and nothing else. Version 0.12 removed the exit
+Mach number on the axis, `exit_mach_axis`, which did not converge with the grid.
 `estimated_divergence_efficiency` repeats the efficiency. If the flow behind an internal
 shock becomes subsonic, both are null and `exit_flow_note` says why. With
 `contour="rao"` and `optimize_angles="true"` the two wall angles are those with the
@@ -882,7 +888,11 @@ Model and checks: [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md).
 ## Sampled geometry exports (contour model metadata 2.1)
 
 With `include_exports=true`, `/api/v1/nozzle-contour` returns CSV/SVG/DXF/STL
-text plus owned consumed `inputs`, `coordinate_unit="m"`,
+text and `exports.step`, a solid with smooth surfaces for CAD programs ([EXPORTS.md](EXPORTS.md)).
+`step_wall_thickness_m` gives this solid a wall of this thickness at right angles to its inside;
+without it the solid is the gas inside. A wall whose outside would fold at a bend is refused
+with the code `wall_folds`.
+The answer also has owned consumed `inputs`, `coordinate_unit="m"`,
 `mesh_role="closed_fluid_domain_visualization"`, `serialization_policy`, and
 actual false `manufacturing_qualified`/`physical_model_qualified` flags. CSV,
 DXF and STL preserve binary64 numbers with 17 significant digits. Reopening a

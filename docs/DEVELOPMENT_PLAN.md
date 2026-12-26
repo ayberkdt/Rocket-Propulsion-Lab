@@ -281,9 +281,9 @@ packages correct outputs, state errors, and let others repeat and question a res
 | B5 Derivatives and dependent inputs | derivatives of cooling agree with differences within 1.5e-6 in place of the planned 1e-6; those of the chamber gas come from NASA CEA; dependent inputs through the package Uncertis. The comparison with the CVRC uses the derivatives, no study of phase D does |
 | B6 One numerical kernel | `core.linalg`; three special solvers stay next to their equations, and one import goes against the order of the packages: [ARCHITECTURE.md](ARCHITECTURE.md) |
 | B7 Independent solver for chamber modes | two errors of the library found and corrected: [report](../verification/euler_modes/REPORT.md) |
-| C1 Model registry | <!-- evidence:model-count -->106<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
+| C1 Model registry | 106 models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
 | C2 Computation graph | one declared chain for browser and Python, and a command that repeats a result: [DESIGN_CHAIN.md](DESIGN_CHAIN.md) |
-| C3 Knowledge that can be queried | <!-- evidence:claim-count -->37<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
+| C3 Knowledge that can be queried | 37 claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
 | C4 Performance | counted work in the pipeline, three accelerations with the same numbers: [benchmarks](../benchmarks/README.md). With its example every calculator takes less than the planned 4 s; the cooling march takes about 0.7 s in place of 0.6 s |
 | C5 Releases that can be cited | check, build and verification are ready: `scripts/release.py`. There is no tag yet |
 | C6 Code of one rig | moved to `rocket_propulsion.examples.kit_water` |
@@ -301,6 +301,24 @@ packages correct outputs, state errors, and let others repeat and question a res
   main study on the ageing of documentation.
 - Reading of the sources that [REFERENCES.md](REFERENCES.md) marks as not read or not recorded, and of the closest earlier work to each study
   ([list](../research/README.md#before-a-publication)), before a publication.
+
+### Phase 6d, `0.12.0`: heat flux, flame, Pogo and designs that survive an error
+
+**State:** done (2026-12-26). The rules of every comparison were committed before its calculation. Where they were not met, the table says so.
+
+| Package | Result |
+|---|---|
+| Boundary layer along a nozzle, with heat flux and loss of thrust | heated air: criteria met. First rocket chamber: one of two met. Second rocket chamber: not met. The default closure was chosen afterwards and waits for a blind test: [NOZZLE_BOUNDARY_LAYER.md](NOZZLE_BOUNDARY_LAYER.md) |
+| Wall and coolant under this layer | one calculation, with the formula of Bartz as the alternative: [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md#heat-flux-of-the-gas-formula-layer-and-their-error) |
+| Length of a coaxial flame | hydrogen: two of three flames within 8 %. Natural gas: criteria not met: [COAXIAL_FLAME.md](COAXIAL_FLAME.md) |
+| Its answer to a sound wave | refuted by measured phases, not in the library: [study R-6](../research/r6_coaxial_response/REPORT.md) |
+| Pogo | worked example of NASA and eigenvalues of a second method; no flight: [POGO.md](POGO.md) |
+| Optimisation whose limits hold in several scenarios, cooling channels first | published problems within 2e-6: [OPTIMISATION.md](OPTIMISATION.md) |
+| Nozzles and cooled walls for other programs | STEP and tables, no CAD tool of our own: [EXPORTS.md](EXPORTS.md) |
+| Paraffin and HTPB | thermochemistry only: [HYBRID_FUELS.md](HYBRID_FUELS.md) |
+| Digitised measurements as open data | one form with units, sources and errors: [data](../data/README.md) |
+
+The equilibrium solver was left alone. It agrees with NASA CEA within 2e-5, and the models that use its gas are off by some to some tens of per cent.
 
 ### Phase 7, `1.0.0`: verification and a stable release (8–12 days)
 

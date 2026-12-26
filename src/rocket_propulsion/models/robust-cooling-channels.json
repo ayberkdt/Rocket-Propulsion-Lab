@@ -1,0 +1,360 @@
+{
+ "id": "robust-cooling-channels",
+ "revision": 1,
+ "title": "cooling channels with the smallest loss of pressure for a band of the heat flux",
+ "level": "quasi_1d",
+ "capability": "C-79",
+ "guide": "OPTIMISATION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/cooling-channels"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.cooling_design.design_cooling_channels",
+  "rocket_propulsion.heat_transfer.layer_cooling.solve_layer_cooling"
+ ],
+ "equations": [
+  {
+   "statement": "steady balance of wall and coolant along the channels, with a factor on the heat flux of the gas",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "heat flux of Bartz's formula with given factors, or of the solved boundary layer, times each end of the band"
+ ],
+ "initial_conditions": [
+  "state of the coolant at the inlet"
+ ],
+ "constitutive_relations": [
+  "those of the cooling model"
+ ],
+ "numerical_limits": [
+  "violation and residual of the optimiser at 1e-4; the boundary layers change by less than 0.5 % in the last round",
+  "derivatives by differences of 1e-4 of the range of a variable"
+ ],
+ "assumptions": {
+  "uniform-band": "one factor holds for the whole wall in each scenario",
+  "linear-taper": "width and height are linear between inlet, throat and exit",
+  "no-structure": "stress, creep and fatigue are not among the limits"
+ },
+ "range": [
+  {
+   "quantity": "heat_flux_band",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "ratio of true to calculated heat flux; one must lie inside",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no channels obey all limits",
+   "behaviour": "returned with the warning no_feasible_design and the limits that stand against each other"
+  },
+  {
+   "condition": "a limit is broken more strongly inside the band than at its ends",
+   "behaviour": "warning ends_do_not_decide"
+  },
+  {
+   "condition": "the channels do not fit the circumference",
+   "behaviour": "the design counts as impossible"
+  }
+ ],
+ "units": {
+  "*_m": "m",
+  "*_pa": "Pa",
+  "*_k": "K",
+  "between": "1",
+  "layer_change": "1"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "axial_conduction",
+   "unit": "1",
+   "meaning": "Couple the stations through conduction along the wall: each station receives sum G_ij (T_j - T_i) from its neighbours, with G = k A' 2 pi r "
+  },
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylinder between injector and contour, along which the boundary layer grows on a wall of 800 K; it is not part of the cooling"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "channel_count",
+   "unit": "1",
+   "meaning": "Number of channels"
+  },
+  {
+   "name": "channel_height_m",
+   "unit": "m",
+   "meaning": "Height at which the search begins"
+  },
+  {
+   "name": "channel_helix_angle_deg",
+   "unit": "deg",
+   "meaning": "channel helix angle"
+  },
+  {
+   "name": "channel_shape",
+   "unit": "1",
+   "meaning": "Width and height at the inlet, throat and exit, or one of each"
+  },
+  {
+   "name": "channel_width_m",
+   "unit": "m",
+   "meaning": "Width at which the search begins"
+  },
+  {
+   "name": "closeout_thickness_m",
+   "unit": "m",
+   "meaning": "Closeout thickness c; 0 leaves the land top adiabatic"
+  },
+  {
+   "name": "closure",
+   "unit": "1",
+   "meaning": "Closure of the boundary layer"
+  },
+  {
+   "name": "coolant",
+   "unit": "1",
+   "meaning": "Coolant"
+  },
+  {
+   "name": "coolant_inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "coolant inlet pressure"
+  },
+  {
+   "name": "coolant_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk inlet temperature, K"
+  },
+  {
+   "name": "coolant_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Coolant flow; empty: the fuel flow"
+  },
+  {
+   "name": "gas_side",
+   "unit": "1",
+   "meaning": "Heat flux of Bartz's formula, or of the solved boundary layer"
+  },
+  {
+   "name": "heat_flux_factor",
+   "unit": "1",
+   "meaning": "True heat flux over the calculated one"
+  },
+  {
+   "name": "highest_heat_flux_factor",
+   "unit": "1",
+   "meaning": "True heat flux over the calculated one that the wall must survive"
+  },
+  {
+   "name": "hot_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Hot-wall thickness t under the channel"
+  },
+  {
+   "name": "largest_aspect_ratio",
+   "unit": "1",
+   "meaning": "Height over width of a channel"
+  },
+  {
+   "name": "maximum_channel_height_m",
+   "unit": "m",
+   "meaning": "Largest height"
+  },
+  {
+   "name": "maximum_channel_width_m",
+   "unit": "m",
+   "meaning": "Largest width"
+  },
+  {
+   "name": "minimum_channel_height_m",
+   "unit": "m",
+   "meaning": "Smallest height"
+  },
+  {
+   "name": "minimum_channel_width_m",
+   "unit": "m",
+   "meaning": "Smallest width"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "roughness_m",
+   "unit": "m",
+   "meaning": "Absolute wall roughness, m"
+  },
+  {
+   "name": "smallest_land_m",
+   "unit": "m",
+   "meaning": "Metal between two channels"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Stations of the march along the wall"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area in m^2"
+  },
+  {
+   "name": "wall_material",
+   "unit": "1",
+   "meaning": "Wall material"
+  },
+  {
+   "name": "wall_model",
+   "unit": "1",
+   "meaning": "Wall conduction model used"
+  },
+  {
+   "name": "wall_temperature_limit_k",
+   "unit": "K",
+   "meaning": "Highest temperature of the hot wall; by default the reference limit of the material"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "robust/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure at the calculated heat flux"
+  },
+  {
+   "name": "robust/wall_temperature_k",
+   "unit": "K",
+   "meaning": "Highest wall temperature at the calculated heat flux"
+  },
+  {
+   "name": "robust/wall_temperature_at_upper_end_k",
+   "unit": "K",
+   "meaning": "Highest wall temperature at the upper end of the heat flux"
+  },
+  {
+   "name": "robust/pressure_drop_at_upper_end_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure at the upper end of the heat flux"
+  },
+  {
+   "name": "nominal/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure at the calculated heat flux"
+  },
+  {
+   "name": "nominal/wall_temperature_k",
+   "unit": "K",
+   "meaning": "Highest wall temperature at the calculated heat flux"
+  },
+  {
+   "name": "nominal/wall_temperature_at_upper_end_k",
+   "unit": "K",
+   "meaning": "Highest wall temperature at the upper end of the heat flux"
+  },
+  {
+   "name": "nominal/pressure_drop_at_upper_end_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure at the upper end of the heat flux"
+  },
+  {
+   "name": "price_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure that the certainty costs"
+  },
+  {
+   "name": "price_of_a_kelvin_pa",
+   "unit": "Pa",
+   "meaning": "Loss of pressure that one more kelvin of allowed wall temperature would save"
+  },
+  {
+   "name": "wall_temperature_limit_k",
+   "unit": "K",
+   "meaning": "Limit of the wall temperature that was used"
+  },
+  {
+   "name": "search/residual",
+   "unit": "1",
+   "meaning": "What is missing from the conditions of an optimum"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "channels",
+   "kind": "identity",
+   "statement": "no change of one dimension by 2 % lowers the loss without breaking a limit; the price of a kelvin agrees with a second design within 12 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  },
+  {
+   "output": "search/residual",
+   "kind": "identity",
+   "statement": "the slopes of all limits and of the loss at every station agree with differences between designs within 1e-5",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  },
+  {
+   "output": "cooling",
+   "kind": "identity",
+   "statement": "the channels of the result, given to the cooling model by hand, show the same wall and loss",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-1998-206313-WADEL",
+   "role": "equations"
+  },
+  {
+   "key": "FLETCHER-1987",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no designed channel was built and measured; the band of the heat flux is an input"
+   }
+  }
+ },
+ "depends_on": [
+  "constrained-optimisation",
+  "regen-chamber",
+  "nozzle-layer"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

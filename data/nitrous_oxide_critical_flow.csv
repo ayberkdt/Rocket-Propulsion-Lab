@@ -1,0 +1,2 @@
+orifice_diameter_m,orifice_length_m,upstream_pressure_pa,critical_mass_flow_kg_s,critical_mass_flow_uncertainty_kg_s,critical_pressure_drop_pa,critical_pressure_drop_uncertainty_pa,water_discharge_coefficient
+0.0015,0.004,4500000,0.0454,0.005,1700000,90000,0.9

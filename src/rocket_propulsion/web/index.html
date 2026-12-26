@@ -19,13 +19,13 @@
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <script src="/app.js?v=12" defer></script>
+    <script src="/app.js?v=13" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=9" defer></script>
-    <script src="/thermal.js?v=6" defer></script>
-    <script src="/acoustics.js?v=5" defer></script>
-    <script src="/chain.js?v=1" defer></script>
+    <script src="/thermal.js?v=7" defer></script>
+    <script src="/acoustics.js?v=6" defer></script>
+    <script src="/chain.js?v=2" defer></script>
     <script src="/handover.js?v=2" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
@@ -991,6 +991,7 @@
                   <label><span>Rao throat angle (°)</span><input name="throat_angle_deg" type="number" value="30" min="15" max="40" step="any" required /></label>
                   <label><span>Rao exit angle (°)</span><input name="exit_angle_deg" type="number" value="8" min="0" max="29" step="any" required /></label>
                 </div>
+                <label><span>Wall thickness in the STEP file (m), 0 = flow volume</span><input name="step_wall_thickness_m" type="number" value="0" min="0" step="any" required /></label>
                 <label><span>Rao angles</span><select name="optimize_angles"><option value="false">As entered</option><option value="true">Most thrust for the length (about 3 s)</option></select></label>
               </fieldset></details>
               <input name="station_count" type="hidden" value="121" />
@@ -1021,6 +1022,7 @@
                 <button class="btn-secondary" type="button" data-geometry-export="svg" data-current-result disabled>SVG</button>
                 <button class="btn-secondary" type="button" data-geometry-export="dxf" data-current-result disabled>DXF</button>
                 <button class="btn-secondary" type="button" data-geometry-export="stl" data-current-result disabled>STL</button>
+                <button class="btn-secondary" type="button" data-geometry-export="step" data-current-result disabled>STEP</button>
               </div>
               <p class="form-message" id="geometry-export-message" role="status"></p>
               <p id="geometry-export-scope-note" class="note">STL shows the sampled closed flow volume; it contains no wall thickness or manufacturing drawing. Coordinates are in meters; choose the unit when importing the STL. Flow and hardware validation is open. SVG axes are scaled independently.</p>
@@ -2562,7 +2564,10 @@
                   <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_CH4" selected>LOX / CH₄</option><option value="LOX_LH2">LOX / LH₂</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Coolant</span><select name="coolant"><option value="methane" selected>Methane</option><option value="parahydrogen">Parahydrogen</option></select></label></div>
                   <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Number of channels</span><input name="channel_count" type="number" value="100" min="4" max="1000" step="1" required /></label></div>
                   <label><span>Wall material</span><select name="wall_material"><option value="grcop-84" selected>GRCop-84</option><option value="ofhc-copper">OFHC copper</option><option value="inconel-718">Inconel 718</option><option value="stainless-304">304 stainless</option></select></label>
-                  <label><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For wall, heat load and coolant</option></select></label>
+                  <div class="field-row two-columns"><label><span>Heat flux of the gas</span><select name="gas_side"><option value="bartz" selected>Bartz's formula</option><option value="boundary_layer">Solved boundary layer (about 10 s)</option></select></label><label><span>True / calculated heat flux</span><input name="heat_flux_factor" type="number" value="1" min="0.1" max="5" step="any" required /></label></div>
+                  <label data-when="gas_side=boundary_layer"><span>Cylindrical chamber in front of the contour (m)</span><input name="chamber_length_m" type="number" value="0.15" min="0" step="any" required /></label>
+                  <label data-when="gas_side=bartz"><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For wall, heat load and coolant</option></select></label>
+                  <input name="include_table" type="hidden" value="true" />
                   <button class="btn-primary" type="submit">Solve cooling</button>
                   <p class="form-note">NASA RTE method (Wadel, NASA/TM-1998-206313): counterflow, Chen friction, momentum loss; Taylor for hydrogen, Gnielinski otherwise. Channel 1.5×5 mm, wall 1 mm, A* 0.01 m², ε 10, coolant 15 MPa.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -2576,6 +2581,7 @@
                     <div><dt>Coolant Δp (Pa)</dt><dd data-key="coolant_pressure_drop_pa">—</dd></div>
                     <div><dt>Energy balance residual (W)</dt><dd data-key="energy_balance_residual_w">—</dd></div>
                   </dl></div>
+                  <div class="export-actions" role="group" aria-label="Export of the wall"><span>Wall for finite-element programs</span><button class="btn-secondary" type="button" id="regen-table-export" data-current-result disabled>CSV</button></div>
                 </div>
               </div>
               <p class="model-warning" id="regen-warning" role="status"></p>
@@ -2586,6 +2592,88 @@
                 <figure class="chart-figure scene-figure" data-scene="regen-wall" data-scene-form="regen-form" data-scene-result data-scene-note="The 3D view needs WebGL 2 (hardware acceleration). The charts show the same wall temperatures and heat flux."><figcaption>3D cooled wall · this case</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
               </div>
               <div class="table-wrap" id="regen-effects" hidden><table class="sci-table sci-table--data comparison-table"><caption>What 1 % more of an input does, the other inputs held</caption><thead><tr><th>Input</th><th>Value</th><th>Peak wall temperature (K)</th><th>Heat load (kW)</th><th>Outlet temperature (K)</th><th>Pressure drop (kPa)</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="pane submodule" data-module="nozzle-layer" data-pane="Boundary layer">
+              <div class="workbench">
+                <form class="control-panel" id="nozzle-layer-form">
+                  <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_LH2" selected>LOX / LH₂</option><option value="LOX_CH4">LOX / CH₄</option><option value="LOX_RP1">LOX / RP-1</option><option value="NTO_MMH">NTO / MMH</option></select></label><label><span>Mixture ratio O/F, empty = usual</span><input name="oxidizer_fuel_ratio" type="number" value="" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Throat area, A* (m²)</span><input name="throat_area_m2" type="number" value="0.01" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Area ratio, Aₑ/A*</span><input name="area_ratio" type="number" value="10" min="1.05" step="any" required /></label><label><span>Contour</span><select name="contour"><option value="conical" selected>Cone, 15°</option><option value="preliminary">Bell</option></select></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber radius / r*</span><input name="chamber_radius_ratio" type="number" value="2" min="1.05" step="any" required /></label><label><span>Cylindrical length (m)</span><input name="chamber_length_m" type="number" value="0.15" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Wall</span><select name="wall"><option value="temperature" selected>Given temperature</option><option value="adiabatic">Takes no heat</option></select></label><label data-when="wall=temperature"><span>Wall temperature (K)</span><input name="wall_temperature_k" type="number" value="800" min="1" step="any" required /></label></div>
+                  <details><summary>Closure and chemistry</summary><fieldset class="field-group" aria-label="Closure and chemistry">
+                    <label><span>Closure</span><select name="closure"><option value="two_layer_wall" selected>Two layers, sublayer in wall units (rocket chambers)</option><option value="two_layer">Two layers, local units</option><option value="mixing_length">Mixing length, STAN5 (small nozzles, wall not very cold)</option><option value="laminar">Laminar</option></select></label>
+                    <label><span>Chemistry in flow and layer</span><select name="chemistry"><option value="equilibrium" selected>Equilibrium</option><option value="frozen">Frozen</option></select></label>
+                  </fieldset></details>
+                  <button class="btn-primary" type="submit">Solve boundary layer</button>
+                  <p class="form-note">The layer is solved from its differential equations, from the injector to the exit. Against measurements the true heat load was 0.7 to 1.35 times the one of the first closure; that closure was chosen after two of the three comparisons.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Loss of specific impulse (s)</span><strong class="result-text" data-key="loss_s">—</strong></div>
+                  <div class="result-group"><h3>Heat</h3><dl>
+                    <div><dt>Heat load (W)</dt><dd data-key="heat_load_w">—</dd></div>
+                    <div><dt>Range from the comparisons (W)</dt><dd data-key="measured_range">—</dd></div>
+                    <div><dt>Heat load of Bartz's formula (W)</dt><dd data-key="bartz_heat_load_w">—</dd></div>
+                    <div><dt>Largest heat flux (W/m²)</dt><dd data-key="peak_heat_flux_w_m2">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Thrust</h3><dl>
+                    <div><dt>Boundary layer efficiency</dt><dd data-key="efficiency">—</dd></div>
+                    <div><dt>Mass flow with / without layer</dt><dd data-key="discharge_coefficient">—</dd></div>
+                    <div><dt>Error of the energy balance</dt><dd data-key="energy_error">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="nozzle-layer-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Heat flux – axis</figcaption><div class="chart-legend"><span class="legend-1">boundary layer</span><span class="legend-2">Bartz</span></div><svg class="sci-chart engineering-chart" id="nozzle-layer-flux-chart" role="img" aria-label="Heat flux of the boundary layer and of Bartz's formula along the axis"></svg></figure>
+                <figure class="chart-figure"><figcaption>Wall shear – axis</figcaption><div class="chart-legend"><span class="legend-3">τ<sub>w</sub></span></div><svg class="sci-chart engineering-chart" id="nozzle-layer-shear-chart" role="img" aria-label="Wall shear along the axis"></svg></figure>
+                <figure class="chart-figure"><figcaption>Thicknesses – axis</figcaption><div class="chart-legend"><span class="legend-1">momentum</span><span class="legend-2">displacement</span><span class="legend-3">energy</span></div><svg class="sci-chart engineering-chart" id="nozzle-layer-thickness-chart" role="img" aria-label="Momentum, displacement and energy thickness along the axis"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="cooling-channels" data-pane="Channel design">
+              <div class="workbench">
+                <form class="control-panel" id="cooling-channels-form">
+                  <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_LH2" selected>LOX / LH₂</option><option value="LOX_CH4">LOX / CH₄</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Coolant</span><select name="coolant"><option value="parahydrogen" selected>Parahydrogen</option><option value="methane">Methane</option></select></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="4000000" min="100000" step="any" required /></label><label><span>Throat area, A* (m²)</span><input name="throat_area_m2" type="number" value="0.01" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Area ratio, Aₑ/A*</span><input name="area_ratio" type="number" value="8" min="1.05" step="any" required /></label><label><span>Number of channels</span><input name="channel_count" type="number" value="120" min="4" max="1000" step="1" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Coolant inlet temperature (K)</span><input name="coolant_inlet_temperature_k" type="number" value="60" min="1" step="any" required /></label><label><span>Coolant inlet pressure (Pa)</span><input name="coolant_inlet_pressure_pa" type="number" value="12000000" min="100000" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Coolant flow (kg/s), empty = the fuel</span><input name="coolant_mass_flow_kg_s" type="number" value="4" min="0" step="any" /></label><label><span>Hot wall thickness (m)</span><input name="hot_wall_thickness_m" type="number" value="0.0008" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Wall material</span><select name="wall_material"><option value="grcop-84" selected>GRCop-84</option><option value="ofhc-copper">OFHC copper</option><option value="inconel-718">Inconel 718</option><option value="stainless-304">304 stainless</option></select></label><label><span>Highest wall temperature (K), empty = of the material</span><input name="wall_temperature_limit_k" type="number" value="900" min="1" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Heat flux of the gas</span><select name="gas_side"><option value="bartz" selected>Bartz's formula</option><option value="boundary_layer">Solved boundary layer (about a minute)</option></select></label><label><span>Highest true / calculated heat flux, empty = from measurements</span><input name="highest_heat_flux_factor" type="number" value="" min="1" max="5" step="any" /></label></div>
+                  <label data-when="gas_side=boundary_layer"><span>Cylindrical chamber in front of the contour (m)</span><input name="chamber_length_m" type="number" value="0.15" min="0" step="any" required /></label>
+                  <details><summary>Channels</summary><fieldset class="field-group" aria-label="Channels">
+                    <label><span>Shape</span><select name="channel_shape"><option value="tapered" selected>Three widths and heights: inlet, throat, exit</option><option value="constant">One width and one height</option></select></label>
+                    <div class="field-row two-columns"><label><span>Smallest width (m)</span><input name="minimum_channel_width_m" type="number" value="0.0006" min="0" step="any" required /></label><label><span>Largest width (m)</span><input name="maximum_channel_width_m" type="number" value="0.0025" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Smallest height (m)</span><input name="minimum_channel_height_m" type="number" value="0.001" min="0" step="any" required /></label><label><span>Largest height (m)</span><input name="maximum_channel_height_m" type="number" value="0.012" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Smallest metal between channels (m)</span><input name="smallest_land_m" type="number" value="0.0008" min="0" step="any" required /></label><label><span>Largest height / width</span><input name="largest_aspect_ratio" type="number" value="8" min="0" step="any" required /></label></div>
+                  </fieldset></details>
+                  <button class="btn-primary" type="submit">Design channels</button>
+                  <p class="form-note">Smallest loss of pressure for which the wall stays below its limit at the highest heat flux. The calculation takes 10 seconds to a minute and starts when you ask for it. Stress, creep and fatigue are not among the limits.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Loss of pressure of the safe design (Pa)</span><strong class="result-text" data-key="robust_drop">—</strong></div>
+                  <div class="result-group"><h3>Safe design</h3><dl>
+                    <div><dt>Wall at the calculated heat flux (K)</dt><dd data-key="robust_wall">—</dd></div>
+                    <div><dt>Wall at the highest heat flux (K)</dt><dd data-key="robust_wall_high">—</dd></div>
+                    <div><dt>Limit of the wall (K)</dt><dd data-key="wall_temperature_limit_k">—</dd></div>
+                    <div><dt>What decides</dt><dd data-key="deciding">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Design for the calculated heat flux only</h3><dl>
+                    <div><dt>Loss of pressure (Pa)</dt><dd data-key="nominal_drop">—</dd></div>
+                    <div><dt>Wall at the highest heat flux (K)</dt><dd data-key="nominal_wall_high">—</dd></div>
+                    <div><dt>Price of the certainty (Pa)</dt><dd data-key="price_pa">—</dd></div>
+                    <div><dt>One more kelvin allowed saves (Pa)</dt><dd data-key="price_of_a_kelvin_pa">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="cooling-channels-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Hot wall at the highest heat flux – axis</figcaption><div class="chart-legend"><span class="legend-1">safe design</span><span class="legend-2">design for the calculated flux</span></div><svg class="sci-chart engineering-chart" id="cooling-channels-wall-chart" role="img" aria-label="Hot wall temperature of both designs at the highest heat flux along the axis"></svg></figure>
+                <figure class="chart-figure"><figcaption>Channel width – axis</figcaption><div class="chart-legend"><span class="legend-1">safe design</span><span class="legend-2">design for the calculated flux</span></div><svg class="sci-chart engineering-chart" id="cooling-channels-width-chart" role="img" aria-label="Channel width of both designs along the axis"></svg></figure>
+                <figure class="chart-figure"><figcaption>Channel height – axis</figcaption><div class="chart-legend"><span class="legend-1">safe design</span><span class="legend-2">design for the calculated flux</span></div><svg class="sci-chart engineering-chart" id="cooling-channels-height-chart" role="img" aria-label="Channel height of both designs along the axis"></svg></figure>
+              </div>
             </div>
             <div class="pane submodule" data-module="transpiration" data-pane="Transpiration">
               <div class="workbench">
@@ -2656,7 +2744,8 @@
                 <form class="control-panel" id="combustion-losses-form">
                   <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_LH2" selected>LOX / LH₂ (finite-rate chemistry)</option><option value="LOX_CH4">LOX / CH₄</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Contraction ratio A<sub>c</sub>/A*</span><input name="contraction_ratio" type="number" value="2.5" min="1.05" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Divergence efficiency</span><input name="divergence_efficiency" type="number" value="0.985" min="0.5" max="1" step="any" required /></label><label><span>c* efficiency</span><input name="characteristic_velocity_efficiency" type="number" value="0.98" min="0.5" max="1" step="any" required /></label></div>
-                  <label><span>Boundary layer loss (s)</span><input name="boundary_layer_decrement_s" type="number" value="3" min="0" step="any" required /></label>
+                  <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Area ratio, Aₑ/A*</span><input name="area_ratio" type="number" value="40" min="1.05" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Mixture ratio O/F, empty = usual</span><input name="oxidizer_fuel_ratio" type="number" value="" min="0" step="any" /></label><label><span>Boundary layer loss (s)</span><input name="boundary_layer_decrement_s" type="number" value="3" min="0" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve losses</button>
                   <p class="form-note">ODE → ODK → 2B → boundary layer → ηc* (JANNAF). LOX/LH₂ kinetic efficiency from the finite-rate nozzle (GRI-Mech 3.0); 1 for the others.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -3028,6 +3117,39 @@
                 <figure class="chart-figure"><figcaption>Injection admittance |G|</figcaption><div class="chart-legend"><span class="legend-1">|G|</span></div><svg class="sci-chart engineering-chart" id="gas-post-chart" role="img" aria-label="Magnitude of the injection admittance of the posts versus frequency"></svg></figure>
               </div>
             </div>
+            <div class="pane submodule" data-module="coaxial-flame" data-pane="Coaxial flame">
+              <div class="workbench">
+                <form class="control-panel" id="coaxial-flame-form">
+                  <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_LH2" data-ratio="4" data-fuel-temperature="94" selected>LOX / LH₂</option><option value="LOX_CH4" data-ratio="3.4" data-fuel-temperature="250">LOX / CH₄</option></select></label><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Propellant flow of all elements (kg/s)</span><input name="mass_flow_kg_s" type="number" value="5.56" min="0" step="any" required /></label><label><span>Mixture ratio O/F</span><input name="oxidizer_fuel_ratio" type="number" value="4" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Elements</span><input name="element_count" type="number" value="42" min="1" step="1" required /></label><label><span>Inner diameter of the oxygen post (m)</span><input name="post_inner_diameter_m" type="number" value="0.0036" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Outer diameter of the post (m)</span><input name="post_outer_diameter_m" type="number" value="0.004" min="0" step="any" required /></label><label><span>Outer diameter of the fuel gap (m)</span><input name="annulus_outer_diameter_m" type="number" value="0.0045" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Oxygen at the injector (K)</span><input name="oxidizer_temperature_k" type="number" value="112" min="0" step="any" required /></label><label><span>Fuel at the injector (K)</span><input name="fuel_temperature_k" type="number" value="94" min="0" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Estimate flame</button>
+                  <p class="form-note">Entrainment of the fuel by one element, without neighbours, recess and swirl (Schumaker and Driscoll). With hydrogen two measured flames lie within 8 %, a third is half too long; for natural gas the model is not confirmed.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Length of the flame (m)</span><strong class="result-text" data-key="length_m">—</strong></div>
+                  <div class="result-group"><h3>Flame</h3><dl>
+                    <div><dt>With the extremes of the constant (m)</dt><dd data-key="length_range">—</dd></div>
+                    <div><dt>Flame temperature (K)</dt><dd data-key="flame_temperature_k">—</dd></div>
+                    <div><dt>Oxygen / what the fuel can burn</dt><dd data-key="inner_excess">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Element</h3><dl>
+                    <div><dt>Oxygen velocity (m/s)</dt><dd data-key="oxidizer_velocity_m_s">—</dd></div>
+                    <div><dt>Fuel velocity (m/s)</dt><dd data-key="fuel_velocity_m_s">—</dd></div>
+                    <div><dt>Velocity ratio</dt><dd data-key="velocity_ratio">—</dd></div>
+                    <div><dt>Momentum flux ratio, fuel / oxygen</dt><dd data-key="momentum_flux_ratio">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="coaxial-flame-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Flame length – width of the fuel gap, same flows</figcaption><div class="chart-legend"><span class="legend-1">mean constant</span><span class="legend-2">extremes</span></div><svg class="sci-chart engineering-chart" id="coaxial-flame-gap-chart" role="img" aria-label="Flame length versus the width of the fuel gap at the same flows"></svg></figure>
+                <figure class="chart-figure"><figcaption>Burned share of the oxygen – distance</figcaption><div class="chart-legend"><span class="legend-1">mean constant</span><span class="legend-2">extremes</span></div><svg class="sci-chart engineering-chart" id="coaxial-flame-burned-chart" role="img" aria-label="Burned share of the oxygen versus the distance from the injector"></svg></figure>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3202,6 +3324,56 @@
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>Pressure at the injector face over one period</figcaption><div class="chart-legend"><span class="legend-1">p′/p<sub>c</sub></span></div><svg class="sci-chart engineering-chart" id="limit-cycle-chart" role="img" aria-label="Pressure oscillation over one period"></svg></figure>
               </div>
+            </div>
+            <div class="pane submodule" data-module="pogo" data-pane="Pogo">
+              <div class="workbench">
+                <form class="control-panel" id="pogo-form">
+                  <div class="field-row two-columns"><label><span>Frequency of the structure (Hz)</span><input name="structural_frequency_hz" type="number" value="12.7" min="0" step="any" required /></label><label><span>Modal mass (kg)</span><input name="modal_mass_kg" type="number" value="40000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Damping of the structure, share of critical</span><input name="structural_damping_ratio" type="number" value="0.01" min="0" step="any" required /></label><label><span>Thrust per chamber pressure (m²)</span><input name="thrust_per_pressure_m2" type="number" value="0.45" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Lag of the chamber (s)</span><input name="chamber_time_constant_s" type="number" value="0.002" min="0" step="any" required /></label><label><span>Heat capacity ratio of the accumulator gas</span><input name="accumulator_heat_capacity_ratio" type="number" value="1.4" min="1" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Accumulator at the oxidizer pump (m³)</span><input name="oxidizer_accumulator_volume_m3" type="number" value="0" min="0" step="any" required /></label><label><span>Accumulator at the fuel pump (m³)</span><input name="fuel_accumulator_volume_m3" type="number" value="0" min="0" step="any" required /></label></div>
+                  <details><summary>Oxidizer: tank, line and pump</summary><fieldset class="field-group" aria-label="Oxidizer: tank, line and pump">
+                    <div class="field-row two-columns"><label><span>Density (kg/m³)</span><input name="oxidizer_density_kg_m3" type="number" value="1140" min="0" step="any" required /></label><label><span>Suction line, area (m²)</span><input name="oxidizer_line_area_m2" type="number" value="0.12" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Suction line, length (m)</span><input name="oxidizer_line_length_m" type="number" value="6" min="0" step="any" required /></label><label><span>Sound speed in the line (m/s), 0 = one mass</span><input name="oxidizer_line_sound_speed_m_s" type="number" value="650" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Liquid above the line (m)</span><input name="oxidizer_liquid_level_m" type="number" value="3" min="0" step="any" required /></label><label><span>Pump gain m + 1</span><input name="oxidizer_pump_gain" type="number" value="2" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Resistance, pump to injector (Pa·s/m³)</span><input name="oxidizer_resistance_pa_s_m3" type="number" value="2000000" min="0" step="any" required /></label><label><span>Inertance, pump to injector (kg/m⁴)</span><input name="oxidizer_inertance_kg_m4" type="number" value="20000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Compliance of the bubbles (m³/Pa)</span><input name="oxidizer_cavitation_compliance_m3_pa" type="number" value="0.000000002" min="0" step="any" required /></label><label><span>Chamber pressure per flow (Pa·s/m³)</span><input name="oxidizer_chamber_resistance_pa_s_m3" type="number" value="2000000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Mass flow gain (s)</span><input name="oxidizer_mass_flow_gain_s" type="number" value="0" step="any" required /></label><label><span>Pressure of the accumulator (Pa)</span><input name="oxidizer_accumulator_pressure_pa" type="number" value="400000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Amplitude of the pump</span><input name="oxidizer_pump_shape" type="number" value="1" step="any" required /></label><label><span>Amplitude of the liquid in the tank</span><input name="oxidizer_liquid_shape" type="number" value="0.8" step="any" required /></label></div>
+                  </fieldset></details>
+                  <details><summary>Fuel: tank, line and pump</summary><fieldset class="field-group" aria-label="Fuel: tank, line and pump">
+                    <div class="field-row two-columns"><label><span>Density (kg/m³)</span><input name="fuel_density_kg_m3" type="number" value="810" min="0" step="any" required /></label><label><span>Suction line, area (m²)</span><input name="fuel_line_area_m2" type="number" value="0.08" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Suction line, length (m)</span><input name="fuel_line_length_m" type="number" value="2" min="0" step="any" required /></label><label><span>Sound speed in the line (m/s), 0 = one mass</span><input name="fuel_line_sound_speed_m_s" type="number" value="900" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Liquid above the line (m)</span><input name="fuel_liquid_level_m" type="number" value="4" min="0" step="any" required /></label><label><span>Pump gain m + 1</span><input name="fuel_pump_gain" type="number" value="1.3" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Resistance, pump to injector (Pa·s/m³)</span><input name="fuel_resistance_pa_s_m3" type="number" value="6000000" min="0" step="any" required /></label><label><span>Inertance, pump to injector (kg/m⁴)</span><input name="fuel_inertance_kg_m4" type="number" value="90000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Compliance of the bubbles (m³/Pa)</span><input name="fuel_cavitation_compliance_m3_pa" type="number" value="0.000000001" min="0" step="any" required /></label><label><span>Chamber pressure per flow (Pa·s/m³)</span><input name="fuel_chamber_resistance_pa_s_m3" type="number" value="1500000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Mass flow gain (s)</span><input name="fuel_mass_flow_gain_s" type="number" value="0" step="any" required /></label><label><span>Pressure of the accumulator (Pa)</span><input name="fuel_accumulator_pressure_pa" type="number" value="400000" min="0" step="any" required /></label></div>
+                    <div class="field-row two-columns"><label><span>Amplitude of the pump</span><input name="fuel_pump_shape" type="number" value="0.9" step="any" required /></label><label><span>Amplitude of the liquid in the tank</span><input name="fuel_liquid_shape" type="number" value="-0.3" step="any" required /></label></div>
+                  </fieldset></details>
+                  <button class="btn-primary" type="submit">Find modes</button>
+                  <p class="form-note">Structure, tanks, lines, pumps and chamber in one linear loop (NASA TN D-5394), solved for its roots. The vehicle is invented. Compliance and mass flow gain of the pump decide the result and come from tests of the pump. Amplitudes are relative to the gimbal point.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Growth rate of the worst mode (1/s)</span><strong class="result-text" data-key="worst_growth">—</strong></div>
+                  <div class="result-group"><h3>Worst mode</h3><dl>
+                    <div><dt>Verdict</dt><dd data-key="verdict">—</dd></div>
+                    <div><dt>Frequency (Hz)</dt><dd data-key="worst_frequency">—</dd></div>
+                    <div><dt>Share of the structure in its energy</dt><dd data-key="worst_share">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Damping that the structure needs</h3><dl>
+                    <div><dt>From the roots, share of critical</dt><dd data-key="needed_damping_ratio">—</dd></div>
+                    <div><dt>First-order rule of the report</dt><dd data-key="first_order_damping_ratio">—</dd></div>
+                    <div><dt>Margin (dB)</dt><dd data-key="damping_margin_db">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="pogo-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Growth rate – accumulator volume</figcaption><div class="chart-legend"><span class="legend-1">oxidizer pump</span><span class="legend-2">fuel pump</span></div><svg class="sci-chart engineering-chart" id="pogo-accumulator-chart" role="img" aria-label="Growth rate of the worst mode versus the volume of the accumulator"></svg></figure>
+                <figure class="chart-figure"><figcaption>Growth rate – frequency of the structure, which rises as the tanks empty</figcaption><div class="chart-legend"><span class="legend-1">worst mode</span></div><svg class="sci-chart engineering-chart" id="pogo-frequency-chart" role="img" aria-label="Growth rate of the worst mode versus the frequency of the structure"></svg></figure>
+              </div>
+              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Modes from half to twice the frequency of the structure</caption><thead><tr><th>Frequency (Hz)</th><th>Growth rate (1/s)</th><th>Damping</th><th>Share of the structure</th></tr></thead><tbody id="pogo-modes-body"></tbody></table></div>
             </div>
           </div>
         </section>

@@ -23,6 +23,8 @@ from functools import cache
 from math import log
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.thermochemistry.condensed_equilibrium import (
     CondensedEquilibriumProblem,
@@ -44,7 +46,8 @@ REFERENCE = json.loads((DATA / "cea_condensed_points.json").read_text(encoding="
 BUNDLE_PATH = (Path(__file__).parents[1] / "src" / "rocket_propulsion" / "thermochemistry"
                / "data" / "nasa_cea_condensed.json")
 BUNDLE = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
-ROCKETS = {point["id"]: point for point in REFERENCE["rocket_points"]}
+SOLID_FUELS = json.loads((DATA / "cea_solid_fuel_points.json").read_text(encoding="utf-8"))
+ROCKETS = {point["id"]: point for reference in (REFERENCE, SOLID_FUELS) for point in reference["rocket_points"]}
 EQUILIBRIA = {point["id"]: point for point in REFERENCE["equilibrium_points"]}
 
 RELATIVE = 3.0e-5  # temperature, pressure, M, MW, c*, vacuum Isp
@@ -153,8 +156,11 @@ class CeaEquilibriumPointTests(unittest.TestCase):
         self.assertEqual(REFERENCE["reference"]["version"], "3.3.4")
         self.assertRegex(REFERENCE["reference"]["thermo_lib_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(len(EQUILIBRIA), 7)
-        self.assertEqual(len(ROCKETS), 4)
+        self.assertEqual((len(REFERENCE["rocket_points"]), len(SOLID_FUELS["rocket_points"])), (4, 5))
+        self.assertEqual(SOLID_FUELS["reference"]["version"], "3.3.4")
 
+    @pytest.mark.ykn_claim("rpl.condensed_equilibrium#nasa_cea", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4"})
     def test_tp_and_hp_points_match_cea(self) -> None:
         for identifier, point in EQUILIBRIA.items():
             solution = _equilibrium(identifier)
@@ -188,6 +194,8 @@ class CeaEquilibriumPointTests(unittest.TestCase):
 
 
 class CeaRocketPointTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.condensed_equilibrium#nasa_cea", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4"})
     def test_rocket_stations_match_cea(self) -> None:
         for identifier, point in ROCKETS.items():
             output = _rocket(identifier)

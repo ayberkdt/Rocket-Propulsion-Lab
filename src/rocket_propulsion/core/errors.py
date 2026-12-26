@@ -8,6 +8,8 @@ serializes them with :meth:`RocketPropulsionError.as_dict`.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from typing import Any
 
 
@@ -119,3 +121,25 @@ class FeatureUnavailableError(RocketPropulsionError):
     """
 
     default_code = "feature_unavailable"
+
+
+@contextmanager
+def fields_named(names: Mapping[str, str], *, prefix: str = "") -> Iterator[None]:
+    """Give errors raised inside the block the field names of the caller.
+
+    A route calls its inputs differently from the function that refuses one of them.
+
+    Parameters
+    ----------
+    names : mapping
+        From the code or the field of an error to the name that the caller knows. An error with neither passes unchanged.
+    prefix : str, optional
+        Put before the message, such as the part of the system that the error belongs to.
+    """
+    try:
+        yield
+    except RocketPropulsionError as error:
+        name = names.get(error.code) or names.get(error.field or "")
+        if name is None:
+            raise
+        raise type(error)(prefix + error.message, code=error.code, field=name, details=error.details) from error

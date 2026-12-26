@@ -122,6 +122,43 @@ class History(unittest.TestCase):
             path.state_tp(200.0 + k, 1.2e7)
         self.assertEqual(calls, [200.0])
 
+    def test_the_ancillary_equation_is_enough_for_a_liquid(self):
+        """A coolant that enters as a liquid above the critical pressure needs the saturation curve just below the critical temperature only."""
+        for name in ("methane", "oxygen", "nitrogen"):
+            fluid, calls = reference_fluid(name), []
+
+            class Counting(RealFluid):
+                __slots__ = ()
+
+                def _saturation_deltas(self, temperature, calls=calls):
+                    calls.append(temperature)
+                    return super()._saturation_deltas(temperature)
+
+            path, model = StatePath(Counting(fluid.model)), fluid.model
+            for k in range(60):
+                temperature = model.t_min_k * 1.02 + k / 60.0 * (0.995 * model.t_crit_k - 1.02 * model.t_min_k)
+                found, expected = path.state_tp(temperature, 3.0 * model.p_crit_pa), fluid.state_tp(temperature, 3.0 * model.p_crit_pa)
+                self.assertEqual(found.phase, "liquid")
+                self.assertAlmostEqual(found.density_kg_m3 / expected.density_kg_m3, 1.0, delta=1e-13)
+            self.assertEqual(calls, [], name)
+            path.state_tp(0.999 * model.t_crit_k, 3.0 * model.p_crit_pa)
+            self.assertEqual(calls, [0.999 * model.t_crit_k] * len(calls))
+            self.assertTrue(calls)
+
+    def test_how_wrong_the_ancillary_equations_are(self):
+        """A root counts as liquid from 1 % above them on, up to 0.995 times the critical temperature: they must be better than that there."""
+        seen = 0
+        for name, fluid in fluids().items():
+            model = fluid.model
+            if model.liquid_ancillary is None:
+                continue
+            seen += 1
+            for k in range(80):
+                temperature = model.t_min_k + k / 79.0 * (0.995 * model.t_crit_k - model.t_min_k)
+                liquid = fluid.saturation_t(temperature).liquid.density_kg_m3
+                self.assertAlmostEqual(model.liquid_ancillary.density(temperature) * model.molar_mass_kg_mol / liquid, 1.0, delta=0.008, msg=f"{name} {temperature}")
+        self.assertGreater(seen, 3)
+
     def test_a_subcritical_path_renews_its_bound(self):
         """Below T_c the density falls under the saturated liquid of the start; then the ordinary solution returns."""
         fluid = reference_fluid("parahydrogen")

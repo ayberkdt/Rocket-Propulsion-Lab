@@ -82,7 +82,7 @@ class Descriptions(unittest.TestCase):
 
     def test_the_unit_of_an_input_agrees_with_the_end_of_its_name(self) -> None:
         """Names end in their unit, as in ``chamber_pressure_pa``; the graph of models compares these units."""
-        ends = {"_pa": "Pa", "_kg_s": "kg/s", "_kg_m3": "kg/m^3", "_m_s": "m/s", "_n_m": "N/m", "_pa_s": "Pa*s", "_hz": "Hz"}
+        ends = {"_m3_pa": "m^3/Pa", "_pa": "Pa", "_kg_s": "kg/s", "_kg_m3": "kg/m^3", "_m_s": "m/s", "_n_m": "N/m", "_pa_s": "Pa*s", "_hz": "Hz"}
         for name in model_ids():
             for item in model(name).inputs:
                 expected = next((unit for end, unit in ends.items() if item["name"].endswith(end)), None)
@@ -93,7 +93,7 @@ class Descriptions(unittest.TestCase):
     def test_every_capability_with_code_has_a_model(self) -> None:
         described = {registry.model(name).capability for name in registry.model_ids()}
         # not models, part of a described one, or work of another package
-        platform = {"C-04", "C-20", "C-59", "C-60", "C-66", "C-67", "C-68", "C-70", "C-73", "C-74"}
+        platform = {"C-04", "C-20", "C-59", "C-60", "C-66", "C-67", "C-68", "C-70", "C-73", "C-74", "C-80"}
         open_items = {item["id"] for item in json.loads(
             (ROOT / "verification" / "capabilities.json").read_text("utf-8"))["capabilities"]
             if item["class"] in (1, 2, 3, 4)} - described - platform
@@ -246,6 +246,7 @@ class SourceLock(unittest.TestCase):
         self.assertEqual(model_revisions.moved(stored, {"/route": {"a": 1.0, "b": 2.0, "c": 3.0}}),
                          ([], ["/route /c: absent -> present"]))
         self.assertEqual(model_revisions.moved(stored, {"/route": {"a": 1.0}}), (["/route /b: present -> absent"], []))
+        self.assertEqual(model_revisions.moved(stored, {**stored, "/new": {"a": 5.0}}), ([], ["/new: a new route"]))
 
     def test_data_sets_are_named(self) -> None:
         state = registry.source_state("rocket-performance")

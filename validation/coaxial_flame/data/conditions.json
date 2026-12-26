@@ -1,0 +1,34 @@
+{
+ "about": "Operating conditions and dimensions as printed. The measured lengths and frequencies stand elsewhere, so that the predictions could be written down before they were read.",
+ "bkn": {
+  "source": "J. Martin, W. Armbruster, R. Stuetzer, D. Suslov, J. Hardi, M. Oschwald, Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access, 9th EUCASS, 2022",
+  "reference": "MARTIN-2022-BKN",
+  "url": "https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf",
+  "locators": "chamber p. 2; element Fig. 2, p. 3 and Table 1, p. 4; load points Table 2, p. 4",
+  "read_on": "2026-12-26, pp. 2 to 4 only",
+  "element": {"post_exit_diameter_mm": 6.3, "fuel_gap_mm": 0.5, "fuel_annulus_diameter_mm": 8.2, "recess_mm": 4.0, "count": 1},
+  "chamber_diameter_mm": 50.0,
+  "window_length_mm": 253.5,
+  "window_source": "MARTIN-2025-BKN-FTF, p. 2",
+  "fuel": "natural gas, computed as methane",
+  "uncertainty": {"chamber_pressure": "1.1 %", "mixture_ratio": "5 %", "mass_flows": "3 %", "propellant_temperatures": "3.5 K"},
+  "points": {
+   "LNG 1": {"chamber_pressure_bar": 62.9, "oxygen_flow_kg_s": 0.358, "fuel_flow_kg_s": 0.103, "oxygen_temperature_k": 104, "fuel_temperature_k": 217},
+   "LNG 2": {"chamber_pressure_bar": 65.4, "oxygen_flow_kg_s": 0.355, "fuel_flow_kg_s": 0.117, "oxygen_temperature_k": 106, "fuel_temperature_k": 216},
+   "LNG 3": {"chamber_pressure_bar": 41.3, "oxygen_flow_kg_s": 0.228, "fuel_flow_kg_s": 0.068, "oxygen_temperature_k": 105, "fuel_temperature_k": 192},
+   "LNG 4": {"chamber_pressure_bar": 40.5, "oxygen_flow_kg_s": 0.215, "fuel_flow_kg_s": 0.088, "oxygen_temperature_k": 109, "fuel_temperature_k": 255}
+  }
+ },
+ "bkd": {
+  "source": "A. Urbano et al., Combustion and Flame 169, 129-140, 2016, doi:10.1016/j.combustflame.2016.03.020",
+  "reference": "URBANO-2016-BKD",
+  "url": "https://cerfacs.fr/wp-content/uploads/2017/01/CFD_Urbano_15677.pdf",
+  "locators": "Fig. 1(c) and Table 1, p. 131",
+  "element": {"post_exit_diameter_mm": 3.6, "post_wall_mm": 0.2, "fuel_gap_mm": 0.25, "fuel_annulus_diameter_mm": 4.5, "count": 42},
+  "fuel": "hydrogen",
+  "points": {
+   "LP1": {"chamber_pressure_bar": 70.0, "oxygen_flow_kg_s": 4.44, "fuel_flow_kg_s": 1.11, "oxygen_temperature_k": 112, "fuel_temperature_k": 94},
+   "LP4": {"chamber_pressure_bar": 80.0, "oxygen_flow_kg_s": 5.75, "fuel_flow_kg_s": 0.96, "oxygen_temperature_k": 111, "fuel_temperature_k": 96}
+  }
+ }
+}

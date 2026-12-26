@@ -53,6 +53,8 @@ from .nasa_polynomials import (
 
 DATA_FILE = Path(__file__).parent / "data" / "nasa_glenn_2002.json"
 CEA_DATA_FILE = Path(__file__).parent / "data" / "nasa_cea_thermo.json"
+# Reactants that NASA CEA does not hold; every record names its own source.
+OTHER_REACTANTS_FILE = Path(__file__).parent / "data" / "other_reactants.json"
 #: The same species from an earlier compilation, to show what the choice of the data does to a result.
 SECOND_DATA_FILE = Path(__file__).parent / "data" / "nasa_tm4513_1993.json"
 
@@ -639,9 +641,10 @@ def get_species(key: str) -> Species:
 class CondensedReactant:
     """A condensed reactant with an assigned enthalpy at one temperature [1]_.
 
-    NASA CEA describes cryogenic and storable liquid propellants by their
-    enthalpy at the storage temperature instead of a polynomial; the reactant
-    enters only the element and energy balance, never the product set [2]_.
+    NASA CEA describes cryogenic and storable liquid propellants and paraffin
+    wax by their enthalpy at the storage temperature instead of a polynomial;
+    the reactant enters only the element and energy balance, never the product
+    set [2]_. HTPB, which CEA does not hold, comes from [3]_.
 
     Attributes
     ----------
@@ -657,6 +660,10 @@ class CondensedReactant:
         Temperature at which the enthalpy is assigned, K.
     source, source_url : str
         Title and URL of the data source.
+    published_enthalpies_j_mol : (float, float) or None
+        Lowest and highest enthalpy that the literature gives for the material
+        where the source states them, J/mol. A fuel such as HTPB is a family
+        of polymers, and this spread is part of every result.
 
     References
     ----------
@@ -665,6 +672,8 @@ class CondensedReactant:
     .. [2] NASA RP-1311, "Computer Program for Calculation of Complex Chemical
            Equilibrium Compositions and Applications, Part II: Users Manual and
            Program Description". https://ntrs.nasa.gov/citations/19960044559
+    .. [3] THOMAS-PETERSEN-2021. J. C. Thomas and E. L. Petersen, "HTPB Heat
+           of Formation", AIAA 2021-1971. https://doi.org/10.2514/6.2021-1971
     """
 
     key: str
@@ -675,43 +684,57 @@ class CondensedReactant:
     temperature_k: float
     source: str
     source_url: str
+    published_enthalpies_j_mol: tuple[float, float] | None = None
 
     def __post_init__(self) -> None:
         coerce_fields(self, 'Condensed reactant')
         if self.molecular_mass_kg_mol <= 0 or self.temperature_k <= 0:
             raise DomainError('Condensed-reactant molar mass and assigned temperature must be positive.')
+        if self.published_enthalpies_j_mol is not None:
+            low, high = (real(value, 'Condensed reactant published_enthalpies_j_mol') for value in self.published_enthalpies_j_mol)
+            if not low <= self.enthalpy_j_mol <= high:
+                raise DomainError('The assigned enthalpy lies outside the published ones.')
+            object.__setattr__(self, 'published_enthalpies_j_mol', (low, high))
         object.__setattr__(self, 'key', self.key.strip())
         object.__setattr__(self, 'formula', _owned_formula(self.formula))
 
 
 @lru_cache(maxsize=1)
 def _condensed_reactant_catalog() -> Mapping[str, CondensedReactant]:
-    """Load the bundled assigned-enthalpy reactants once [1]_.
+    """Load the bundled assigned-enthalpy reactants once [1]_, [2]_.
 
     Returns
     -------
     mapping of str to CondensedReactant
-        Private immutable table keyed by upper-case CEA name.
+        Private immutable table keyed by upper-case CEA name, with the few
+        reactants of ``other_reactants.json`` after those of CEA.
 
     References
     ----------
     .. [1] NASA-CEA-THERMO. NASA Glenn Research Center, CEA thermodynamic
            database ``data/thermo.inp``. https://github.com/nasa/cea
+    .. [2] THOMAS-PETERSEN-2021. J. C. Thomas and E. L. Petersen, "HTPB Heat
+           of Formation", AIAA 2021-1971. https://doi.org/10.2514/6.2021-1971
     """
 
     document = _catalogue_document(CEA_DATA_FILE, defining_constant=False)
-    source = document["source"]
+    others = cast(dict[str, Any], read_json_document(OTHER_REACTANTS_FILE.read_text(encoding='utf-8'), OTHER_REACTANTS_FILE.name,
+                                                     lambda other: other))
+    records = [{**record, 'source': document["source"]} for record in document['reactants']] + others['reactants']
     result: dict[str, CondensedReactant] = {}
-    for record in document['reactants']:
+    for record in records:
+        mass = real(record["molecular_mass_g_mol"], 'molecular_mass_g_mol') / 1000.0
+        published = record.get("published_enthalpies_j_kg")
         parsed = CondensedReactant(
             key=record["key"],
             name=record["name"],
             formula=tuple(record["formula"].items()),
-            molecular_mass_kg_mol=real(record["molecular_mass_g_mol"], 'molecular_mass_g_mol') / 1000.0,
+            molecular_mass_kg_mol=mass,
             enthalpy_j_mol=record["assigned_enthalpy_j_mol"],
             temperature_k=record["assigned_temperature_k"],
-            source=source["title"],
-            source_url=source["url"],
+            source=record["source"]["title"],
+            source_url=record["source"]["url"],
+            published_enthalpies_j_mol=None if published is None else (published[0] * mass, published[1] * mass),
         )
         key = parsed.key.upper()
         if key in result:

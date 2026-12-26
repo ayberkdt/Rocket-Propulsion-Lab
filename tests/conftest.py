@@ -15,23 +15,25 @@ settings.register_profile("nightly", max_examples=1000, deadline=None, database=
                           suppress_health_check=[HealthCheck.too_slow])
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "fixed"))
 
-# Files with more than about 8 s of calculation in the full run (Python 3.11, two processes).
+# Files with more than about 10 s of calculation in the full run (two processes).
 SLOW_FILES = frozenset([
     "test_acoustic_parts", "test_adversarial_epochs", "test_adversarial_json_readers", "test_adversarial_pulse_mode",
     "test_api_acoustics", "test_api_adversarial_fuzz", "test_api_combustion_dynamics", "test_api_extreme_pairs",
-    "test_api_thermal", "test_benchmarks", "test_burn_discrepancy", "test_burn_input_robustness", "test_burn_metrics",
-    "test_burn_multivariate_calibration", "test_burn_uncertainty", "test_calibration_prediction", "test_cavity_benchmark",
-    "test_cea_gate", "test_certify", "test_certify_index", "test_chain", "test_chamber_modes", "test_combustion_efficiency",
-    "test_contour_flow", "test_cross_validation", "test_euler_modes", "test_evidence", "test_finite_rate_kinetics",
-    "test_firing_comparison", "test_free_space_numerics", "test_gas_post", "test_geometry_generator_contract",
-    "test_global_sensitivity", "test_grid_error", "test_injector_to_stability_example", "test_isentropic_area_angle_inverse",
-    "test_isentropic_ratio_inverse", "test_kit_water_replay", "test_kit_water_rig", "test_kit_water_transient",
-    "test_layered_gas", "test_moc_field_axisymmetric", "test_moc_field_planar", "test_mutation_lists", "test_nasa_cea_data",
-    "test_nozzle_kinetics_cantera", "test_oracle_aerodynamics", "test_oracle_kinetics", "test_oracle_rocket_performance",
-    "test_prandtl_meyer_precision", "test_properties", "test_regen_chamber", "test_regen_channel_geometry",
-    "test_regen_conjugate", "test_regen_contour_contract", "test_regulated_feed_trajectory", "test_reported_numbers",
-    "test_research_searches", "test_research_tuning", "test_sass_adversarial", "test_sensitivity", "test_sonic_complete_stage",
-    "test_stability_examples", "test_stored_answers", "test_thermochemical_data", "test_validation",
+    "test_api_layers", "test_api_thermal", "test_benchmarks", "test_burn_input_robustness", "test_burn_uncertainty",
+    "test_burn_variational", "test_calibration_prediction", "test_cavity_benchmark", "test_cea_gate", "test_certify",
+    "test_certify_index", "test_chain", "test_chamber_modes", "test_combustion_efficiency", "test_contour_flow",
+    "test_cooling_design", "test_cross_validation", "test_euler_modes", "test_evidence", "test_finite_rate_kinetics",
+    "test_free_space_numerics", "test_gas_post", "test_global_sensitivity", "test_grid_error",
+    "test_injector_to_stability_example", "test_isentropic_area_angle_inverse", "test_isentropic_ratio_inverse",
+    "test_kit_water_replay", "test_kit_water_rig", "test_kit_water_transient", "test_knowledge", "test_layer_cooling",
+    "test_layered_gas", "test_lunaris_integration", "test_manufactured_solutions", "test_measured_flame_tables",
+    "test_moc_field_axisymmetric", "test_moc_field_planar", "test_mutation_lists", "test_nasa_cea_data",
+    "test_nozzle_kinetics_cantera", "test_nozzle_layer", "test_oracle_aerodynamics", "test_oracle_kinetics",
+    "test_performance_contract", "test_prandtl_meyer_precision", "test_properties", "test_records",
+    "test_regen_channel_geometry", "test_regen_conjugate", "test_regulated_feed_trajectory", "test_reported_numbers",
+    "test_research_searches", "test_research_tuning", "test_sass_adversarial", "test_sensitivity",
+    "test_sonic_complete_stage", "test_stability_examples", "test_stored_answers", "test_thermochemical_data",
+    "test_transfer_function", "test_validation",
 ])
 
 

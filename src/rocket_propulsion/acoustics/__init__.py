@@ -1,4 +1,4 @@
-"""Linear and weakly nonlinear acoustics of rocket combustion chambers.
+"""Linear and weakly nonlinear acoustics of rocket combustion chambers, and pogo.
 
 * :mod:`.nozzle_admittance`: the choked nozzle as a boundary of longitudinal
   and transverse modes.
@@ -18,8 +18,9 @@
 * :mod:`.certify`, :mod:`.certify_index`: proof of a list of modes and of the smallest
   interaction index; not imported here, because they need ``python-flint``.
 * :mod:`.limit_cycle`: amplitude of an unstable longitudinal mode.
+* :mod:`.pogo`: longitudinal oscillation of a vehicle with its feed lines, pumps and thrust.
 
-The derivations, checks and limits are in ``docs/ACOUSTIC_STABILITY.md``.
+The derivations, checks and limits are in ``docs/ACOUSTIC_STABILITY.md`` and ``docs/POGO.md``.
 """
 
 from . import (
@@ -30,6 +31,7 @@ from . import (
     gas_profile,
     limit_cycle,
     nozzle_admittance,
+    pogo,
     sensitivity,
     transfer_function,
     vaporization_response,
@@ -43,6 +45,7 @@ __all__ = [
     "gas_profile",
     "limit_cycle",
     "nozzle_admittance",
+    "pogo",
     "sensitivity",
     "transfer_function",
     "vaporization_response",

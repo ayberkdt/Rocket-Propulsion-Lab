@@ -130,4 +130,26 @@ step("chamber-modes-form", "limit-cycle-form", "Limit cycle", (data) => {
   };
 });
 
+step("thrust-chamber-form", "coaxial-flame-form", "Coaxial flame", (data, inputs) => (
+  !["LOX_CH4", "LOX_LH2"].includes(inputs.propellant_pair) ? null : {
+    propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa, oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio,
+    element_count: inputs.element_count, mass_flow_kg_s: data.chamber.mass_flow_kg_s,
+    oxidizer_temperature_k: data.propellants.oxidizer.state?.temperature_k ?? null,
+    fuel_temperature_k: data.propellants.fuel.state?.temperature_k ?? null,
+  }));
+step("thrust-chamber-form", "nozzle-layer-form", "Boundary layer", ({ chamber }, inputs) => ({
+  propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa, oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio,
+  area_ratio: inputs.area_ratio, throat_area_m2: chamber.geometry.throat_area_m2, chamber_length_m: chamber.geometry.cylinder_length_m,
+  chamber_radius_ratio: chamber.geometry.chamber_radius_m / chamber.geometry.throat_radius_m,
+}));
+step("coaxial-flame-form", "chamber-modes-form", "Chamber acoustics", (data, inputs) => ({
+  propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa, oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio,
+  mass_flow_kg_s: inputs.mass_flow_kg_s, combustion_distribution: "uniform", combustion_length_m: data.flame.length_m,
+}));
+step("nozzle-layer-form", "loss-budget-form", "Loss budget", ({ loss }) => ({ boundary_layer_efficiency: loss.efficiency }));
+step("nozzle-layer-form", "combustion-losses-form", "Loss chain", ({ loss }, inputs) => ({
+  propellant_pair: inputs.propellant_pair, chamber_pressure_pa: inputs.chamber_pressure_pa, area_ratio: inputs.area_ratio,
+  oxidizer_fuel_ratio: inputs.oxidizer_fuel_ratio, boundary_layer_decrement_s: loss.loss_s,
+}));
+
 module.exports = STEPS;

@@ -44,7 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 #: What the archive keeps: stored results, declarations with their data, and the texts that state them.
 KEPT = ("README.md", "CITATION.cff", "docs/RELEASE_NOTES.md", "docs/VALIDATION_REPORT.md", "docs/CAPABILITIES.md",
         "docs/references.json", "verification/*.json", "verification/euler_modes/*.json", "verification/euler_modes/*.md",
-        "validation/*/*.json", "validation/*/*.md", "validation/*/*.png", "validation/*/data/*.json",
+        "verification/nozzle_layer/*.json", "verification/nozzle_layer/*.md", "verification/step_export/*.json", "verification/step_export/*.md",
+        "validation/*/*.json", "validation/*/*.md", "validation/*/*.png", "validation/*/data/*.json", "data/*",
         "research/*.md", "research/*/*.json", "research/*/*.md", "benchmarks/*.json", "tests/reference_data/route_examples.json",
         "src/rocket_propulsion/models/*.json")
 ANSWERS, MANIFEST = "answers.json", "manifest.json"
@@ -69,11 +70,12 @@ def problems(*, clean: bool = True) -> list[str]:
     from benchmarks import work
     from validation import protocol
 
-    from . import evidence, model_revisions
+    from . import evidence, measurement_data, model_revisions
 
     found = [f"{name} states version {value}, the package {__version__}" for name, value in versions().items()
              if value != __version__]
     found += [f"out of date: {item}" for item in evidence.outdated()]
+    found += [f"does not fit the originals: {name}" for name in measurement_data.stale()]
     found += [f"model without a decision about its revision: {name}" for name in model_revisions.undecided()]
     for case in protocol.cases():
         found += [line for line in (*protocol.problems(case), protocol.order(case)) if line]

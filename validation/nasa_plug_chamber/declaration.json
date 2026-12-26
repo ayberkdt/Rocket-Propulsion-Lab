@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "id": "nasa_plug_chamber",
+ "title": "Heat flux along a water-cooled chamber with oxygen and hydrogen whose wall is very cold",
+ "revision": 2,
+ "declared_on": "2026-12-26",
+ "source": [
+  {"key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993", "locator": "pp. 2-7; Fig. 3, p. 3; Fig. 9, p. 6; Figs. 10 and 11, p. 7"}
+ ],
+ "data": ["data/measured.json"],
+ "transcription": "Figs. 10 and 11 read once on the page image on 2026-12-26, dimensions and operating points from the text. The owner of the repository has not confirmed them yet.",
+ "question": "The two closures of the layer differ in the friction velocity that damps the turbulence near the wall: the density at the wall (mixing_length, STAN5) or the local one (two_layer, TM 83207). At a wall of 0.15 to 0.2 times the temperature of the gas this changes the friction of a plate by 20 to 30 %. Which one is right for a rocket chamber?",
+ "models": [
+  {"id": "nozzle-layer", "role": "heat flux from the differential boundary layer on the tube"}
+ ],
+ "variants": {
+  "two_layer": "closure two_layer",
+  "mixing_length": "closure mixing_length, the default of the library",
+  "two_layer_wall": "closure two_layer with density and viscosity of the wall in the damping, the alternative of NASA TR R-368, p. 20. Exploration, see changes.",
+  "pipe flow": "Nu = C Re^0.8 Pr^0.3 with the hydraulic diameter at Eckert's reference enthalpy, the form of the report; C from 0.023 to 0.026"
+ },
+ "inputs": {
+  "statement": "Hydrogen gas and liquid oxygen with a mixture ratio of 6.0 at 4.14 MPa, in chemical equilibrium. As in the report the temperature of the gas is that of complete combustion times the square of the efficiency of the characteristic velocity (0.960 and 0.944), and the total pressure is smaller than the pressure at the injector by the loss of a constant cross-section with combustion. The flow outside the layer is one-dimensional in the annulus. The wall of the tube has the measured temperature, linear between the thermocouples; where it is colder than the table of the gas (380 K, in front of the flame) it counts as 380 K.",
+  "origin": {"nominal": "injector face, as the model is meant", "jump_cm": -7.25, "statement": "The measured heat flux jumps between stations 4 and 5, where the propellants begin to burn. The second calculation lets the layer begin there."},
+  "share_of_the_first_arc": {"nominal": 0.5, "statement": "The two arcs of the convergent part add up to 9.4 cm; how they share it is not printed."},
+  "judged_from_cm": -5.75,
+  "judged_from_basis": "The report states that the data of both faceplates agree from 5.72 cm in front of the throat on; station 7 is the first one there.",
+  "pipe_constants": [0.023, 0.026],
+  "grid": {"nodes": 80, "spacing": 0.03}
+ },
+ "quantities": [
+  {
+   "name": "heat flux",
+   "unit": "MW/m^2",
+   "points": "22 stations along the tube, two faceplates, means over three and four tests; the computed flux is averaged over the width of a station",
+   "model": ["two_layer", "mixing_length", "two_layer_wall", "pipe flow"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "The report states no error. The tests of one faceplate lie almost on top of one another (p. 6). The two faceplates differ by up to 9 % from station 7 on.", "locator": "Figs. 9 and 10"}
+  }
+ ],
+ "splits": [{"name": "all", "fitted": "nothing", "predicted": "everything"}],
+ "unknown_inputs": [
+  {"name": "place where the layer begins", "treatment": "two calculations, see inputs"},
+  {"name": "shape of the convergent part", "treatment": "none; angle, length and height are printed"},
+  {"name": "temperature of the gas near the wall", "treatment": "none; the mean of the chamber is used, as in the report"}
+ ],
+ "numerical_error": "1 % of the computed value, as in jpl_nozzle_layer.",
+ "relative_numerical_error": 0.01,
+ "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported are the ratios of computed to measured heat flux.",
+ "criteria": {
+  "statement": "Set before the calculation. Judged are stations 7 to 22 of both faceplates.",
+  "closure": "A closure is recommended for walls colder than 0.3 times the adiabatic wall temperature if its median of |difference| is at least 3 points smaller for both places where the layer may begin. Otherwise the question stays open.",
+  "level": "The recommendation also needs a median difference within 20 % for the layer that begins at the injector face."
+ },
+ "known_before": [
+  "The report prints 54 MW/m^2 and 730 K at the throat, and the constant C of its correlation: 0.023 and 0.026 on average for the two faceplates. The variant pipe flow is therefore not blind.",
+  "In the chamber of NASA TN D-6396 the closure two_layer came out 12 % low in the cylinder and 9 % high at the throat, mixing_length 35 % low and 2 % high. This was calculated after the corrected closure and is the reason for this comparison.",
+  "On a plate at 0.2 times the temperature of the gas, two_layer gives 20 to 25 % less friction than Van Driest II, mixing_length 30 to 40 % less.",
+  "No heat flux of this chamber had been calculated when this declaration was committed. The program was tried with invented measured values, and nothing but the number of its rows was looked at."
+ ],
+ "changes": [
+  {"revision": 2, "statement": "The variant two_layer_wall was added after the results of revision 1 were known. It is an exploration and does not enter the criteria. Nothing else changed."}
+ ]
+}

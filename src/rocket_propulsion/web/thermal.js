@@ -1,11 +1,11 @@
 /* Rocket Propulsion Lab — heat transfer, regenerative cooling and combustion products.
  *
- * This file does not calculate: every number comes from the /api/v1/heat-*, /regen-chamber, /transpiration-cooling,
- * /combustion-stability, /propellant-vaporization,
+ * This file does not calculate: every number comes from the /api/v1/heat-*, /regen-chamber, /nozzle-layer,
+ * /cooling-channels, /transpiration-cooling, /combustion-stability, /propellant-vaporization,
  * /combustion-products and /combustion-losses endpoints
- * (api/thermal_routes.py, api/combustion_dynamics_routes.py). It only converts units for display
- * (m → mm) and draws. Shared functions come from app.js (calculate,
- * renderResults, renderLineChart) ve visuals.js'ten (window.labCharts) gelir.   */
+ * (api/thermal_routes.py, api/layer_routes.py, api/channel_routes.py, api/combustion_dynamics_routes.py). It only
+ * converts units for display (m → mm) and draws. Shared functions come from app.js (calculate,
+ * renderResults, renderLineChart, bindConditions, filledFields) and visuals.js (window.labCharts).   */
 
 (() => {
   const byId = (id) => document.getElementById(id);
@@ -31,6 +31,7 @@
     })), { unit, xLabel });
   }
 
+  let wallTable;
   let kitRun;
   let kitReplay;
 
@@ -373,10 +374,42 @@
       ], { xLabel: "x (mm, throat = 0)", yLabel: "T (K)" });
       line("regen-flux-chart", [[stations, "x_mm", "heat_flux_w_m2", 4]], { xLabel: "x (mm)", yLabel: "q (W/m²)" });
       line("regen-pressure-chart", [[stations, "x_mm", "coolant_pressure_pa", 5]], { xLabel: "x (mm)", yLabel: "p (Pa)" });
+      wallTable = data.table;
       renderEffects("regen-effects", data.derivatives, [["maximum_hot_wall_temperature_k_per_unit"], ["total_heat_load_w_per_unit", 1e-3],
         ["coolant_outlet_temperature_k_per_unit"], ["coolant_pressure_drop_pa_per_unit", 1e-3]]);
-      warn("regen-warning", data.warnings || []);
-    }],
+      warn("regen-warning", [...(data.warnings || []), ...(data.layer?.warnings || []),
+        data.layer ? `The boundary layer costs ${formatValue(data.layer.loss_s, "loss_s")} s of specific impulse.` : ""]);
+    }, filledFields],
+
+    "nozzle-layer-form": ["/api/v1/nozzle-layer", (data) => {
+      const range = data.measured_heat_load_w;
+      scoped("nozzle-layer", { ...data, ...data.loss,
+        measured_range: range ? range.map((value) => formatValue(value, "heat_load_w")).join(" to ") : null });
+      const stations = data.stations.map((row) => ({ ...row, x_mm: row.x_m * 1000 }));
+      line("nozzle-layer-flux-chart", [[stations, "x_mm", "heat_flux_w_m2", 1],
+        ...(data.bartz_heat_load_w === null ? [] : [[stations, "x_mm", "bartz_heat_flux_w_m2", 2]])], { xLabel: "x (mm, throat = 0)", yLabel: "q (W/m²)" });
+      line("nozzle-layer-shear-chart", [[stations, "x_mm", "wall_shear_pa", 3]], { xLabel: "x (mm)", yLabel: "τ (Pa)" });
+      line("nozzle-layer-thickness-chart", ["momentum", "displacement", "energy"].map((name, index) =>
+        [stations.map((row) => ({ x: row.x_mm, y: row[`${name}_thickness_m`] * 1000 })), "x", "y", index + 1]), { xLabel: "x (mm)", yLabel: "thickness (mm)" });
+      warn("nozzle-layer-warning", data.warnings);
+    }, filledFields],
+
+    "cooling-channels-form": ["/api/v1/cooling-channels", (data) => {
+      const { robust, nominal } = data;
+      scoped("cooling-channels", { ...data, robust_drop: robust.pressure_drop_pa, robust_wall: robust.wall_temperature_k,
+        robust_wall_high: robust.wall_temperature_at_upper_end_k, nominal_drop: nominal.pressure_drop_pa,
+        nominal_wall_high: nominal.wall_temperature_at_upper_end_k,
+        deciding: [...new Set(data.limits_that_decide.map((item) => item.limit))].join(", ") || "the range of the channels" });
+      const designs = [[robust, 1], [nominal, 2]];
+      const along = (rows, key, scale) => (rows || []).map((row) => ({ x: row.x_m * 1000, y: row[key] * scale }));
+      line("cooling-channels-wall-chart", designs.map(([design, slot]) => [along(design.stations_at_upper_end, "hot_wall_temperature_k", 1), "x", "y", slot]),
+        { xLabel: "x (mm, throat = 0)", yLabel: "T (K)" });
+      for (const name of ["width", "height"]) {
+        line(`cooling-channels-${name}-chart`, designs.map(([design, slot]) => [along(design.channels, `${name}_m`, 1000), "x", "y", slot]),
+          { xLabel: "x (mm)", yLabel: `${name} (mm)` });
+      }
+      warn("cooling-channels-warning", [...data.warnings, `The wall was asked to hold ${formatValue(data.highest_heat_flux_factor, "factor")} times the calculated heat flux.`]);
+    }, filledFields],
 
     "combustion-products-form": ["/api/v1/combustion-products", (data) => {
       scoped("combustion-products", {
@@ -547,13 +580,20 @@
     });
   }
 
+  byId("regen-table-export").addEventListener("click", () => {
+    if (wallTable) downloadText("cooled-wall.csv", wallTable, "text/csv;charset=utf-8");
+  });
+
+  // These take long; they start when they are asked for.
+  const waiting = new Set(["kit-water-transient-form", "cooling-channels-form"]);
   for (const [formId, [endpoint, render, readPayload]] of Object.entries(renderers)) {
     const form = byId(formId);
     if (!form) continue;
+    bindConditions(form);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       calculate(form, endpoint, render, readPayload);
     });
-    if (formId !== "kit-water-transient-form") queueInitialSolve(form);
+    if (!waiting.has(formId)) queueInitialSolve(form);
   }
 })();

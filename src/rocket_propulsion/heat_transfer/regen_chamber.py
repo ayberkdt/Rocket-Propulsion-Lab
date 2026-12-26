@@ -54,6 +54,7 @@ from typing import Any, Literal, NamedTuple, cast
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import bracketed_zero
 from rocket_propulsion.core.validation import (
     coerce_fields,
     integer,
@@ -473,6 +474,11 @@ class RegenChamberResult:
 #: of 200 random chambers they cover.
 GRID_FACTOR, _PEAK_FLOOR = 1.0, 5.0e-3
 
+#: Range that holds the measured heat over the one of Bartz's formula: film coefficients of a heat-sink chamber (0.62 to 0.93) and heat loads of a
+#: dump-cooled nozzle whose wall temperature is known only roughly (0.64 to 1.19), both with oxygen and hydrogen. Heated air in a small cooled nozzle
+#: goes down to 0.57 (docs/NOZZLE_BOUNDARY_LAYER.md, docs/REGENERATIVE_COOLING.md). Meant as the band of a design.
+BARTZ_MEASURED_OVER_COMPUTED = (0.6, 1.2)
+
 
 @dataclass(frozen=True, slots=True)
 class CoolingGridError:
@@ -517,8 +523,12 @@ def cooling_grid_error(result: RegenChamberResult, **arguments: Any) -> CoolingG
     CoolingGridError
         Costs about half of the calculation itself.
     """
-    contour = every_second_station(snapshot_thermal_contour(arguments["contour"]))
-    coarse = solve_regen_chamber(**{**arguments, "contour": contour})
+    full = snapshot_thermal_contour(arguments["contour"])
+    contour, factors = every_second_station(full), arguments.get("film_factors")
+    if isinstance(factors, Sequence):
+        kept = {station.x_m for station in contour.stations}
+        factors = [value for station, value in zip(full.stations, factors, strict=True) if station.x_m in kept]
+    coarse = solve_regen_chamber(**{**arguments, "contour": contour, "film_factors": factors})
     hottest = max(result.stations, key=lambda item: item.hot_wall_temperature_k)
 
     def error(name: str, floor: float = 0.0) -> float:
@@ -664,6 +674,19 @@ def _bartz_extended(gas: HotGas, radius: float, area_ratio: float, mach: float,
         raise DomainError('Bartz outputs exceed the positive finite float range.',
                           code='numeric_range', field='gas')
     return result
+
+
+def _film_factors(value: float | Sequence[float] | None, stations: int) -> tuple[float, ...] | None:
+    """One positive factor for every station of the contour, or None."""
+    if value is None:
+        return None
+    if isinstance(value, Sequence) and not isinstance(value, str):
+        found = tuple(_positive(real(item, "film_factors"), "film_factors") for item in value)
+        if len(found) != stations:
+            raise DomainError("film_factors needs one value for every station of the contour.", field="film_factors",
+                              details={"stations": stations, "values": len(found)})
+        return found
+    return (_positive(real(value, "film_factors"), "film_factors"),) * stations
 
 
 def _axial_network(result: RegenChamberResult, channels: CoolingChannels | ChannelProfile, conductivity: float,
@@ -916,8 +939,10 @@ class _Equations:
     """
 
     def __init__(self, gas: HotGas, fluid: str, mass_flow: float, throat_radius_m: float, conductivity: float,
-                 correlation: CoolantCorrelation, gas_radiation: GasRadiation, roughness_m: float) -> None:
+                 correlation: CoolantCorrelation, gas_radiation: GasRadiation, roughness_m: float,
+                 film_factors: Sequence[float] | None = None) -> None:
         self.gas = gas
+        self.film_factors = film_factors
         self.fluid = fluid
         self.mass_flow = mass_flow
         self.throat_radius_m = throat_radius_m
@@ -944,6 +969,13 @@ class _Equations:
         friction = convection.chen_friction_factor(reynolds, self.roughness_m / place.hydraulic).value
         return _Bulk(temperature, pressure, density, properties.viscosity_pa_s,
                      properties.thermal_conductivity_w_m_k, properties.prandtl_number, reynolds, friction, distance)
+
+    def film(self, place: _Place, wall_temperature: float) -> tuple[float, float]:
+        """Film coefficient of the gas and recovery temperature: Bartz's, with the factor of the station."""
+        coefficient, recovery = bartz_coefficient(self.gas, throat_radius_m=self.throat_radius_m,
+                                                  area_ratio=place.station.area_ratio, mach=place.station.mach,
+                                                  wall_temperature_k=wall_temperature)
+        return (coefficient if self.film_factors is None else coefficient * self.film_factors[place.number]), recovery
 
     def coolant_coefficient(self, place: _Place, bulk: _Bulk, wall_temperature: float) -> float:
         if self.correlation == "taylor":
@@ -988,9 +1020,7 @@ class _Equations:
     def balance(self, place: _Place, bulk: _Bulk, wall_temperature: float) -> _Balance:
         """Heat into the hot wall minus the heat that the coolant takes, and its parts."""
         conductivity, thickness, temperature = self.conductivity, place.thickness, bulk.temperature
-        h_gas, recovery = bartz_coefficient(self.gas, throat_radius_m=self.throat_radius_m,
-                                            area_ratio=place.station.area_ratio, mach=place.station.mach,
-                                            wall_temperature_k=wall_temperature)
+        h_gas, recovery = self.film(place, wall_temperature)
         q_rad = self.radiative(place, wall_temperature)
         q_gas = h_gas * (recovery - wall_temperature) + q_rad
         # Taylor's T_w is the coolant-side wall, one conduction drop below the hot wall;
@@ -1043,6 +1073,7 @@ def solve_regen_chamber(
     closeout_thickness_m: float = 0.0,
     closeout_conductivity_w_m_k: float | None = None,
     axial_conduction: bool = False,
+    film_factors: float | Sequence[float] | None = None,
     _axial_sources: Mapping[int, float] | None = None,
 ) -> RegenChamberResult:
     """March the coupled gas-wall-coolant problem along the cooling channels [1]_, [2]_.
@@ -1093,6 +1124,11 @@ def solve_regen_chamber(
         repeated until these fluxes change by less than 1e-6 of the peak gas
         flux. The fluxes sum to zero, so the heat load is redistributed, not
         created.
+    film_factors : float or sequence of float, optional
+        Factor on Bartz's coefficient: one number for the whole wall, such as
+        a known error of the formula, or one for every station of the contour in
+        its order. :mod:`.layer_cooling` finds the factors that give the heat flux
+        of a solved boundary layer.
 
     Returns
     -------
@@ -1184,18 +1220,19 @@ def solve_regen_chamber(
             'closeout_conductivity_w_m_k')
     conductivity, limit, wall_use, wall_notes = _wall_property_use(
         wall_material, wall_thermal_conductivity_w_m_k)
+    factors = _film_factors(film_factors, len(contour.stations))
     if axial_conduction:
         return _with_axial_conduction(
             contour=contour, gas=gas, channels=channels, coolant=coolant, wall_material=wall_material,
             wall_thermal_conductivity_w_m_k=wall_thermal_conductivity_w_m_k,
             coolant_correlation=coolant_correlation, gas_radiation=gas_radiation, wall_model=wall_model,
-            closeout_thickness_m=closeout, closeout_conductivity_w_m_k=closeout_conductivity_w_m_k)
+            closeout_thickness_m=closeout, closeout_conductivity_w_m_k=closeout_conductivity_w_m_k, film_factors=factors)
     places, roughness = _places(contour, channels, coolant, _axial_sources or {})
     mass_flow = _positive(coolant.mass_flow_kg_s, "mass_flow_kg_s")
     cos_helix = _channel_scalars(places[0].channels, channels.roughness_m, channels.helix_angle_deg)[2]
     fluid = StatePath(reference_fluid(coolant.fluid))
     equations = _Equations(gas, coolant.fluid, mass_flow, contour.throat_radius_m, conductivity, coolant_correlation,
-                           gas_radiation, roughness)
+                           gas_radiation, roughness, factors)
 
     temperature, pressure = float(coolant.inlet_temperature_k), float(coolant.inlet_pressure_pa)
     junctions, junction_loss = 0, 0.0
@@ -1222,9 +1259,7 @@ def solve_regen_chamber(
         def balance(wall_temperature: float, place: _Place = place, bulk: _Bulk = bulk) -> _Balance:
             return equations.balance(place, bulk, wall_temperature)
 
-        recovery_guess = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m,
-                                           area_ratio=station.area_ratio, mach=station.mach,
-                                           wall_temperature_k=temperature)[1]
+        recovery_guess = equations.film(place, temperature)[1]
         low, high = temperature, recovery_guess
         f_low, f_high = balance(low)[0], balance(high)[0]
         # heat conducted in axially can lift the wall above the recovery temperature, and heat
@@ -1242,15 +1277,7 @@ def solve_regen_chamber(
         if f_low < 0.0 or f_high > 0.0:
             raise ConvergenceError("Hot-wall temperature is not bracketed.", code="wall_temperature_bracket",
                                    details={"x_m": station.x_m})
-        for _ in range(200):
-            middle = 0.5 * (low + high)
-            if balance(middle)[0] > 0.0:
-                low = middle
-            else:
-                high = middle
-            if high - low < 1.0e-9 * middle:
-                break
-        hot_wall = 0.5 * (low + high)
+        hot_wall = bracketed_zero(lambda wall: balance(wall)[0], low, high, f_low, f_high)
         coolant_velocity = place.mass_flux / local_state.density_kg_m3
         equations.recording = True
         _, q_gas, h_gas, recovery, h_cool, efficiency = balance(hot_wall)
@@ -1262,9 +1289,7 @@ def solve_regen_chamber(
             # fixed point on the mean wall temperatures; the fin solution is the start
             mean_hot, mean_cold = hot_wall, cold_wall
             for _ in range(60):
-                h_gas, recovery = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m,
-                                                    area_ratio=station.area_ratio, mach=station.mach,
-                                                    wall_temperature_k=mean_hot)
+                h_gas, recovery = equations.film(place, mean_hot)
                 q_rad = equations.radiative(place, mean_hot)
                 h_cool = equations.coolant_coefficient(place, bulk, max(mean_cold, temperature))
                 cross_section: dict[str, Any] = {
@@ -1347,6 +1372,10 @@ def solve_regen_chamber(
         + "no curvature or entrance enhancement, frozen chamber gas "
         "properties; not validated against hardware data.",
         severity="info"))
+    if factors is not None:
+        warnings.append(WarningMessage(
+            "film_factors", f"Bartz's film coefficient carries factors from {min(factors):.3g} to {max(factors):.3g}.",
+            severity="info", field="film_factors"))
     for parameter, (stated, indices) in equations.extrapolated.items():
         warnings.append(WarningMessage(
             "coolant_correlation_extrapolated",
@@ -1470,6 +1499,7 @@ def hot_gas_from_propellant(*, propellant_pair: str, chamber_pressure_pa: float,
 
 
 __all__: Sequence[str] = (
+    "BARTZ_MEASURED_OVER_COMPUTED",
     "Coolant",
     "CoolingChannels",
     "HotGas",

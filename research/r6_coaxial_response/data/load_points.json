@@ -1,0 +1,30 @@
+{
+ "about": "Operating conditions as printed. The results of the first source stand in measured.json and were read later.",
+ "bkn": {
+  "reference": ["MARTIN-2025-BKN-FTF", "MARTIN-2022-BKN"],
+  "locators": "2025: Table 1, p. 3; 2022: Tables 1 and 2, p. 4, Fig. 7(c), p. 10, Table 3, p. 12",
+  "comment": "Hydrogen and compressed gas: the temperature of the fuel is not printed; it follows from the momentum flux ratio of Fig. 7(c). Oxygen 110 K and its flow of 0.36 kg/s are assumed there; the answer does not depend on the flow. The paper of 2025 prints 64.3 bar for the point with a mixture ratio of 5.8, that of 2022 prints 67.6 bar; the newer value is used.",
+  "element": {"post_exit_diameter_mm": 6.3, "fuel_gap_mm": 0.5, "fuel_annulus_diameter_mm": 8.2, "count": 1},
+  "points": {
+   "H2 2": {"fluid": "parahydrogen", "chamber_pressure_bar": 64.3, "mixture_ratio": 5.8, "momentum_flux_ratio": 21.9, "oxygen_flow_kg_s": 0.36, "oxygen_temperature_k": 110, "frequency_hz": 2425},
+   "CNG 1": {"fluid": "methane", "chamber_pressure_bar": 66.8, "mixture_ratio": 2.8, "momentum_flux_ratio": 14.7, "oxygen_flow_kg_s": 0.36, "oxygen_temperature_k": 110, "frequency_hz": 1310},
+   "LNG 1": {"fluid": "methane", "chamber_pressure_bar": 62.9, "mixture_ratio": 3.476, "oxygen_flow_kg_s": 0.358, "oxygen_temperature_k": 104, "fuel_temperature_k": 217, "frequency_hz": 815},
+   "LNG 2": {"fluid": "methane", "chamber_pressure_bar": 65.4, "mixture_ratio": 3.034, "oxygen_flow_kg_s": 0.355, "oxygen_temperature_k": 106, "fuel_temperature_k": 216, "frequency_hz": 806},
+   "LNG 3": {"fluid": "methane", "chamber_pressure_bar": 41.3, "mixture_ratio": 3.353, "oxygen_flow_kg_s": 0.228, "oxygen_temperature_k": 105, "fuel_temperature_k": 192, "frequency_hz": 920},
+   "LNG 4": {"fluid": "methane", "chamber_pressure_bar": 40.5, "mixture_ratio": 2.443, "oxygen_flow_kg_s": 0.215, "oxygen_temperature_k": 109, "fuel_temperature_k": 255, "frequency_hz": 830}
+  }
+ },
+ "bkd": {
+  "reference": ["ARMBRUSTER-2020-BKD", "URBANO-2016-BKD"],
+  "locators": "2020: Table 1; element 2016: Fig. 1(c)",
+  "comment": "The flow of oxygen follows from the pressure, the throat of 50 mm and about 5.5 kg/s at 70 bar. Hydrogen at 95 K and oxygen at 112 K are assumed for all points. 1T at 10.4 kHz.",
+  "element": {"post_exit_diameter_mm": 3.6, "fuel_gap_mm": 0.25, "fuel_annulus_diameter_mm": 4.5, "count": 42},
+  "points": {
+   "LP1": {"fluid": "parahydrogen", "chamber_pressure_bar": 70.0, "mixture_ratio": 3.9, "oxygen_flow_kg_s": 4.4, "oxygen_temperature_k": 112, "fuel_temperature_k": 95, "frequency_hz": 10400},
+   "LP6": {"fluid": "parahydrogen", "chamber_pressure_bar": 77.8, "mixture_ratio": 5.2, "oxygen_flow_kg_s": 5.3, "oxygen_temperature_k": 112, "fuel_temperature_k": 95, "frequency_hz": 10400},
+   "LP2": {"fluid": "parahydrogen", "chamber_pressure_bar": 69.9, "mixture_ratio": 5.9, "oxygen_flow_kg_s": 4.9, "oxygen_temperature_k": 112, "fuel_temperature_k": 95, "frequency_hz": 10400},
+   "LP5": {"fluid": "parahydrogen", "chamber_pressure_bar": 81.7, "mixture_ratio": 4.8, "oxygen_flow_kg_s": 5.4, "oxygen_temperature_k": 112, "fuel_temperature_k": 95, "frequency_hz": 10400},
+   "LP4": {"fluid": "parahydrogen", "chamber_pressure_bar": 80.7, "mixture_ratio": 5.9, "oxygen_flow_kg_s": 5.7, "oxygen_temperature_k": 112, "fuel_temperature_k": 95, "frequency_hz": 10400}
+  }
+ }
+}

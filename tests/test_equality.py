@@ -20,6 +20,7 @@ EXACT_SUMS = {
     "acoustics/certify.py": 13, "acoustics/certify_index.py": 4,
     "acoustics/contour_roots.py": 2, "api/transient_routes.py": 1, "core/numerics.py": 1,
     "geometry/contour_flow.py": 1, "geometry/hall_throat.py": 4, "geometry/moc_field.py": 2,
+    "heat_transfer/layer_cooling.py": 1, "studies/optimisation.py": 1,
     "examples/kit_water/pressure_sensor.py": 3, "examples/kit_water/replay.py": 3,
     "examples/kit_water/transient.py": 2, "propulsion/burns/uncertainty.py": 4, "thermochemistry/gibbs.py": 3,
     "thermochemistry/kinetics.py": 2, "thermochemistry/kinetics_mechanisms.py": 1,

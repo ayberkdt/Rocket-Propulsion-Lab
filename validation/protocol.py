@@ -9,7 +9,8 @@ A case is a folder with
 ``data/``
     the measured values as the source prints them, in its units;
 ``comparison.py``
-    ``compare(declaration, data)``, which turns both into :class:`Row` objects;
+    ``compare(declaration, data)``, which turns both into :class:`Row` objects, and for a case that takes minutes
+    ``sample(declaration, data)``, which does the same for some of them;
 ``result.json``
     the outcome, with the digests of declaration and data;
 ``REPORT.md``
@@ -287,8 +288,33 @@ def _moved(stored: Any, new: Any, repeat: float) -> list[Difference]:
                     and abs(item.first - item.second) <= repeat)]  # type: ignore[operator]
 
 
-def problems(case: str, folder: Path | None = None, *, recalculate: bool = True) -> list[str]:
-    """Everything that breaks the protocol in a stored case; an empty list if nothing does."""
+def _sampled(case: str, where: Path, stored: Mapping[str, Any]) -> list[str] | None:
+    """Rows of ``sample`` against the stored rows of the same name; None if the case has none."""
+    module = importlib.import_module(f"validation.{case}.comparison")
+    if not hasattr(module, "sample"):
+        return None
+    found = module.sample(declaration(case, where), _data(case, where))
+
+    def name(row: Mapping[str, Any]) -> str:
+        return json.dumps([row["quantity"], row["condition"], row.get("split")], sort_keys=True)
+
+    known = {name(row): row for row in stored["rows"]}
+    rows = json.loads(json.dumps([_plain(row) for row in found.rows]))
+    if not rows:
+        return [f"{case}: the sample is empty."]
+    missing = [row for row in rows if name(row) not in known]
+    if missing:
+        return [f"{case}: the result lacks the row {name(missing[0])}."]
+    moved = _moved([known[name(row)] for row in rows], rows, found.repeat)
+    first = moved[0] if moved else None
+    return [] if first is None else [f"{case}: rows give other values now, first at {first.path}: {first.first} became {first.second}."]
+
+
+def problems(case: str, folder: Path | None = None, *, recalculate: bool = True, complete: bool = False) -> list[str]:
+    """Everything that breaks the protocol in a stored case; an empty list if nothing does.
+
+    A case with a ``sample`` is calculated again in part, unless it is asked for ``complete``.
+    """
     where = _folder(case, folder)
     text = declaration(case, where)
     path = where / "result.json"
@@ -300,7 +326,9 @@ def problems(case: str, folder: Path | None = None, *, recalculate: bool = True)
     for name in text["data"]:
         if stored["data"].get(name) != text_digest(where / name):
             found.append(f"{case}: {name} changed after the calculation.")
-    if recalculate and not found:
+    part = _sampled(case, where, stored) if recalculate and not complete and not found else None
+    found += part or []
+    if recalculate and part is None and not found:
         again = compare(case, where)
         new = _content(again)
         for part in ("checks", "summary", "extra", "rows"):

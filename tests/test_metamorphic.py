@@ -35,7 +35,7 @@ from rocket_propulsion.propulsion.burns.water_hammer import (
 EXAMPLES = json.loads((Path(__file__).parent / "reference_data" / "route_examples.json").read_text("utf-8"))
 #: Endings of names, the longer ones first, so that ``_w_m2`` is no area.
 UNITS = sorted(["kg", "kg_s", "kg_s2", "kg_m3", "kg_m2_s", "n", "n_s", "w", "w_m2", "w_k", "w_m2_k", "j_kg", "j_m2", "m", "mm", "m2", "m3", "m3_s", "m_s", "m_s2",
-                "m2_s", "pa", "pa_s", "k", "s", "hz", "rad_s", "deg", "rad", "g"], key=len, reverse=True)
+                "m2_s", "pa", "pa_s", "pa_s_m3", "kg_m4", "m3_pa", "k", "s", "hz", "rad_s", "deg", "rad", "g"], key=len, reverse=True)
 #: All extensive quantities of an engine, a tank or a vehicle.
 SIZE = {"kg": 1, "kg_s": 1, "kg_s2": 1, "n": 1, "n_s": 1, "w": 1, "m2": 1, "m3": 1, "m3_s": 1}
 LENGTH = {"m": 1, "m2": 2, "m3": 3}
@@ -103,6 +103,9 @@ RELATIONS = [
     Similar("acoustics/neutral-curve", "times rise and frequencies fall with the size", {**SOUND, "s": 1}, RATES),
     Similar("injection/passage", "frequencies fall with the size", SOUND, RATES),
     Similar("injection/gas-post", "frequencies fall with the size", SOUND, RATES),
+    Similar("injection/coaxial-flame", "the flame follows the diameter at the same velocities", {"m": 1, "kg_s": 2}),
+    Similar("acoustics/pogo", "a vehicle of twice the size with twice the lines beside each other swings the same", {**SIZE, "pa_s_m3": -1, "kg_m4": -1, "m3_pa": 1},
+            given={"oxidizer_accumulator_volume_m3": 0.002, "fuel_accumulator_volume_m3": 0.001}, accuracy=1e-7),
     Similar("injection/plain-orifice", "only the Reynolds number counts", {"m": 1, "kg_s": 2, "pa_s": 1}),
     Similar("injection/swirl", "only the Reynolds number counts", {"m": 1, "kg_s": 2, "pa_s": 1, "m2_s": 1, "hz": -1}),
     Similar("heat-conduction", "times rise with the square of the thickness", {"m": 1, "mm": 1, "s": 2, "w_m2_k": -1, "j_m2": 1}),

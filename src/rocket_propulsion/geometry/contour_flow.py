@@ -177,10 +177,10 @@ class ContourFlow:
         numerical error, half the change between them.
     exit_samples : tuple of ExitFlowSample
         Local values at 10, 50 and 90 % of the exit radius.
-    exit_mach_axis, exit_mach_wall : float
-        Mach numbers of the innermost and outermost cells of the finer grid.
-        **The value on the axis is not converged** and moves by tens of per
-        cent with the grid. It is kept for one release; use ``exit_samples``.
+    exit_mach_wall : float
+        Mach number of the outermost cell of the finer grid. The innermost cell
+        has no converged value: waves meet on the axis, and the cell moves to it
+        with every refinement.
     mean_exit_angle_deg : float
         Mass-averaged magnitude of the flow angle at the exit.
     mean_total_pressure_ratio, minimum_total_pressure_ratio : float
@@ -202,7 +202,6 @@ class ContourFlow:
     mean_exit_mach: float
     mean_exit_mach_error: float
     exit_samples: tuple[ExitFlowSample, ...]
-    exit_mach_axis: float
     exit_mach_wall: float
     mean_exit_angle_deg: float
     mean_total_pressure_ratio: float
@@ -517,7 +516,7 @@ def _solve(contour: NozzleContour, gamma: float, cells: int) -> ContourFlow:
         divergence_efficiency=2.0 * values[1] - values[0], divergence_efficiency_error=abs(values[1] - values[0]),
         grid_difference=values[1] - values[0], one_dimensional_exit_mach=mach,
         mean_exit_mach=2.0 * means[1] - means[0], mean_exit_mach_error=0.5 * abs(means[1] - means[0]),
-        exit_samples=_samples(first, profile), exit_mach_axis=profile[0].mach, exit_mach_wall=profile[-1].mach,
+        exit_samples=_samples(first, profile), exit_mach_wall=profile[-1].mach,
         mean_exit_angle_deg=fsum(m * abs(point.flow_angle_deg) for m, point in zip(fine.mass, profile)) / flow,
         mean_total_pressure_ratio=fsum(m * point.total_pressure_ratio
                                        for m, point in zip(fine.mass, profile)) / flow,

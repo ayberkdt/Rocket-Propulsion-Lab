@@ -61,12 +61,23 @@
    "statement": "NASA CEA 3.3.4 with graphite, water and alumina: c* within 5.1e-6, impulse within 4.2e-6",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_condensed_equilibrium.py"
+  },
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4 with paraffin and HTPB as fuels and HTPB as a binder: c* and impulse within 1e-6; the record of HTPB itself is not checked by this",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_condensed_equilibrium.py"
   }
  ],
  "references": [
   {
    "key": "NASA-RP1311-P1-CONDENSED",
    "role": "equations"
+  },
+  {
+   "key": "THOMAS-PETERSEN-2021",
+   "role": "data of HTPB"
   }
  ],
  "uncertainty": {

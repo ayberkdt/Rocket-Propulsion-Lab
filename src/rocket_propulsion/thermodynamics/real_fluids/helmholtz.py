@@ -76,6 +76,8 @@ _SCAN_LINEAR_START = 0.05
 _SCAN_LINEAR_STEP = 0.01
 _SCAN_FIRST_DELTA = 1e-8
 _MAX_SCAN_POINTS = 20000
+#: Up to this share of the critical temperature a density of this many times the ancillary one lies above the saturated liquid.
+_ANCILLARY_UP_TO, _ANCILLARY_MARGIN = 0.995, 1.01
 
 
 def _positive(value: object, label: str) -> float:
@@ -1381,8 +1383,9 @@ class StatePath:
     curve nor the search for a bracket at every step. Newton's method starts from the last density, and the root counts
     only if it is known to be the stable one. At and above the critical temperature the pressure rises with the density all
     the way, so there is one root. Below it, every other root lies between the saturated densities; a root above the
-    saturated liquid density of this or of a lower temperature is therefore the liquid. Everything else goes to
-    :meth:`RealFluid.state_tp`, with which the results agree to the tolerance of the density, 1e-14.
+    saturated liquid density of this or of a lower temperature is therefore the liquid. So is a root 1 % above the ancillary
+    equation for that density, which is less than 0.8 % wrong up to 0.995 times the critical temperature. Everything else goes
+    to :meth:`RealFluid.state_tp`, with which the results agree to the tolerance of the density, 1e-14.
 
     The last density belongs to this object. Create one for each calculation: its answers then depend on the inputs of
     that calculation and not on what ran before.
@@ -1431,14 +1434,17 @@ class StatePath:
 
     def _near(self, temperature: float, pressure: float) -> float | None:
         """Root next to the last density, or None if it is not found or not certain."""
-        x = self._delta
+        x, m, lowest = self._delta, self.model, 0.0
+        if temperature < m.t_crit_k:
+            surely = [self._liquid[1]] if self._liquid is not None and temperature >= self._liquid[0] else []
+            if m.liquid_ancillary is not None and temperature < _ANCILLARY_UP_TO * m.t_crit_k:
+                surely.append(_ANCILLARY_MARGIN * m.liquid_ancillary.density(temperature) / m.rho_reduce_mol_m3)
+                x = surely[-1] if x is None else x
+            if not surely:
+                return None
+            lowest = min(surely)
         if x is None:
             return None
-        lowest = 0.0
-        if temperature < self.model.t_crit_k:
-            if self._liquid is None or temperature < self._liquid[0]:
-                return None
-            lowest = self._liquid[1]
         for _ in range(12):
             p, dp = self.fluid._p_of_delta(temperature, x)
             if not (dp > 0.0 and isfinite(dp)):

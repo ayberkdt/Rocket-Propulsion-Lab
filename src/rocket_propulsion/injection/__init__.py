@@ -15,6 +15,7 @@
 * :mod:`.gas_post`: the same for posts that carry gas at high speed.
 * :mod:`.injected_state`: phase, density and sound speed of a propellant at the
   injector.
+* :mod:`.coaxial_flame`: length of the flame on a coaxial element.
 
 Total orifice area and hole count for a stated ``Cd`` are in
 :mod:`rocket_propulsion.design.injector_orifice`. Derivations, checks and limits
@@ -22,6 +23,7 @@ are in ``docs/INJECTOR_ELEMENTS.md``.
 """
 
 from . import (
+    coaxial_flame,
     element_dynamics,
     flashing,
     gas_post,
@@ -34,6 +36,7 @@ from . import (
 )
 
 __all__ = [
+    "coaxial_flame",
     "element_dynamics",
     "flashing",
     "gas_post",

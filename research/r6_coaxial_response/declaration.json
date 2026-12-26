@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "id": "r6_coaxial_response",
+ "title": "Does a coaxial flame answer pressure as its entrainment says?",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "question": "Can the answer of a flame of liquid oxygen on a coaxial element be predicted without a fit?",
+ "hypothesis": "The flame burns what the oxygen draws in. Pressure compresses the outer stream and the gas of the flame, and the flame answers in phase with a gain of kappa_o + kappa_e/2 at the frequencies of the chamber.",
+ "tests": {
+  "BKN": "Six load points of one element with hydrogen, compressed and liquefied natural gas. Measured are gain and phase of the blue light of the whole flame over the pressure at the frequency of 1L [MARTIN-2025-BKN-FTF].",
+  "BKD": "Five load points of 42 elements with hydrogen, two stable, two semi-unstable and one unstable [ARMBRUSTER-2020-BKD]. The gain of the model over the gain that the chamber model needs before 1T grows gives an order."
+ },
+ "decision": [
+  "BKN phase: within 45 degrees of zero at five of six load points or more.",
+  "BKN gain: between 1/1.5 and 1.5 times the measured one at five of six load points or more.",
+  "BKD: both stable points come below both semi-unstable ones, and those below the unstable one. By chance this happens once in 30 orders.",
+  "Supported if all three hold. Refuted if none holds. Otherwise the parts are named. The model enters the library only if all three hold."
+ ],
+ "stop": "If the source gives no number for the whole flame at a load point, the point is left out and the wanted counts keep their ratio.",
+ "known_before": [
+  "Pages 2 and 3 of the source with the load points, the frequencies of 1L and which points were stable. Its results had not been opened when the numbers in registration.json were committed.",
+  "The earlier paper on the same tests [MARTIN-2022-BKN] had been read. It shows where light and pressure rise together: over nearly the whole flame at LNG 1 to 3, weakly at LNG 4, about nowhere with hydrogen. It gives no gain and no phase.",
+  "BKD: the gain that 1T needs had been computed before, 0.73 to 0.79 for all five points with three lengths of the flame and hydrogen at 95 K. The measured gains of the light of OH are 11, 6 and 2.5 at LP1, LP2 and LP4, falling towards the unstable point. The answer of the model had not been computed for any of these flames.",
+  "The steady model failed for the natural gas of BKN: the unstable flames are six to eight times shorter than computed. The answer at high frequency does not depend on the length."
+ ]
+}

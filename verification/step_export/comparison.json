@@ -1,0 +1,208 @@
+{
+ "kernel": "OpenCASCADE of cadquery-ocp 8.0.1.1.0",
+ "cases": [
+  {
+   "name": "cylinder",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 4,
+    "volume_m3": 0.7853981633974485,
+    "surface_m2": 4.71238898038469,
+    "centre_m": [
+     0.49999999999999994,
+     1.345452402754039e-16,
+     -2.914214045872106e-17
+    ]
+   },
+   "library": {
+    "volume_m3": 0.7853981633974483,
+    "faces": 4
+   }
+  },
+  {
+   "name": "narrowing cone",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 4,
+    "volume_m3": 0.4084070449666732,
+    "surface_m2": 3.207005185614375,
+    "centre_m": [
+     0.3653846153846154,
+     8.760107420331692e-17,
+     -9.048541208136549e-18
+    ]
+   },
+   "library": {
+    "volume_m3": 0.4084070449666731,
+    "faces": 4
+   }
+  },
+  {
+   "name": "widening cone",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 4,
+    "volume_m3": 0.4084070449666732,
+    "surface_m2": 3.207005185614375,
+    "centre_m": [
+     0.6346153846153846,
+     8.789867231216097e-17,
+     -9.632318060274392e-18
+    ]
+   },
+   "library": {
+    "volume_m3": 0.408407044966673,
+    "faces": 4
+   }
+  },
+  {
+   "name": "tube with a wall of 10 mm",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 6,
+    "volume_m3": 0.03173008580125678,
+    "surface_m2": 6.4094773318538945,
+    "centre_m": [
+     0.49999999999999917,
+     -1.4781367170389953e-16,
+     7.21340110364386e-16
+    ]
+   },
+   "library": {
+    "volume_m3": 0.03173008580125691,
+    "faces": 6
+   }
+  },
+  {
+   "name": "conical nozzle",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 6,
+    "volume_m3": 0.017189374067609165,
+    "surface_m2": 0.4460006452570896,
+    "centre_m": [
+     0.2140717619789387,
+     2.0175643426724373e-17,
+     7.801939164110707e-18
+    ]
+   },
+   "library": {
+    "volume_m3": 0.01718937407122758,
+    "faces": 6
+   }
+  },
+  {
+   "name": "wall of the conical nozzle, 3 mm",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 10,
+    "volume_m3": 0.0009931411604129864,
+    "surface_m2": 0.6673937590692864,
+    "centre_m": [
+     0.17647676389154107,
+     3.488259871453906e-17,
+     -7.502035857446075e-17
+    ]
+   },
+   "library": {
+    "volume_m3": 0.0009931411304468438,
+    "faces": 10
+   }
+  },
+  {
+   "name": "bell nozzle",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 6,
+    "volume_m3": 0.01661815012927182,
+    "surface_m2": 0.4179863996015029,
+    "centre_m": [
+     0.16379485893652737,
+     -1.2912745538788564e-18,
+     -6.7250992489832874e-18
+    ]
+   },
+   "library": {
+    "volume_m3": 0.016618150134816368,
+    "faces": 6
+   }
+  },
+  {
+   "name": "wall of the bell nozzle, 3 mm",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 10,
+    "volume_m3": 0.0009071680863848121,
+    "surface_m2": 0.6099994834645593,
+    "centre_m": [
+     0.13141094198127934,
+     2.19052498565278e-17,
+     -4.106505017507507e-17
+    ]
+   },
+   "library": {
+    "volume_m3": 0.0009071680655637106,
+    "faces": 10
+   }
+  },
+  {
+   "name": "chamber with corners",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 8,
+    "volume_m3": 0.013885365050146179,
+    "surface_m2": 0.391083939213744,
+    "centre_m": [
+     -0.025644207314853996,
+     1.2608371299599761e-17,
+     5.365779415965295e-19
+    ]
+   },
+   "library": {
+    "volume_m3": 0.013885365049882683,
+    "faces": 8
+   }
+  },
+  {
+   "name": "wall of the chamber, thicker at the throat",
+   "kernel": {
+    "valid": true,
+    "solids": 1,
+    "faces": 14,
+    "volume_m3": 0.0015121296654392249,
+    "surface_m2": 0.6540216519222746,
+    "centre_m": [
+     -0.018729049175350967,
+     -1.4686446915053995e-16,
+     -3.449047087064305e-17
+    ]
+   },
+   "library": {
+    "volume_m3": 0.0015121296265372588,
+    "faces": 14
+   }
+  }
+ ],
+ "random_walls": {
+  "count": 300,
+  "seed": 20261226,
+  "ends": {
+   "one valid solid": 267,
+   "wall_folds": 21,
+   "wall_not_smooth": 12
+  },
+  "volume_difference": {
+   "median": 1.238741553777345e-09,
+   "largest": 1.8897854380472978e-05
+  }
+ }
+}

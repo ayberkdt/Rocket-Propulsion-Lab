@@ -60,7 +60,7 @@ class BundledSubsetTests(unittest.TestCase):
 
     def test_condensed_reactants_keep_their_storage_state(self) -> None:
         reactants = condensed_reactant_catalog()
-        self.assertEqual(set(reactants), {"H2(L)", "O2(L)", "CH4(L)", "RP-1", "N2O4(L)", "CH6N2(L)"})
+        self.assertEqual(set(reactants), {"H2(L)", "O2(L)", "CH4(L)", "RP-1", "N2O4(L)", "CH6N2(L)", "PARAFFIN", "HTPB"})
         self.assertEqual(reactants["H2(L)"].temperature_k, 20.27)
         self.assertEqual(reactants["O2(L)"].temperature_k, 90.17)
         self.assertEqual(reactants["H2(L)"].enthalpy_j_mol, -9012.0)

@@ -1,0 +1,110 @@
+{
+ "source": {
+  "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+  "report": "NASA TP-3380",
+  "address": "https://ntrs.nasa.gov/citations/19940008097"
+ },
+ "pages": {
+  "geometry": "Fig. 3 and text, pp. 2-4",
+  "tests": "Fig. 9, p. 6",
+  "efficiency": "p. 6",
+  "heat_flux": "Fig. 10, p. 7",
+  "wall_temperature": "Fig. 11, p. 7",
+  "start_of_the_convergence": "p. 7, second paragraph"
+ },
+ "remarks": [
+  "Figs. 10 and 11 show averages over the tests of each faceplate. They were read once from the page image at four times its size. One pixel is 0.1 MW/m^2, 0.8 K and 0.02 cm; a symbol is 25 pixels wide.",
+  "The report prints 54 MW/m^2 at the throat for the platelet faceplate, 2.3 % more than for the other one, and 730 K for both. The readings are 53.6 and 52.5 MW/m^2, 728 and 729 K.",
+  "Each station is a cooling circuit of two passages around the chamber. Its heat flux is the heat of the circuit over its share of the hot wall."
+ ],
+ "geometry": {
+  "chamber_diameter_cm": 6.6,
+  "centerbody_diameter_cm": 4.06,
+  "centerbody_throat_diameter_cm": 5.33,
+  "injector_to_throat_cm": 10.16,
+  "length_cm": 15.24,
+  "convergence_half_angle_deg": 16.2,
+  "expansion_half_angle_deg": 7.5,
+  "contraction_ratio": 1.79,
+  "expansion_ratio": 1.79,
+  "start_of_convergence_cm": -3.52,
+  "start_of_convergence_basis": "5.72 cm upstream of the throat is 2.2 cm before the start of the convergence"
+ },
+ "operation": {
+  "chamber_pressure_mpa": 4.14,
+  "mixture_ratio": 6.0,
+  "tests": {
+   "rigimesh": [
+    [4.18, 5.9],
+    [4.14, 6.3],
+    [4.14, 6.0]
+   ],
+   "platelet": [
+    [4.12, 6.0],
+    [4.05, 6.1],
+    [4.08, 5.8],
+    [4.19, 6.0]
+   ]
+  },
+  "tests_columns": [
+   "chamber pressure in MPa",
+   "mixture ratio"
+  ],
+  "characteristic_velocity_efficiency": {
+   "rigimesh": 0.96,
+   "platelet": 0.944
+  }
+ },
+ "heat_flux": {
+  "columns": [
+   "station",
+   "axial_position_cm",
+   "rigimesh_mw_m2",
+   "platelet_mw_m2"
+  ],
+  "rows": [
+   [1, -9.81, 5.2, 3.2],
+   [2, -8.86, 7.9, 4.2],
+   [3, -8.23, 12.1, 6.5],
+   [4, -7.59, 10.0, 5.0],
+   [5, -6.92, 25.3, 21.7],
+   [6, -6.26, 27.0, 23.4],
+   [7, -5.63, 28.9, 27.8],
+   [8, -4.96, 29.8, 28.3],
+   [9, -4.37, 28.6, 30.4],
+   [10, -3.71, 31.7, 28.9],
+   [11, -3.08, 31.9, 33.3],
+   [12, -2.39, 34.9, 34.6],
+   [13, -1.77, 38.2, 39.6],
+   [14, -1.09, 44.9, 44.4],
+   [15, -0.52, 48.1, 49.3],
+   [16, 0.16, 52.5, 53.6],
+   [17, 0.81, 48.0, 49.1],
+   [18, 1.44, 39.3, 38.6],
+   [19, 2.08, 34.2, 35.0],
+   [20, 2.67, 32.9, 31.5],
+   [21, 3.33, 27.8, 26.7],
+   [22, 3.92, 24.2, 25.2]
+  ]
+ },
+ "wall_temperature": {
+  "columns": [
+   "axial_position_cm",
+   "rigimesh_k",
+   "platelet_k"
+  ],
+  "rows": [
+   [-8.97, 358, 330],
+   [-6.98, 537, 495],
+   [-5.04, 585, 605],
+   [-3.75, 573, 602],
+   [-2.43, 616, 636],
+   [-1.18, 669, 690],
+   [-0.55, 696, 707],
+   [0.12, 729, 728],
+   [0.85, 701, 691],
+   [1.43, 620, 619],
+   [3.34, 546, 553]
+  ]
+ }
+}

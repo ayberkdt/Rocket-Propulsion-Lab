@@ -30,16 +30,18 @@ from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core import model_registry
 from validation import tables as validation
 from verification.euler_modes import tables as euler_modes
+from verification.nozzle_layer import tables as nozzle_layer
+from verification.step_export import tables as step_export
 
 from . import certified_modes as certificates
 from . import firing_comparison as firing
-from . import knowledge
+from . import knowledge, measurement_data
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
 DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix()
                             for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md", "verification/*/*.md",
-                                            "research/*.md", "research/*/*.md")
+                                            "research/*.md", "research/*/*.md", "data/*.md")
                             for path in sorted(ROOT.glob(pattern))))
 
 
@@ -458,8 +460,8 @@ def benchmark_ideas() -> str:
 
 
 def benchmark_densities() -> str:
-    """How often the cooling march evaluates pressure and slope of the coolant."""
-    found = _benchmark("work.json")["cases"]["cooling march"]["most_called"]
+    """How often the design of cooling channels evaluates pressure and slope of the coolant."""
+    found = _benchmark("work.json")["cases"]["cooling channels for a band of the heat flux"]["most_called"]
     return f"{found['thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta']:,}"
 
 
@@ -531,7 +533,8 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "benchmark-many": benchmark_many, "benchmark-ideas": benchmark_ideas, "benchmark-densities": benchmark_densities, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
     "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "changed-faults": changed_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
-    **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
+    **validation.SECTIONS, **euler_modes.SECTIONS, **nozzle_layer.SECTIONS, **step_export.SECTIONS, **research.SECTIONS,
+    **measurement_data.SECTIONS,
 }
 
 

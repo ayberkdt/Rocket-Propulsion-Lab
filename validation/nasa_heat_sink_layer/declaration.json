@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "id": "nasa_heat_sink_layer",
+ "title": "Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer",
+ "revision": 2,
+ "declared_on": "2026-12-26",
+ "source": [
+  {"key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971", "locator": "Fig. 1, p. 3; p. 7; Fig. 4, p. 8; Table I, pp. 10-11; appendix, p. 27"}
+ ],
+ "data": ["../../tests/reference_data/hotfire_tn_d6396.json", "data/axial.json"],
+ "transcription": "Table I as in the case nasa_heat_sink. Contour, readings and Fig. 4(b) read once on the page images on 2026-12-26. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {"id": "nozzle-layer", "role": "heat flux from the differential boundary layer that begins at the injector face"},
+  {"id": "regen-chamber", "role": "Bartz's coefficient of the cooling model as the rival"}
+ ],
+ "variants": {
+  "equilibrium": "closure mixing_length, gas in chemical equilibrium inside the layer. The main result.",
+  "frozen": "closure mixing_length, composition of the chamber everywhere in the layer",
+  "two_layer": "closure two_layer, gas in equilibrium. Exploration, see changes.",
+  "two_layer_wall": "closure two_layer with density and viscosity of the wall in the damping (NASA TR R-368, p. 20), gas in equilibrium. Exploration, see changes.",
+  "bartz": "Bartz's coefficient with the correction for the wall temperature, as in the case nasa_heat_sink"
+ },
+ "inputs": {
+  "statement": "Gaseous hydrogen and liquid oxygen at the printed share of hydrogen and chamber pressure, burned completely at the injector face; the flow outside the layer is one-dimensional in equilibrium. The wall consists of the cylinder, an arc of 29.21 cm that is deduced from stations 2 and 3, a cone of 30 degrees, the throat arc of 6.35 cm and a cone of 15 degrees; it gives the diameters of the table within 0.1 %, except that of station 4, which is misprinted.",
+  "wall_temperature": "Chamber and throat: mean of the six plugs of the reading. Elsewhere, and for the four readings of Fig. 4(b), linear in (A*/A)^0.8 between the mean over the five readings at the chamber and at the throat.",
+  "constant": "The computed heat flux is turned into the constant C of the report with the properties of the library at the reference enthalpy. The same conversion of ten printed coefficients of Table I gives constants 1.057 to 1.104 times the printed ones, because the property data of 1971 differ. The computed constant is therefore divided by the mean of these ratios, and their range is the band.",
+  "grid": {"nodes": 60, "spacing": 0.1}
+ },
+ "quantities": [
+  {
+   "name": "film coefficient",
+   "unit": "kW/(m^2 K)",
+   "points": "five readings, cylinder and throat, mean of six plugs around the circumference",
+   "model": ["equilibrium", "frozen", "two_layer", "two_layer_wall"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "The report states no error. The coefficient varies around the circumference by up to 38 % in the chamber and 27 % at the throat (p. 9).", "locator": "p. 9"}
+  },
+  {
+   "name": "constant of the correlation",
+   "unit": "1",
+   "points": "twelve stations along the wall, mean of four readings",
+   "model": ["equilibrium", "frozen", "two_layer", "two_layer_wall", "bartz"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "No error of these tests is stated. The 95 % range of the earlier tests is printed for five stations and stands beside the values.", "locator": "Fig. 4(b), p. 8"}
+  }
+ ],
+ "splits": [{"name": "all", "fitted": "nothing", "predicted": "everything"}],
+ "unknown_inputs": [
+  {"name": "wall temperature between the plugs", "treatment": "none. On a made-up nozzle 100 K change the coefficient by up to 4 % in the cylinder and by 1 % at the throat and behind it."},
+  {"name": "properties behind the printed constant", "treatment": "band, see inputs"}
+ ],
+ "numerical_error": "1 % of the computed value, as in jpl_nozzle_layer.",
+ "relative_numerical_error": 0.01,
+ "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported are the ratios and, for five stations, whether the value lies inside the 95 % range of the earlier tests.",
+ "criteria": {
+  "statement": "Set before the calculation, for the variant equilibrium.",
+  "shape": "The ratio of computed to measured constant at the twelve stations spreads less than that of Bartz's formula (largest over smallest).",
+  "level": "Its median lies within 20 % of one."
+ },
+ "known_before": [
+  "Bartz's formula gives 1.07 to 1.30 times the measured coefficient at the cylinder and 1.13 to 1.61 times at the throat (case nasa_heat_sink).",
+  "The correlation constant of a tube, 0.026, against the measured ones is known from the report: about right in the chamber, 40 % too high at the throat.",
+  "The conversion between coefficient and constant was tried with the printed pairs of Table I before the declaration.",
+  "No heat flux of this chamber had been calculated with the layer model when this declaration was committed. The program of the comparison was tried with measured values replaced by invented ones."
+ ],
+ "changes": [
+  {"revision": 2, "statement": "The variants two_layer and two_layer_wall were added after the results of revision 1 were known. They are an exploration and do not enter the criteria. Nothing else changed."}
+ ]
+}

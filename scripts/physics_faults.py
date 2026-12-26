@@ -185,14 +185,16 @@ def name_tests(faults: list[dict[str, Any]]) -> None:
                for name, text in texts.items()}
     found: dict[str, set[str]] = {}
     routes: dict[str, list[str]] = {}
+    files = {f"{name}.py" for name in texts}  # evidence may also be a file of data
     for name in model_registry.model_ids():
         described = model_registry.model(name)
         for symbol in described.implementation:
             found.setdefault(home_of(*symbol.rsplit(".", 1)), set()).update(
-                Path(item["artifact"]).stem for item in described.evidence if str(item["artifact"]).startswith("tests/"))
+                Path(item["artifact"]).stem for item in described.evidence if str(item["artifact"]).removeprefix("tests/") in files)
     for path, function in ROUTES.items():
         routes.setdefault(function.__name__, []).append(path)
-        found.setdefault(home_of(function.__module__, function.__name__), set()).update(name for name, text in texts.items() if path in text)
+        short = f'"{path.removeprefix("/api/v1/")}"'  # tests with a helper of their own leave the first part of the route out
+        found.setdefault(home_of(function.__module__, function.__name__), set()).update(name for name, text in texts.items() if path in text or short in text)
     for name, modules in imports.items():
         for module in modules:
             found.setdefault(module, set()).add(name)

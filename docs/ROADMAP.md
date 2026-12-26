@@ -232,6 +232,19 @@ each capability in [`CAPABILITIES.md`](CAPABILITIES.md).
   4. Baffles, and a nonlinear burning-rate response for triggering.
   5. A nozzle contour optimised point by point with the axisymmetric flow.
 
+## Milestone 13 — results that can be checked (implemented 2026-12-25)
+
+- Records of every answer, a registry of the models, declared comparisons, stated numerical errors, certified lists of modes and
+  releases that others can repeat ([phase 6c](DEVELOPMENT_PLAN.md#phase-6c-0110-results-that-can-be-checked))
+
+## Milestone 14 — heat flux, flame, Pogo and designs that survive an error (implemented 2026-12-26)
+
+- Boundary layer along a cooled nozzle, alone and together with wall and coolant; two rocket chambers show where it is wrong
+- Length of a coaxial flame; its answer to a sound wave was tried and refuted
+- Pogo of the vehicle; optimisation whose limits hold in several scenarios; STEP and tables for other programs
+- Thermochemistry of paraffin and HTPB; the digitised measurements as open data
+- What comes next stands in the [gap list](GAP_ANALYSIS.md#next-steps-in-order-of-value)
+
 The reviewed interface, ownership boundary, phases and acceptance gates are in
 [`SIDERA_BURN_INTEGRATION_PLAN.md`](SIDERA_BURN_INTEGRATION_PLAN.md).
 

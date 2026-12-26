@@ -1,0 +1,11 @@
+load_point,light,fuel,chamber_pressure_pa,mixture_ratio,oxygen_mass_flow_kg_s,fuel_mass_flow_kg_s,oxygen_temperature_k,fuel_temperature_k,momentum_flux_ratio,flame_length_m,longer_than_window,oscillation_over_chamber_pressure
+LNG 1,not named,natural gas,6290000,3.47573,0.358,0.103,104,217,6.8,0.1015,false,0.127
+LNG 2,not named,natural gas,6540000,3.03419,0.355,0.117,106,216,8.2,0.1015,false,0.113
+LNG 3,not named,natural gas,4130000,3.35294,0.228,0.068,105,192,10.4,0.1426,false,0.104
+LNG 4,not named,natural gas,4050000,2.44318,0.215,0.088,109,255,33.8,0.2535,true,0.002
+H2 1,OH,hydrogen,6430000,4,,,,,47,0.201,false,
+H2 1,blue,hydrogen,6430000,4,,,,,47,0.223,false,
+H2 2,OH,hydrogen,6760000,5.8,,,,,21.9,0.195,false,
+H2 2,blue,hydrogen,6760000,5.8,,,,,21.9,0.211,false,
+H2 3,OH,hydrogen,4300000,3.4,,,,,95.1,0.219,false,
+H2 3,blue,hydrogen,4300000,3.4,,,,,95.1,0.238,false,

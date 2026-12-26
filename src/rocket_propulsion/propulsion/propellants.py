@@ -184,8 +184,8 @@ PROPELLANTS: tuple[PropellantRecord, ...] = (
         strengths=("High readiness", "Simple feed system", "High thrust density"),
         limitations=("Limited throttling/restart", "Grain integrity constraints", "Particle-rich exhaust"),
         computability_note=(
-            "Not computed: aluminized exhaust has condensed Al2O3, the local solver is "
-            "gas-only, and HTPB is not in NASA CEA thermo.inp; formulation data must be supplied."
+            "Not computed for this table: the result depends on the formulation. For a stated one, "
+            "solve_condensed_rocket_performance takes NH4CLO4(I), AL(cr) and HTPB and lets Al2O3 condense."
         ),
         published_isp_s=250.0,
         published_isp_source="KSC-2010-233 (NTRS 20100036816), PDF p.46, listed as solid motor",
@@ -204,8 +204,8 @@ PROPELLANTS: tuple[PropellantRecord, ...] = (
         strengths=("Separated fuel and oxidizer", "Potential shutdown", "Simpler than bipropellant feed"),
         limitations=("Regression-rate limits", "Mixture-ratio shift", "Oxidizer decomposition hazards"),
         computability_note=(
-            "Not computed: HTPB is not in NASA CEA thermo.inp and the hybrid O/F shifts "
-            "with grain regression."
+            "Not computed for this table: the mixture ratio of a hybrid shifts with the regression of its grain. "
+            "At a stated ratio, solve_condensed_rocket_performance takes HTPB and N2O, which enters as gas at 298 K."
         ),
     ),
     PropellantRecord(
@@ -222,8 +222,8 @@ PROPELLANTS: tuple[PropellantRecord, ...] = (
         strengths=("High paraffin regression rate", "Potential throttling", "Relatively dense fuel"),
         limitations=("Cryogenic oxidizer", "Combustion efficiency sensitivity", "Fuel mechanical design"),
         computability_note=(
-            "Not computed: paraffin wax is not in NASA CEA thermo.inp and the hybrid O/F "
-            "shifts with grain regression."
+            "Not computed for this table: the mixture ratio of a hybrid shifts with the regression of its grain. "
+            "At a stated ratio, solve_condensed_rocket_performance takes Paraffin and O2(L)."
         ),
     ),
 )

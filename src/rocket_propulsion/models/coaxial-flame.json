@@ -1,0 +1,311 @@
+{
+ "id": "coaxial-flame",
+ "revision": 1,
+ "title": "length of the flame of a coaxial element from the entrainment of the outer stream",
+ "level": "reduced_order",
+ "capability": "C-76",
+ "guide": "COAXIAL_FLAME.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/coaxial-flame"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.coaxial_flame.coaxial_flame",
+  "rocket_propulsion.injection.coaxial_flame.gas_stream",
+  "rocket_propulsion.injection.coaxial_flame.injected_stream"
+ ],
+ "equations": [
+  {
+   "statement": "the flame closes where the inner stream has drawn in the stoichiometric amount of the outer one, L/d = C/(X M^(1/2))",
+   "source": "SCHUMAKER-2008-COAX",
+   "locator": "Eqs. (3)-(6), pp. 2-4"
+  },
+  {
+   "statement": "equivalent outer stream that mixes without reaction to the temperature and molar mass of the flame",
+   "source": "SCHUMAKER-2008-COAX",
+   "locator": "Eqs. (7)-(9), pp. 4-6; here on the line through the stoichiometric state"
+  }
+ ],
+ "boundary_conditions": [
+  "two streams with uniform velocity at the exit of the element",
+  "chamber pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "density of the streams from an equation of state or as ideal gas",
+  "chemical equilibrium of the stoichiometric mixture with the enthalpy at injection"
+ ],
+ "numerical_limits": [
+  "a formula; one equilibrium"
+ ],
+ "assumptions": {
+  "single-element": "each element burns alone, without neighbours, wall, recess and swirl",
+  "steady-flame": "steady flame; an oscillation can shorten it to a fraction",
+  "even-burning": "the inner fluid burns evenly between injector and tip",
+  "constant-from-gases": "constant from flames of oxygen or air inside hydrogen, all gases, at 4 to 8 atm"
+ },
+ "range": [
+  {
+   "quantity": "outer_velocity_over_inner_velocity",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "the outer stream must be drawn in",
+   "enforced": true
+  },
+  {
+   "quantity": "inner_excess",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "the outer stream must be able to burn the inner one",
+   "enforced": true
+  },
+  {
+   "quantity": "velocity_ratio_of_the_measured_flames",
+   "lower": 2.1,
+   "upper": 8.2,
+   "unit": "1",
+   "basis": "flames behind the constant; a warning outside",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "slower outer stream, or more inner fluid than the outer one can burn",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "velocity ratio, density ratio or pressure outside the measured flames",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "*_m": "m",
+  "*_m_s": "m/s",
+  "*_kg_m3": "kg/m^3",
+  "*_k": "K"
+ },
+ "inputs": [
+  {
+   "name": "annulus_outer_diameter_m",
+   "unit": "m",
+   "meaning": "Outer diameter of the gap of the fuel"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "element_count",
+   "unit": "1",
+   "meaning": "Number of elements"
+  },
+  {
+   "name": "fuel_temperature_k",
+   "unit": "K",
+   "meaning": "Fuel at the injector"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant flow of all elements together"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio"
+  },
+  {
+   "name": "oxidizer_temperature_k",
+   "unit": "K",
+   "meaning": "Oxygen at the injector"
+  },
+  {
+   "name": "post_inner_diameter_m",
+   "unit": "m",
+   "meaning": "Inner diameter of the post, through which the oxygen flows"
+  },
+  {
+   "name": "post_outer_diameter_m",
+   "unit": "m",
+   "meaning": "Outer diameter of the post"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Oxygen with hydrogen or methane"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "flame/length_m",
+   "unit": "m",
+   "meaning": "From the exit of the element to the tip of the flame"
+  },
+  {
+   "name": "flame/shortest_m",
+   "unit": "m",
+   "meaning": "With the smallest constant that was measured"
+  },
+  {
+   "name": "flame/longest_m",
+   "unit": "m",
+   "meaning": "With the largest constant that was measured"
+  },
+  {
+   "name": "flame/stoichiometric_mole_fraction",
+   "unit": "1",
+   "meaning": "Share of the oxygen in the moles of the stoichiometric mixture"
+  },
+  {
+   "name": "flame/stoichiometric_volume_fraction",
+   "unit": "1",
+   "meaning": "Share of the oxygen in its volume at injection"
+  },
+  {
+   "name": "flame/momentum_flux_ratio",
+   "unit": "1",
+   "meaning": "Momentum flux of the fuel over that of the oxygen, with the densities at injection"
+  },
+  {
+   "name": "flame/effective_momentum_flux_ratio",
+   "unit": "1",
+   "meaning": "The same with the density of the equivalent stream"
+  },
+  {
+   "name": "flame/effective_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density of the equivalent stream"
+  },
+  {
+   "name": "flame/flame_temperature_k",
+   "unit": "K",
+   "meaning": "Stoichiometric mixture in equilibrium"
+  },
+  {
+   "name": "flame/inner_excess",
+   "unit": "1",
+   "meaning": "Oxygen over what the fuel of the element can burn"
+  },
+  {
+   "name": "element/oxidizer_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Oxygen through one element"
+  },
+  {
+   "name": "element/fuel_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Fuel through one element"
+  },
+  {
+   "name": "element/oxidizer_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Oxygen at the exit of the post"
+  },
+  {
+   "name": "element/fuel_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Fuel at the exit of the gap"
+  },
+  {
+   "name": "element/velocity_ratio",
+   "unit": "1",
+   "meaning": "Fuel over oxygen"
+  },
+  {
+   "name": "element/oxidizer_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Oxygen at the injector"
+  },
+  {
+   "name": "element/fuel_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Fuel at the injector"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "length_m",
+   "kind": "exact_solution",
+   "statement": "liquid oxygen in hydrogen written out step by step, and the equivalent stream mixed back to the stoichiometric state, within 1e-5; twice the element at the same velocities has twice the flame",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_coaxial_flame.py"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "twelve laboratory flames give the constant: 5.4, from 4.6 to 6.5; five slower flames at 1 atm are 1.3 to 2.1 times shorter than computed",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_coaxial_flame.py"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "liquid oxygen and hydrogen at 43 to 68 bar behind a window: two flames within 8 %, one 45 to 57 % too long",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/coaxial_flame/REPORT.md"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "natural gas, registered before: three flames torn apart by oscillations are six to eight times shorter than computed, one quiet flame is longer than the window",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/coaxial_flame/REPORT.md"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "frequency of the first tangential mode of a chamber with 42 elements within 2 % at two load points, registered before",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/coaxial_flame/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "SCHUMAKER-2008-COAX",
+   "role": "equations"
+  },
+  {
+   "key": "MARTIN-2022-BKN",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "length_m": {
+   "model": {
+    "status": "quantified",
+    "basis": "computed over measured length minus one, three steady flames of liquid oxygen and hydrogen in two kinds of light; not known for other fuels",
+    "form": "interval",
+    "lower": -0.08,
+    "upper": 0.57,
+    "relative": true
+   },
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "a formula"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

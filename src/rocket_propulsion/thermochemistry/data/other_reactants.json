@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "about": "Reactants with an assigned enthalpy that NASA CEA does not hold. Every record names its own source and what was read of it. Atomic masses as in thermo.inp: C 12.0107, H 1.00794, N 14.0067, O 15.9994 g/mol.",
+ "reactants": [
+  {
+   "key": "HTPB",
+   "name": "HTPB R-45M cured with IPDI",
+   "source": {
+    "title": "J. C. Thomas and E. L. Petersen, HTPB Heat of Formation: Literature Survey, Group Additive Estimations, and Theoretical Performance Effects, AIAA 2021-1971",
+    "url": "https://doi.org/10.2514/6.2021-1971"
+   },
+   "read": "Abstract only. It gives the composition, 342 kJ/mol or 114 kJ/kg from a group additive method, and -593 to 821 kJ/kg as the range of the literature.",
+   "formula": {
+    "C": 213.8,
+    "H": 323.0,
+    "O": 4.6,
+    "N": 2.3
+   },
+   "molecular_mass_g_mol": 2999.26493,
+   "assigned_enthalpy_j_mol": 342000.0,
+   "assigned_temperature_k": 298.15,
+   "published_enthalpies_j_kg": [
+    -593000.0,
+    821000.0
+   ],
+   "phase": "condensed"
+  }
+ ]
+}

@@ -27,6 +27,7 @@ import inspect
 import json
 import textwrap
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from rocket_propulsion.api.numeric_contracts import NUMERIC_FIELDS
@@ -37,6 +38,9 @@ GARBAGE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf"), "boo
            "text": "not-a-number", "list": [1, 2], "object": {"a": 1}}
 EXTREMES = {"zero": 0.0, "negative_zero": -0.0, "minus_one": -1.0, "tiny": 1e-300,
             "huge": 1e300, "minus_huge": -1e300, "billion": 10 ** 9}
+#: Requests that the field is added to. Without fields the design of the channels takes six seconds, its stored example takes one.
+BASES = {path: request for path, request in json.loads((Path(__file__).parent / "reference_data" / "route_examples.json").read_text("utf-8")).items()
+         if path == "/api/v1/cooling-channels"}
 
 
 def payload_fields(route, seen: frozenset[str] = frozenset()) -> list[str]:
@@ -74,7 +78,7 @@ def payload_fields(route, seen: frozenset[str] = frozenset()) -> list[str]:
 def probe(path: str, field: str, value: object, *, require_refusal: bool = False) -> str | None:
     """Return a failure description, or None when the route kept its contract."""
     try:
-        result = dispatch_calculation(path, {field: value})
+        result = dispatch_calculation(path, {**BASES.get(path, {}), field: value})
     except RocketPropulsionError as exc:
         if require_refusal and exc.field != field:
             return f"{field}={value!r}: refusal names unrelated field {exc.field!r}"
@@ -120,7 +124,7 @@ class FieldDiscovery(unittest.TestCase):
         """Guards the fuzzer itself: an AST change must not silently test nothing."""
         empty = [p for p, r in ROUTES.items() if not payload_fields(r)]
         allowed = {"/api/v1/species", "/api/v1/chemistry-capabilities", "/api/v1/integrations/sidera/capabilities",
-                   "/api/v1/transient/feed-line"}
+                   "/api/v1/transient/feed-line", "/api/v1/acoustics/pogo"}
         self.assertEqual(sorted(set(empty) - allowed), [])
         self.assertGreater(sum(len(payload_fields(r)) for r in ROUTES.values()), 350)
 

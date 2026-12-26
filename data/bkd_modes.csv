@@ -1,0 +1,9 @@
+load_point,mode,fuel,chamber_pressure_pa,mixture_ratio,oxygen_temperature_k,fuel_temperature_k,frequency_hz,growth_rate_1_s,method,source
+LP1,1T,hydrogen,7000000,4,112,94,10800,,frequency only,URBANO-2016-BKD
+LP4,1T,hydrogen,8000000,6,111,96,10260,,frequency only,URBANO-2016-BKD
+77.6 bar,1T,hydrogen,7760000,5.3,115,102,10400,,frequency only,ARMBRUSTER-2021-BKD
+natural gas C,1T,natural gas,5000000,1.7,,,4700,,frequency only,MARTIN-2021-BKD-LNG
+natural gas A,1T,natural gas,6000000,2,,,5000,,frequency only,MARTIN-2021-BKD-LNG
+near LP1,1T,hydrogen,,,,,,-2124,width of the spectral line,CHEMNITZ-2017-BKD
+near LP1,1T,hydrogen,,,,,,-2287,Fokker-Planck analysis,CHEMNITZ-2017-BKD
+LP1,1T,hydrogen,7000000,4,112,94,,-200,Fokker-Planck analysis,CHEMNITZ-2017-BKD

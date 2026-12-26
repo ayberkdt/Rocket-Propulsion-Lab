@@ -21,6 +21,7 @@ special purpose are optional extras in `pyproject.toml`.
 | Source of a model | Decide about its revision: `python -m scripts.model_revisions --keep "why no number moved"`, or `--raise MODEL "what changed"`. See [MODEL_REGISTRY.md](docs/MODEL_REGISTRY.md). |
 | Stored evidence | `python -m scripts.evidence` writes the numbers into the documents. Nobody types them. |
 | A comparison with a measurement | Commit the declaration first, then calculate: [validation/README.md](validation/README.md). |
+| A measured value from a report | Store it as printed, with its page, beside the comparison that uses it. `python -m scripts.measurement_data` writes the [open tables](data/README.md). |
 | A reference | Add it to `docs/references.json` and run `python scripts/build_reference_index.py`. State honestly what was read. |
 | A sum of floating-point numbers | `math.fsum`, never the builtin `sum`: [NUMERICAL_POLICY.md](docs/NUMERICAL_POLICY.md). |
 | A test that compares calculated numbers | A tolerance of some units in the last place at least, because another machine rounds in another way. `PYTHONPATH=scripts/other_machine:src` [shows it](docs/NUMERICAL_POLICY.md#two-machines). |

@@ -63,5 +63,12 @@
   {"propellant_pair": "LOX_CH4", "chamber_pressure_pa": "7000000", "chamber_radius_m": "0.1", "chamber_length_m": "0.3", "contraction_ratio": "3", "absorber_type": "helmholtz", "absorber_count": "24"},
   {"propellant_pair": "LOX_CH4", "chamber_pressure_pa": "7000000", "chamber_radius_m": "0.1", "chamber_length_m": "0.4", "contraction_ratio": "3", "gas_profile": "layered"},
   {"propellant_pair": "LOX_CH4", "chamber_pressure_pa": "7000000", "chamber_radius_m": "0.1", "chamber_length_m": "0.5", "contraction_ratio": "2", "combustion_distribution": "uniform"}
+ ],
+ "coaxial-flame": [
+  {"propellant_pair": "LOX_LH2", "chamber_pressure_pa": "7000000", "mass_flow_kg_s": "5.56", "oxidizer_fuel_ratio": "4", "element_count": "42", "post_inner_diameter_m": "0.0036", "post_outer_diameter_m": "0.004", "annulus_outer_diameter_m": "0.0045", "oxidizer_temperature_k": "112", "fuel_temperature_k": "94"}
+ ],
+ "nozzle-layer": [
+  {"propellant_pair": "LOX_LH2", "oxidizer_fuel_ratio": "", "chamber_pressure_pa": "7000000", "throat_area_m2": "0.01", "area_ratio": "10", "contour": "conical", "chamber_radius_ratio": "2", "chamber_length_m": "0.15", "wall": "temperature", "wall_temperature_k": "800", "closure": "two_layer_wall", "chemistry": "equilibrium"},
+  {"propellant_pair": "LOX_CH4", "oxidizer_fuel_ratio": "3.3", "chamber_pressure_pa": "7000000", "throat_area_m2": "0.007", "area_ratio": "40", "contour": "preliminary", "chamber_radius_ratio": "1.7", "chamber_length_m": "0.2", "wall": "adiabatic", "closure": "two_layer_wall", "chemistry": "frozen"}
  ]
 }

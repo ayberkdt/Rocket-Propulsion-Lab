@@ -40,7 +40,7 @@ that it works. Four rules apply:
 | `test_oracle_aerodynamics.py` | Lifting line and the vortex-panel method | Elliptic-wing closed forms; `e ≤ 1`; Kutta–Joukowski against integrated pressure; d'Alembert; Kutta condition; refinement; thin-airfoil limit; an independent Hess–Smith code |
 | `test_api_extreme_pairs.py` | Two numeric fields of a valid request at once, with absolute extremes or the valid value times a power of ten | Coded refusal or finite JSON. The nightly run draws new pairs |
 | `test_properties.py` | Number handling, records, units, linear systems, perfect gas, fluid states, equilibrium, thrust-chamber sizing and the whole chain of calculators, for inputs that Hypothesis draws and reduces | Statements that hold for every input: conservation, identities, round trips, refusal by name. The nightly run draws new inputs |
-| `test_metamorphic.py` | 35 pairs of similar problems over the whole answer of 32 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
+| `test_metamorphic.py` | 37 pairs of similar problems over the whole answer of 34 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
 | `test_helmholtz_precision.py` | Ten properties of six fluids in 120 random states | One free energy as a function of temperature and density, differentiated by `mpmath` with fifty digits |
 | `test_convection_formulas.py` | Every correlation of convection at random points, and both ends of every range | The formula written a second time |
 | `test_reported_numbers.py` | Numbers that an answer gives beside its main result | Definitions, balances, sums over the listed parts |
@@ -214,24 +214,38 @@ python -m scripts.physics_faults changed COMMIT --again
 ```
 
 The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
-For 0.11.0 these were <!-- evidence:changed-faults -->
-240 faults at random places among the 3,682 in 114 modules:
+For 0.12.0 these were <!-- evidence:changed-faults -->
+160 faults at random places among the 2,338 in 21 modules:
 
 | Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters | Found at once, of those that matter |
 |---|---|---|---|---|---|
-| first | 80 | 60 | 10 | 10 | 86% |
-| second | 80 | 59 | 8 | 13 | 88% |
-| third | 80 | 69 | 4 | 7 | 95% |
+| first | 60 | 45 | 9 | 6 | 83% |
+| second | 60 | 46 | 12 | 2 | 79% |
+| third | 40 | 30 | 8 | 2 | 79% |
 <!-- /evidence -->
 
-Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
+The solver of the boundary layer itself left few gaps. Most were numbers that are only reported or steps with a small share in the result: the energy of
+a Pogo mode that sits in the structure, the heat of the first step along the wall, the ends of a property table, the counters of the optimiser. Two
+conditions turned out to be needless and are gone. Of the 198 numbers in the answers of the four new routes 12 had no test that named them; they have one now.
+
+After these draws every place in six of the new modules and a part of the places in the others were tried against the tests of their module. Writing tests for
+what was left brought five errors to light before the release, all of them for inputs that no earlier test had used:
+
+- The outside of a thin wall in a STEP file could cross its inside between stations far apart. The CAD kernel called such a body valid.
+- The gas of the boundary layer made methane out of fuel-rich gas next to a cold wall. That raised the heat flux of methane engines and kept the tables from cool walls.
+- The wall of the boundary layer bulged in front of a sharp edge between two distant points of the contour.
+- The optimiser did not mention worse local optima if the objective was zero or negative.
+- The largest and smallest feedback of a Pogo loop left out the loss in an accumulator.
+
+For 0.11.0 three draws of 80 faults had been tried in 114 modules. The existing tests found 188, tests written for them 22, and 30 change nothing that
+matters. Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
 oxygen, the error of a flame table that all its lines share. New tests also hold what other tests had only used: exact arithmetic with one rounding
 ([`test_exact.py`](../tests/test_exact.py)), the search for a minimum step by step against SciPy, the Bessel functions over their whole range, and
 the defaults of the HTTP routes against those of the library.
 
 Because every draw found such numbers, a list was made of all numbers in the answers of the routes whose name no test used: about 230 of 2,170.
 [`test_reported_numbers.py`](../tests/test_reported_numbers.py) holds about 170 of them against a definition, a balance or a sum written for this
-purpose. All of them were right. The others are counters, limits and settings that an answer repeats. The third draw was made after that.
+purpose. All of them were right. The others are counters, limits and settings that an answer repeats.
 
 A fault that changed nothing led to an error of the library. The number of points in the sum for `bessel_jn` did not grow with the order, so
 `bessel_jn(45, 1.0)` returned 0.77 in place of a number next to zero. Orders up to 28 were right, and no calculator uses higher ones at such

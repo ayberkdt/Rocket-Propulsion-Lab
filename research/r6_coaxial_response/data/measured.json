@@ -1,0 +1,16 @@
+{
+ "reference": ["MARTIN-2025-BKN-FTF", "ARMBRUSTER-2020-BKD"],
+ "locators": "2025: Fig. 4, p. 6; normalisation of the gain p. 8; Table 2, p. 9; 2020: Table 1",
+ "read_on": "2026-12-26, after registration.json had been committed (e12a9d4). Phases read by eye from an enlargement by 4; reading error about 5 degrees.",
+ "definition": "Phase of the blue light of the whole window (ROI3) over the pressure at the frequency of 1L; negative if the light follows the pressure. The source shows values only where both signals are coherent.",
+ "gain": "The source divides every gain by the largest one of the same load point, because light and heat are not proportional. No absolute gain is known.",
+ "bkn": {
+  "H2 2": {"phase_deg": null, "gain": null, "note": "not coherent at 1L", "time_lag_ms": 0.025, "time_lag_uncertainty_ms": 0.05},
+  "CNG 1": {"phase_deg": -49, "gain": null, "first_60_mm_deg": [-48, -8], "time_lag_ms": 0.1, "time_lag_uncertainty_ms": 0.1},
+  "LNG 1": {"phase_deg": -53, "gain": null, "first_60_mm_deg": [-21, -21], "time_lag_ms": 0.15, "time_lag_uncertainty_ms": 0.05},
+  "LNG 2": {"phase_deg": -52, "gain": null, "first_60_mm_deg": [-21, 0], "time_lag_ms": 0.12, "time_lag_uncertainty_ms": 0.05},
+  "LNG 3": {"phase_deg": -2, "gain": null, "note": "two values, -18 and +14", "first_60_mm_deg": [-14, 0], "time_lag_ms": 0.17, "time_lag_uncertainty_ms": 0.1},
+  "LNG 4": {"phase_deg": null, "gain": null, "note": "not coherent at 1L", "time_lag_ms": 0.2, "time_lag_uncertainty_ms": 0.1}
+ },
+ "bkd": {"LP1": "stable", "LP6": "stable", "LP2": "semi-unstable", "LP5": "semi-unstable", "LP4": "unstable"}
+}

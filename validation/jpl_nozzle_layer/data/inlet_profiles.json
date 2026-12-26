@@ -1,0 +1,7 @@
+{
+ "source": {"key": "BACK-MASSIER-GIER-1965", "report": "JPL TR 32-415 Rev. 1", "address": "https://ntrs.nasa.gov/citations/19650010083"},
+ "pages": "table in Fig. 9, p. 9",
+ "remarks": ["Traverses 1.25 in upstream of the nozzle inlet (p. 2). The friction was found by matching the velocity profile next to the wall to u+ = 5.5 + 2.5 ln y+, with density and viscosity of the free stream (p. 8)."],
+ "columns": ["test", "momentum_thickness_reynolds_number", "half_friction_coefficient"],
+ "tests": [[266, 2510, 0.00139], [262, 3610, 0.00130], [268, 7170, 0.00111], [275, 8100, 0.00115]]
+}

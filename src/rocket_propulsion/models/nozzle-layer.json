@@ -1,0 +1,406 @@
+{
+ "id": "nozzle-layer",
+ "revision": 2,
+ "title": "turbulent boundary layer along a cooled chamber and nozzle, from its differential equations",
+ "level": "multidimensional",
+ "capability": "C-75",
+ "guide": "NOZZLE_BOUNDARY_LAYER.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/nozzle-layer"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.nozzle_layer.solve_nozzle_layer",
+  "rocket_propulsion.heat_transfer.nozzle_layer.nozzle_edge",
+  "rocket_propulsion.heat_transfer.nozzle_layer.layer_loss",
+  "rocket_propulsion.heat_transfer.layer_gas.perfect_layer_gas",
+  "rocket_propulsion.heat_transfer.layer_gas.frozen_layer_gas",
+  "rocket_propulsion.heat_transfer.layer_gas.equilibrium_layer_gas"
+ ],
+ "equations": [
+  {
+   "statement": "momentum and continuity of a thin axisymmetric compressible layer with transverse curvature and an eddy viscosity",
+   "source": "NASA-TM-83207",
+   "locator": "Eqs. (4a)-(5b), p. 8"
+  },
+  {
+   "statement": "energy equation for the total enthalpy with a turbulent Prandtl number",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eq. (2.15), p. 10"
+  },
+  {
+   "statement": "mixing length with a sublayer that thickens in accelerated flow, l = kappa y [1 - exp(-y+/A+)] and l = lambda delta_99",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eqs. (2.19)-(2.27), pp. 12-16"
+  },
+  {
+   "statement": "turbulent Prandtl number over the turbulent Peclet number",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eq. (2.37), p. 20"
+  },
+  {
+   "statement": "two-layer eddy viscosity with an intermittency factor, sublayer in units with the local density and viscosity",
+   "source": "NASA-TM-83207",
+   "locator": "Eqs. (16a)-(18), p. 13"
+  },
+  {
+   "statement": "the same with density and viscosity of the wall in the damping of the sublayer (default)",
+   "source": "NASA-TR-R-368-HARRIS-1971",
+   "locator": "Eq. (38) and the text below it, p. 20"
+  }
+ ],
+ "boundary_conditions": [
+  "given wall temperature, or no heat flux where the wall is not cooled; no slip, no flow through the wall",
+  "outer flow at constant entropy from the area ratio or from a given wall pressure"
+ ],
+ "initial_conditions": [
+  "laminar profile of Pohlhausen with a momentum Reynolds number of 60 where the layer begins; a given momentum thickness is reached along a tube"
+ ],
+ "constitutive_relations": [
+  "constant properties, frozen composition, or chemical equilibrium with Lewis number one whose composition is frozen below 1500 K"
+ ],
+ "numerical_limits": [
+  "second order along and across the wall; 80 cells and 0.06 radii between stations leave 0.3 % in the heat flux",
+  "the error of the energy balance is reported"
+ ],
+ "assumptions": {
+  "thin-layer": "layer thin against the radius of curvature of the wall, constant pressure across it",
+  "no-feedback": "the layer does not change the outer flow",
+  "smooth-wall": "smooth wall",
+  "no-injector-effect": "no combustion, no wakes of the injector and no film in the layer",
+  "turbulent-from-start": "turbulent from the first station on, without a law of transition",
+  "closure-at-a-cold-wall": "the units of the sublayer decide the heat flux at a wall below 0.3 times the adiabatic wall temperature; the default was chosen after two chambers had shown the others too low"
+ },
+ "range": [
+  {
+   "quantity": "nodes",
+   "lower": 20.0,
+   "upper": 400.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "spacing",
+   "lower": 0.0,
+   "upper": 0.5,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "resolution of the throat",
+   "enforced": true
+  },
+  {
+   "quantity": "wall_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "inside the table of the gas",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the layer fills the nozzle",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "a temperature leaves the table of the gas",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "acceleration parameter above 3e-6",
+   "behaviour": "warning: the layer may become laminar"
+  },
+  {
+   "condition": "a closure with local viscosity in the sublayer and a wall below 0.3 times the adiabatic wall temperature",
+   "behaviour": "warning: the heat flux may be a third to a half too low"
+  }
+ ],
+ "units": {
+  "*_k": "K",
+  "*_m": "m",
+  "*_w_m2": "W/m^2",
+  "*_pa": "Pa"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Exit area over throat area"
+  },
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Cylinder in front of the contour; the layer begins at its injector end"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_ratio",
+   "unit": "1",
+   "meaning": "Chamber radius over throat radius"
+  },
+  {
+   "name": "chemistry",
+   "unit": "1",
+   "meaning": "Chemical equilibrium or the frozen composition of the chamber, in the flow and in the layer"
+  },
+  {
+   "name": "closure",
+   "unit": "1",
+   "meaning": "Closure of the turbulence model"
+  },
+  {
+   "name": "contour",
+   "unit": "1",
+   "meaning": "Conical or bell contour"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Half-angle of a conical nozzle"
+  },
+  {
+   "name": "nodes",
+   "unit": "1",
+   "meaning": "Cells across the layer"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellants"
+  },
+  {
+   "name": "spacing",
+   "unit": "1",
+   "meaning": "Largest distance of two stations over the wall radius"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data set"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area"
+  },
+  {
+   "name": "wall",
+   "unit": "1",
+   "meaning": "Wall of a given temperature, or one that takes no heat"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the gas side of the wall"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "heat_load_w",
+   "unit": "W",
+   "meaning": "Heat into the wall"
+  },
+  {
+   "name": "peak_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Largest heat flux"
+  },
+  {
+   "name": "peak_x_m",
+   "unit": "m",
+   "meaning": "Its place"
+  },
+  {
+   "name": "bartz_heat_load_w",
+   "unit": "W",
+   "meaning": "Heat load of Bartz's formula on the same wall"
+  },
+  {
+   "name": "loss/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "One-dimensional nozzle with the layer"
+  },
+  {
+   "name": "loss/ideal_vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "The same without it"
+  },
+  {
+   "name": "loss/loss_s",
+   "unit": "s",
+   "meaning": "Difference of the two"
+  },
+  {
+   "name": "loss/efficiency",
+   "unit": "1",
+   "meaning": "Ratio of the two"
+  },
+  {
+   "name": "loss/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Mass flow with the layer over that without it"
+  },
+  {
+   "name": "loss/effective_area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio of the flow outside the layer"
+  },
+  {
+   "name": "energy_error",
+   "unit": "1",
+   "meaning": "Heat into the wall against the enthalpy that the layer lost"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "exact_solution",
+   "statement": "seven similar laminar layers with cold and hot walls up to Mach 3 within 1e-3; cone against plate within 2e-3",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "independent_code",
+   "statement": "eight nozzles with all closures solved in the coordinates of von Mises with SciPy: median difference below 0.7 %, largest 0.9 % in the heat flux and 1.5 % in the shear",
+   "outcome": "no_limit_declared",
+   "artifact": "verification/nozzle_layer/comparison.json"
+  },
+  {
+   "output": "wall_shear_pa",
+   "kind": "published_table",
+   "statement": "friction of a plate against Karman and Schoenherr: mixing length within 3.5 %, two layers 6 to 10 % low; Van Driest II at Mach 2 to 4 within 8 %. At 0.2 times the temperature of the gas and low speed two_layer_wall agrees with Van Driest II within 12 %, two_layer is 15 to 25 % and mixing_length 27 to 38 % lower",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "loss_s",
+   "kind": "conservation",
+   "statement": "thrust from the profiles at the exit against pressure and friction on the walls, within 3 % of the loss",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_load_w",
+   "kind": "conservation",
+   "statement": "heat into the wall against the enthalpy that is missing at the exit, within 0.5 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_load_w",
+   "kind": "experiment",
+   "statement": "heated air in a cooled nozzle, 27 turbulent tests, declared before for mixing_length: heat load 0.95 to 1.19 times the measurement, median 1.02 (Bartz 1.36). The default closure, added later: 0.88 to 1.44, median 1.06",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/jpl_nozzle_layer/REPORT.md"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "experiment",
+   "statement": "chamber with liquid oxygen and hydrogen at 20 bar, declared before for mixing_length: 0.61 to 0.73 times the measured film coefficient in the cylinder and 0.87 to 1.09 times at the throat. The default closure, added later: 1.19 to 1.32 and 0.97 to 1.32",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_heat_sink_layer/REPORT.md"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "experiment",
+   "statement": "chamber with liquid oxygen and hydrogen at 41 bar and a wall of 0.15 to 0.24 times the temperature of the gas, declared before for two closures: two_layer 31 %, mixing_length 43 % low in the median, neither recommended. The default closure, added later: 0.74 to 1.07 times the measurement, median 0.91",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_plug_chamber/REPORT.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-CR-2742-STAN5",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TM-83207",
+   "role": "equations"
+  },
+  {
+   "key": "HOPKINS-1972-TND6945",
+   "role": "comparison"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "comparison"
+  },
+  {
+   "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+   "role": "comparison"
+  },
+  {
+   "key": "NASA-TR-R-368-HARRIS-1971",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "heat_flux_w_m2": {
+   "model": {
+    "status": "quantified",
+    "basis": "default closure, computed over measured minus one: 554 plugs in 27 turbulent tests with heated air (-0.39 to 1.06), ten film coefficients and twelve stations of a chamber with hydrogen (-0.03 to 0.50), 32 stations of a second one (-0.26 to 0.07)",
+    "form": "interval",
+    "lower": -0.39,
+    "upper": 1.06,
+    "relative": true
+   },
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from 80 to 240 cells and from 0.06 to 0.03 radii between stations in one nozzle",
+    "form": "interval",
+    "lower": -0.001,
+    "upper": 0.005,
+    "relative": true
+   }
+  },
+  "heat_load_w": {
+   "model": {
+    "status": "quantified",
+    "basis": "default closure, heat load over the measured one minus one, 27 turbulent tests with heated air",
+    "form": "interval",
+    "lower": -0.12,
+    "upper": 0.44,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium",
+  "equilibrium-transport"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  },
+  {
+   "revision": 2,
+   "release": "0.12.0",
+   "change": "The reacting gas keeps below 1500 K the composition that equilibrium has there, where it was 1000 K before. Hydrogen and oxygen move by up to 2e-5 of their value; with methane and oxygen at 100 bar the heat flux at the throat falls by 4 per cent at a mixture ratio of 3.4 and by 9 per cent at 3.0, because equilibrium no longer makes methane next to a cold wall. The tables reach the coldest temperature at every pressure"
+  }
+ ]
+}

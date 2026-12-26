@@ -1,0 +1,119 @@
+{
+ "about": "Predictions of the declaration, committed before the results of MARTIN-2025-BKN-FTF were read.",
+ "written_on": "2026-12-26",
+ "predictions": {
+  "BKN": {
+   "H2 2": {
+    "gain": 1.1317,
+    "phase_deg": 0.158,
+    "outer_compressibility": 0.6866,
+    "flame_compressibility": 0.8851,
+    "angle_rad": 438.0,
+    "length_mm": 314.3,
+    "fuel_temperature_k": 156.5
+   },
+   "CNG 1": {
+    "gain": 1.1436,
+    "phase_deg": 0.195,
+    "outer_compressibility": 0.7022,
+    "flame_compressibility": 0.8869,
+    "angle_rad": 460.8,
+    "length_mm": 611.7,
+    "fuel_temperature_k": 260.1
+   },
+   "LNG 1": {
+    "gain": 1.088,
+    "phase_deg": 0.112,
+    "outer_compressibility": 0.6469,
+    "flame_compressibility": 0.8872,
+    "angle_rad": 416.1,
+    "length_mm": 858.4,
+    "fuel_temperature_k": 217.0
+   },
+   "LNG 2": {
+    "gain": 1.064,
+    "phase_deg": 0.038,
+    "outer_compressibility": 0.6224,
+    "flame_compressibility": 0.887,
+    "angle_rad": 358.8,
+    "length_mm": 748.9,
+    "fuel_temperature_k": 216.0
+   },
+   "LNG 3": {
+    "gain": 1.1628,
+    "phase_deg": 0.095,
+    "outer_compressibility": 0.7173,
+    "flame_compressibility": 0.8886,
+    "angle_rad": 846.2,
+    "length_mm": 995.4,
+    "fuel_temperature_k": 192.0
+   },
+   "LNG 4": {
+    "gain": 1.1823,
+    "phase_deg": 0.169,
+    "outer_compressibility": 0.7399,
+    "flame_compressibility": 0.8885,
+    "angle_rad": 523.6,
+    "length_mm": 657.2,
+    "fuel_temperature_k": 255.0
+   }
+  },
+  "BKD": {
+   "LP1": {
+    "gain": 1.006,
+    "phase_deg": 0.167,
+    "outer_compressibility": 0.5634,
+    "flame_compressibility": 0.8849,
+    "angle_rad": 681.9,
+    "length_mm": 102.5,
+    "fuel_temperature_k": 95.0,
+    "needed_gain": 0.7662,
+    "gain_over_needed": 1.3129
+   },
+   "LP6": {
+    "gain": 0.9925,
+    "phase_deg": 0.101,
+    "outer_compressibility": 0.5489,
+    "flame_compressibility": 0.8845,
+    "angle_rad": 727.0,
+    "length_mm": 131.3,
+    "fuel_temperature_k": 95.0,
+    "needed_gain": 0.7811,
+    "gain_over_needed": 1.2707
+   },
+   "LP2": {
+    "gain": 1.006,
+    "phase_deg": 0.124,
+    "outer_compressibility": 0.5636,
+    "flame_compressibility": 0.8849,
+    "angle_rad": 926.8,
+    "length_mm": 155.2,
+    "fuel_temperature_k": 95.0,
+    "needed_gain": 0.7906,
+    "gain_over_needed": 1.2724
+   },
+   "LP5": {
+    "gain": 0.9834,
+    "phase_deg": 0.006,
+    "outer_compressibility": 0.5418,
+    "flame_compressibility": 0.8843,
+    "angle_rad": 647.5,
+    "length_mm": 119.0,
+    "fuel_temperature_k": 95.0,
+    "needed_gain": 0.7747,
+    "gain_over_needed": 1.2693
+   },
+   "LP4": {
+    "gain": 0.986,
+    "phase_deg": 0.151,
+    "outer_compressibility": 0.5436,
+    "flame_compressibility": 0.8844,
+    "angle_rad": 757.2,
+    "length_mm": 147.0,
+    "fuel_temperature_k": 95.0,
+    "needed_gain": 0.7857,
+    "gain_over_needed": 1.2549
+   }
+  }
+ }
+}
