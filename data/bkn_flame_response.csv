@@ -1,0 +1,7 @@
+load_point,fuel,chamber_pressure_pa,mixture_ratio,frequency_hz,phase_deg,phase_near_injector_low_deg,phase_near_injector_high_deg,time_lag_s,time_lag_uncertainty_s,note
+H2 2,hydrogen,6430000,5.8,2425,,,,2.5e-05,5e-05,not coherent at 1L
+CNG 1,compressed natural gas,6680000,2.8,1310,-49,-48,-8,0.0001,0.0001,
+LNG 1,liquefied natural gas,6290000,3.476,815,-53,-21,-21,0.00015,5e-05,
+LNG 2,liquefied natural gas,6540000,3.034,806,-52,-21,0,0.00012,5e-05,
+LNG 3,liquefied natural gas,4130000,3.353,920,-2,-14,0,0.00017,0.0001,"two values, -18 and +14"
+LNG 4,liquefied natural gas,4050000,2.443,830,,,,0.0002,0.0001,not coherent at 1L

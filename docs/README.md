@@ -15,7 +15,18 @@
   propellant budget and feed line.
 - [Flow and thrust of a nozzle contour](NOZZLE_CONTOUR_FLOW.md): the axisymmetric flow through a contour, its
   efficiency, and the bell angles with the most thrust.
-- [Research questions](../research/README.md): five studies whose question and rule were fixed before the calculation,
+- [Boundary layer along a cooled nozzle](NOZZLE_BOUNDARY_LAYER.md): heat flux, shear and loss of thrust from the
+  equations of the layer, compared with a nozzle for heated air and two rocket chambers.
+- [Regenerative cooling](REGENERATIVE_COOLING.md): wall and coolant along a chamber, with the heat flux from a formula or
+  from the boundary layer.
+- [Designs that hold when the model is wrong](OPTIMISATION.md): optimisation whose limits hold in several scenarios, and
+  cooling channels for a band of the heat flux.
+- [Flame of a coaxial element](COAXIAL_FLAME.md): its length from the entrainment of the fuel, and what measurements say.
+- [Pogo](POGO.md): modes of structure, feed lines, pumps, accumulators and chamber together.
+- [Nozzles and cooled walls for other programs](EXPORTS.md): STEP solids and tables for a structural model.
+- [Paraffin and HTPB](HYBRID_FUELS.md): their thermochemistry, and how far the published values lie apart.
+- [Measurements from public reports, in one form](../data/README.md): the digitised values of all comparisons as open data.
+- [Research questions](../research/README.md): six studies whose question and rule were fixed before the calculation,
   with their outcomes.
 
 - [KIT heated-water rig](KIT_WATER_RIG.md), a worked example, covers the drawn geometry, conjugate wall conduction,

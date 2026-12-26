@@ -35,13 +35,13 @@ from verification.step_export import tables as step_export
 
 from . import certified_modes as certificates
 from . import firing_comparison as firing
-from . import knowledge
+from . import knowledge, measurement_data
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
 DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix()
                             for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md", "verification/*/*.md",
-                                            "research/*.md", "research/*/*.md")
+                                            "research/*.md", "research/*/*.md", "data/*.md")
                             for path in sorted(ROOT.glob(pattern))))
 
 
@@ -534,6 +534,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "changed-faults": changed_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **nozzle_layer.SECTIONS, **step_export.SECTIONS, **research.SECTIONS,
+    **measurement_data.SECTIONS,
 }
 
 

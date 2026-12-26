@@ -9,3 +9,5 @@ src/rocket_propulsion/web/vendor/** -text
 # Mixture reference fixtures are pinned by SHA-256 in mixture_cantera_reference.json: keep their bytes exactly.
 docs/assurance/nasa9_catalogue_reference.json -text
 scripts/generate_mixture_cantera_reference.py -text
+# The descriptor of the measurements holds the SHA-256 of every table.
+data/*.csv text eol=lf

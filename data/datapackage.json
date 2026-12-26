@@ -1,0 +1,1993 @@
+{
+ "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+ "name": "rocket-propulsion-measurements",
+ "title": "Measurements of heat transfer, flames and oscillations in rocket chambers and nozzles, digitised from public reports",
+ "description": "Every number was typed or read from a figure for a comparison with Rocket Propulsion Lab. Units are SI. The numbers belong to the reports that measured them: cite those.",
+ "version": "0.12.0",
+ "homepage": "https://github.com/ayberkdt/Rocket-Propulsion-Lab/tree/main/data",
+ "contributors": [
+  {
+   "title": "Ayberk Demirkanat",
+   "roles": [
+    "compiler"
+   ]
+  }
+ ],
+ "keywords": [
+  "rocket engine",
+  "heat transfer",
+  "nozzle",
+  "combustion instability",
+  "coaxial flame",
+  "validation data"
+ ],
+ "resources": [
+  {
+   "name": "jpl-nozzle-tests",
+   "title": "Cooled nozzle with heated air: conditions of 44 tests",
+   "path": "jpl_nozzle_tests.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 2642,
+   "hash": "sha256:769e3f247c45451e1c36bca97f4bab2d73eed862f0cdd18d8be6060b604734bf",
+   "schema": {
+    "fields": [
+     {
+      "name": "test",
+      "type": "integer",
+      "description": "number of the test in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "approach_length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "length of the cooled duct in front of the nozzle"
+     },
+     {
+      "name": "stagnation_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "stagnation pressure"
+     },
+     {
+      "name": "stagnation_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "stagnation temperature"
+     },
+     {
+      "name": "mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "mass flow"
+     },
+     {
+      "name": "momentum_thickness_m",
+      "type": "number",
+      "unit": "m",
+      "description": "momentum thickness of the boundary layer at the nozzle inlet"
+     },
+     {
+      "name": "displacement_thickness_m",
+      "type": "number",
+      "unit": "m",
+      "description": "displacement thickness there"
+     },
+     {
+      "name": "energy_thickness_m",
+      "type": "number",
+      "unit": "m",
+      "description": "energy thickness there"
+     }
+    ],
+    "primaryKey": [
+     "test"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965",
+     "path": "https://ntrs.nasa.gov/citations/19650010083",
+     "key": "BACK-MASSIER-GIER-1965",
+     "locator": "Table B-1, p. 29, and the headings of Table B-3, pp. 33-54; shape on p. 2 and in Fig. 5, p. 5"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "statement": "The report gives no error for these conditions."
+    }
+   ],
+   "remarks": [
+    "Test 246: the heading prints a displacement thickness of 0.221 in; its neighbours suggest 0.021.",
+    "Test 298: Table B-1 prints 125.8 psia and the heading of Table B-3 126 psia.",
+    "Thicknesses of the boundary layer at the nozzle inlet were not measured in every test."
+   ],
+   "fixed": {
+    "gas": "heated air",
+    "throat_diameter_m": 0.0457962,
+    "nozzle_length_m": 0.150495,
+    "throat_z_over_length": 0.603,
+    "inlet_wall_radius_m": 0.036068,
+    "throat_wall_radius_m": 0.04572,
+    "convergent_half_angle_deg": 30,
+    "divergent_half_angle_deg": 15,
+    "contraction_ratio": 7.75,
+    "expansion_ratio": 2.68,
+    "approach_diameter_m": 0.128778
+   },
+   "originals": [
+    "validation/jpl_nozzle/data/tests.json",
+    "validation/jpl_nozzle/data/nozzle.json"
+   ],
+   "usedBy": [
+    "validation/jpl_nozzle",
+    "validation/jpl_nozzle_layer"
+   ]
+  },
+  {
+   "name": "jpl-nozzle-plugs",
+   "title": "Cooled nozzle with heated air: places of the 22 calorimeter plugs",
+   "path": "jpl_nozzle_plugs.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 576,
+   "hash": "sha256:b050660daf9d9429bc8036960b4bc57161bdd92bd726f724b4447cb713e8093d",
+   "schema": {
+    "fields": [
+     {
+      "name": "plug",
+      "type": "string",
+      "description": "name of the calorimeter plug in the wall",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "z_over_length",
+      "type": "number",
+      "unit": "1",
+      "description": "axial distance from the nozzle inlet over the length of the nozzle"
+     },
+     {
+      "name": "area_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "area over throat area"
+     },
+     {
+      "name": "angle_deg",
+      "type": "number",
+      "unit": "deg",
+      "description": "position around the circumference"
+     },
+     {
+      "name": "note",
+      "type": "string",
+      "description": "what the report says about the plug"
+     }
+    ],
+    "primaryKey": [
+     "plug"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965",
+     "path": "https://ntrs.nasa.gov/citations/19650010083",
+     "key": "BACK-MASSIER-GIER-1965",
+     "locator": "table in Fig. 3, p. 3"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "statement": "Not stated."
+    }
+   ],
+   "originals": [
+    "validation/jpl_nozzle/data/nozzle.json"
+   ],
+   "usedBy": [
+    "validation/jpl_nozzle"
+   ]
+  },
+  {
+   "name": "jpl-nozzle-heat-transfer",
+   "title": "Cooled nozzle with heated air: heat flux, wall temperature and film coefficient at the plugs",
+   "path": "jpl_nozzle_heat_transfer.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 34445,
+   "hash": "sha256:fc97e1487ba12eb9c3bfec44d6203c6e70c25659e849eed30bf7839d6867da24",
+   "schema": {
+    "fields": [
+     {
+      "name": "test",
+      "type": "integer",
+      "description": "number of the test in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "plug",
+      "type": "string",
+      "description": "name of the calorimeter plug in the wall",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "heat_flux_w_m2",
+      "type": "number",
+      "unit": "W/m^2",
+      "description": "heat flux into the wall"
+     },
+     {
+      "name": "wall_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the wall on the gas side"
+     },
+     {
+      "name": "free_stream_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "static temperature outside the boundary layer"
+     },
+     {
+      "name": "heat_transfer_coefficient_w_m2_k",
+      "type": "number",
+      "unit": "W/(m^2*K)",
+      "description": "film coefficient: heat flux over adiabatic wall temperature (recovery factor 0.88) less wall temperature"
+     }
+    ],
+    "primaryKey": [
+     "test",
+     "plug"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965",
+     "path": "https://ntrs.nasa.gov/citations/19650010083",
+     "key": "BACK-MASSIER-GIER-1965",
+     "locator": "Table B-3, pp. 33-54"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "heat_transfer_coefficient",
+     "status": "stated",
+     "statement": "Largest total error about 8 % in the throat region at the higher pressures and temperatures, and up to 21 % at low pressure and temperature near the inlet; the accuracy is said to be probably much better",
+     "locator": "p. 28",
+     "smallest": 0.08,
+     "largest": 0.21
+    },
+    {
+     "quantity": "heat_load",
+     "status": "stated",
+     "statement": "The heat load from the plugs agreed within 5 % with the one from the cooling water; no single value is worse than 21 %",
+     "locator": "p. 5 and p. 28",
+     "smallest": 0.05,
+     "largest": 0.21
+    }
+   ],
+   "remarks": [
+    "In the separated region the report gives heat flux and wall temperature only.",
+    "Test 305, plug I18: the heat flux is printed as 0.101; coefficient and temperatures give 0.111.",
+    "Columns mass flux, Reynolds number and Stanton number of the report were not transcribed; they follow from the others."
+   ],
+   "originals": [
+    "validation/jpl_nozzle/data/heat_transfer.json"
+   ],
+   "usedBy": [
+    "validation/jpl_nozzle",
+    "validation/jpl_nozzle_layer"
+   ]
+  },
+  {
+   "name": "jpl-nozzle-wall-pressure",
+   "title": "Cooled nozzle with heated air: pressure on the wall",
+   "path": "jpl_nozzle_wall_pressure.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 28717,
+   "hash": "sha256:2e0ed5134b4d35e728adce1690aee461577ca0d6a55bfe54574506cd3477be33",
+   "schema": {
+    "fields": [
+     {
+      "name": "test",
+      "type": "integer",
+      "description": "number of the test in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "tap",
+      "type": "integer",
+      "description": "number of the pressure tap",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "z_over_length",
+      "type": "number",
+      "unit": "1",
+      "description": "axial distance from the nozzle inlet over the length of the nozzle"
+     },
+     {
+      "name": "area_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "area over throat area"
+     },
+     {
+      "name": "pressure_over_stagnation_pressure",
+      "type": "number",
+      "unit": "1",
+      "description": "static pressure on the wall over the stagnation pressure"
+     },
+     {
+      "name": "separated",
+      "type": "boolean",
+      "description": "the report marks the flow as separated here"
+     }
+    ],
+    "primaryKey": [
+     "test",
+     "tap"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965",
+     "path": "https://ntrs.nasa.gov/citations/19650010083",
+     "key": "BACK-MASSIER-GIER-1965",
+     "locator": "Table B-2, pp. 30-32"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "wall_pressure",
+     "status": "not_stated",
+     "statement": "Mercury manometers and holes of 0.040 in; no error is given",
+     "locator": "p. 2"
+    }
+   ],
+   "remarks": [
+    "separated_from_tap is the tap at which the report marks the start of flow separation; that tap and those behind it lie in the separated region."
+   ],
+   "originals": [
+    "validation/jpl_nozzle/data/wall_pressure.json"
+   ],
+   "usedBy": [
+    "validation/jpl_nozzle"
+   ]
+  },
+  {
+   "name": "jpl-nozzle-inlet-layer",
+   "title": "Cooled nozzle with heated air: friction in front of the nozzle",
+   "path": "jpl_nozzle_inlet_layer.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 123,
+   "hash": "sha256:973088251ccd69a22601db5ee4954b909031752800616a1e4a6dcdd2ad93fa3d",
+   "schema": {
+    "fields": [
+     {
+      "name": "test",
+      "type": "integer",
+      "description": "number of the test in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "momentum_reynolds_number",
+      "type": "number",
+      "unit": "1",
+      "description": "Reynolds number with the momentum thickness"
+     },
+     {
+      "name": "half_friction_coefficient",
+      "type": "number",
+      "unit": "1",
+      "description": "half the friction coefficient"
+     }
+    ],
+    "primaryKey": [
+     "test"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965",
+     "path": "https://ntrs.nasa.gov/citations/19650010083",
+     "key": "BACK-MASSIER-GIER-1965",
+     "locator": "table in Fig. 9, p. 9"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "half_friction_coefficient",
+     "status": "not_stated",
+     "statement": "Deduced by the authors from the law of the wall; no error is given",
+     "locator": "p. 8"
+    }
+   ],
+   "remarks": [
+    "Traverses 1.25 in upstream of the nozzle inlet (p. 2). The friction was found by matching the velocity profile next to the wall to u+ = 5.5 + 2.5 ln y+, with density and viscosity of the free stream (p. 8)."
+   ],
+   "originals": [
+    "validation/jpl_nozzle_layer/data/inlet_profiles.json"
+   ],
+   "usedBy": [
+    "validation/jpl_nozzle_layer"
+   ]
+  },
+  {
+   "name": "nasa-heat-sink-plugs",
+   "title": "Heat-sink chamber with oxygen and hydrogen: film coefficient at six plugs around the circumference, in the cylinder and at the throat",
+   "path": "nasa_heat_sink_plugs.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 3555,
+   "hash": "sha256:7af7f6505004c22f76f5606790a1b80d0a16944af03f8630f8508514389a087a",
+   "schema": {
+    "fields": [
+     {
+      "name": "reading",
+      "type": "integer",
+      "description": "number of the reading in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "place",
+      "type": "string",
+      "description": "chamber (area ratio 4.64) or throat",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "plug_number",
+      "type": "integer",
+      "description": "order in which the table lists the plugs",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "heat_transfer_coefficient_w_m2_k",
+      "type": "number",
+      "unit": "W/(m^2*K)",
+      "description": "film coefficient"
+     },
+     {
+      "name": "wall_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the hot end of the plug"
+     },
+     {
+      "name": "adiabatic_wall_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of a wall without heat flux, computed by the authors"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in the chamber"
+     },
+     {
+      "name": "hydrogen_mass_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "mass of hydrogen over that of all propellants"
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "mass flow of oxidizer over fuel"
+     },
+     {
+      "name": "characteristic_velocity_efficiency",
+      "type": "number",
+      "unit": "1",
+      "description": "measured over ideal characteristic velocity"
+     }
+    ],
+    "primaryKey": [
+     "reading",
+     "place",
+     "plug_number"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. L. Schacht and R. J. Quentmeyer, Axial and Circumferential Variations of Hot-Gas-Side Heat-Transfer Rates in a Hydrogen-Oxygen Rocket, NASA TN D-6396, July 1971",
+     "path": "https://ntrs.nasa.gov/citations/19710021262",
+     "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+     "locator": "Table I, pp. 10-11"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "film coefficient",
+     "status": "not_stated",
+     "statement": "The report states no error of the thermocouples, pressures or flows. It gives the variation around the circumference, up to 38 % in the chamber and 27 % at the throat (p. 9), and a standard deviation of 0.0038 for its own constant C (p. 21). The variation is a real difference between places and no error of a plug.",
+     "locator": "pp. 9, 21 and 26, read in a text extraction; page numbers approximate"
+    }
+   ],
+   "remarks": [
+    "The mixture ratio printed for reading 24, 5.934, contradicts its 15.64 % of hydrogen; 5.394 follows from the latter and is given here.",
+    "Copper heat-sink plugs in a wall that heats up. The values of one reading do not all belong to the same moment."
+   ],
+   "fixed": {
+    "propellants": "liquid oxygen and gaseous hydrogen",
+    "throat_diameter_m": 0.127,
+    "chamber_diameter_m": 0.2735,
+    "throat_wall_radius_m": 0.0635
+   },
+   "originals": [
+    "tests/reference_data/hotfire_tn_d6396.json"
+   ],
+   "usedBy": [
+    "validation/nasa_heat_sink",
+    "validation/nasa_heat_sink_layer"
+   ]
+  },
+  {
+   "name": "nasa-heat-sink-axial",
+   "title": "The same chamber: heat transfer along the wall, as the constant of a correlation",
+   "path": "nasa_heat_sink_axial.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 467,
+   "hash": "sha256:d7f0bc5b624a4352ebf3191c36c7b3fcd3a3935a3dc2214979e7f2a785f0247f",
+   "schema": {
+    "fields": [
+     {
+      "name": "station",
+      "type": "integer",
+      "description": "number of the station; the figure has no station 8",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "axial_distance_m",
+      "type": "number",
+      "unit": "m",
+      "description": "distance from the throat, negative upstream"
+     },
+     {
+      "name": "diameter_m",
+      "type": "number",
+      "unit": "m",
+      "description": "diameter of the wall"
+     },
+     {
+      "name": "correlation_constant",
+      "type": "number",
+      "unit": "1",
+      "description": "C in St* Pr*^0.7 = C Re_d*^-0.2, mean of four readings"
+     },
+     {
+      "name": "earlier_tests_low",
+      "type": "number",
+      "unit": "1",
+      "description": "lower end of the range with 95 % probability from earlier tests of the same chamber"
+     },
+     {
+      "name": "earlier_tests_high",
+      "type": "number",
+      "unit": "1",
+      "description": "upper end of that range"
+     }
+    ],
+    "primaryKey": [
+     "station"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. L. Schacht and R. J. Quentmeyer, Axial and Circumferential Variations of Hot-Gas-Side Heat-Transfer Rates in a Hydrogen-Oxygen Rocket, NASA TN D-6396, July 1971",
+     "path": "https://ntrs.nasa.gov/citations/19710021262",
+     "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+     "locator": "contour Fig. 1(a), p. 3; constants Fig. 4(b), p. 8"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "about 0.0002 in the constant",
+   "measurementError": [
+    {
+     "quantity": "constant of the correlation",
+     "status": "not_stated",
+     "statement": "No error of these tests is stated. The 95 % range of the earlier tests is printed for five stations and stands beside the values.",
+     "locator": "Fig. 4(b), p. 8"
+    }
+   ],
+   "remarks": [
+    "Properties at the enthalpy H_s + 0.5 (H_w - H_s) + 0.22 Pr*^(1/3) (H_c - H_s) and the static pressure.",
+    "The diameter printed for station 4, 16.46 cm, contradicts 6.67 in and the area ratio beside it, which both give 16.94 cm. The latter is given here."
+   ],
+   "originals": [
+    "validation/nasa_heat_sink_layer/data/axial.json"
+   ],
+   "usedBy": [
+    "validation/nasa_heat_sink_layer"
+   ]
+  },
+  {
+   "name": "nasa-plug-chamber-heat-flux",
+   "title": "Water-cooled chamber with oxygen and hydrogen and a centre body: heat flux at 22 stations",
+   "path": "nasa_plug_chamber_heat_flux.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 1288,
+   "hash": "sha256:69505393bd908e48fb71a8db7859945d89d4c266dae27458ba58262609d538f8",
+   "schema": {
+    "fields": [
+     {
+      "name": "station",
+      "type": "integer",
+      "description": "number of the cooling circuit, from the injector on",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "faceplate",
+      "type": "string",
+      "description": "injector faceplate: rigimesh or platelet",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "axial_distance_m",
+      "type": "number",
+      "unit": "m",
+      "description": "distance from the throat, negative upstream"
+     },
+     {
+      "name": "heat_flux_w_m2",
+      "type": "number",
+      "unit": "W/m^2",
+      "description": "heat of the circuit over its share of the hot wall, mean of the tests"
+     }
+    ],
+    "primaryKey": [
+     "station",
+     "faceplate"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Quentmeyer and E. A. Roncace, Hot-Gas-Side Heat Transfer Characteristics of Subscale, Plug-Nozzle Rocket Calorimeter Chamber, NASA TP-3380, 1993",
+     "path": "https://ntrs.nasa.gov/citations/19940008097",
+     "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+     "locator": "Fig. 10, p. 7; geometry pp. 2-4; tests Fig. 9, p. 6"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "0.1 MW/m2, 0.8 K and 0.02 cm for one pixel of the page image; a symbol of the figure is 25 pixels wide",
+   "measurementError": [
+    {
+     "quantity": "heat flux",
+     "status": "not_stated",
+     "statement": "The report states no error. The tests of one faceplate lie almost on top of one another (p. 6). The two faceplates differ by up to 9 % from station 7 on.",
+     "locator": "Figs. 9 and 10"
+    }
+   ],
+   "remarks": [
+    "The report prints 54 MW/m2 at the throat for the platelet faceplate, 2.3 % more than for the other one. The readings are 53.6 and 52.5 MW/m2.",
+    "In front of station 5 the propellants do not burn yet."
+   ],
+   "fixed": {
+    "propellants": "liquid oxygen and gaseous hydrogen",
+    "chamber_pressure_pa": 4140000.0,
+    "mixture_ratio": 6.0,
+    "characteristic_velocity_efficiency_rigimesh": 0.96,
+    "characteristic_velocity_efficiency_platelet": 0.944,
+    "chamber_diameter_m": 0.066,
+    "centerbody_diameter_m": 0.0406,
+    "centerbody_throat_diameter_m": 0.0533,
+    "injector_to_throat_m": 0.1016,
+    "length_m": 0.1524,
+    "start_of_convergence_m": -0.0352,
+    "convergence_half_angle_deg": 16.2,
+    "expansion_half_angle_deg": 7.5,
+    "contraction_ratio": 1.79,
+    "expansion_ratio": 1.79
+   },
+   "originals": [
+    "validation/nasa_plug_chamber/data/measured.json"
+   ],
+   "usedBy": [
+    "validation/nasa_plug_chamber"
+   ]
+  },
+  {
+   "name": "nasa-plug-chamber-wall-temperature",
+   "title": "The same chamber: temperature of the hot wall",
+   "path": "nasa_plug_chamber_wall_temperature.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 500,
+   "hash": "sha256:ddfff9e1d14b9b4c1bbbc816f0de1e637eb0fbc080fcd24656efe7e24a845614",
+   "schema": {
+    "fields": [
+     {
+      "name": "faceplate",
+      "type": "string",
+      "description": "injector faceplate: rigimesh or platelet",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "axial_distance_m",
+      "type": "number",
+      "unit": "m",
+      "description": "distance from the throat, negative upstream",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "wall_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the hot wall, mean of the tests"
+     }
+    ],
+    "primaryKey": [
+     "faceplate",
+     "axial_distance_m"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Quentmeyer and E. A. Roncace, Hot-Gas-Side Heat Transfer Characteristics of Subscale, Plug-Nozzle Rocket Calorimeter Chamber, NASA TP-3380, 1993",
+     "path": "https://ntrs.nasa.gov/citations/19940008097",
+     "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+     "locator": "Fig. 11, p. 7"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "0.1 MW/m2, 0.8 K and 0.02 cm for one pixel of the page image; a symbol of the figure is 25 pixels wide",
+   "measurementError": [
+    {
+     "statement": "Not stated."
+    }
+   ],
+   "remarks": [
+    "The report prints 730 K at the throat for both faceplates. The readings are 728 and 729 K."
+   ],
+   "originals": [
+    "validation/nasa_plug_chamber/data/measured.json"
+   ],
+   "usedBy": [
+    "validation/nasa_plug_chamber"
+   ]
+  },
+  {
+   "name": "nasa-dump-cooled-engine",
+   "title": "Engine with liquid oxygen and hydrogen, cooled by hydrogen that is then thrown away: state of the coolant in three firings",
+   "path": "nasa_dump_cooled_engine.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 498,
+   "hash": "sha256:881f2b95324716296030d84e444f8de0c9e692e08d3aa70ab2b26a77e28600b7",
+   "schema": {
+    "fields": [
+     {
+      "name": "firing",
+      "type": "integer",
+      "description": "number of the firing",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "probe",
+      "type": "integer",
+      "description": "first or second value printed for each manifold",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "mass flow of oxidizer over fuel"
+     },
+     {
+      "name": "coolant_mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "mass flow of the coolant"
+     },
+     {
+      "name": "chamber_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature in the chamber, calculated by the authors"
+     },
+     {
+      "name": "inlet_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the coolant in the inlet manifold"
+     },
+     {
+      "name": "inlet_gauge_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "its pressure above the ambient one, which the report does not state"
+     },
+     {
+      "name": "outlet_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the coolant in the outlet manifold"
+     },
+     {
+      "name": "outlet_gauge_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "its pressure above the ambient one"
+     }
+    ],
+    "primaryKey": [
+     "firing",
+     "probe"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "A. J. Pavli, J. K. Curley, P. A. Masters and R. M. Schwartz, Design and Cooling Performance of a Dump-Cooled Rocket Engine, NASA TN D-3532, August 1966",
+     "path": "https://ntrs.nasa.gov/citations/19660022898",
+     "key": "NASA-TN-D-3532-PAVLI-1966",
+     "locator": "Table I, p. 9, and Table II; shape in Fig. 3, p. 3"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "heat load",
+     "status": "not_stated",
+     "statement": "The repository holds no error of the source. The pressure of the surroundings is assumed to be 14.7 psi. Hydrogen counts as parahydrogen; normal hydrogen would give 13 % less heat.",
+     "locator": "Table II"
+    }
+   ],
+   "originals": [
+    "tests/reference_data/hotfire_tn_d3532.json"
+   ],
+   "usedBy": [
+    "validation/nasa_dump_cooled"
+   ]
+  },
+  {
+   "name": "ethanol-burnout",
+   "title": "Flow boiling of ethanol in electrically heated tubes: heat flux at burnout",
+   "path": "ethanol_burnout.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 2048,
+   "hash": "sha256:77a5b501c51ad79b237f410f3a77ab5b11c27788bcbf47036225c2fd44077b17",
+   "schema": {
+    "fields": [
+     {
+      "name": "test",
+      "type": "integer",
+      "description": "number of the test in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure at the exit of the tube"
+     },
+     {
+      "name": "bulk_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the liquid there"
+     },
+     {
+      "name": "velocity_m_s",
+      "type": "number",
+      "unit": "m/s",
+      "description": "velocity"
+     },
+     {
+      "name": "saturation_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "boiling temperature"
+     },
+     {
+      "name": "velocity_times_subcooling_m_k_s",
+      "type": "number",
+      "unit": "m*K/s",
+      "description": "velocity times subcooling, as printed"
+     },
+     {
+      "name": "burnout_heat_flux_w_m2",
+      "type": "number",
+      "unit": "W/m^2",
+      "description": "heat flux at burnout"
+     }
+    ],
+    "primaryKey": [
+     "test"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. L. Meyer, D. L. Linne and D. C. Rousar, Forced Convection Boiling and Critical Heat Flux of Ethanol in Electrically Heated Tube Tests, NASA/TM-1998-206612 (AIAA-98-1055), January 1998",
+     "path": "https://ntrs.nasa.gov/citations/19980017166",
+     "key": "NASA-TM-1998-206612-MEYER",
+     "locator": "Table III, p. 6"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "statement": "The report draws a band of 20 % around its correlation and states no error of the measurement."
+    }
+   ],
+   "remarks": [
+    "Velocity times subcooling, computed from the printed columns, does not give the printed product in the tests with long tubes. The printed product is given."
+   ],
+   "originals": [
+    "tests/reference_data/burnout.json"
+   ],
+   "usedBy": [
+    "tests/test_burnout.py"
+   ]
+  },
+  {
+   "name": "laboratory-coaxial-flames",
+   "title": "Jets of oxygen, air or another gas inside a faster annular stream, with and without a flame: distance at which they are mixed",
+   "path": "laboratory_coaxial_flames.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 2700,
+   "hash": "sha256:8878e1d9b4a0b5717f38da81d982824be27f3b477c7e78594ca2f9dfbe958da1",
+   "schema": {
+    "fields": [
+     {
+      "name": "group",
+      "type": "string",
+      "description": "name of the group in the source",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "point",
+      "type": "integer",
+      "description": "number of the point, from left to right",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "inner_gas",
+      "type": "string",
+      "description": "gas of the inner jet"
+     },
+     {
+      "name": "outer_gas",
+      "type": "string",
+      "description": "gas of the annular stream"
+     },
+     {
+      "name": "burning",
+      "type": "boolean",
+      "description": "with a flame"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in the chamber"
+     },
+     {
+      "name": "stoichiometric_mole_fraction",
+      "type": "number",
+      "unit": "1",
+      "description": "share of the inner gas in the moles of the stoichiometric mixture, rounded by the source"
+     },
+     {
+      "name": "inner_diameter_m",
+      "type": "number",
+      "unit": "m",
+      "description": "diameter of the inner jet"
+     },
+     {
+      "name": "post_wall_m",
+      "type": "number",
+      "unit": "m",
+      "description": "thickness of the wall between the streams"
+     },
+     {
+      "name": "annulus_diameter_m",
+      "type": "number",
+      "unit": "m",
+      "description": "outer diameter of the annular stream"
+     },
+     {
+      "name": "inverse_entrainment",
+      "type": "number",
+      "unit": "1",
+      "description": "1/(M^(1/2) X_s) with the ratio M of the momentum fluxes, outer over inner, at injection"
+     },
+     {
+      "name": "length_over_diameter",
+      "type": "number",
+      "unit": "1",
+      "description": "distance to the stoichiometric mixture on the axis over the inner diameter"
+     }
+    ],
+    "primaryKey": [
+     "group",
+     "point"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "S. A. Schumaker and J. F. Driscoll, Mixing Lengths of Reacting and Nonreacting Coaxial Injectors in a Laboratory Rocket Combustor, AIAA 2008-5022, 2008",
+     "path": "https://deepblue.lib.umich.edu",
+     "key": "SCHUMAKER-2008-COAX",
+     "locator": "Table 1, p. 6; Fig. 6(a) and (c), p. 8"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "0.3 in the ordinate for groups 3 to 5, 0.2 for the others",
+   "measurementError": [
+    {
+     "statement": "Not stated."
+    }
+   ],
+   "originals": [
+    "tests/reference_data/coaxial_flames_2008.json"
+   ],
+   "usedBy": [
+    "tests/test_coaxial_flame.py"
+   ]
+  },
+  {
+   "name": "bkn-flame-lengths",
+   "title": "Combustor with one coaxial element behind a window: length of the flame",
+   "path": "bkn_flame_lengths.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 879,
+   "hash": "sha256:0be71a590fb9ea4f59b202472a6fa5d627a827bf2cf886fa6b90fa3ad4bb5c16",
+   "schema": {
+    "fields": [
+     {
+      "name": "load_point",
+      "type": "string",
+      "description": "name of the load point; those with hydrogen are numbered here, the source gives no names in the figure",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "light",
+      "type": "string",
+      "description": "light in which the flame was seen: OH, blue, or not named",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "fuel",
+      "type": "string",
+      "description": "fuel"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in the chamber"
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "mass flow of oxidizer over fuel"
+     },
+     {
+      "name": "oxygen_mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "mass flow of the oxygen"
+     },
+     {
+      "name": "fuel_mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "mass flow of the fuel"
+     },
+     {
+      "name": "oxygen_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the oxygen at the injector"
+     },
+     {
+      "name": "fuel_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the fuel at the injector"
+     },
+     {
+      "name": "momentum_flux_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "momentum flux of the fuel over that of the oxygen"
+     },
+     {
+      "name": "flame_length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "distance from the injector at which the mean light has fallen to 75 % of its peak"
+     },
+     {
+      "name": "longer_than_window",
+      "type": "boolean",
+      "description": "the flame leaves the window; its length is at least the given one"
+     },
+     {
+      "name": "oscillation_over_chamber_pressure",
+      "type": "number",
+      "unit": "1",
+      "description": "amplitude of the pressure over the mean pressure"
+     }
+    ],
+    "primaryKey": [
+     "load_point",
+     "light"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access, 9th EUCASS, 2022, doi:10.13009/EUCASS2022-4688",
+     "path": "https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf",
+     "key": "MARTIN-2022-BKN",
+     "locator": "element Fig. 2, p. 3; load points Table 2, p. 4, and Table 3, p. 12; definition p. 6; lengths Fig. 7(c), p. 10"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "about 3 mm in the length and 0.5 in the ratio of the momentum fluxes",
+   "measurementError": [
+    {
+     "quantity": "flame length",
+     "status": "not_stated",
+     "statement": "The source states none. Its length ends where the intensity has fallen to 75 % of the peak, in front of the tip. Light of OH and blue light differ by 8 to 11 %.",
+     "locator": "pp. 6, 10"
+    }
+   ],
+   "remarks": [
+    "Stated by the source: 1.1 % in the pressure, 5 % in the mixture ratio, 3 % in the flows and 3.5 K in the temperatures.",
+    "The three flames of natural gas with a length are torn apart by violent oscillations."
+   ],
+   "fixed": {
+    "post_exit_diameter_m": 0.0063,
+    "fuel_gap_m": 0.0005,
+    "fuel_annulus_diameter_m": 0.0082,
+    "recess_m": 0.004,
+    "chamber_diameter_m": 0.05,
+    "window_length_m": 0.2535
+   },
+   "originals": [
+    "validation/coaxial_flame/data/conditions.json",
+    "validation/coaxial_flame/data/measured.json"
+   ],
+   "usedBy": [
+    "validation/coaxial_flame"
+   ]
+  },
+  {
+   "name": "bkn-flame-response",
+   "title": "The same combustor: blue light of the flame against the pressure at the first longitudinal mode",
+   "path": "bkn_flame_response.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 630,
+   "hash": "sha256:daa19541c24a6b330a15166d689690f20f4edc2d54af25e3bdd1316fc02cbed1",
+   "schema": {
+    "fields": [
+     {
+      "name": "load_point",
+      "type": "string",
+      "description": "name of the load point; the number behind H2 counts as in the table of the lengths",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "fuel",
+      "type": "string",
+      "description": "fuel"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in the chamber"
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "mass flow of oxidizer over fuel"
+     },
+     {
+      "name": "frequency_hz",
+      "type": "number",
+      "unit": "Hz",
+      "description": "frequency of the first longitudinal mode"
+     },
+     {
+      "name": "phase_deg",
+      "type": "number",
+      "unit": "deg",
+      "description": "phase of the light of the whole window over the pressure, negative if the light follows; empty where both are not coherent"
+     },
+     {
+      "name": "phase_near_injector_low_deg",
+      "type": "number",
+      "unit": "deg",
+      "description": "smallest phase in the first 60 mm"
+     },
+     {
+      "name": "phase_near_injector_high_deg",
+      "type": "number",
+      "unit": "deg",
+      "description": "largest phase in the first 60 mm"
+     },
+     {
+      "name": "time_lag_s",
+      "type": "number",
+      "unit": "s",
+      "description": "time lag that the source states"
+     },
+     {
+      "name": "time_lag_uncertainty_s",
+      "type": "number",
+      "unit": "s",
+      "description": "its uncertainty as stated"
+     },
+     {
+      "name": "note",
+      "type": "string",
+      "description": "remark"
+     }
+    ],
+    "primaryKey": [
+     "load_point"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "J. Martin, W. Armbruster, M. Börner, J. Hardi and M. Oschwald, Flame response of a sub- and supercritical LOX/H2 and LOX/LNG rocket combustor with large optical access, Journal of Evolving Space Activities 3, 2025",
+     "path": "https://elib.dlr.de/215204/1/Martin2025_JESA-BKN_FTF.pdf",
+     "key": "MARTIN-2025-BKN-FTF",
+     "locator": "Table 1, p. 3; Fig. 4, p. 6; Table 2, p. 9"
+    }
+   ],
+   "how": "read from a figure, the time lag typed from a printed table",
+   "readingError": "about 5 degrees in the phase",
+   "measurementError": [
+    {
+     "statement": "Stated for the time lag, in its own column. Not stated for the phase."
+    }
+   ],
+   "remarks": [
+    "The source divides every gain by the largest one of its load point. No absolute gain is known, so none is given."
+   ],
+   "originals": [
+    "research/r6_coaxial_response/data/load_points.json",
+    "research/r6_coaxial_response/data/measured.json"
+   ],
+   "usedBy": [
+    "research/r6_coaxial_response"
+   ]
+  },
+  {
+   "name": "bkd-modes",
+   "title": "Combustor with 42 coaxial elements: first tangential mode",
+   "path": "bkd_modes.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 759,
+   "hash": "sha256:0fba545125d90d740efb52c41eac45162c6dd3050603518a84616702a56998be",
+   "schema": {
+    "fields": [
+     {
+      "name": "load_point",
+      "type": "string",
+      "description": "name of the load point",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "mode",
+      "type": "string",
+      "description": "mode"
+     },
+     {
+      "name": "fuel",
+      "type": "string",
+      "description": "fuel"
+     },
+     {
+      "name": "chamber_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in the chamber"
+     },
+     {
+      "name": "mixture_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "mass flow of oxidizer over fuel"
+     },
+     {
+      "name": "oxygen_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the oxygen at the injector"
+     },
+     {
+      "name": "fuel_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature of the fuel at the injector"
+     },
+     {
+      "name": "frequency_hz",
+      "type": "number",
+      "unit": "Hz",
+      "description": "measured frequency"
+     },
+     {
+      "name": "growth_rate_1_s",
+      "type": "number",
+      "unit": "1/s",
+      "description": "measured growth rate, negative if the mode decays"
+     },
+     {
+      "name": "method",
+      "type": "string",
+      "description": "how the growth rate was found, or that only the frequency is known",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "key of the source",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "load_point",
+     "source",
+     "method"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "A. Urbano, L. Selle, G. Staffelbach, B. Cuenot, T. Schmitt, S. Ducruix and S. Candel, Exploration of Combustion Instability Triggering Using Large Eddy Simulation of a Multiple Injector Liquid Rocket Engine, Combustion and Flame 169, 129-140, 2016, doi:10.1016/j.combustflame.2016.03.020",
+     "path": "https://cerfacs.fr/wp-content/uploads/2017/01/CFD_Urbano_15677.pdf",
+     "key": "URBANO-2016-BKD",
+     "locator": "Table 1, p. 131, and Sect. 5.1"
+    },
+    {
+     "title": "W. Armbruster, J. S. Hardi and M. Oschwald, Experimental Investigation of Injection-Coupled High-Frequency Combustion Instabilities, in Future Space-Transport-System Components under High Thermal and Mechanical Loads, Springer, 2021, pp. 249-263, doi:10.1007/978-3-030-53847-7_16",
+     "path": "https://core.ac.uk/download/355872142.pdf",
+     "key": "ARMBRUSTER-2021-BKD",
+     "locator": "Table 1, p. 254; frequencies p. 257"
+    },
+    {
+     "title": "J. Martin, W. Armbruster, J. Hardi and D. Suslov, Experimental Investigation of Self-Excited Combustion Instabilities in a LOX/LNG Rocket Combustor, J. Propulsion and Power 37(6), 2021, doi:10.2514/1.B38289",
+     "path": "https://elib.dlr.de/145843/1/1.b38289.pdf",
+     "key": "MARTIN-2021-BKD-LNG",
+     "locator": "Table 1; Table 2, p. 948; p. 947"
+    },
+    {
+     "title": "A. Chemnitz, N. Kings, T. Sattelmayer, N. Blanco, J. Hardi, M. Oschwald, E. Boujo, G. Bonciolini and N. Noiray, Thermo-Acoustic Growth Rate Determination from Numerical and Experimental Data for Rocket Engine Applications, SFB/TRR 40 Summer Program Report 2017",
+     "path": "https://www.epc.ed.tum.de/fileadmin/w00cgc/aer/Forschung/SFB_SS2017/05_Chemnitz.pdf",
+     "key": "CHEMNITZ-2017-BKD",
+     "locator": "Table 1, p. 10; Sect. 5.1.2, pp. 8-9; p. 12"
+    }
+   ],
+   "how": "typed from tables and text",
+   "measurementError": [
+    {
+     "quantity": "frequency of 1T",
+     "status": "not_stated",
+     "statement": "No error is given. The values are rounded to 10 to 100 Hz, and test A is given as about 5 kHz. A mode that decays with 2000 1/s has a spectral line about 640 Hz wide.",
+     "locator": "pages above"
+    },
+    {
+     "quantity": "growth rate of 1T",
+     "status": "not_stated",
+     "statement": "Two analyses near LP1 give -2124 and -2287 1/s, a third of LP1 itself -200 1/s. The source leaves the factor of ten between them open (p. 12).",
+     "locator": "CHEMNITZ-2017-BKD, Table 1 and p. 12"
+    }
+   ],
+   "remarks": [
+    "The two analyses of the decay differ by a factor of ten between LP1 and the points near it, and the source leaves the reason open.",
+    "The frequency of test A with natural gas is given as about 5 kHz."
+   ],
+   "fixed": {
+    "chamber_diameter_m": 0.08,
+    "contraction_ratio": 2.56,
+    "lox_post_length_m": 0.068,
+    "lox_post_diameter_m": 0.0036,
+    "chamber_length_hydrogen_m": 0.2,
+    "chamber_length_natural_gas_m": 0.4,
+    "element_count": 42
+   },
+   "originals": [
+    "tests/reference_data/injector_chamber_acoustics.json"
+   ],
+   "usedBy": [
+    "validation/bkd"
+   ]
+  },
+  {
+   "name": "bkd-frequency-ratios",
+   "title": "The same combustor: ratios of the frequencies of the tangential modes, mean of 92 load points",
+   "path": "bkd_frequency_ratios.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 64,
+   "hash": "sha256:62fe628e014cd9491acedd17d544d8a2816321568dd20f5b13e468ad8512b47d",
+   "schema": {
+    "fields": [
+     {
+      "name": "modes",
+      "type": "string",
+      "description": "which mode over which",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "frequency_ratio",
+      "type": "number",
+      "unit": "1",
+      "description": "ratio of their frequencies"
+     }
+    ],
+    "primaryKey": [
+     "modes"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "S. Groening, D. Suslov, M. Oschwald and T. Sattelmayer, Stability Behaviour of a Cylindrical Rocket Engine Combustion Chamber Operated with Liquid Hydrogen and Liquid Oxygen, 5th European Conference for Aerospace Sciences, 2013",
+     "path": "https://www.eucass.eu/component/docindexer/?task=download&id=4282",
+     "key": "GROENING-2013-BKD",
+     "locator": "Table 1"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "frequency ratio",
+     "status": "not_stated",
+     "statement": "Means over 92 load points without a spread.",
+     "locator": "GROENING-2013-BKD, Table 1"
+    }
+   ],
+   "originals": [
+    "tests/reference_data/injector_chamber_acoustics.json"
+   ],
+   "usedBy": [
+    "validation/bkd"
+   ]
+  },
+  {
+   "name": "cvrc-longitudinal-mode",
+   "title": "Combustor with one element and an oxidizer post of variable length: first longitudinal mode in eight tests",
+   "path": "cvrc_longitudinal_mode.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 278,
+   "hash": "sha256:4a99d66e10c9059a85419be081bef44e457c4d54a85e9fb7290947d76a6a6838",
+   "schema": {
+    "fields": [
+     {
+      "name": "row",
+      "type": "integer",
+      "description": "row of the table in the source",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "post_length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "length of the oxidizer post"
+     },
+     {
+      "name": "frequency_hz",
+      "type": "number",
+      "unit": "Hz",
+      "description": "frequency"
+     },
+     {
+      "name": "growth_rate_1_s",
+      "type": "number",
+      "unit": "1/s",
+      "description": "growth rate while the oscillation is small; empty for the stable test"
+     },
+     {
+      "name": "limit_cycle_amplitude_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "amplitude of the pressure at the end of the growth"
+     }
+    ],
+    "primaryKey": [
+     "row"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "Y. C. Yu, L. O'Hara, R. J. Smith, W. E. Anderson and C. L. Merkle, Integrated Method for Combustion Stability Prediction, Progress in Propulsion Physics 2, 297-316, 2011",
+     "path": "https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf",
+     "key": "YU-2011-CVRC",
+     "locator": "Table 1"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "frequency of 1L",
+     "status": "not_stated",
+     "statement": "No error is given. Two tests at one length differ by 30 to 40 Hz.",
+     "locator": "YU-2011-CVRC, Table 1"
+    },
+    {
+     "quantity": "growth rate of 1L",
+     "status": "not_stated",
+     "statement": "No error is given. Two tests at 101.6 mm give 318 and 179 1/s; the linear fit at 95.3 mm has a coefficient of determination of 0.63.",
+     "locator": "YU-2011-CVRC, Table 1"
+    }
+   ],
+   "fixed": {
+    "chamber_length_m": 0.381
+   },
+   "originals": [
+    "tests/reference_data/injector_chamber_acoustics.json"
+   ],
+   "usedBy": [
+    "validation/cvrc"
+   ]
+  },
+  {
+   "name": "cold-cylinder-with-tubes",
+   "title": "Cylinder of cold air with a ring of 42 quarter-wave tubes: frequencies and decay rates over the length of the tubes",
+   "path": "cold_cylinder_with_tubes.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 3790,
+   "hash": "sha256:391f27c16e5b148aa00e15e1f877bb93b5599784c4991668eeb82130118ebd67",
+   "schema": {
+    "fields": [
+     {
+      "name": "mode",
+      "type": "string",
+      "description": "mode, with the sign that the source gives to the two modes of a coupled pair",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "end_plates",
+      "type": "string",
+      "description": "thin or thick end plates, where the figure says it",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "read_as",
+      "type": "string",
+      "description": "sign of the figure or peak of a measured spectrum",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "length_over_radius",
+      "type": "number",
+      "unit": "1",
+      "description": "length of the tubes over the radius of the cylinder",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "frequency_hz",
+      "type": "number",
+      "unit": "Hz",
+      "description": "frequency"
+     },
+     {
+      "name": "decay_rate_1_s",
+      "type": "number",
+      "unit": "1/s",
+      "description": "decay rate of the pressure amplitude: pi times the width of the resonance at half its height"
+     }
+    ],
+    "primaryKey": [
+     "mode",
+     "end_plates",
+     "read_as",
+     "length_over_radius"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. Oschwald and M. Marpert, On the Acoustics of Rocket Combustors Equipped with Quarter Wave Absorbers, Progress in Propulsion Physics 2, 339-350, 2011, doi:10.1051/eucass/201102339",
+     "path": "https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf",
+     "key": "OSCHWALD-MARPERT-2011",
+     "locator": "frequencies Fig. 4, p. 344; spectra Fig. 6, p. 345; decay rates Figs. 8 and 9, p. 347, and Fig. 10, p. 348"
+    }
+   ],
+   "how": "read from a figure",
+   "readingError": "1.5 Hz for a sign, 2.5 Hz for a peak of a spectrum, 0.3 1/s and 0.002 in the length over the radius",
+   "measurementError": [
+    {
+     "quantity": "frequency",
+     "status": "not_stated",
+     "statement": "The source gives no error. Reading the drawing adds about 1.5 Hz, and 2.5 Hz for a peak of a spectrum.",
+     "locator": "pp. 341-345"
+    },
+    {
+     "quantity": "decay_rate",
+     "status": "not_stated",
+     "statement": "The source gives no error. It attributes the difference between thin and thick end plates to their bending and sealing, and further losses to the ports for loudspeaker and microphone.",
+     "locator": "pp. 347-349"
+    }
+   ],
+   "remarks": [
+    "The source is open access under CC BY-NC 3.0, stated on its first page."
+   ],
+   "fixed": {
+    "gas": "air at ambient temperature",
+    "chamber_diameter_m": 0.22,
+    "absorber_count": 42,
+    "absorber_diameter_m": 0.008,
+    "not_stated": [
+     "distance between face plate and closure plate",
+     "axial position of the ring",
+     "temperature and pressure of the air",
+     "sound level"
+    ]
+   },
+   "originals": [
+    "validation/cold_absorber/data/measurements.json"
+   ],
+   "usedBy": [
+    "validation/cold_absorber"
+   ]
+  },
+  {
+   "name": "ct57-liner-impedance",
+   "title": "Ceramic liner of narrow tubes without mean flow: impedance",
+   "path": "ct57_liner_impedance.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 334,
+   "hash": "sha256:4bd470b00bcffa1939759058ff15aac002f2078275860f2245135d5404020307",
+   "schema": {
+    "fields": [
+     {
+      "name": "frequency_hz",
+      "type": "number",
+      "unit": "Hz",
+      "description": "frequency",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "evaluation",
+      "type": "string",
+      "description": "program of the authors that finds the impedance from the sound pressure along the duct",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "resistance_over_rho_c",
+      "type": "number",
+      "unit": "1",
+      "description": "real part of the impedance over rho c"
+     },
+     {
+      "name": "reactance_over_rho_c",
+      "type": "number",
+      "unit": "1",
+      "description": "imaginary part over rho c, for the time factor exp(i omega t)"
+     }
+    ],
+    "primaryKey": [
+     "frequency_hz",
+     "evaluation"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005",
+     "path": "https://ntrs.nasa.gov/citations/20050214753",
+     "key": "JONES-WATSON-PARROTT-2005",
+     "locator": "Table 9, p. 18; liner p. 6"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "resistance",
+     "status": "not_stated",
+     "statement": "No error is given. The two codes of the authors differ by up to 0.55 at 500 Hz and by at most 0.13 elsewhere; a change of 0.02 in the impedance of the termination moves the result at 500 Hz by up to 0.5 (p. 9), and the authors call the values near the antiresonance at about 2100 Hz sensitive (p. 8).",
+     "locator": "pp. 8-9 and Table 9"
+    },
+    {
+     "quantity": "reactance",
+     "status": "not_stated",
+     "statement": "As for the resistance; the two codes differ by 0.39 at 500 Hz and by at most 0.15 elsewhere.",
+     "locator": "pp. 8-9 and Table 9"
+    }
+   ],
+   "fixed": {
+    "tube_diameter_m": 0.0006,
+    "tube_depth_m": 0.0856,
+    "open_area_fraction": 0.57,
+    "sound_level_db": 130
+   },
+   "originals": [
+    "validation/ct57/data/impedance.json"
+   ],
+   "usedBy": [
+    "validation/ct57"
+   ]
+  },
+  {
+   "name": "nitrous-oxide-critical-flow",
+   "title": "Saturated nitrous oxide through one hole: critical flow",
+   "path": "nitrous_oxide_critical_flow.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 261,
+   "hash": "sha256:4f46eb2ff2a3f9b7533ba7d96c6b98b896ccc14eb950ab0b8c8f4dac9149835e",
+   "schema": {
+    "fields": [
+     {
+      "name": "orifice_diameter_m",
+      "type": "number",
+      "unit": "m",
+      "description": "diameter of the hole",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "orifice_length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "length of the hole"
+     },
+     {
+      "name": "upstream_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in front, saturated liquid"
+     },
+     {
+      "name": "critical_mass_flow_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "largest mass flow"
+     },
+     {
+      "name": "critical_mass_flow_uncertainty_kg_s",
+      "type": "number",
+      "unit": "kg/s",
+      "description": "its uncertainty as stated"
+     },
+     {
+      "name": "critical_pressure_drop_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure drop from which the flow does not rise any more"
+     },
+     {
+      "name": "critical_pressure_drop_uncertainty_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "its uncertainty as stated"
+     },
+     {
+      "name": "water_discharge_coefficient",
+      "type": "number",
+      "unit": "1",
+      "description": "discharge coefficient of the hole with water"
+     }
+    ],
+    "primaryKey": [
+     "orifice_diameter_m"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "T. Palacz and J. Cieślik, Experimental Study on the Mass Flow Rate of the Self-Pressurizing Propellants in the Rocket Injector, Aerospace 8(11), 317, 2021, doi:10.3390/aerospace8110317",
+     "path": "https://www.mdpi.com/2226-4310/8/11/317",
+     "key": "AEROSPACE-2021-N2O",
+     "locator": "single injectors, critical point of the flow curve"
+    }
+   ],
+   "how": "typed from tables and text",
+   "measurementError": [
+    {
+     "quantity": "critical mass flow",
+     "status": "stated",
+     "statement": "45.4 +/- 5.0 g/s.",
+     "locator": "AEROSPACE-2021-N2O"
+    },
+    {
+     "quantity": "critical pressure drop",
+     "status": "stated",
+     "statement": "17.0 +/- 0.9 bar.",
+     "locator": "AEROSPACE-2021-N2O"
+    }
+   ],
+   "originals": [
+    "tests/reference_data/injector_chamber_acoustics.json"
+   ],
+   "usedBy": [
+    "validation/nitrous_oxide"
+   ]
+  }
+ ]
+}

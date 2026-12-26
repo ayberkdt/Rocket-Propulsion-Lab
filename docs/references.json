@@ -3424,7 +3424,7 @@
     },
     {
      "key": "AEROSPACE-2021-N2O",
-     "text": "study of nitrous oxide flow through single injector holes for a hybrid rocket, Aerospace 8(11), 317, 2021. Used: hole, supply state, critical flow and pressure drop with their uncertainties, water discharge coefficient, the authors' errors of the flow models. Accessed 2026-12-22. <https://www.mdpi.com/2226-4310/8/11/317>",
+     "text": "T. Palacz and J. Cieślik, *Experimental Study on the Mass Flow Rate of the Self-Pressurizing Propellants in the Rocket Injector*, Aerospace 8(11), 317, 2021, doi:10.3390/aerospace8110317. Used: hole, supply state, critical flow and pressure drop with their uncertainties, water discharge coefficient, the authors' errors of the flow models. Accessed 2026-12-22. <https://www.mdpi.com/2226-4310/8/11/317>",
      "reading": {
       "status": "read",
       "basis": "the page marks what was not read"

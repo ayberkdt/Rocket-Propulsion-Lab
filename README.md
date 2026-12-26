@@ -78,10 +78,10 @@ The off-design pane shows the plume at the back pressure you set. Below, the sam
 
 | Area | Capabilities |
 | --- | --- |
-| **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and nozzle contours with the axisymmetric flow through them and the bell angles with the most thrust. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) · [Contour flow](docs/NOZZLE_CONTOUR_FLOW.md) |
-| **Injectors and stability** | Flows, throat and chamber for a thrust; plain, flashing, swirl and impinging elements, liquid passages and gas posts; chamber acoustic modes with the cold propellant near the injector, nozzle damping, combustion response and absorbers. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) |
+| **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and nozzle contours with the axisymmetric flow through them, the bell angles with the most thrust and export as STEP solids. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) · [Contour flow](docs/NOZZLE_CONTOUR_FLOW.md) · [Exports](docs/EXPORTS.md) |
+| **Injectors and stability** | Flows, throat and chamber for a thrust; plain, flashing, swirl and impinging elements, liquid passages and gas posts; the length of a coaxial flame; chamber acoustic modes with the cold propellant near the injector, nozzle damping, combustion response and absorbers; Pogo of the vehicle. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) · [Coaxial flame](docs/COAXIAL_FLAME.md) · [Pogo](docs/POGO.md) |
 | **Thermochemistry** | NASA9 species properties, gas equilibrium with six state constraints, multi-inlet combustion, optional NASA CEA, and finite-rate reactors with Cantera. [Thermochemistry guide](src/rocket_propulsion/thermochemistry/README.md) |
-| **Heat transfer and fluids** | Chamber and nozzle heat loads, regenerative and transpiration cooling, wall conduction, and real-fluid properties. [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Real fluids](docs/REAL_FLUIDS.md) |
+| **Heat transfer and fluids** | Chamber and nozzle heat loads from a formula or a solved boundary layer, regenerative and transpiration cooling, cooling channels that hold although the heat flux is uncertain, wall conduction, and real-fluid properties. [Boundary layer](docs/NOZZLE_BOUNDARY_LAYER.md) · [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Channel design](docs/OPTIMISATION.md) · [Real fluids](docs/REAL_FLUIDS.md) |
 | **Aerodynamics** | Airfoil and wing calculations, supersonic bodies, launch-vehicle aerodynamics, and entry heating. [Aerothermodynamics](docs/AEROTHERMODYNAMICS.md) |
 | **Systems and finite burns** | Feed dynamics, blowdown, electric and pulse propulsion, staging, uncertainty, and force and mass-flow models for orbit propagators. [Integration guide](docs/ASTRODYNAMICS_INTEGRATION.md) · [Regulated feed](docs/REGULATED_FEED_DYNAMICS.md) |
 
@@ -196,6 +196,7 @@ Add `--require-external` to require an active NASA CEA command-line installation
 | Use the workbench or call the models | [User guide](docs/USER_GUIDE.md) · [API reference](docs/API.md) · [Python examples](examples/) |
 | Trace equations or review model limits | [Capabilities](docs/CAPABILITIES.md) · [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) · [When two results are equal](docs/NUMERICAL_POLICY.md) |
 | Connect a trajectory or estimation tool | [Propagator bridge](docs/PROPAGATOR_PROPULSION_BRIDGE.md) · [Sidera provider](docs/SIDERA_PROPULSION_PROVIDER.md) |
+| Use the measurements themselves | [Digitised measurements as open data](data/README.md) |
 | Contribute, cite a version or repeat its numbers | [Contributing](CONTRIBUTING.md) · [Citation file](CITATION.cff) · [Comparisons with measurements](validation/README.md) · [Benchmarks](benchmarks/README.md) |
 | Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Research questions](research/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
 
