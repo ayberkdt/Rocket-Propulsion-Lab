@@ -104,7 +104,7 @@ class Factors(unittest.TestCase):
 
 
 class Coupled(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.regen_chamber#layer", oracle={"kind": "hand_derivation", "revision": "one heat flux on both sides of the hot face"})
+    @pytest.mark.ykn_claim("rpl.regen_chamber#layer", scope={"case": {"set": ["cooled chamber with oxygen and hydrogen"]}}, oracle={"kind": "hand_derivation", "revision": "one heat flux on both sides of the hot face"})
     def test_wall_and_layer_belong_to_each_other(self):
         """The heat that the march takes is that of a layer solved anew on the wall of the result."""
         found = coupled()

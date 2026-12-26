@@ -62,7 +62,7 @@ class SourceFlow(unittest.TestCase):
         end, radius = march.wall.x[-1], march.wall.r[-1]
         return max(abs(point.mach / state(end, point.radius_ratio * radius)[4] - 1.0) for point in march.profile())
 
-    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", oracle={"kind": "exact_solution", "revision": "flow from a point source"})
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", scope={"case": {"set": ["flow from a point source"]}}, oracle={"kind": "exact_solution", "revision": "flow from a point source"})
     def test_the_error_falls_faster_than_linearly(self):
         coarse, fine = self.error(16), self.error(32)
         self.assertLess(fine, 1.5e-3)
@@ -75,7 +75,7 @@ class SourceFlow(unittest.TestCase):
 
 
 class Cones(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", oracle={"kind": "exact_solution", "revision": "conical flow"})
+    @pytest.mark.ykn_claim("rpl.nozzle_contour#exact_flows", scope={"case": {"set": ["cones"]}}, oracle={"kind": "exact_solution", "revision": "conical flow"})
     def test_divergence_factor(self):
         for half_angle, tolerance in ((6.0, 1e-3), (10.0, 1e-3), (15.0, 1e-3), (20.0, 3e-3)):
             with self.subTest(half_angle=half_angle):

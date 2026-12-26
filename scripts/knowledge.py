@@ -7,7 +7,7 @@
 
 ``ask`` answers seven questions about one model. ``affected`` takes a module, a function, a model or words of an equation, and
 lists the models, tests, documents and stored results to look at when it changes. ``check`` names every claim of
-``verification/claims.json`` that no test shows any more. ``audit`` runs the marked tests under YKN and reports each claim whose
+``verification/claims.json`` that no test shows any more, and every case of a claim that no test runs. ``audit`` runs the marked tests under YKN and reports each claim whose
 tests are missing, failed or older than the code.
 """
 
@@ -44,13 +44,14 @@ PYTEST = ("import contextlib, sys, unittest, pytest; unittest.TestCase.subTest =
 
 @dataclass(frozen=True, slots=True)
 class Mark:
-    """A test that shows a claim: its place, the kind of evidence and what it compares with."""
+    """A test that shows a claim: its place, the kind of evidence, what it compares with and the cases it runs."""
 
     claim: str
     test: str
     kind: str
     oracle: str
     reference: str
+    cases: tuple[str, ...]
 
 
 @cache
@@ -80,18 +81,24 @@ def _marks_in(body: ast.AST, place: str) -> Iterator[Mark]:
                     words = {item.arg: ast.literal_eval(item.value) for item in mark.keywords}
                     oracle = words.get("oracle", {})
                     yield Mark(ast.literal_eval(mark.args[0]), f"{place}::{node.name}", words.get("kind", "code_test"),
-                               oracle.get("kind", "none"), oracle.get("revision", ""))
+                               oracle.get("kind", "none"), oracle.get("revision", ""), tuple(words.get("scope", {}).get("case", {}).get("set", ())))
 
 
 def problems(root: Path = ROOT) -> list[str]:
-    """Claims without a test, tests without a claim, and names that lead nowhere."""
+    """Claims without a test, cases that no test runs, tests without a claim, and names that lead nowhere."""
     known, shown, found = claims(root), marks(root), []
     for name, claim in known.items():
         tests = [mark for mark in shown if mark.claim == name]
+        run = {case for mark in tests if mark.kind == claim["requires"] for case in mark.cases}
         if not tests:
             found.append(f"{name}: unknown, no test shows it any more")
         elif not any(mark.kind == claim["requires"] for mark in tests):
             found.append(f"{name}: unknown, it needs evidence of the kind {claim['requires']}")
+        else:
+            found += [f"{name}: no test of the kind {claim['requires']} runs the case: {case}" for case in claim["cases"] if case not in run]
+            found += [f"{mark.test}: {name} does not name the case: {case}" for mark in tests for case in mark.cases if case not in claim["cases"]]
+        if not claim["cases"]:
+            found.append(f"{name}: it does not say for which cases it holds")
         if claim["model"] not in model_ids():
             found.append(f"{name}: there is no model called {claim['model']}")
         elif claim["output"] != "*" and claim["output"] not in {item["name"] for item in model(claim["model"]).outputs}:
@@ -389,7 +396,7 @@ def export(digests: Mapping[str, str], root: Path = ROOT) -> None:
         (root / WORK / "methods" / f"{name}.method.json").write_text(json.dumps(entry, indent=1) + "\n", "utf-8")
     for identifier, claim in named.items():
         text = {"schema_version": "1.0", "claim_id": identifier, "subject": {"kind": "method", "id": identifier.partition("#")[0]},
-                "proposition": claim["statement"], "scope": {}, "requirement": {"kind": claim["requires"]}}
+                "proposition": claim["statement"], "scope": {"case": {"set": claim["cases"]}}, "requirement": {"kind": claim["requires"]}}
         (root / WORK / "claims" / f"{claim['model']}-{identifier.partition('#')[2]}.claims.json").write_text(json.dumps(text, indent=1) + "\n", "utf-8")
 
 
@@ -445,7 +452,7 @@ def main() -> int:
         return 0
     if arguments.command == "check":
         found = problems()
-        print("\n".join(found) or f"Tests show all {len(claims())} claims.")
+        print("\n".join(found) or f"Tests show all {len(claims())} claims in all {sum(len(claim['cases']) for claim in claims().values())} cases.")
         return int(bool(found))
     states = audit(arguments.ykn.resolve())
     missing = {name: state for name, state in states.items() if state != "supported"}

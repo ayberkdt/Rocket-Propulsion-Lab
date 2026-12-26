@@ -14,7 +14,7 @@ GAMMA, F1 = 1.2, 1000.0
 
 
 class ClosedForms(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "two modes"})
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", scope={"case": {"set": ["two modes"]}}, oracle={"kind": "exact_solution", "revision": "two modes"})
     def test_two_modes(self) -> None:
         """``|z_1| = sqrt(-a_1 a_2)/beta``, ``|z_2| = a_1/beta``, second mode a quarter turn behind."""
         beta = wave_steepening_rate(GAMMA, F1)
@@ -48,7 +48,7 @@ class ClosedForms(unittest.TestCase):
             for a, b in zip(moved.amplitudes, plain.amplitudes, strict=True):
                 self.assertAlmostEqual(a / b, 1.0, places=6)
 
-    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "sawtooth"})
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", scope={"case": {"set": ["equal growth of all modes"]}}, oracle={"kind": "exact_solution", "revision": "sawtooth"})
     def test_sawtooth_of_equal_growth(self) -> None:
         """Equal growth ``a`` of every mode and weak diffusion: ``f_t + k f f_x = a f + nu f_xx``.
 

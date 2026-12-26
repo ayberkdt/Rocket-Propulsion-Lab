@@ -31,6 +31,8 @@ def shape(z: complex) -> complex:
     return 2.0 * (0.5 - 1.0 / z + (1.0 - cmath.exp(-z)) / z ** 2)
 
 
+@pytest.mark.ykn_claim("rpl.acoustics_spray_response#closed_forms", scope={"case": {"set": ["drops that follow at once, and drops of fixed temperature"]}},
+                       oracle={"kind": "exact_solution", "revision": "sum over drops with a prescribed rate"})
 @pytest.mark.parametrize("s", [2j, 7j, 2.0 + 5.0j, -0.5 + 5.0j])
 def test_drops_without_heat_storage_and_drops_at_a_fixed_temperature(s: complex) -> None:
     """The first follow the pressure at once, the second never warm up; the difference from both limits falls in proportion to what is neglected."""
@@ -45,6 +47,8 @@ def test_drops_without_heat_storage_and_drops_at_a_fixed_temperature(s: complex)
         assert away[1] < 0.02 and away[0] / away[1] == pytest.approx(2.0, abs=0.1)
 
 
+@pytest.mark.ykn_claim("rpl.acoustics_spray_response#single_drops", kind="independent_numerical_test", scope={"case": {"set": ["twelve random sprays"]}},
+                       oracle={"kind": "independent_implementation", "revision": "integration of every drop in time", "shared_dependencies": []})
 def test_linear_response_against_drops_that_are_followed_one_by_one() -> None:
     draw = random.Random(3)
     for _ in range(12):

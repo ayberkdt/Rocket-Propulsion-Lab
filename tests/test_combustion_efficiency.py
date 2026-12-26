@@ -76,7 +76,7 @@ class FiniteAreaCombustorTests(unittest.TestCase):
         self.assertEqual(len(FAC["reference"]["thermo_lib_sha256"]), 64)
         self.assertEqual({point["pair"] for point in FAC["points"]}, {"LOX_LH2", "LOX_CH4", "LOX_RP1"})
 
-    @pytest.mark.ykn_claim("rpl.combustion_losses#finite_area_chamber", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.combustion_losses#finite_area_chamber", scope={"case": {"set": ["finite-area points of NASA CEA 3.3.4"]}}, kind="independent_numerical_test",
                            oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4, stored", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_matches_cea_334_fac_points_within_declared_tolerances(self) -> None:
         tolerance = FAC["declared_relative_tolerance"]

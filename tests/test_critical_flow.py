@@ -25,6 +25,8 @@ def _states(name: str) -> list[tuple[float, float]]:
     return states
 
 
+@pytest.mark.ykn_claim("rpl.propellant_critical_flow#largest_flux", kind="independent_numerical_test", scope={"case": {"set": ["eight inlets of each of four fluids"]}},
+                       oracle={"kind": "independent_implementation", "revision": "CoolProp, largest flux by golden section", "shared_dependencies": []})
 @pytest.mark.parametrize("name", FLUIDS)
 def test_equilibrium_flow_is_the_largest_flux_of_the_isentrope(name: str) -> None:
     """The condition ``G^2 = -1/(dv/dp)_s`` and the largest flux over the pressure are the same thing; the second is calculated by CoolProp."""
@@ -51,6 +53,8 @@ def test_equilibrium_flow_is_the_largest_flux_of_the_isentrope(name: str) -> Non
         assert isclose(found.pressure_pa, 0.5 * (low + high), rel_tol=1e-4)
 
 
+@pytest.mark.ykn_claim("rpl.propellant_critical_flow#equations", scope={"case": {"set": ["nitrogen at 1 kPa"]}},
+                       oracle={"kind": "exact_solution", "revision": "choked flow of a perfect gas"})
 def test_gas_at_low_pressure_flows_like_a_perfect_gas() -> None:
     """At 1 kPa nitrogen of 300 K is a perfect gas with a heat capacity ratio of 1.4 to one part in ten thousand."""
     fluid = reference_fluid("nitrogen")
@@ -78,6 +82,8 @@ def test_slopes_along_the_saturation_line_against_differences(name: str) -> None
     assert isclose((high.enthalpy - low.enthalpy) / rise, here.volume, rel_tol=1e-6)
 
 
+@pytest.mark.ykn_claim("rpl.propellant_critical_flow#equations", scope={"case": {"set": ["cold liquids of four fluids"]}},
+                       oracle={"kind": "hand_derivation", "revision": "Eqs. (A11) to (A22) of NASA TP-1484"})
 @pytest.mark.parametrize("name", FLUIDS)
 def test_delayed_boiling_solves_its_two_equations(name: str) -> None:
     """Momentum of a liquid without vapor, and the flux of Eq. (A22), written out again from the state at the throat pressure."""

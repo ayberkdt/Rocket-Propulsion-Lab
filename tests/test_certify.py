@@ -361,7 +361,7 @@ class Chambers(unittest.TestCase):
             bounds.sound = False
             self.assertIsNone(bounds(1.0))
 
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#complete_list", kind="independent_numerical_test",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#complete_list", scope={"case": {"set": ["a chamber with layered gas, in ball arithmetic"]}}, kind="independent_numerical_test",
                            oracle={"kind": "certified_bound", "revision": "argument principle in ball arithmetic (Arb)", "shared_dependencies": ["plane conditions of chamber_modes"]})
     def test_a_layered_chamber(self) -> None:
         for order, response in ((0, None), (1, self.ANSWER)):

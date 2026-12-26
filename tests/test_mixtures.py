@@ -45,6 +45,8 @@ def test_components_that_only_mixtures_use_against_coolprop(name: str) -> None:
     assert math.isclose(line.pressure_pa, state.p(), rel_tol=1e-6)
 
 
+@pytest.mark.ykn_claim("rpl.fluid_mixture#coolprop", kind="independent_numerical_test", scope={"case": {"set": ["states of four blends"]}},
+                       oracle={"kind": "independent_implementation", "revision": "CoolProp, HEOS mixtures", "shared_dependencies": []})
 @pytest.mark.parametrize("blend", BLENDS)
 def test_states_against_coolprop(blend: dict[str, float]) -> None:
     coolprop = pytest.importorskip("CoolProp")
@@ -63,6 +65,8 @@ def test_states_against_coolprop(blend: dict[str, float]) -> None:
             assert math.isclose(found.fugacity_coefficients[name], state.fugacity_coefficient(k), rel_tol=1e-4)
 
 
+@pytest.mark.ykn_claim("rpl.fluid_mixture#coolprop", kind="independent_numerical_test", scope={"case": {"set": ["bubble and dew points of four blends"]}},
+                       oracle={"kind": "independent_implementation", "revision": "CoolProp, HEOS mixtures", "shared_dependencies": []})
 @pytest.mark.parametrize(("blend", "temperatures"), [(GAS, (110.0, 150.0)), (BLENDS[1], (100.0, 130.0)), (BLENDS[2], (90.0, 120.0)), (BLENDS[3], (200.0, 280.0))])
 def test_phase_boundaries_against_coolprop(blend: dict[str, float], temperatures: tuple[float, float]) -> None:
     coolprop = pytest.importorskip("CoolProp")
@@ -119,6 +123,8 @@ def test_enthalpy_entropy_and_heat_capacity_fit_together() -> None:
         assert math.isclose((high.entropy_j_kg_k - low.entropy_j_kg_k) / (2e-4 * pressure), -volume_slope, rel_tol=1e-5)
 
 
+@pytest.mark.ykn_claim("rpl.fluid_mixture#split", scope={"case": {"set": ["four blends between bubble and dew point"]}},
+                       oracle={"kind": "hand_derivation", "revision": "balance of each component, equal fugacities"})
 @pytest.mark.parametrize("blend", BLENDS)
 def test_split_conserves_every_component_and_meets_the_boundaries(blend: dict[str, float]) -> None:
     mixture = mx.FluidMixture(blend)

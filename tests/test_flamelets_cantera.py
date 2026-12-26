@@ -10,6 +10,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+import pytest
 
 from rocket_propulsion.thermochemistry.finite_rate import finite_rate_available
 from rocket_propulsion.thermochemistry.flamelets import (
@@ -46,6 +47,8 @@ def _gas(transport: bool = False):
 
 @unittest.skipUnless(finite_rate_available(), "needs Cantera")
 class CanteraTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.hydrogen_flamelet#cantera", kind="independent_numerical_test", scope={"case": {"set": ["rates at three temperatures"]}},
+                           oracle={"kind": "independent_implementation", "revision": "Cantera, rates", "shared_dependencies": []})
     def test_the_reactions_with_nitrogen(self) -> None:
         gas, mechanism = _gas(), gri30_h2o2_mechanism(True)
         self.assertEqual(gas.n_reactions, len(mechanism.reactions))
@@ -62,6 +65,8 @@ class CanteraTests(unittest.TestCase):
                 with self.subTest(temperature=temperature, species=name):
                     self.assertLess(abs(a - b), 2e-3 * abs(b) + 1e-6 * largest)
 
+    @pytest.mark.ykn_claim("rpl.hydrogen_flamelet#cantera", kind="independent_numerical_test", scope={"case": {"set": ["counterflow of hydrogen and air"]}},
+                           oracle={"kind": "independent_implementation", "revision": "Cantera, counterflow diffusion flame", "shared_dependencies": []})
     def test_a_counterflow_flame(self) -> None:
         import cantera as ct
 
@@ -89,6 +94,8 @@ class CanteraTests(unittest.TestCase):
         found = flamelet(streams, at_the_flame, count=41, shape=lambda place: float(np.interp(place, places, dissipation)) / at_the_flame)
         self.assertLess(abs(found.highest_temperature_k - limit), 5.0)
 
+    @pytest.mark.ykn_claim("rpl.hydrogen_flamelet#cantera", kind="independent_numerical_test", scope={"case": {"set": ["gas that does not mix"]}},
+                           oracle={"kind": "independent_implementation", "revision": "Cantera, reactors at constant pressure", "shared_dependencies": []})
     def test_gas_that_does_not_mix_is_a_row_of_reactors(self) -> None:
         import cantera as ct
 

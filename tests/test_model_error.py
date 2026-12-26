@@ -34,6 +34,8 @@ def _curved(draw: random.Random, experiments: int = 4, readings: int = 9) -> lis
     return found
 
 
+@pytest.mark.ykn_claim("rpl.model_error#new_experiments", scope={"case": {"set": ["three rigs with a curve"]}},
+                       oracle={"kind": "hand_derivation", "revision": "covariance matrix of all readings"})
 def test_elimination_of_the_experiments_against_dense_algebra() -> None:
     """Likelihood, centre and spread of every candidate from the full covariance matrix of all readings.
 
@@ -101,6 +103,8 @@ def test_many_readings_give_the_interval_of_the_means() -> None:
     assert math.isclose(0.5 * math.log(found.upper / found.lower), half, rel_tol=0.02)
 
 
+@pytest.mark.ykn_claim("rpl.model_error#new_experiments", scope={"case": {"set": ["five kinds of invented campaigns"]}},
+                       oracle={"kind": "manufactured_universe", "revision": "campaigns with a known error"})
 @pytest.mark.parametrize(("experiments", "between", "scatter"), [(3, 0.1, 0.05), (4, 0.1, 1e-4), (4, 0.05, 0.1), (8, 0.1, 0.05), (6, 0.0, 0.1)])
 def test_intervals_hold_new_experiments_of_invented_campaigns(experiments: int, between: float, scatter: float) -> None:
     """300 campaigns each: 90 % asked, and between 86 and 99 % found, where chance alone allows 87 to 93 % for an exact interval."""

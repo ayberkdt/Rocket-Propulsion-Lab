@@ -34,6 +34,8 @@ def balance(amplitude: float) -> float:
     return two_modes().steepening_rate_s ** 2 * amplitude ** 2 / DAMPED - saturating(1, amplitude).real
 
 
+@pytest.mark.ykn_claim("rpl.acoustics_triggering#two_modes", scope={"case": {"set": ["branch and turning point of two modes"]}},
+                       oracle={"kind": "exact_solution", "revision": "steady amplitude equations of two modes"})
 def test_branch_of_two_modes_in_closed_form() -> None:
     branch = oscillation_branch(two_modes(), largest_amplitude=0.6)
     assert len(branch.points) > 20 and branch.ended == "the stopping condition was met"
@@ -49,6 +51,8 @@ def test_branch_of_two_modes_in_closed_form() -> None:
     assert branch.trigger_amplitude(-50.0) == low.amplitudes[0] and branch.trigger_amplitude(5.0) == 0.0 and branch.trigger_amplitude(-300.0) is None
 
 
+@pytest.mark.ykn_claim("rpl.acoustics_triggering#two_modes", scope={"case": {"set": ["pulse of the shape of the unstable oscillation"]}},
+                       oracle={"kind": "exact_solution", "revision": "unstable oscillation of two modes"})
 def test_pulse_at_the_threshold() -> None:
     """A pulse of the shape of the unstable oscillation starts the large one when it is larger, and dies out when it is smaller."""
     low, high = oscillation_branch(two_modes(), largest_amplitude=0.6).at(-50.0)
@@ -77,6 +81,8 @@ def test_branch_against_time_integration(offsets: tuple[float, ...]) -> None:
     assert here.stable and here.amplitudes == pytest.approx(there.amplitudes, rel=1e-5) and here.frequency_shift_hz == pytest.approx(there.frequency_shift_hz, abs=1e-4)
 
 
+@pytest.mark.ykn_claim("rpl.acoustics_triggering#two_modes", scope={"case": {"set": ["stability of two modes"]}},
+                       oracle={"kind": "exact_solution", "revision": "eigenvalues of two modes"})
 def test_stability_of_two_modes() -> None:
     """The oscillation of two modes loses its stability where the first grows half as fast as the second decays."""
     branch = oscillation_branch(LongitudinalModes((0.0, -400.0), FREQUENCY, GAMMA), largest_amplitude=0.3)

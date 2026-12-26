@@ -7,6 +7,8 @@ import random
 import unittest
 from itertools import pairwise
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.predictive import regularized_incomplete_beta
 from rocket_propulsion.thermochemistry.presumed_pdf import MixtureDistribution
@@ -18,6 +20,8 @@ def simpson(function, low: float, high: float, count: int = 4000) -> float:
 
 
 class Distribution(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.presumed_mixture_distribution#moments", scope={"case": {"set": ["smooth distributions"]}},
+                           oracle={"kind": "independent_implementation", "revision": "Simpson's rule on the density"})
     def test_against_simpson(self) -> None:
         """Shapes above two, so that the density is smooth and a second integration is simple."""
         places = [0.0, 0.02, 0.05, 0.11, 0.3, 0.7, 1.0]
@@ -38,6 +42,8 @@ class Distribution(unittest.TestCase):
                 self.assertAlmostEqual(distribution.average(places, values) / wanted, 1.0, delta=1e-7)
                 self.assertAlmostEqual(distribution.probability_below(0.3), simpson(density, 0.0, 0.3), delta=1e-7)
 
+    @pytest.mark.ykn_claim("rpl.presumed_mixture_distribution#moments", scope={"case": {"set": ["40 random distributions"]}},
+                           oracle={"kind": "hand_derivation", "revision": "moments of the distribution"})
     def test_mean_and_variance_come_back(self) -> None:
         chance = random.Random(3)
         for _ in range(40):

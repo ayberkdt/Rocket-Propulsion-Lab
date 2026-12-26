@@ -24,6 +24,8 @@ INCH = 0.0254
 NASA = GasDome(46.0 * INCH ** 3, 9.12 * INCH ** 2, 4.62 * INCH ** 2, 0.0677 / INCH, 7.2, 690.0, 4.5)
 
 
+@pytest.mark.ykn_claim("rpl.injection_gas_dome#elimination", scope={"case": {"set": ["50 random injectors"]}},
+                       oracle={"kind": "hand_derivation", "revision": "four balances of NASA TN D-4040 as a linear system"})
 def test_against_the_elimination_of_the_equations() -> None:
     """Unknown pressures of dome, entrance and metering end, and the flow, from the four balances as they stand in the report."""
     draw = random.Random(2)

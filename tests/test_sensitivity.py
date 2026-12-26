@@ -98,7 +98,7 @@ def first_mode(chamber: AcousticChamber, response: SensitiveTimeLag | None = Non
 
 
 class Modes(unittest.TestCase):
-    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#derivatives",
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#derivatives", scope={"case": {"set": ["random chambers"]}},
                            oracle={"kind": "hand_derivation", "revision": "central differences of complete solutions"})
     def test_twelve_inputs_of_random_chambers(self) -> None:
         rng = random.Random(41)
@@ -305,7 +305,7 @@ class Cooling(unittest.TestCase):
                 "coolant": Coolant(fluid=fluid, inlet_temperature_k=values["inlet_temperature_k"],
                                    inlet_pressure_pa=values["inlet_pressure_pa"], mass_flow_kg_s=values["mass_flow_kg_s"])}
 
-    @pytest.mark.ykn_claim("rpl.regen_chamber#derivatives",
+    @pytest.mark.ykn_claim("rpl.regen_chamber#derivatives", scope={"case": {"set": ["cooled chamber with Bartz's heat flux"]}},
                            oracle={"kind": "hand_derivation", "revision": "central differences of complete solutions"})
     def test_twelve_inputs(self) -> None:
         first = {"chamber_pressure_pa": 6.0e6, "chamber_temperature_k": 3400.0, "throat_area_m2": 0.008, "area_ratio": 6.0,
