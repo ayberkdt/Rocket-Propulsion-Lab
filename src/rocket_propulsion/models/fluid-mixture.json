@@ -1,0 +1,148 @@
+{
+ "id": "fluid-mixture",
+ "revision": 1,
+ "title": "mixtures of real fluids: one-phase states, bubble and dew points, and the split into two phases",
+ "level": "lumped",
+ "capability": "C-21",
+ "guide": "FLUID_MIXTURES.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.real_fluids.mixtures.FluidMixture",
+  "rocket_propulsion.thermodynamics.real_fluids.mixtures.mixture_component"
+ ],
+ "equations": [
+  {
+   "statement": "residual Helmholtz energy of the mixture from those of the components, reducing functions and departure functions",
+   "source": "KUNZ-WAGNER-2012",
+   "locator": null
+  },
+  {
+   "statement": "ethane",
+   "source": "BUECKER-WAGNER-2006",
+   "locator": null
+  },
+  {
+   "statement": "propane",
+   "source": "LEMMON-2009-PROPANE",
+   "locator": null
+  },
+  {
+   "statement": "constants for nitrogen with oxygen",
+   "source": "GERNERT-2013",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "phase equilibrium: equal fugacity of every component"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "reference equations of methane, nitrogen, oxygen, ethane and propane"
+ ],
+ "numerical_limits": [
+  "ratios of the phases to 1e-11",
+  "tangent-plane test from a vapor-like and a liquid-like start"
+ ],
+ "assumptions": {
+  "mole-fractions-fixed": "the composition is that of the whole mixture",
+  "no-solids": "solid ethane, propane or nitrogen is not checked",
+  "estimated-pairs": "oxygen with a fuel has estimated constants without data"
+ },
+ "range": [
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the state splits into two phases",
+   "behaviour": "refused with the code two_phase; flash gives the split"
+  },
+  {
+   "condition": "phase boundary close to the critical region",
+   "behaviour": "refused, or a state called one-phase that is not"
+  }
+ ],
+ "units": {
+  "density": "kg/m^3",
+  "pressure": "Pa",
+  "temperature": "K"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "density_kg_m3",
+   "kind": "independent_code",
+   "statement": "single-phase states of eight blends against CoolProp: pressure within 1e-4, heat capacities 2e-5, sound speed 3e-6",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_mixtures.py"
+  },
+  {
+   "output": "pressure_pa",
+   "kind": "independent_code",
+   "statement": "bubble and dew points against CoolProp within the ratio of the gas constants, 1.13e-6",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_mixtures.py"
+  },
+  {
+   "output": "fugacity_coefficients",
+   "kind": "identity",
+   "statement": "derivatives by the amounts of the components against differences",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_mixtures.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "KUNZ-WAGNER-2012",
+   "role": "equations"
+  },
+  {
+   "key": "BUECKER-WAGNER-2006",
+   "role": "data"
+  },
+  {
+   "key": "LEMMON-2009-PROPANE",
+   "role": "data"
+  },
+  {
+   "key": "GERNERT-2013",
+   "role": "data"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference from CoolProp beyond that of the gas constants",
+    "form": "interval",
+    "lower": -0.0001,
+    "upper": 0.0001,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.13.0",
+   "change": "first revision"
+  }
+ ]
+}

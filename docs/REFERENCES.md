@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 52 |
+| read | read, or the passages that are used were read | 53 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 76 |
+| not read | cited for its origin; the text was not read | 80 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -676,3 +676,8 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **NASA-CR-168261**: M. Badlani, J. S. Porowski, W. J. O'Donnell and D. B. Peterson, *Development of a Simplified Procedure for Rocket Engine Thrust Chamber Life Prediction with Creep*, NASA CR-168261, 1983: Eqs. (1)-(35), Table I, examples in Appendix A. <https://ntrs.nasa.gov/citations/19840011404> [read]
 - **NASA-CR-134806**: J. J. Esposito and R. F. Zabora, *Thrust Chamber Life Prediction, Volume I: Mechanical and Physical Properties of High Performance Rocket Nozzle Materials*, NASA CR-134806, 1975: strength, modulus, expansion and low-cycle fatigue of copper alloys. <https://ntrs.nasa.gov/citations/19750021165> [read]
 - **NASA-TM-X-73665**: R. J. Quentmeyer, *Experimental Fatigue Life Investigation of Cylindrical Thrust Chambers*, NASA TM X-73665, 1977: cycles to failure in Table I, temperatures in Figs. 14 to 19. <https://ntrs.nasa.gov/citations/19770024295> [read]
+- **KUNZ-WAGNER-2012**: O. Kunz and W. Wagner, *The GERG-2008 Wide-Range Equation of State for Natural Gases and Other Mixtures: An Expansion of GERG-2004*, Journal of Chemical and Engineering Data 57, 3032-3091, 2012. <https://doi.org/10.1021/je300655b> [not read]
+- **GERNERT-2013**: J. Gernert, *A New Helmholtz Energy Model for Humid Gases and CCS Mixtures*, thesis, Ruhr-Universität Bochum, 2013 (bibliographic): constants for nitrogen with oxygen. [not read]
+- **BUECKER-WAGNER-2006**: D. Bücker and W. Wagner, *A Reference Equation of State for the Thermodynamic Properties of Ethane for Temperatures from the Melting Line to 675 K and Pressures up to 900 MPa*, Journal of Physical and Chemical Reference Data 35, 205-266, 2006. <https://doi.org/10.1063/1.1859286> [not read]
+- **LEMMON-2009-PROPANE**: E. W. Lemmon, M. O. McLinden and W. Wagner, *Thermodynamic Properties of Propane. III. A Reference Equation of State for Temperatures from the Melting Line to 650 K and Pressures up to 1000 MPa*, Journal of Chemical and Engineering Data 54, 3141-3180, 2009. <https://doi.org/10.1021/je900217v> [not read]
+- **NBS-MONOGRAPH-172**: W. M. Haynes, R. D. McCarty and M. J. Hiza, *Liquefied Natural Gas Densities: Summary of Research Program at the National Bureau of Standards*, NBS Monograph 172, 1983: densities of binary mixtures pp. 72-73, of multicomponent mixtures pp. 109-113. <https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf> [read]

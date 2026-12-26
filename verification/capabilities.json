@@ -213,12 +213,12 @@
   {
    "id": "C-21",
    "group": "Thermochemistry and fluid properties",
-   "name": "Mixtures of real fluids",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "only pure fluids; a blend such as natural gas is treated as methane",
-   "guide": ""
+   "name": "Mixtures of real fluids: natural gas, and gas dissolved in a propellant",
+   "class": 1,
+   "evidence": "States, fugacities, bubble and dew points against CoolProp within the difference of the gas constants; every derivative against differences of the Helmholtz energy",
+   "measured": "declared, not yet calculated",
+   "limit": "methane, ethane, propane, nitrogen and oxygen; no transport properties, no critical point of a mixture",
+   "guide": "FLUID_MIXTURES.md"
   },
   {
    "id": "C-22",

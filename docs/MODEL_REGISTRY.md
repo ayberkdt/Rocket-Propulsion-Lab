@@ -1,6 +1,6 @@
 # Registry of the models
 
-Each of the <!-- evidence:model-count -->114<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
+Each of the <!-- evidence:model-count -->115<!-- /evidence --> models of the library has one JSON file in [`src/rocket_propulsion/models`](../src/rocket_propulsion/models). The file
 is the only place where a statement about the model is written down. The metadata of the HTTP routes, the check of the
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
@@ -100,6 +100,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`flame-transfer-function`](../src/rocket_propulsion/models/flame-transfer-function.json) | [combustion response from a table of gain and phase](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-43 |
 | [`flat-plate`](../src/rocket_propulsion/models/flat-plate.json) | [reference-temperature and Van Driest II flat plate](AEROTHERMODYNAMICS.md) | correlation | 1 | C-62 |
 | [`flow-boiling-burnout`](../src/rocket_propulsion/models/flow-boiling-burnout.json) | [burnout heat flux of ethanol and MMH in heated tubes](HEAT_CONVECTION.md) | correlation | 1 | C-29 |
+| [`fluid-mixture`](../src/rocket_propulsion/models/fluid-mixture.json) | [mixtures of real fluids: one-phase states, bubble and dew points, and the split into two phases](FLUID_MIXTURES.md) | lumped | 1 | C-21 |
 | [`frozen-gas-process`](../src/rocket_propulsion/models/frozen-gas-process.json) | [variable-cp adiabatic frozen ideal-gas process](NASA9_CATALOGUE_REVIEW.md) | lumped | 1 | C-11 |
 | [`frozen-gas-state`](../src/rocket_propulsion/models/frozen-gas-state.json) | [NASA9 frozen ideal-gas state and response](NASA9_CATALOGUE_REVIEW.md) | analytical | 1 | C-11 |
 | [`gas-radiation`](../src/rocket_propulsion/models/gas-radiation.json) | [gas radiation of water, carbon dioxide and soot by weighted grey gases](HEAT_RADIATION.md) | correlation | 1 | C-31 |

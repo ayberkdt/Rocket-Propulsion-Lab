@@ -4349,6 +4349,46 @@
       "status": "read",
       "basis": "text read, Table I and Figs. 14 to 19 read from the page images"
      }
+    },
+    {
+     "key": "KUNZ-WAGNER-2012",
+     "text": "O. Kunz and W. Wagner, *The GERG-2008 Wide-Range Equation of State for Natural Gases and Other Mixtures: An Expansion of GERG-2004*, Journal of Chemical and Engineering Data 57, 3032-3091, 2012. <https://doi.org/10.1021/je300655b>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin; the constants were taken from CoolProp 8.1.0, which names this paper"
+     }
+    },
+    {
+     "key": "GERNERT-2013",
+     "text": "J. Gernert, *A New Helmholtz Energy Model for Humid Gases and CCS Mixtures*, thesis, Ruhr-Universität Bochum, 2013 (bibliographic): constants for nitrogen with oxygen.",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin; the constants were taken from CoolProp 8.1.0, which names this thesis"
+     }
+    },
+    {
+     "key": "BUECKER-WAGNER-2006",
+     "text": "D. Bücker and W. Wagner, *A Reference Equation of State for the Thermodynamic Properties of Ethane for Temperatures from the Melting Line to 675 K and Pressures up to 900 MPa*, Journal of Physical and Chemical Reference Data 35, 205-266, 2006. <https://doi.org/10.1063/1.1859286>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin; the coefficients were taken from CoolProp 8.1.0, which names this paper"
+     }
+    },
+    {
+     "key": "LEMMON-2009-PROPANE",
+     "text": "E. W. Lemmon, M. O. McLinden and W. Wagner, *Thermodynamic Properties of Propane. III. A Reference Equation of State for Temperatures from the Melting Line to 650 K and Pressures up to 1000 MPa*, Journal of Chemical and Engineering Data 54, 3141-3180, 2009. <https://doi.org/10.1021/je900217v>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin; the coefficients were taken from CoolProp 8.1.0, which names this paper"
+     }
+    },
+    {
+     "key": "NBS-MONOGRAPH-172",
+     "text": "W. M. Haynes, R. D. McCarty and M. J. Hiza, *Liquefied Natural Gas Densities: Summary of Research Program at the National Bureau of Standards*, NBS Monograph 172, 1983: densities of binary mixtures pp. 72-73, of multicomponent mixtures pp. 109-113. <https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nbsmonograph172.pdf>",
+     "reading": {
+      "status": "read",
+      "basis": "pp. 72-73 and 109-113 read and typed from the page images"
+     }
     }
    ]
   }
