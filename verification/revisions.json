@@ -1416,5 +1416,11 @@
    "model-error",
    "presumed-mixture-distribution"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "Registry entry completed",
+  "models": []
  }
 ]

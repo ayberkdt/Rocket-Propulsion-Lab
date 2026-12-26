@@ -69,7 +69,7 @@
    "kind": "experiment",
    "statement": "unreacted jet of hydrogen in hot air: mean water fraction within 0.05 at 11 of 11 places, mean temperature within 10 % at 6; 80 % of the places were asked",
    "outcome": "outside_declared_limit",
-   "artifact": "validation/supersonic_hydrogen_flame"
+   "artifact": "validation/supersonic_hydrogen_flame/result.json"
   }
  ],
  "references": [
@@ -90,7 +90,10 @@
   "*": {
    "numerical": {
     "status": "quantified",
-    "basis": "exact for a quantity that is linear between the places"
+    "basis": "exact for a quantity that is linear between the places; rounding",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
    },
    "model": {
     "status": "unknown",

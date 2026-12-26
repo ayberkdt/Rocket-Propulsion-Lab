@@ -8,7 +8,9 @@
  "reviews": [],
  "routes": [],
  "implementation": [
-  "rocket_propulsion.thermochemistry.flamelets"
+  "rocket_propulsion.thermochemistry.flamelets.flamelet",
+  "rocket_propulsion.thermochemistry.flamelets.flamelet_history",
+  "rocket_propulsion.thermochemistry.flamelets.extinction"
  ],
  "equations": [
   {
@@ -119,7 +121,7 @@
    "kind": "experiment",
    "statement": "supersonic flame of hydrogen in hot air: mean temperature within 10 % at 7 of 18 places with steady flamelets, 80 % were asked; 13 of 18 with flamelets in time from the state measured in front of the flame, which were chosen after the first result",
    "outcome": "outside_declared_limit",
-   "artifact": "validation/supersonic_hydrogen_flame"
+   "artifact": "validation/supersonic_hydrogen_flame/result.json"
   }
  ],
  "references": [
@@ -140,7 +142,10 @@
   "*": {
    "numerical": {
     "status": "quantified",
-    "basis": "change of the largest temperature when every interval is halved, with every answer"
+    "basis": "change of the largest temperature when every interval is halved, 0.3 K in air; stated with every steady flamelet",
+    "form": "difference",
+    "value": 0.0005,
+    "relative": true
    },
    "model": {
     "status": "unknown",
