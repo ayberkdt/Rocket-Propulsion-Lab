@@ -27,7 +27,9 @@ fixed-column reader of `scripts/sync_nasa_thermo.py` and writes
   `ALCL3(cr)`, `ALCL3(L)`, `ALH3(a)`, `ALN(cr)`, `ALN(L)`, `AL(OH)3(a)`,
   `AL4C3(cr)`, `C(gr)`, `H2O(cr)`, `H2O(L)`, `NH4CL(II)`, `NH4CL(III)`;
 - 2 reactants with their 298.15 K enthalpy: `AL(cr)` (0 J/mol) and
-  `NH4CLO4(I)` (-295767 J/mol). No binder (HTPB or similar) is bundled.
+  `NH4CLO4(I)` (-295767 J/mol). The solid fuels paraffin and HTPB are in
+  `nasa_cea_thermo.json` and `other_reactants.json`, see
+  [HYBRID_FUELS.md](HYBRID_FUELS.md).
 
 With the base catalog this is exactly the product set NASA CEA 3.3.4 uses
 for these elements (`products_from_reactants=True`).
@@ -213,7 +215,7 @@ validation.
   implementation of the same model with the same data, not the model.
 - Zero velocity and thermal lag between particles and gas; real aluminized
   motors lose impulse to two-phase flow lag, which is not modelled.
-- No ionized species (CEA can include them); no binder data (HTPB) bundled.
+- No ionized species (CEA can include them).
 - FAC (finite-area combustor), frozen two-phase expansion, UV/SV problems and
   equilibrium derivatives (`gamma_s`, sound speed) with condensed phases are
   not implemented; the reported `gamma` is the frozen ratio.

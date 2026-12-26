@@ -107,14 +107,14 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->79<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->80<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 47 |
+| 1 | implemented and independently verified | 48 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |

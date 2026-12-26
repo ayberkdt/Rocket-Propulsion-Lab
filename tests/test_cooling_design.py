@@ -131,7 +131,7 @@ class Limits(unittest.TestCase):
         for error, wrong in ((DomainError, {"heat_flux_band": (1.1, 1.3)}), (DomainError, {"heat_flux_band": (0.0, 1.3)}),
                              (DomainError, {"ranges": replace(RANGES, width_m=(2e-3, 1e-3))}), (InputError, {"ranges": replace(RANGES, width_m=1e-3)}),
                              (InputError, {"arguments": {**arguments(), "channels": 3}}), (DomainError, {"maximum_rounds": 1}),
-                             (InputError, {"arguments": {**arguments(), "wall_material": None, "wall_conductivity_w_m_k": 300.0}, "limits": ChannelLimits()}),
+                             (InputError, {"arguments": {**arguments(), "wall_material": None, "wall_thermal_conductivity_w_m_k": 300.0}, "limits": ChannelLimits()}),
                              (DomainError, {"limits": replace(LIMITS, coolant_mach=0.0)})):
             given = {"arguments": arguments(), "ranges": RANGES, "limits": LIMITS, "heat_flux_band": BAND, **wrong}
             with self.assertRaises(error, msg=str(wrong)):

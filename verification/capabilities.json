@@ -135,9 +135,9 @@
    "group": "Thermochemistry and fluid properties",
    "name": "Equilibrium with condensed products",
    "class": 1,
-   "evidence": "NASA CEA 3.3.4 with graphite, water and alumina within 9e-6",
+   "evidence": "NASA CEA 3.3.4 with graphite, water and alumina within 9e-6, also with paraffin and HTPB as fuels",
    "measured": "not compared",
-   "limit": "no particle lag",
+   "limit": "no particle lag; the enthalpy of HTPB is uncertain by -700 to +700 kJ/kg",
    "guide": "CONDENSED_EQUILIBRIUM.md"
   },
   {
@@ -799,6 +799,16 @@
    "measured": "not compared",
    "limit": "the band is an input; stress, creep and fatigue are not among the limits",
    "guide": "OPTIMISATION.md"
+  },
+  {
+   "id": "C-80",
+   "group": "Compressible flow and nozzles",
+   "name": "Nozzles as STEP solids and cooled walls as tables for other programs",
+   "class": 1,
+   "evidence": "OpenCASCADE reads ten bodies as valid solids, volumes within 7e-8; the table gives the wall again without the library",
+   "measured": "not applicable",
+   "limit": "bodies of revolution: no channels, flanges or tolerances",
+   "guide": "EXPORTS.md"
   }
  ]
 }

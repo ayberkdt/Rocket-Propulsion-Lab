@@ -1513,6 +1513,22 @@ def _detail(name: str, ratio: float | None, solution: CondensedEquilibriumSoluti
     )
 
 
+def _enthalpy_of_reactants(reactants: Mapping[str, float], temperature_k: float, given_j_mol: Mapping[str, float]) -> float:
+    """Total enthalpy of the reactants in J, with the enthalpies given in J/mol in place of the bundled ones."""
+    own = {key.strip().upper(): real(value, f"Enthalpy of {key}") for key, value in given_j_mol.items()}
+    total = []
+    for key, moles in reactants.items():
+        record = get_condensed_reactant(key)
+        molar = own.pop(record.key.upper(), None)
+        if molar is None:
+            molar = (record.enthalpy_j_mol if isinstance(record, CondensedReactant)
+                     else record._binary64_properties(temperature_k).enthalpy_molar_j_mol)
+        total.append(moles * molar)
+    if own:
+        raise InputError(f"No reactant of this problem is called {', '.join(sorted(own))}.", field="reactant_enthalpies_j_mol")
+    return fsum(total)
+
+
 def solve_condensed_rocket_performance(
     *,
     reactants: Mapping[str, float],
@@ -1520,6 +1536,7 @@ def solve_condensed_rocket_performance(
     area_ratios: Sequence[float] = (10.0, 25.0, 50.0),
     reactant_temperature_k: float = 298.15,
     provider: CondensedEquilibriumProvider | None = None,
+    reactant_enthalpies_j_mol: Mapping[str, float] | None = None,
 ) -> CondensedRocketPerformance:
     """Solve the infinite-area-combustor rocket problem with condensed products [1]_.
 
@@ -1536,6 +1553,10 @@ def solve_condensed_rocket_performance(
         Temperature of gas reactants.
     provider : CondensedEquilibriumProvider, optional
         Solver instance; a new one by default.
+    reactant_enthalpies_j_mol : mapping of str to float, optional
+        Enthalpies in J/mol that replace the bundled ones of the reactants
+        named, for a batch with its own measurement or for the spread that
+        ``published_enthalpies_j_mol`` of a reactant states.
 
     Returns
     -------
@@ -1581,7 +1602,9 @@ def solve_condensed_rocket_performance(
     active = provider or CondensedEquilibriumProvider()
     pc = chamber_pressure_pa
     chamber = active.solve_detailed(CondensedEquilibriumProblem.hp(
-        reactants, pressure_pa=pc, reactant_temperature_k=reactant_temperature_k))
+        reactants, pressure_pa=pc, reactant_temperature_k=reactant_temperature_k,
+        target_enthalpy_j=None if reactant_enthalpies_j_mol is None else _enthalpy_of_reactants(
+            reactants, reactant_temperature_k, reactant_enthalpies_j_mol)))
     entropy = chamber.result.entropy_j_k
     mass = chamber.result.total_mass_kg
     h_chamber = chamber.result.enthalpy_j / mass

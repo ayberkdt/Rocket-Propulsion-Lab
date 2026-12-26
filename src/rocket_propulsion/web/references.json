@@ -146,6 +146,11 @@
    "url": "https://iapws.org/technical-guidance/release/IAPWS-95",
    "text": "IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance, 2018 revision. Tables 7 and 8 provide single-phase and liquid–vapor equilibrium reference values."
   },
+  "ISO-10303-21": {
+   "key": "ISO-10303-21",
+   "url": "",
+   "text": "ISO 10303-21, Industrial automation systems and integration - Product data representation and exchange - Part 21: Clear text encoding of the exchange structure. Bibliographic citation; the files are checked by reading them with OpenCASCADE."
+  },
   "KIBBEY-TWO-PHASE-2012": {
    "key": "KIBBEY-TWO-PHASE-2012",
    "url": "https://ntrs.nasa.gov/citations/20120015678",

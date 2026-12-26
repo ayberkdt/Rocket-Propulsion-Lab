@@ -1626,7 +1626,7 @@
    "references": [
     {
      "key": "NASA-CEA-THERMO",
-     "text": "NASA Glenn Research Center, CEA thermodynamic database `data/thermo.inp`, repository commit 2f79a647e85737742fb08a127da00d1ea1d069da (2026-09-25), SHA-256 fa7746572952d74e249e818a82a35c113829742fb421a308e167185528884363, Apache-2.0. Source of the 26 added gas species and the six condensed reactants (H2(L), O2(L), CH4(L), RP-1, N2O4(L), CH6N2(L)) in `thermochemistry/data/nasa_cea_thermo.json`; fixed-column layout per RP-1311 Part II Appendix A. The parser reproduces the ten bundled TP-2002-211556 species exactly except the H-atom b1 constant (25473.70801 here vs 25473.6599). <https://github.com/nasa/cea/blob/2f79a647e85737742fb08a127da00d1ea1d069da/data/thermo.inp>",
+     "text": "NASA Glenn Research Center, CEA thermodynamic database `data/thermo.inp`, repository commit 2f79a647e85737742fb08a127da00d1ea1d069da (2026-09-25), SHA-256 fa7746572952d74e249e818a82a35c113829742fb421a308e167185528884363, Apache-2.0. Source of the 26 added gas species and the seven condensed reactants (H2(L), O2(L), CH4(L), RP-1, N2O4(L), CH6N2(L), Paraffin) in `thermochemistry/data/nasa_cea_thermo.json`; fixed-column layout per RP-1311 Part II Appendix A. The parser reproduces the ten bundled TP-2002-211556 species exactly except the H-atom b1 constant (25473.70801 here vs 25473.6599). <https://github.com/nasa/cea/blob/2f79a647e85737742fb08a127da00d1ea1d069da/data/thermo.inp>",
      "reading": {
       "status": "locator_given",
       "basis": "page, table or equation named in the entry"
@@ -4230,6 +4230,30 @@
      "reading": {
       "status": "read",
       "basis": "pp. 2-9 read on the page images"
+     }
+    },
+    {
+     "key": "THOMAS-PETERSEN-2021",
+     "text": "J. C. Thomas and E. L. Petersen, *HTPB Heat of Formation: Literature Survey, Group Additive Estimations, and Theoretical Performance Effects*, AIAA 2021-1971, 2021: composition of R-45M cured with IPDI, 342 kJ/mol or 114 kJ/kg, and -593 to 821 kJ/kg as the range of the literature, all from the abstract. <https://doi.org/10.2514/6.2021-1971>",
+     "reading": {
+      "status": "page_opened",
+      "basis": "abstract read on 2026-12-26 in the copy at sites.google.com/view/jthergas; the paper itself was not read"
+     }
+    },
+    {
+     "key": "ISO-10303-21",
+     "text": "ISO 10303-21, *Industrial automation systems and integration - Product data representation and exchange - Part 21: Clear text encoding of the exchange structure*. Bibliographic citation; the files are checked by reading them with OpenCASCADE.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
+    },
+    {
+     "key": "ISO-10303-214",
+     "text": "ISO 10303-214, *Part 214: Application protocol: Core data for automotive mechanical design processes*. Bibliographic citation; the files are checked by reading them with OpenCASCADE.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
      }
     }
    ]

@@ -165,7 +165,7 @@ class _CeaPropellants:
 
         self.array = numpy.array
         self.records = [get_reactant(fuel), get_reactant(oxidizer)]
-        names = [record.key for record in self.records]
+        names = [self._reactant(record) for record in self.records]
         self.temperatures = numpy.array([
             record.temperature_k if isinstance(record, CondensedReactant) else 298.15
             for record in self.records
@@ -173,6 +173,13 @@ class _CeaPropellants:
         self.reactants = self.cea.Mixture(names)
         self.products = self.cea.Mixture(names, products_from_reactants=True)
         self.solver = self.cea.RocketSolver(self.products, reactants=self.reactants)
+
+    def _reactant(self, record: Any) -> Any:
+        """Name of a reactant that CEA holds, or the definition of one that it does not hold."""
+        if not isinstance(record, CondensedReactant) or "github.com/nasa/cea" in record.source_url:
+            return record.key
+        return self.cea.Reactant(record.key, formula=dict(record.formula), enthalpy=record.enthalpy_j_mol, enthalpy_units="J/mol",
+                                 molecular_weight=1000.0 * record.molecular_mass_kg_mol, temperature=record.temperature_k)
 
     @staticmethod
     def check(oxidizer_fuel_ratio: float, chamber_pressure_pa: float) -> None:

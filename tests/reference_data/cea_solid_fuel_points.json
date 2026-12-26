@@ -1,0 +1,492 @@
+{
+ "schema_version": 1,
+ "generated": "2026-12-26",
+ "generator": "scripts/generate_cea_condensed_points.py",
+ "reference": {
+  "program": "NASA CEA (cea Python package)",
+  "version": "3.3.4",
+  "url": "https://pypi.org/project/cea/",
+  "repository": "https://github.com/nasa/cea",
+  "thermo_lib_sha256": "93ae62dbe49108a4d88992442c55a2d66587eb8813fb39430be3f2bdb5651116",
+  "product_set": "products_from_reactants=True (full CEA database for the reactant elements)",
+  "units_note": "CEA enthalpy and entropy are converted from kJ/kg and kJ/(kg K)"
+ },
+ "local_data": {
+  "thermo_inp_sha256": "fa7746572952d74e249e818a82a35c113829742fb421a308e167185528884363",
+  "nasa_cea_condensed_json_sha256": "587503fa1b30f0462a43f5f73421ad9114eda4a6cce5a5a1bae5bf78095002c2",
+  "other_reactants_json_sha256": "48537b2c6ea7f45f4d66b94ff6fc674a0bb2876318ef734a92098003675d8454"
+ },
+ "conditions": {
+  "combustor": "infinite area (IAC)",
+  "expansion": "shifting equilibrium, zero velocity and thermal lag",
+  "standard_gravity_m_s2": 9.80665,
+  "gas_mole_fraction_floor": 0.0001
+ },
+ "rocket_points": [
+  {
+   "id": "lox-paraffin-of-1.0",
+   "reactants": [
+    "Paraffin",
+    "O2(L)"
+   ],
+   "mass_fractions": [
+    516.8824,
+    516.8824
+   ],
+   "oxidizer_fuel_ratio": 1.0,
+   "reactant_temperature_k": [
+    298.15,
+    90.17
+   ],
+   "chamber_pressure_pa": 6894759.999999999,
+   "characteristic_velocity_m_s": 1352.6856554477395,
+   "stations": [
+    {
+     "name": "chamber",
+     "area_ratio": null,
+     "temperature_k": 1581.2514381870903,
+     "pressure_pa": 6894760.1318359375,
+     "molecular_mass_g_mol": 16.830421677101466,
+     "mixture_molecular_mass_g_mol": 15.542972872737927,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.059111131844683
+     },
+     "condensed_mass_fraction": 0.059111131844683,
+     "gas_mole_fractions": {
+      "CH4": 0.02356015290625045,
+      "CO": 0.460788811367296,
+      "CO2": 0.005345735443082369,
+      "H2": 0.41949180346503606,
+      "H2O": 0.01424540292532004
+     }
+    },
+    {
+     "name": "throat",
+     "area_ratio": 1.0,
+     "temperature_k": 1440.9205646989058,
+     "pressure_pa": 3876644.875607264,
+     "molecular_mass_g_mol": 17.058715192750668,
+     "mixture_molecular_mass_g_mol": 15.586994534013822,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.06647909024998237
+     },
+     "condensed_mass_fraction": 0.06647909024998237,
+     "gas_mole_fractions": {
+      "CH4": 0.02509496434695072,
+      "CO": 0.4468003812565798,
+      "CO2": 0.009700785944021014,
+      "H2": 0.41119597067619523,
+      "H2O": 0.02090460442460508
+     }
+    },
+    {
+     "name": "exit",
+     "area_ratio": 20.00000047006711,
+     "temperature_k": 927.6270471236094,
+     "pressure_pa": 42633.04931244645,
+     "molecular_mass_g_mol": 19.609471960385953,
+     "mixture_molecular_mass_g_mol": 15.337369550449576,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.170605593686507
+     },
+     "condensed_mass_fraction": 0.170605593686507,
+     "gas_mole_fractions": {
+      "CH4": 0.016723486647384548,
+      "CO": 0.2374884445401505,
+      "CO2": 0.08675580439713795,
+      "H2": 0.3728623336609974,
+      "H2O": 0.06831066414447147
+     },
+     "vacuum_specific_impulse_s": 256.8141426027846
+    }
+   ]
+  },
+  {
+   "id": "lox-paraffin-of-2.6",
+   "reactants": [
+    "Paraffin",
+    "O2(L)"
+   ],
+   "mass_fractions": [
+    287.1568964959488,
+    746.6079035040511
+   ],
+   "oxidizer_fuel_ratio": 2.6,
+   "reactant_temperature_k": [
+    298.15,
+    90.17
+   ],
+   "chamber_pressure_pa": 6894759.999999999,
+   "characteristic_velocity_m_s": 1764.596464697329,
+   "stations": [
+    {
+     "name": "chamber",
+     "area_ratio": null,
+     "temperature_k": 3685.1599791626745,
+     "pressure_pa": 6894760.1318359375,
+     "molecular_mass_g_mol": 24.3814909296553,
+     "mixture_molecular_mass_g_mol": 24.3814909296553,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.3231110765608708,
+      "CO2": 0.17036838209135488,
+      "H": 0.02758144697944405,
+      "H2": 0.06756080288742118,
+      "H2O": 0.304117261077045,
+      "HO2": 0.00012261607280853416,
+      "O": 0.014686726832017338,
+      "O2": 0.025204837587335816,
+      "OH": 0.06717895294355218
+     }
+    },
+    {
+     "name": "throat",
+     "area_ratio": 1.0,
+     "temperature_k": 3503.9994286737224,
+     "pressure_pa": 3986344.00210436,
+     "molecular_mass_g_mol": 24.73042494618997,
+     "mixture_molecular_mass_g_mol": 24.73042494618997,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.31591364247132636,
+      "CO2": 0.18465045590056253,
+      "H": 0.024230729641926612,
+      "H2": 0.06572280837074715,
+      "H2O": 0.3182726636256277,
+      "O": 0.011572125267363098,
+      "O2": 0.021546863252354623,
+      "OH": 0.05797355616867158
+     }
+    },
+    {
+     "name": "exit",
+     "area_ratio": 20.00000000063022,
+     "temperature_k": 2166.470063899583,
+     "pressure_pa": 42481.201161022145,
+     "molecular_mass_g_mol": 26.665629504844844,
+     "mixture_molecular_mass_g_mol": 26.665629504844844,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.26318121261020944,
+      "CO2": 0.2765851607240828,
+      "H": 0.0019030437879630976,
+      "H2": 0.07103901637687313,
+      "H2O": 0.3856754250372205,
+      "OH": 0.0015315490202359378
+     },
+     "vacuum_specific_impulse_s": 338.9577825407932
+    }
+   ]
+  },
+  {
+   "id": "lox-htpb-of-0.8",
+   "reactants": [
+    "HTPB",
+    "O2(L)"
+   ],
+   "mass_fractions": [
+    1684.0353944026297,
+    1347.22833559737
+   ],
+   "oxidizer_fuel_ratio": 0.8,
+   "reactant_temperature_k": [
+    298.15,
+    90.17
+   ],
+   "chamber_pressure_pa": 6894759.999999999,
+   "characteristic_velocity_m_s": 1414.575251519764,
+   "stations": [
+    {
+     "name": "chamber",
+     "area_ratio": null,
+     "temperature_k": 1804.7354827342983,
+     "pressure_pa": 6894760.1318359375,
+     "molecular_mass_g_mol": 17.335279043133834,
+     "mixture_molecular_mass_g_mol": 14.657959468436237,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.126550591495505
+     },
+     "condensed_mass_fraction": 0.126550591495505,
+     "gas_mole_fractions": {
+      "CH4": 0.010718412158885972,
+      "CO": 0.41374251017527713,
+      "CO2": 0.0010149535418821133,
+      "H2": 0.4127357049800733,
+      "H2O": 0.0038850918818571,
+      "HCN": 0.0002507542667326371,
+      "N2": 0.0029743461065586843
+     }
+    },
+    {
+     "name": "throat",
+     "area_ratio": 1.0,
+     "temperature_k": 1614.0921078680515,
+     "pressure_pa": 3834245.3647812633,
+     "molecular_mass_g_mol": 17.42420426054054,
+     "mixture_molecular_mass_g_mol": 14.685452298442753,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.12855256112166263
+     },
+     "condensed_mass_fraction": 0.12855256112166263,
+     "gas_mole_fractions": {
+      "CH4": 0.011887803685858418,
+      "CO": 0.4103205250931544,
+      "CO2": 0.0020039682357226186,
+      "H2": 0.4092392206290149,
+      "H2O": 0.006123055968023392,
+      "N2": 0.003066126079752925
+     }
+    },
+    {
+     "name": "exit",
+     "area_ratio": 20.000000373671412,
+     "temperature_k": 950.9380565692719,
+     "pressure_pa": 40186.23006183881,
+     "molecular_mass_g_mol": 19.697260421307973,
+     "mixture_molecular_mass_g_mol": 14.690158702865839,
+     "condensed_mass_fractions": {
+      "C(gr)": 0.20783678482280227
+     },
+     "condensed_mass_fraction": 0.20783678482280227,
+     "gas_mole_fractions": {
+      "CH4": 0.012169758137985712,
+      "CO": 0.2570706378540854,
+      "CO2": 0.05832036311753917,
+      "H2": 0.3682233628287904,
+      "H2O": 0.0468807610784249,
+      "N2": 0.0031264109971588508
+     },
+     "vacuum_specific_impulse_s": 265.04141354581265
+    }
+   ]
+  },
+  {
+   "id": "lox-htpb-of-2.4",
+   "reactants": [
+    "HTPB",
+    "O2(L)"
+   ],
+   "mass_fractions": [
+    891.5481308751013,
+    2139.7155991248983
+   ],
+   "oxidizer_fuel_ratio": 2.4,
+   "reactant_temperature_k": [
+    298.15,
+    90.17
+   ],
+   "chamber_pressure_pa": 6894759.999999999,
+   "characteristic_velocity_m_s": 1784.0376388464274,
+   "stations": [
+    {
+     "name": "chamber",
+     "area_ratio": null,
+     "temperature_k": 3769.866375960551,
+     "pressure_pa": 6894760.1318359375,
+     "molecular_mass_g_mol": 24.374508642441526,
+     "mixture_molecular_mass_g_mol": 24.374508642441526,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.35087054714757604,
+      "CO2": 0.16010453183894968,
+      "H": 0.03264188886414902,
+      "H2": 0.06741850669817105,
+      "H2O": 0.2659372477662796,
+      "HO2": 0.00013719795670427446,
+      "N2": 0.0018556078614995826,
+      "NO": 0.0017753231078095869,
+      "O": 0.018698673126662214,
+      "O2": 0.028016843252241817,
+      "OH": 0.07245755933531146
+     }
+    },
+    {
+     "name": "throat",
+     "area_ratio": 1.0,
+     "temperature_k": 3584.2128781719152,
+     "pressure_pa": 3984438.947355477,
+     "molecular_mass_g_mol": 24.74086315440654,
+     "mixture_molecular_mass_g_mol": 24.74086315440654,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.34407505941452227,
+      "CO2": 0.17460535997090623,
+      "H": 0.02892423718853582,
+      "H2": 0.06565491906809036,
+      "H2O": 0.279884391686246,
+      "N2": 0.0020358944937895894,
+      "NO": 0.0015016716564857126,
+      "O": 0.015070497646396267,
+      "O2": 0.02460692263722818,
+      "OH": 0.06350088963235224
+     }
+    },
+    {
+     "name": "exit",
+     "area_ratio": 20.0000000049522,
+     "temperature_k": 2292.099178988914,
+     "pressure_pa": 43451.977082113786,
+     "molecular_mass_g_mol": 26.98196623093434,
+     "mixture_molecular_mass_g_mol": 26.98196623093434,
+     "condensed_mass_fractions": {},
+     "condensed_mass_fraction": 0,
+     "gas_mole_fractions": {
+      "CO": 0.2895875297301188,
+      "CO2": 0.27611403895563985,
+      "H": 0.0036559496827806067,
+      "H2": 0.06709026249625509,
+      "H2O": 0.3566788743765257,
+      "N2": 0.003026163312605834,
+      "O": 0.00011481601076700778,
+      "O2": 0.00025497339768550505,
+      "OH": 0.003443752384072427
+     },
+     "vacuum_specific_impulse_s": 343.2258389030024
+    }
+   ]
+  },
+  {
+   "id": "htpb-ap-al-14-68-18",
+   "reactants": [
+    "HTPB",
+    "NH4CLO4(I)",
+    "AL(cr)"
+   ],
+   "mass_fractions": [
+    0.14,
+    0.68,
+    0.18
+   ],
+   "oxidizer_fuel_ratio": null,
+   "reactant_temperature_k": [
+    298.15,
+    298.15,
+    298.15
+   ],
+   "chamber_pressure_pa": 6894759.999999999,
+   "characteristic_velocity_m_s": 1591.1395372451886,
+   "stations": [
+    {
+     "name": "chamber",
+     "area_ratio": null,
+     "temperature_k": 3412.343952971509,
+     "pressure_pa": 6894760.1318359375,
+     "molecular_mass_g_mol": 27.735060870055275,
+     "mixture_molecular_mass_g_mol": 25.6121785044632,
+     "condensed_mass_fractions": {
+      "AL2O3(L)": 0.3047091866549041
+     },
+     "condensed_mass_fraction": 0.3047091866549041,
+     "gas_mole_fractions": {
+      "AL": 0.00016713601576754647,
+      "AL(OH)2": 0.0002007996239657825,
+      "AL(OH)2CL": 0.00028645220107564244,
+      "AL2O": 0.00010113441898692528,
+      "ALCL": 0.007909089225116277,
+      "ALCL2": 0.0006911134770649706,
+      "ALCL3": 0.0002502037595368624,
+      "ALO": 0.0001805925963172624,
+      "ALOCL": 0.00042411146053930566,
+      "ALOH": 0.00529092118300012,
+      "ALOHCL": 0.0008311995758768497,
+      "ALOHCL2": 0.0010377962864407727,
+      "CL": 0.008303138571165216,
+      "CO": 0.2467958633744536,
+      "CO2": 0.008745058257678582,
+      "H": 0.031277313249639116,
+      "H2": 0.31384792751578167,
+      "H2O": 0.0905860765872899,
+      "HCL": 0.1260347698875268,
+      "N2": 0.07533439790728337,
+      "NO": 0.00025329059087064417,
+      "O": 0.0002302984499685337,
+      "OH": 0.004242396678222726
+     }
+    },
+    {
+     "name": "throat",
+     "area_ratio": 1.0,
+     "temperature_k": 3219.984255532612,
+     "pressure_pa": 3977918.2382825413,
+     "molecular_mass_g_mol": 27.94215559926763,
+     "mixture_molecular_mass_g_mol": 25.703911793886487,
+     "condensed_mass_fractions": {
+      "AL2O3(L)": 0.3177485049508068
+     },
+     "condensed_mass_fraction": 0.3177485049508068,
+     "gas_mole_fractions": {
+      "AL(OH)2CL": 0.0001770778577891801,
+      "ALCL": 0.0053575235719919125,
+      "ALCL2": 0.0004487347321093144,
+      "ALCL3": 0.00020873123481960525,
+      "ALOCL": 0.0002598244087228644,
+      "ALOH": 0.0031268702826133237,
+      "ALOHCL": 0.00046112732101099354,
+      "ALOHCL2": 0.0007510745088373852,
+      "CL": 0.007035242968426509,
+      "CO": 0.2479464134030091,
+      "CO2": 0.008536568574713287,
+      "H": 0.02561169590271743,
+      "H2": 0.32166864883249724,
+      "H2O": 0.0866400999848938,
+      "HCL": 0.13230959343945697,
+      "N2": 0.07566909537583089,
+      "NO": 0.00015130821779354222,
+      "O": 0.00012705877796256645,
+      "OH": 0.0028888057232884542
+     }
+    },
+    {
+     "name": "exit",
+     "area_ratio": 10.000000018207205,
+     "temperature_k": 2167.7738428221896,
+     "pressure_pa": 105590.47185466008,
+     "molecular_mass_g_mol": 28.57026007042592,
+     "mixture_molecular_mass_g_mol": 26.085439687848055,
+     "condensed_mass_fractions": {
+      "AL2O3(a)": 0.3399522304615659
+     },
+     "condensed_mass_fraction": 0.3399522304615659,
+     "gas_mole_fractions": {
+      "CL": 0.0008098023931538043,
+      "CO": 0.24950841014200317,
+      "CO2": 0.010817810214457938,
+      "H": 0.002560831816913772,
+      "H2": 0.34491189255084764,
+      "H2O": 0.07731836616164109,
+      "HCL": 0.15004674966746143,
+      "N2": 0.07688703463637761
+     },
+     "vacuum_specific_impulse_s": 288.84688169876165
+    },
+    {
+     "name": "exit",
+     "area_ratio": 40.000000081697536,
+     "temperature_k": 1619.6996744969285,
+     "pressure_pa": 17294.8110530585,
+     "molecular_mass_g_mol": 28.62245527143238,
+     "mixture_molecular_mass_g_mol": 26.12794239328287,
+     "condensed_mass_fractions": {
+      "AL2O3(a)": 0.34010177983518586
+     },
+     "condensed_mass_fraction": 0.34010177983518586,
+     "gas_mole_fractions": {
+      "CO": 0.24452061007790626,
+      "CO2": 0.01623037959059886,
+      "H2": 0.3517082776478608,
+      "H2O": 0.07206082559286063,
+      "HCL": 0.1511897261476286,
+      "N2": 0.07701355472198751
+     },
+     "vacuum_specific_impulse_s": 316.8032825917213
+    }
+   ]
+  }
+ ],
+ "equilibrium_points": []
+}

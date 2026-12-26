@@ -19,6 +19,7 @@
   "rocket_propulsion.geometry.rao.generate_rao_contour",
   "rocket_propulsion.geometry.contour_flow.solve_contour_flow",
   "rocket_propulsion.geometry.export.export_nozzle_contour",
+  "rocket_propulsion.geometry.step_export.export_nozzle_step",
   "rocket_propulsion.geometry.moc.generate_moc_nozzle",
   "rocket_propulsion.geometry.comparison.compare_nozzle_contours",
   "rocket_propulsion.geometry.contour_flow.contour_wall_pressure"
@@ -398,6 +399,13 @@
    "statement": "chosen smooth flow along a curved wall with sources: second order in mass, both momenta and wall pressure",
    "outcome": "inside_declared_limit",
    "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "exports/step",
+   "kind": "independent_code",
+   "statement": "OpenCASCADE reads ten bodies as valid closed solids with the same number of faces; volumes within 7e-8",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/step_export/comparison.json"
   }
  ],
  "references": [
@@ -420,6 +428,10 @@
   {
    "key": "BACK-MASSIER-GIER-1965",
    "role": "measurements"
+  },
+  {
+   "key": "ISO-10303-21",
+   "role": "format of the export"
   }
  ],
  "uncertainty": {

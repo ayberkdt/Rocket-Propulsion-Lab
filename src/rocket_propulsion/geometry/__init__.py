@@ -6,7 +6,8 @@ parabola [2]_), a planar minimum-length method-of-characteristics nozzle [3]_, l
 characteristic unit processes (interior, axis, wall and axis departure) and a
 marched supersonic characteristic field, Hall's transonic throat expansion,
 the axisymmetric flow through a contour and its thrust efficiency,
-contour comparison metrics and text exports (CSV, SVG, DXF, ASCII STL). Each
+contour comparison metrics, text exports (CSV, SVG, DXF, ASCII STL) and exact
+solids of revolution in STEP files. Each
 public callable documents its own assumptions, validity limits and sources.
 
 References
@@ -63,6 +64,7 @@ from .moc_field import MocFieldInputs, MocFieldResult, solve_moc_field
 from .moc_unit_process import MocFlowPoint, MocUnitInputs, MocUnitResult, solve_moc_interior_point
 from .nozzle_contour import NozzleContour, NozzleStation, generate_nozzle_contour
 from .rao import generate_rao_contour
+from .step_export import StepSolid, export_nozzle_step, solid_of_revolution
 
 __all__ = [
     "CharacteristicPoint",
@@ -93,16 +95,19 @@ __all__ = [
     "NozzleContour",
     "NozzleStation",
     "OptimumBell",
+    "StepSolid",
     "WallPressureSample",
     "compare_nozzle_contours",
     "contour_wall_pressure",
     "evaluate_hall_throat",
     "export_nozzle_contour",
+    "export_nozzle_step",
     "generate_moc_nozzle",
     "generate_nozzle_contour",
     "generate_rao_contour",
     "locate_hall_sonic_point",
     "optimize_bell_angles",
+    "solid_of_revolution",
     "solve_contour_flow",
     "solve_moc_axis_departure",
     "solve_moc_axis_point",

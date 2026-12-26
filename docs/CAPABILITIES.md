@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 47 |
+| 1 | implemented and independently verified | 48 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
@@ -47,6 +47,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-08 | [Local characteristic processes (interior, axis, wall)](MOC_FIELD_REVIEW.md) | 1 | Radial and spherical flows written separately | not compared | local processes only |
 | C-09 | [Full characteristic nozzle contour](GEOMETRY_REVIEW.md) | 4 | Planar solution mapped to a round nozzle; the round flow through it has an internal shock | not compared | a study of the planar method |
 | C-10 | [Contour generation and CAD export](GEOMETRY_REVIEW.md) | 1 | Directed-edge, normal and analytic-volume checks, exact coordinate round trips | not applicable | fluid domain only |
+| C-80 | [Nozzles as STEP solids and cooled walls as tables for other programs](EXPORTS.md) | 1 | OpenCASCADE reads ten bodies as valid solids, volumes within 7e-8; the table gives the wall again without the library | not applicable | bodies of revolution: no channels, flanges or tolerances |
 
 ### Thermochemistry and fluid properties
 
@@ -54,7 +55,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 |---|---|---|---|---|---|
 | C-11 | [NASA-9 species and frozen mixtures](NASA9_CATALOGUE_REVIEW.md) | 1 | 64 rows evaluated with 60 digits; 109 NIST-JANAF rows accepted; thermodynamic identities hold to 4e-11, joints between intervals jump by at most 4.5e-7 | evaluated tables, not raw measurements | methane heat capacity 38 % from JANAF at 6000 K |
 | C-12 | [Gas-phase chemical equilibrium](TOLERANCES.md) | 1 | NASA CEA 3.3.4 within 2e-5; Cantera with the same data within 1e-4 K | not compared; same data on both sides | the choice of thermodynamic data moves the flame temperature by 1.4 to 4.7 K |
-| C-13 | [Equilibrium with condensed products](CONDENSED_EQUILIBRIUM.md) | 1 | NASA CEA 3.3.4 with graphite, water and alumina within 9e-6 | not compared | no particle lag |
+| C-13 | [Equilibrium with condensed products](CONDENSED_EQUILIBRIUM.md) | 1 | NASA CEA 3.3.4 with graphite, water and alumina within 9e-6, also with paraffin and HTPB as fuels | not compared | no particle lag; the enthalpy of HTPB is uncertain by -700 to +700 kJ/kg |
 | C-14 | [Rocket performance, infinite and finite area](TOLERANCES.md) | 1 | NASA CEA 3.3.4: 2e-5 and 3.9e-6 in impulse | not compared; four TDK sample cases agree within 0.14 % in impulse | ideal nozzle |
 | C-15 | [Equilibrium derivatives and gas transport](TRANSPORT_AND_DERIVATIVES.md) | 1 | NASA CEA 3.3.4 output for 17 species, 4 mixtures, 18 states | not compared | refuses 16 of 560 extreme states |
 | C-16 | [Finite-rate chemistry in nozzles and reactors](FINITE_RATE_KINETICS.md) | 1 | Hairer's stiff test set; zero-rate limit; second solution of the nozzle with Cantera's rates and equilibrium: impulse within 1e-7, mole fractions within 1.2e-5; the stated error of the integration holds in 99 % of 200 random nozzles | not compared | rate set not validated at rocket conditions; no ODK result compared |

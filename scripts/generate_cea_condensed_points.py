@@ -21,9 +21,15 @@ bundled data came from and of ``nasa_cea_condensed.json``, and the results to
 ``tests/reference_data/cea_condensed_points.json``. The comparison lives in
 ``tests/test_condensed_equilibrium.py`` and runs without CEA installed.
 
+``--solid-fuels`` writes ``cea_solid_fuel_points.json`` instead and leaves the
+first file alone: paraffin, which CEA holds, and HTPB, which CEA is given as a
+reactant of its own with the record of ``other_reactants.json``. Both burn with
+liquid oxygen on the sooting side and near the best mixture, and HTPB is the
+binder of an aluminised composite of 14/68/18 by mass, made up for this check.
+
 Usage (in an environment with ``pip install cea``)::
 
-    python scripts/generate_cea_condensed_points.py
+    python scripts/generate_cea_condensed_points.py [--solid-fuels]
 
 References
 ----------
@@ -35,6 +41,7 @@ References
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import hashlib
 import json
@@ -44,11 +51,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "tests" / "reference_data" / "cea_condensed_points.json"
 DATA = ROOT / "src" / "rocket_propulsion" / "thermochemistry" / "data" / "nasa_cea_condensed.json"
+OTHER_REACTANTS = DATA.with_name("other_reactants.json")
+SOLID_FUEL_TARGET = TARGET.with_name("cea_solid_fuel_points.json")
 THERMO_INP_SHA256 = "fa7746572952d74e249e818a82a35c113829742fb421a308e167185528884363"
 
 CHAMBER_PRESSURE_BAR = 68.9476  # 1000 psia, as the release gate
 REACTANT_TEMPERATURE_K = {"H2(L)": 20.27, "O2(L)": 90.17, "CH4(L)": 111.643, "RP-1": 298.15,
-                          "AL(cr)": 298.15, "NH4CLO4(I)": 298.15, "O2": 298.15, "H2": 298.15}
+                          "AL(cr)": 298.15, "NH4CLO4(I)": 298.15, "O2": 298.15, "H2": 298.15,
+                          "Paraffin": 298.15, "HTPB": 298.15}
 G0 = 9.80665
 GAS_MOLE_FRACTION_FLOOR = 1.0e-4
 
@@ -57,6 +67,13 @@ ROCKETS = (
     ("lox-ch4-of-1.2", ["CH4(L)", "O2(L)"], 1.2, None, [40.0]),
     ("lox-rp1-of-1.0", ["RP-1", "O2(L)"], 1.0, None, [40.0]),
     ("al-ap-20-80", ["AL(cr)", "NH4CLO4(I)"], None, [0.2, 0.8], [10.0, 40.0, 60.0, 80.0, 100.0]),
+)
+SOLID_FUEL_ROCKETS = (
+    ("lox-paraffin-of-1.0", ["Paraffin", "O2(L)"], 1.0, None, [20.0]),
+    ("lox-paraffin-of-2.6", ["Paraffin", "O2(L)"], 2.6, None, [20.0]),
+    ("lox-htpb-of-0.8", ["HTPB", "O2(L)"], 0.8, None, [20.0]),
+    ("lox-htpb-of-2.4", ["HTPB", "O2(L)"], 2.4, None, [20.0]),
+    ("htpb-ap-al-14-68-18", ["HTPB", "NH4CLO4(I)", "AL(cr)"], None, [0.14, 0.68, 0.18], [10.0, 40.0]),
 )
 # (id, reactants, mass fractions or O/F, kind, temperature K or None, pressure bar)
 EQUILIBRIA = (
@@ -79,6 +96,15 @@ def _condensed_keys() -> set[str]:
     return {record["key"] for record in document["condensed_species"]}
 
 
+def _reactants(cea, names: list[str]) -> list:
+    """Names of the reactants that CEA holds, and definitions of those that it does not hold."""
+    others = {record["key"]: record for record in json.loads(OTHER_REACTANTS.read_text(encoding="utf-8"))["reactants"]}
+    return [name if name not in others else cea.Reactant(
+        name, formula=others[name]["formula"], molecular_weight=others[name]["molecular_mass_g_mol"],
+        enthalpy=others[name]["assigned_enthalpy_j_mol"], enthalpy_units="J/mol",
+        temperature=others[name]["assigned_temperature_k"]) for name in names]
+
+
 def _composition(mass_fractions: dict, mole_fractions: dict, index: int | None, condensed: set[str]):
     def value(table, key):
         item = table[key]
@@ -95,12 +121,17 @@ def main() -> int:
     import cea
     import numpy as np
 
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--solid-fuels", action="store_true", help="write the points of paraffin and HTPB instead")
+    solid_fuels = parser.parse_args().solid_fuels
+    rocket_cases, equilibrium_cases, target = ((SOLID_FUEL_ROCKETS, (), SOLID_FUEL_TARGET) if solid_fuels
+                                               else (ROCKETS, EQUILIBRIA, TARGET))
     condensed = _condensed_keys()
     thermo_lib = Path(cea.__file__).parent / "data" / "thermo.lib"
     rockets = []
-    for identifier, names, ratio, weights, area_ratios in ROCKETS:
-        reactants = cea.Mixture(names)
-        products = cea.Mixture(names, products_from_reactants=True)
+    for identifier, names, ratio, weights, area_ratios in rocket_cases:
+        reactants = cea.Mixture(_reactants(cea, names))
+        products = cea.Mixture(_reactants(cea, names), products_from_reactants=True)
         solver = cea.RocketSolver(products, reactants=reactants)
         solution = cea.RocketSolution(solver)
         if weights is None:
@@ -141,7 +172,7 @@ def main() -> int:
             "stations": stations,
         })
     equilibria = []
-    for identifier, names, amount, kind, temperature, pressure in EQUILIBRIA:
+    for identifier, names, amount, kind, temperature, pressure in equilibrium_cases:
         reactants = cea.Mixture(names)
         products = cea.Mixture(names, products_from_reactants=True)
         solver = cea.EqSolver(products, reactants=reactants)
@@ -194,6 +225,7 @@ def main() -> int:
         "local_data": {
             "thermo_inp_sha256": THERMO_INP_SHA256,
             "nasa_cea_condensed_json_sha256": _sha256(DATA),
+            **({"other_reactants_json_sha256": _sha256(OTHER_REACTANTS)} if solid_fuels else {}),
         },
         "conditions": {
             "combustor": "infinite area (IAC)",
@@ -204,8 +236,8 @@ def main() -> int:
         "rocket_points": rockets,
         "equilibrium_points": equilibria,
     }
-    TARGET.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {len(rockets)} rocket and {len(equilibria)} equilibrium CEA points to {TARGET}")
+    target.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {len(rockets)} rocket and {len(equilibria)} equilibrium CEA points to {target}")
     return 0
 
 

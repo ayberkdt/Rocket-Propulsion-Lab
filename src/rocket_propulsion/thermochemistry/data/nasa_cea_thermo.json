@@ -1350,6 +1350,21 @@
    "assigned_enthalpy_j_mol": 54200.0,
    "assigned_temperature_k": 298.15,
    "phase": "condensed"
+  },
+  {
+   "key": "Paraffin",
+   "name": "Paraffin wax, assumed composition",
+   "thermo_inp_comment": "assumed stoich and values  Zehe,2009                    React.",
+   "reference_date_code": "z08/09",
+   "formula": {
+    "C": 73.0,
+    "H": 124.0
+   },
+   "molecular_mass_g_mol": 1001.76566,
+   "thermo_inp_molecular_mass_g_mol": 1001.766,
+   "assigned_enthalpy_j_mol": -1860600.0,
+   "assigned_temperature_k": 298.15,
+   "phase": "condensed"
   }
  ]
 }

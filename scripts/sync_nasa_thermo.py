@@ -49,13 +49,13 @@ PRODUCTS = (
 
 # Condensed reactants with an assigned enthalpy at one temperature.
 REACTANTS = (
-    "H2(L)", "O2(L)", "CH4(L)", "RP-1", "N2O4(L)", "CH6N2(L)",
+    "H2(L)", "O2(L)", "CH4(L)", "RP-1", "N2O4(L)", "CH6N2(L)", "Paraffin",
 )
 
 DESCRIPTIONS = {
     "H2(L)": "Liquid hydrogen", "O2(L)": "Liquid oxygen", "CH4(L)": "Liquid methane",
     "RP-1": "RP-1 kerosene", "N2O4(L)": "Nitrogen tetroxide",
-    "CH6N2(L)": "Monomethylhydrazine",
+    "CH6N2(L)": "Monomethylhydrazine", "Paraffin": "Paraffin wax, assumed composition",
 }
 
 
@@ -159,13 +159,18 @@ def build_document(text: str, sha256: str) -> dict:
         record = reactants[name]
         if record["intervals"]:
             raise SystemExit(f"{name} is not an assigned-enthalpy reactant")
+        printed = record["molecular_mass_g_mol"]
+        exact = round(sum(count * products[element]["molecular_mass_g_mol"] for element, count in record["formula"].items()), 7)
+        # The mass of paraffin is printed with three decimals, too few for a balance of masses to 1e-9.
+        rounded = {} if abs(printed / exact - 1.0) < 1.0e-9 else {"thermo_inp_molecular_mass_g_mol": printed}
         condensed.append({
             "key": name,
             "name": DESCRIPTIONS[name],
             "thermo_inp_comment": record["comment"],
             "reference_date_code": record["reference_date_code"],
             "formula": record["formula"],
-            "molecular_mass_g_mol": record["molecular_mass_g_mol"],
+            "molecular_mass_g_mol": exact if rounded else printed,
+            **rounded,
             "assigned_enthalpy_j_mol": record["heat_of_formation_j_mol"],
             "assigned_temperature_k": record["assigned_temperature_k"],
             "phase": "condensed",

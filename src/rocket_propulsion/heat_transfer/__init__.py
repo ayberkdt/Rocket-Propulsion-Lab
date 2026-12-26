@@ -7,13 +7,15 @@ rocket coolant correlations), :mod:`.nozzle_layer` with :mod:`.layer_gas` (bound
 solved along a nozzle: heat flux and thrust loss), :mod:`.radiation` (black-body, view factors,
 gray enclosures, gas radiation), :mod:`.regen_chamber` (coupled
 gas-wall-coolant regenerative cooling), :mod:`.layer_cooling` (the same with the solved boundary layer),
-:mod:`.cooling_sensitivity` (its derivatives) and :mod:`.transpiration` (porous-wall cooling).
+:mod:`.cooling_sensitivity` (its derivatives), :mod:`.cooling_export` (its wall as a table for other programs) and
+:mod:`.transpiration` (porous-wall cooling).
 """
 
 from . import (
     annular_wall,
     conduction,
     convection,
+    cooling_export,
     cooling_sensitivity,
     layer_cooling,
     layer_gas,
@@ -26,6 +28,6 @@ from . import (
 )
 
 __all__ = [
-    "annular_wall", "conduction", "convection", "cooling_sensitivity", "layer_cooling", "layer_gas", "nozzle_layer", "radiation",
+    "annular_wall", "conduction", "convection", "cooling_export", "cooling_sensitivity", "layer_cooling", "layer_gas", "nozzle_layer", "radiation",
     "regen_chamber", "transpiration", "wall_layer", "wall_tube",
 ]
