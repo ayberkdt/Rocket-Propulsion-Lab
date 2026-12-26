@@ -1267,8 +1267,8 @@ class RealFluid:
         DomainError
             Outside the validity range, or exactly on the saturation curve.
         ConvergenceError
-            If the density solve fails, or below ``T_c`` within the range
-            where the saturation solve cannot classify the phase.
+            If the density solve fails, or within 1e-4 of ``T_c`` and 0.1 % of
+            the vapor pressure, where liquid and vapor cannot be told apart.
 
         Notes
         -----
@@ -1289,7 +1289,17 @@ class RealFluid:
         m = self.model
         rho_ig = pressure / (m.gas_constant_j_mol_k * temperature) / m.rho_reduce_mol_m3
         if temperature < m.t_crit_k:
-            delta_l, delta_v, *_ = self._saturation_deltas(temperature)
+            try:
+                delta_l, delta_v, *_ = self._saturation_deltas(temperature)
+            except ConvergenceError:
+                # Within some 1e-5 of T_c the two saturated densities can no longer be told apart. Away from the vapor
+                # pressure there is one density all the same.
+                near = m.ancillary.pressure(temperature) if m.ancillary is not None and temperature < m.ancillary.t_c_k else m.p_crit_pa
+                if temperature < (1.0 - 1e-4) * m.t_crit_k or abs(pressure / near - 1.0) < 1e-3:
+                    raise
+                hi = self._upper_bracket(temperature, pressure, rho_ig)
+                delta = self._solve_branch(temperature, pressure, rho_ig * 1e-3, hi, start=rho_ig)
+                return self._build(temperature, delta, "liquid" if pressure > near else "vapor")
             p_sat, _ = self._p_of_delta(temperature, delta_v)
             if abs(pressure - p_sat) <= 1e-12 * p_sat:
                 raise DomainError(
