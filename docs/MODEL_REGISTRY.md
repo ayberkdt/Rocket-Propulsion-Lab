@@ -127,7 +127,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
 | [`nozzle-contour`](../src/rocket_propulsion/models/nozzle-contour.json) | [multi-fidelity axisymmetric nozzle contour](NOZZLE_CONTOUR_FLOW.md) | multidimensional | 5 | C-06 |
 | [`nozzle-flow`](../src/rocket_propulsion/models/nozzle-flow.json) | [thermally perfect quasi-one-dimensional nozzle flow](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-02 |
-| [`nozzle-layer`](../src/rocket_propulsion/models/nozzle-layer.json) | [turbulent boundary layer along a cooled chamber and nozzle, from its differential equations](NOZZLE_BOUNDARY_LAYER.md) | multidimensional | 1 | C-75 |
+| [`nozzle-layer`](../src/rocket_propulsion/models/nozzle-layer.json) | [turbulent boundary layer along a cooled chamber and nozzle, from its differential equations](NOZZLE_BOUNDARY_LAYER.md) | multidimensional | 2 | C-75 |
 | [`nozzle-off-design`](../src/rocket_propulsion/models/nozzle-off-design.json) | [perfect-gas back-pressure-driven C-D nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
 | [`nozzle-separation`](../src/rocket_propulsion/models/nozzle-separation.json) | [criteria for flow separation in an overexpanded nozzle](VALIDATION_REPORT.md) | correlation | 1 | C-05 |
 | [`nozzle-thermal`](../src/rocket_propulsion/models/nozzle-thermal.json) | [prescribed signed Bartz profile and optional experimental bulk coolant balance](BARTZ_REVIEW.md) | quasi 1d | 2 | C-25 |

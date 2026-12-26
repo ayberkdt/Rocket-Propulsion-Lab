@@ -23,6 +23,7 @@ from rocket_propulsion.geometry import (
     export_nozzle_step,
     generate_nozzle_contour,
     solid_of_revolution,
+    step_export,
 )
 from verification.step_export import check
 
@@ -300,6 +301,26 @@ class Shape(unittest.TestCase):
                 between = (nearest > 0) & (nearest < len(inside) - 1)
                 self.assertGreater(np.mean(between), 0.9)
                 np.testing.assert_allclose(away[between], thickness, rtol=5e-4)
+
+    def test_the_parallel_curve(self):
+        """A wall that grows along an arc: its outside from the inside and the direction of the inside by differences, the derivatives by differences, the
+        straight lines beyond both ends, and the way back from the place to the parameter."""
+        turns = np.linspace(-0.4, 0.7, 12)
+        (piece,) = step_export._pieces((2.0 + np.sin(turns)).tolist(), (0.2 + np.cos(turns)).tolist(), [])
+        length, small = piece.knots[-1], 1e-5
+        curve = step_export._Parallel(piece, piece.knots, [0.1 + 0.2 * t for t in piece.knots])
+
+        def inside(t: float) -> np.ndarray:
+            span = min(max(int(np.searchsorted(piece.knots, t, side="right")) - 1, 0), len(piece.x) - 1)
+            return np.array(piece.at(span, t - piece.knots[span])[:2])
+
+        for t in np.linspace(0.01, 0.99, 40) * length:
+            along = (inside(t + small) - inside(t - small)) / np.linalg.norm(inside(t + small) - inside(t - small))
+            np.testing.assert_allclose(curve.at(t)[:2], inside(t) + (0.1 + 0.2 * t) * np.array([-along[1], along[0]]), atol=1e-9)
+        for t in np.linspace(-0.41, 1.41, 50) * length:
+            x, _, *rates = curve.at(t)
+            np.testing.assert_allclose((np.array(curve.at(t + small)[:2]) - curve.at(t - small)[:2]) / (2.0 * small), rates, atol=1e-7)
+            self.assertAlmostEqual(curve.reach(x), t, delta=1e-12)
 
     def test_a_wall_around_an_arc(self):
         """Its outside is an arc around the same centre. Where the arc runs past a flat face it is cut there; where it ends before the face its tangent goes on."""

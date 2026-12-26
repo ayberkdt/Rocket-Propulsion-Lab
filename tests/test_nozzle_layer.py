@@ -21,11 +21,14 @@ from unittest import mock
 import numpy as np
 import pytest
 from scipy.integrate import solve_bvp
+from scipy.interpolate import CubicHermiteSpline
 from scipy.optimize import brentq
 
 from rocket_propulsion.aerodynamics.boundary_layer import van_driest_ii
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.numerics import monotone_slopes
+from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer import nozzle_layer
 from rocket_propulsion.heat_transfer.layer_gas import (
     LayerGas,
@@ -413,9 +416,65 @@ class Gas(unittest.TestCase):
             self.assertAlmostEqual(found / velocity, 1.0, delta=1e-4)
             self.assertAlmostEqual(dense / density, 1.0, delta=2e-4)
 
+    def test_the_composition_of_a_cold_gas_is_frozen(self):
+        """Fuel-rich gas of methane and oxygen. Below the freezing temperature the table is that of the composition which equilibrium has there. At 600 K
+        equilibrium would have made methane out of it."""
+        from rocket_propulsion.thermochemistry.equilibrium import (
+            EquilibriumProblem,
+            LocalEquilibriumProvider,
+        )
+
+        reactants, pressure, solver = {"CH4": 1.0, "O2": 1.5}, 1.0e7, LocalEquilibriumProvider()
+        methane = {value: next((item.mole_fraction for item in solver.solve(EquilibriumProblem.tp(reactants, temperature_k=value, pressure_pa=pressure)).species
+                                if item.species == "CH4"), 0.0) for value in (600.0, 1000.0, 1500.0)}
+        self.assertGreater(methane[600.0], 0.09)
+        self.assertAlmostEqual(methane[1000.0], 0.05, delta=0.005)  # as the documentation of the function says
+        self.assertAlmostEqual(methane[1500.0], 1.0e-4, delta=0.5e-4)
+        for freezing, options in ((1500.0, {}), (1800.0, {"freezing_temperature_k": 1800.0})):
+            gas = equilibrium_layer_gas(reactants, chamber_pressure_pa=pressure, lowest_pressure_pa=1.0e5, pressures=3, **options)
+            state = solver.solve(EquilibriumProblem.tp(reactants, temperature_k=freezing, pressure_pa=pressure))
+            frozen = frozen_layer_gas({item.species: item.mole_fraction for item in state.species}, chamber_temperature_k=freezing)
+            table, alone = gas.at(pressure), frozen.at(pressure)
+            for temperature in (380.0, 420.0, 600.0, 1200.0):
+                enthalpy = alone.enthalpy(temperature)
+                for column in ("temperature_k", "flow_energy_j_kg", "viscosity_pa_s", "prandtl_number"):
+                    ours, theirs = (item.value(getattr(item, column), enthalpy) for item in (table, alone))
+                    self.assertAlmostEqual(ours / theirs, 1.0, delta=1e-3, msg=f"{column} at {temperature} K, frozen at {freezing} K")
+
+    def test_the_freezing_temperature_matters_little(self):
+        """Heat flux at the throat for freezing at 1250 and at 1800 K: 2.5 % apart for methane, less than 0.02 % for hydrogen."""
+        wall = generate_nozzle_contour(contour="conical", throat_area_m2=0.01, area_ratio=4.0, gamma=1.2, station_count=41).stations
+        for reactants, pressure, apart, tolerance in (({"CH4": 1.0, "O2": 1.5}, 1.0e7, 0.025, 0.004), ({"H2": 1.0, "O2": 0.35}, 7.0e6, 0.0, 2e-4)):
+            fluxes = []
+            for freezing in (1250.0, 1800.0):
+                gas = equilibrium_layer_gas(reactants, chamber_pressure_pa=pressure, lowest_pressure_pa=1.0e5, freezing_temperature_k=freezing)
+                edge = nozzle_edge(gas, pressure, [item.x_m for item in wall], [item.radius_m for item in wall])
+                fluxes.append(solve_nozzle_layer(gas, edge, 800.0).along(0.0, "heat_flux_w_m2"))
+            self.assertAlmostEqual(fluxes[0] / fluxes[1] - 1.0, apart, delta=tolerance)
+
+    def test_the_tables_reach_the_coldest_temperature_at_every_pressure(self):
+        """Also where the frozen composition depends on the pressure. If it depends on it too strongly, that is an error and no gap in the table."""
+        rich = {"CH4": 1.0, "O2": 1.2}
+        for coldest in (300.0, 380.0, 500.0):
+            gas = equilibrium_layer_gas(rich, chamber_pressure_pa=1.0e7, lowest_pressure_pa=2.0e4, lowest_temperature_k=coldest, pressures=4)
+            for pressure in (2.0e4, 1.0e5, 3.0e6, 1.0e7):
+                self.assertLess(gas.at(pressure).temperature_k[0], coldest * (1.0 + 1e-9))
+                gas.at(pressure).enthalpy(coldest * (1.0 + 1e-9))
+        with self.assertRaises(DomainError) as refused:
+            equilibrium_layer_gas(rich, chamber_pressure_pa=1.0e7, lowest_pressure_pa=2.0e4, freezing_temperature_k=1000.0, pressures=4)
+        self.assertEqual((refused.exception.code, refused.exception.field), ("freezing_too_cold", "freezing_temperature_k"))
+
 
 class Steps(unittest.TestCase):
     """What the march along the wall does between two stations."""
+
+    def test_a_table_between_its_points(self):
+        """Measured wall pressures at a few places: the cubic with the limited slopes, as SciPy evaluates it, and never outside its neighbours."""
+        x, y = [0.0, 0.1, 0.4, 0.5, 0.9, 1.5], [0.0, 0.3, 0.35, 0.35, 2.0, 2.2]
+        places = np.linspace(0.0, 1.5, 61)
+        found = nozzle_layer._monotone(x, y, places.tolist())
+        np.testing.assert_allclose(found, CubicHermiteSpline(x, y, monotone_slopes(x, y))(places), atol=1e-14)
+        self.assertTrue(all(b > a - 1e-14 for a, b in pairwise(found)))
 
     def followed(self, edge: LayerEdge, wall, **options) -> list[tuple]:
         """Every accepted step: the march before it (place, origin, limit, heat, exchanged), and the layers at both of its ends."""
@@ -499,6 +558,16 @@ class Nozzle(unittest.TestCase):
         found = compare.by_second_solver(case, edge, places)
         for name in compare.NAMES:
             np.testing.assert_allclose(found[name], stored[name]["second_solver"], rtol=2e-3)
+
+    def test_values_between_the_stations(self):
+        """Linear between two stations; in front of the first and behind the last one the value of that station."""
+        stations = self.layer.stations
+        one, two = stations[3:5]
+        for share in (0.0, 0.25, 1.0):
+            wanted = (1.0 - share) * one.heat_flux_w_m2 + share * two.heat_flux_w_m2
+            self.assertAlmostEqual(self.layer.along(one.x_m + share * (two.x_m - one.x_m), "heat_flux_w_m2") / wanted, 1.0, delta=1e-12)
+        self.assertEqual(self.layer.along(stations[0].x_m - 1.0, "radius_m"), stations[0].radius_m)
+        self.assertEqual(self.layer.along(stations[-1].x_m + 1.0, "radius_m"), stations[-1].radius_m)
 
     def test_grid(self):
         """Half the steps and more cells change load, loss and heat flux at the throat by less than half a per cent."""

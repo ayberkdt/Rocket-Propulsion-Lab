@@ -26,6 +26,7 @@ from math import exp, fsum, isfinite, log, sqrt
 
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.numerics import bracketed_zero
 from rocket_propulsion.core.validation import real
 
 __all__ = ["Expansion", "LayerGas", "PropertySlice", "equilibrium_layer_gas", "expand", "frozen_layer_gas",
@@ -226,7 +227,7 @@ def frozen_layer_gas(mole_fractions: Mapping[str, float], *, chamber_temperature
 
 
 def equilibrium_layer_gas(reactants: Mapping[str, float], *, chamber_pressure_pa: float, lowest_pressure_pa: float,
-                          lowest_temperature_k: float = 380.0, freezing_temperature_k: float = 1000.0,
+                          lowest_temperature_k: float = 380.0, freezing_temperature_k: float = 1500.0,
                           pressures: int = 12) -> LayerGas:
     """Gas in chemical equilibrium at the local temperature and pressure [1]_.
 
@@ -237,10 +238,12 @@ def equilibrium_layer_gas(reactants: Mapping[str, float], *, chamber_pressure_pa
     chamber_pressure_pa, lowest_pressure_pa : float
         Pressures between which the table is made.
     lowest_temperature_k : float, default 380
-        Lower end of the table.
-    freezing_temperature_k : float, default 1000
+        Lower end of the table at every pressure.
+    freezing_temperature_k : float, default 1500
         Below it the composition stays that of this temperature (library choice). Equilibrium at a cold wall would make
-        methane and carbon dioxide out of fuel-rich combustion gas, for which the flow leaves no time.
+        methane out of fuel-rich combustion gas, for which the flow leaves no time, and the heat of this reaction would go
+        into the wall. With methane and oxygen at a mixture ratio of 3.0 and 100 bar, equilibrium at 1000 K holds 5 % of
+        methane, at 1500 K 0.01 %. There the choice between 1250 and 1800 K moves the heat flux by 2.5 %.
     pressures : int, default 12
         Pressures of the table, evenly spaced in their logarithm. With twelve the characteristic velocity and the state
         at an area ratio of ten agree with the equilibrium solver within 1e-4.
@@ -262,15 +265,22 @@ def equilibrium_layer_gas(reactants: Mapping[str, float], *, chamber_pressure_pa
         raise DomainError("The table needs two pressures, the lower one below the chamber pressure.", field="lowest_pressure_pa")
     solver, amounts = LocalEquilibriumProvider(), dict(reactants)
     chamber = solver.solve(EquilibriumProblem.hp(amounts, pressure_pa=top))
-    nodes = _temperatures(_positive(lowest_temperature_k, "lowest_temperature_k"), HEADROOM * chamber.temperature_k,
-                          TEMPERATURE_NODES)
-    frozen = max(_positive(freezing_temperature_k, "freezing_temperature_k"), nodes[0])
+    coldest = _positive(lowest_temperature_k, "lowest_temperature_k")
+    frozen = max(_positive(freezing_temperature_k, "freezing_temperature_k"), coldest)
     levels = [bottom * (top / bottom) ** (k / (pressures - 1)) for k in range(pressures)]
-    raw = []
+    cold = []
     for level in levels:
         quenched = solver.solve(EquilibriumProblem.tp(amounts, temperature_k=frozen, pressure_pa=level))
-        shares = {item.species: item.mole_fraction for item in quenched.species}
-        rows = []
+        # Traces weigh nothing here, and the data of some of them end at 300 K.
+        shares = {item.species: item.mole_fraction for item in quenched.species if item.mole_fraction > 1.0e-5}
+        whole = fsum(shares.values())
+        cold.append((quenched.gas_constant_j_kg_k, {name: share / whole for name, share in shares.items()}))
+    # The tables have one grid of enthalpy. The frozen composition depends a little on the pressure, so most of them begin below the coldest temperature.
+    start = min(_mixture_enthalpy(shares, coldest) for _, shares in cold)
+    common = _temperatures(coldest, HEADROOM * chamber.temperature_k, TEMPERATURE_NODES)[1:]
+    raw = []
+    for level, (gas_constant, shares) in zip(levels, cold, strict=True):
+        nodes, rows = [_temperature_at(shares, start, coldest), *common], []
         for temperature in nodes:
             if temperature > frozen:
                 state = solver.solve(EquilibriumProblem.tp(amounts, temperature_k=temperature, pressure_pa=level))
@@ -280,13 +290,11 @@ def equilibrium_layer_gas(reactants: Mapping[str, float], *, chamber_pressure_pa
                              transport.viscosity_pa_s, transport.equilibrium_prandtl))
             else:
                 transport = mixture_transport_properties(shares, temperature, reacting=False, allow_extrapolation=True)
-                rows.append((_mixture_enthalpy(shares, temperature), quenched.gas_constant_j_kg_k * temperature,
-                             transport.viscosity_pa_s, transport.frozen_prandtl))
-        raw.append(rows)
-    # One grid of enthalpy for all pressures: from the highest first value to the lowest last one.
-    grid = _grid(max(rows[0][0] for rows in raw), min(rows[-1][0] for rows in raw))
+                rows.append((_mixture_enthalpy(shares, temperature), gas_constant * temperature, transport.viscosity_pa_s, transport.frozen_prandtl))
+        raw.append((nodes, rows))
+    grid = _grid(start, min(rows[-1][0] for _, rows in raw))
     tables = tuple(_even_table(nodes, [row[0] for row in rows], [[row[k] for row in rows] for k in (1, 2, 3)], grid)
-                   for rows in raw)
+                   for nodes, rows in raw)
     return LayerGas("equilibrium of the reactants", "equilibrium", chamber.temperature_k,
                     chamber.enthalpy_j / chamber.total_mass_kg, tuple(levels), tables)
 
@@ -297,6 +305,18 @@ def _mixture_enthalpy(shares: Mapping[str, float], temperature_k: float) -> floa
     mass = fsum(share * get_species(name).molecular_mass_kg_mol for name, share in shares.items())
     return fsum(share * get_species(name).properties(temperature_k).enthalpy_molar_j_mol
                 for name, share in shares.items()) / mass
+
+
+def _temperature_at(shares: Mapping[str, float], enthalpy_j_kg: float, highest_k: float) -> float:
+    """Temperature of a frozen gas at an enthalpy that it has at ``highest_k`` or below."""
+    from rocket_propulsion.thermochemistry.species import get_species
+
+    lowest = max(get_species(name).minimum_temperature_k for name in shares)
+    excess = [_mixture_enthalpy(shares, value) - enthalpy_j_kg for value in (lowest, highest_k)]
+    if excess[0] > 0.0:
+        raise DomainError("At this freezing temperature the composition depends so strongly on the pressure that no table holds the cold gas at all pressures. "
+                          "Choose a higher one.", field="freezing_temperature_k", code="freezing_too_cold")
+    return bracketed_zero(lambda value: _mixture_enthalpy(shares, value) - enthalpy_j_kg, lowest, highest_k, *excess)
 
 
 @dataclass(frozen=True, slots=True)

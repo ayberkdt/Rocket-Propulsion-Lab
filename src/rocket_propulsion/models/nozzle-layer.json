@@ -1,6 +1,6 @@
 {
  "id": "nozzle-layer",
- "revision": 1,
+ "revision": 2,
  "title": "turbulent boundary layer along a cooled chamber and nozzle, from its differential equations",
  "level": "multidimensional",
  "capability": "C-75",
@@ -57,7 +57,7 @@
   "laminar profile of Pohlhausen with a momentum Reynolds number of 60 where the layer begins; a given momentum thickness is reached along a tube"
  ],
  "constitutive_relations": [
-  "constant properties, frozen composition or chemical equilibrium with Lewis number one"
+  "constant properties, frozen composition, or chemical equilibrium with Lewis number one whose composition is frozen below 1500 K"
  ],
  "numerical_limits": [
   "second order along and across the wall; 80 cells and 0.06 radii between stations leave 0.3 % in the heat flux",
@@ -396,6 +396,11 @@
    "revision": 1,
    "release": "0.12.0",
    "change": "first revision"
+  },
+  {
+   "revision": 2,
+   "release": "0.12.0",
+   "change": "The reacting gas keeps below 1500 K the composition that equilibrium has there, where it was 1000 K before. Hydrogen and oxygen move by up to 2e-5 of their value; with methane and oxygen at 100 bar the heat flux at the throat falls by 4 per cent at a mixture ratio of 3.4 and by 9 per cent at 3.0, because equilibrium no longer makes methane next to a cold wall. The tables reach the coldest temperature at every pressure"
   }
  ]
 }

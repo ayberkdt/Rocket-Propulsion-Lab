@@ -36,7 +36,9 @@ or from a wall pressure that was measured or computed; the second is better near
 flow at the wall runs ahead of the one-dimensional one.
 
 **Gas.** Three tables of properties over enthalpy: constant properties, frozen composition, and chemical equilibrium with the heat of reaction in
-the enthalpy and Lewis number one. Frozen and equilibrium gas bracket the chemistry in the layer.
+the enthalpy and Lewis number one. Frozen and equilibrium gas bracket the chemistry in the layer. Below 1500 K the composition of the equilibrium gas stays as it is there, because
+the flow leaves no time for the reactions that a cold wall would call for, such as making methane out of fuel-rich gas. With methane and oxygen at a mixture ratio of 3.0
+and 100 bar the choice of this temperature between 1250 and 1800 K moves the heat flux at the throat by 2.5 %; with hydrogen and oxygen it does not matter.
 
 **Wall.** A temperature, a function of the position, or pairs of position and temperature. Where the function returns `None` the wall takes no heat, for example
 in front of the cooled part.
@@ -69,7 +71,7 @@ Next to a wall that is far colder than the gas, viscosity and density change by 
 |---|---|---|---|---|---|
 | Nozzle with heated air, heat load | 0.39 … 0.82 | +36 (+19 … +75) | +1.5 (-5.1 … +19) | +8.0 (-11 … +35) | +5.6 (-12 … +44) |
 | Heat-sink chamber, cylinder | 0.16 … 0.19 | +18 (+7.3 … +30) | -35 (-39 … -27) | -12 (-18 … -7.2) | +26 (+19 … +32) |
-| Heat-sink chamber, throat | 0.29 … 0.34 | +39 (+13 … +61) | +2.1 (-13 … +9.3) | +8.8 (-9.5 … +18) | +18 (-2.6 … +32) |
+| Heat-sink chamber, throat | 0.29 … 0.34 | +39 (+13 … +61) | +2.0 (-13 … +9.3) | +8.8 (-9.5 … +18) | +18 (-2.6 … +32) |
 | Plug-nozzle chamber, cylinder | 0.17 … 0.23 | +13 (+4.0 … +19) | -44 (-49 … -42) | -28 (-35 … -24) | -2.3 (-12 … +5.9) |
 | Plug-nozzle chamber, convergent part and throat | 0.17 … 0.23 | +5.8 (-4.2 … +16) | -46 (-53 … -40) | -33 (-41 … -26) | -13 (-24 … -4.5) |
 | Plug-nozzle chamber, behind the throat | 0.17 … 0.23 | +17 (-4.5 … +39) | -40 (-48 … -33) | -30 (-40 … -20) | -7.9 (-26 … +6.6) |

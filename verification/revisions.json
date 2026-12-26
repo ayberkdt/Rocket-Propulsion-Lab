@@ -1228,5 +1228,22 @@
    "water-volume-energy",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "raised",
+  "reason": "The reacting gas keeps below 1500 K the composition that equilibrium has there, where it was 1000 K before. Hydrogen and oxygen move by up to 2e-5 of their value; with methane and oxygen at 100 bar the heat flux at the throat falls by 4 per cent at a mixture ratio of 3.4 and by 9 per cent at 3.0, because equilibrium no longer makes methane next to a cold wall. The tables reach the coldest temperature at every pressure",
+  "models": [
+   "nozzle-layer",
+   "robust-cooling-channels"
+  ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "The chamber uses the boundary layer only when it is asked for: its example gives the same numbers. The composition of the reacting gas of that layer is frozen at 1500 K in place of 1000 K",
+  "models": [
+   "regen-chamber"
+  ]
  }
 ]

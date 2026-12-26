@@ -153,7 +153,7 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Film coefficient in a chamber with LOX and hydrogen, cylinder, formula of Bartz [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
 | The same at the throat [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +39 (+11 … +63) | no | not decidable |
 | Boundary layer with the declared closure, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | -35 (-39 … -27) | no | not decidable |
-| The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +2.1 (-13 … +9.3) | no | not decidable |
+| The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +2.0 (-13 … +9.3) | no | not decidable |
 | Boundary layer with the default closure, chosen later, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +26 (+19 … +32) | no | not decidable |
 | The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +18 (-2.6 … +32) | no | not decidable |
 | Heat flux in a second such chamber with a very cold wall, better one of two declared closures [↗](validation/nasa_plug_chamber/REPORT.md) | 32 | – | -31 (-41 … -20) | no | not decidable |

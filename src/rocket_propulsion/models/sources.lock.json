@@ -1642,7 +1642,7 @@
    "digest": "ca8f46c748fa29983b4c19f4bd6c8de8aec0a961b00d9738df214ff8b761a1be"
   },
   "nozzle-layer": {
-   "revision": 1,
+   "revision": 2,
    "files": [
     28,
     49,
@@ -1664,7 +1664,7 @@
     219,
     220
    ],
-   "digest": "419a05aa1e079eda1676fcd3a99d9f14b3e921289987e58174b972673062f7c3"
+   "digest": "9940b2b06d4e8613d4db7b8767703a945c85f51d363d26fa8ead5bfa0190ec39"
   },
   "nozzle-off-design": {
    "revision": 1,
@@ -1945,7 +1945,7 @@
     232,
     233
    ],
-   "digest": "8633852b9fb067a2cbf14f156addcff8491edb8b2edc5209bd09e818a4c35aa3"
+   "digest": "41dd7620d05fa33e568a57aabed9ca948bc53eb2b905c211925514963ef9b6d3"
   },
   "robust-cooling-channels": {
    "revision": 1,
@@ -2001,7 +2001,7 @@
     232,
     233
    ],
-   "digest": "33743112dd5b62f4b2f4ac92bf1a59c9d28f267847f4e17bf541b2b0b647db85"
+   "digest": "4efabbb80211beb59922acfef1a82f3ac1504b5c3e5918169a8a2dbbe47dab7c"
   },
   "rocket-equation": {
    "revision": 2,

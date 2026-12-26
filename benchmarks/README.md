@@ -105,7 +105,7 @@ is written in Python. The function has to belong to a module, or other processes
 | blowdown of a tank | 479,661 | 0.43 |
 | entry into an atmosphere | 86,920 | 0.04 |
 | limit cycle | 10,314 | 0.08 |
-| boundary layer of a nozzle | 422,176 | 1.89 |
+| boundary layer of a nozzle | 393,623 | 1.89 |
 | cooling channels for a band of the heat flux | 2,312,989 | 2.61 |
 | modes of Pogo | 96,288 | 1.07 |
 
