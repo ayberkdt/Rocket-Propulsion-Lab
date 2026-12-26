@@ -33,6 +33,7 @@ from rocket_propulsion.heat_transfer import nozzle_layer
 from rocket_propulsion.heat_transfer.layer_gas import (
     LayerGas,
     PropertySlice,
+    cubic_interpolation,
     equilibrium_layer_gas,
     expand,
     frozen_layer_gas,
@@ -467,6 +468,24 @@ class Gas(unittest.TestCase):
 
 class Steps(unittest.TestCase):
     """What the march along the wall does between two stations."""
+
+    def test_long_straight_walls_beside_a_finely_drawn_throat(self):
+        """A cylinder and two cones given by their ends. The cubic through these points alone swings away from the straight walls. The points that are added
+        lie on them, and with them it stays within the stated 2 % of the radius."""
+        turns = np.linspace(-0.7, 0.26, 25)
+        x, r = 0.05 * np.sin(turns), 0.05 + 0.05 * (1.0 - np.cos(turns))
+        cone, exit_x = (0.12 - r[0]) / math.tan(0.7), 0.6
+        xs = [x[0] - cone - 0.4, x[0] - cone, *x, exit_x]
+        rs = [0.12, 0.12, *r, r[-1] + math.tan(0.26) * (exit_x - x[-1])]
+        found_x, found_r = nozzle_layer._graded(xs, rs)
+        self.assertLess(set(xs), set(found_x))
+        self.assertEqual(sorted(found_x), list(found_x))
+        np.testing.assert_allclose(found_r, np.interp(found_x, xs, rs), atol=1e-15)
+        places = np.concatenate([np.linspace(xs[0], xs[2], 200), np.linspace(xs[-2], xs[-1], 200)])
+        straight = np.interp(places, xs, rs)
+        strayed = [np.max(np.abs(np.array(cubic_interpolation(*wall, places.tolist())) / straight - 1.0)) for wall in ((xs, rs), (found_x, found_r))]
+        self.assertGreater(strayed[0], 0.1)
+        self.assertLess(strayed[1], 1.3 * nozzle_layer.STRAY)
 
     def test_a_table_between_its_points(self):
         """Measured wall pressures at a few places: the cubic with the limited slopes, as SciPy evaluates it, and never outside its neighbours."""

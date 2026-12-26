@@ -46,8 +46,8 @@ in front of the cooled part.
 **Inlet.** The layer begins at the first station, as at an injector face, or with a given momentum thickness. `thickness_behind_cylinder` computes the one that a cylinder leaves, if the
 contour begins behind it.
 
-**Contour.** A few points are enough where the wall is straight. Between them the radius follows a smooth curve, or the straight line where unequal distances would let the curve swing away
-from it by more than 2 % of the radius.
+**Contour.** A few points are enough where the wall is straight. Between them the radius follows a smooth curve, or the straight line where unequal distances or an edge of the wall would
+let the curve swing away from it by more than 2 % of the radius.
 
 ## Closures
 

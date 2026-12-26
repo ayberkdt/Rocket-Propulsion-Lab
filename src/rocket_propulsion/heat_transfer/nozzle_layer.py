@@ -60,7 +60,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from itertools import pairwise
-from math import erf, exp, fsum, hypot, inf, isfinite, log, pi, sqrt
+from math import atan2, erf, exp, fsum, hypot, inf, isfinite, log, pi, sqrt
 from typing import Any, NamedTuple
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -95,8 +95,8 @@ COLD_WALL = 0.3
 #: of and at the throat of two chambers with oxygen and hydrogen (docs/NOZZLE_BOUNDARY_LAYER.md). Meant as the band of a design.
 MEASURED_OVER_COMPUTED = (0.7, 1.35)
 
-#: Library choices for a given wall: an interval is divided if it is this many times longer than one beside it and the cubic leaves the straight
-#: line by this share of the radius.
+#: Library choices for a given wall: an interval is divided if it is this many times longer than one beside it, or if the wall turns this many times more
+#: at one of its ends than at the other, and the cubic leaves the straight line by this share of the radius.
 UNEVEN, STRAY = 4.0, 0.02
 #: Most stations of a layer. A hundred to two hundred are usual, and a station costs about ten milliseconds.
 MOST_STATIONS = 5000
@@ -271,8 +271,8 @@ def nozzle_edge(gas: LayerGas, chamber_pressure_pa: float, x_m: Sequence[float],
         Pressure at rest.
     x_m, radius_m : sequence of float
         Wall from the injector or the nozzle inlet to the exit, at least four points with rising ``x_m``. The smallest
-        radius is taken for the throat. A cubic joins the points, so their distances should change by less than a factor of
-        ``UNEVEN`` from one to the next. Where they do not and the cubic would run away, the straight line is taken.
+        radius is taken for the throat. A cubic joins the points. Where it would run away from the straight line, because their
+        distances change by more than a factor of ``UNEVEN`` or because the wall has an edge, the straight line is taken.
     wall_pressure : sequence of pairs, optional
         Axial position and pressure over ``chamber_pressure_pa``, measured or from a flow solver. It may not rise along the
         wall. Without it the area ratio gives the pressure.
@@ -359,15 +359,23 @@ def thickness_behind_cylinder(gas: LayerGas, chamber_pressure_pa: float, *, leng
 
 
 def _graded(xs: Sequence[float], radii: Sequence[float]) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """The wall with points added on the straight line where the cubic between two points far apart runs away from it.
+    """The wall with points added on the straight line where the cubic between two points runs away from it.
 
-    That happens in an interval much longer than the one beside it. Everywhere else the cubic follows the curvature of the wall and stays.
+    That happens in an interval much longer than the one beside it, and beside an edge of the wall: where it turns at one end of the interval and hardly at
+    the other. Everywhere else the cubic follows the curvature of the wall and stays.
     """
     x, r, k = list(xs), list(radii), 0
+
+    def turn(i: int) -> float:
+        """Angle by which the wall turns at a point; an end of the wall is taken to turn like the point after the next one."""
+        i = 2 if i == 0 else len(x) - 3 if i == len(x) - 1 else i
+        return abs(atan2(r[i + 1] - r[i], x[i + 1] - x[i]) - atan2(r[i] - r[i - 1], x[i] - x[i - 1]))
+
     while k < len(x) - 1:
-        steps = [x[i + 1] - x[i] for i in (k - 1, k + 1) if 0 <= i < len(x) - 1]
+        steps, turns = [x[i + 1] - x[i] for i in (k - 1, k + 1) if 0 <= i < len(x) - 1], (turn(k), turn(k + 1))
         middle, level = 0.5 * (x[k] + x[k + 1]), 0.5 * (r[k] + r[k + 1])
-        if x[k + 1] - x[k] > UNEVEN * min(steps) and abs(cubic_interpolation(x, r, [middle])[0] - level) > STRAY * level:
+        if (x[k + 1] - x[k] > UNEVEN * min(steps) or max(turns) > UNEVEN * min(turns)) \
+                and abs(cubic_interpolation(x, r, [middle])[0] - level) > STRAY * level:
             x.insert(k + 1, middle)
             r.insert(k + 1, level)
             k = max(k - 1, 0)

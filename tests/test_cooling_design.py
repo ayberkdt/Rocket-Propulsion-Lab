@@ -7,6 +7,7 @@ import unittest
 from dataclasses import replace
 from functools import cache
 
+import numpy as np
 import pytest
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -14,6 +15,7 @@ from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer.layer_cooling import solve_layer_cooling
 from rocket_propulsion.heat_transfer.layer_gas import equilibrium_layer_gas
 from rocket_propulsion.heat_transfer.regen_chamber import (
+    ChannelProfile,
     Coolant,
     CoolingChannels,
     every_second_station,
@@ -126,6 +128,33 @@ class Limits(unittest.TestCase):
         thin = design_cooling_channels(arguments(), replace(RANGES, hot_wall_thickness_m=(0.5e-3, 1.5e-3)), LIMITS, heat_flux_band=BAND)
         self.assertAlmostEqual(thin.channels.hot_wall_thickness_m[0], 0.5e-3, delta=1e-9)
         self.assertLess(thin.cooling["nominal"].coolant_pressure_drop_pa, design().cooling["nominal"].coolant_pressure_drop_pa)
+
+    def test_every_limit_by_hand(self):
+        """Helical channels that change along the wall, in a chamber with factors of its own on the heat flux: every limit from its definition, with the
+        cross-sections between the three places from NumPy and the wall solved for the product of both factors."""
+        own = [1.0 + 0.02 * k for k in range(len(arguments()["contour"].stations))]
+        chamber = {**arguments(), "channels": replace(arguments()["channels"], helix_angle_deg=20.0), "film_factors": own}
+        limits = replace(LIMITS, coolant_mach=0.25, coolant_outlet_pressure_pa=5.0e6, coolant_outlet_temperature_k=500.0)
+        problem = cooling_design._Channels(chamber, RANGES, limits, {"nominal": 1.0, "high": 1.2})
+        widths, heights = (1.6e-3, 1.4e-3, 2.0e-3), (5.0e-3, 4.0e-3, 3.0e-3)
+        found = problem(dict(zip((item.name for item in problem.variables), widths + heights, strict=True)), "high")
+        channels = ChannelProfile(problem.x, widths, heights, (0.8e-3,) * 3, 120, 1.0e-6, 20.0)
+        walls = solve_regen_chamber(**{**chamber, "channels": channels, "film_factors": [1.2 * value for value in own]})
+        self.assertAlmostEqual(found.objective, 1e-5 * walls.coolant_pressure_drop_pa, delta=1e-12 * found.objective)
+        expected = {"coolant outlet temperature": walls.coolant_outlet_temperature_k / 500.0 - 1.0,
+                    "coolant outlet pressure": 1.0 - walls.coolant_outlet_pressure_pa / 5.0e6}
+        stations = chamber["contour"].stations
+        throat = min(stations, key=lambda item: item.radius_m).x_m
+        for item, wall in zip(stations, walls.stations, strict=True):
+            width, height = (float(np.interp(item.x_m, (stations[0].x_m, throat, stations[-1].x_m), column)) for column in (widths, heights))
+            land = 2.0 * math.pi * (item.radius_m + 0.8e-3) * math.cos(math.radians(20.0)) / 120 - width
+            expected[f"wall {item.x_m:.6g}"] = wall.hot_wall_temperature_k / 900.0 - 1.0
+            expected[f"coolant mach {item.x_m:.6g}"] = wall.coolant_mach / 0.25 - 1.0
+            expected[f"land {item.x_m:.6g}"] = 1.0 - land / limits.smallest_land_m
+            expected[f"aspect {item.x_m:.6g}"] = height / width / limits.largest_aspect_ratio - 1.0
+        self.assertEqual(set(found.limits), set(expected))
+        for name, value in expected.items():
+            self.assertAlmostEqual(found.limits[name], value, delta=1e-12, msg=name)
 
     def test_changes_of_every_limit(self):
         """What the optimiser is told about the slopes, against differences between designs: all limits, all variables, both ends of the band."""
