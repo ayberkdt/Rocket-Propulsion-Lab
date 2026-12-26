@@ -63,7 +63,8 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
             found = _flow(fluid, temperature, pressure)
             corners = [(COEFFICIENTS[0], _flow(fluid, temperature + kelvin, pressure * (1.0 - fraction))),
                        (COEFFICIENTS[2], _flow(fluid, temperature - kelvin, pressure * (1.0 + fraction)))]
-            place = {"fluid": name, "reading": reading, "temperature_k": temperature, "pressure_pa": pressure}
+            place = {"fluid": name, "reading": reading, "temperature_k": temperature, "pressure_pa": pressure,
+                     "saturation_over_inlet_pressure": None if found.saturation_pressure_pa is None else found.saturation_pressure_pa / pressure}
             choices = [("recommended", found.best, [(c, item.best) for c, item in corners])]
             if found.recommended != "equilibrium":
                 choices.append(("homogeneous equilibrium", found.equilibrium, [(c, item.equilibrium) for c, item in corners]))

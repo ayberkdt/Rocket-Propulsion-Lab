@@ -112,6 +112,9 @@ _SUMMARY = (
     _Line("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", unknown="wall temperature"),
     _Line("kit_water", "Pressure drop of a heated water tube", "pressure drop", unknown="heating power"),
     _Line("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", unknown="heating power"),
+    _Line("cryogenic_choked_flow", "Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model", "critical mass flux",
+          unknown="nozzle coefficient and inlet state", where={"model": "recommended"}),
+    _Line("cryogenic_choked_flow", "Its throat pressure", "throat pressure over stagnation pressure", unknown="inlet state", where={"model": "recommended"}),
     _Line("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow",
           unknown="supply and discharge coefficient"),
     _Line("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", unknown="supply and discharge coefficient"),
@@ -141,6 +144,42 @@ def summary() -> str:
                       outcomes(rows) if len(kinds := {row["outcome"] for row in rows}) > 1 else OUTCOMES[kinds.pop()]))
     return table(("Measured quantity", "Values", "Varied because nobody knows it", "Computed against measured, %, median (range)",
                   "Error of the source stated", "Outcome"), lines)
+
+
+# Choked flow of cryogens.
+
+def _choked(quantity: str, **where: Any) -> list[dict[str, Any]]:
+    return [row for row in result("cryogenic_choked_flow")["rows"] if row["quantity"] == quantity
+            and all(row["condition"][name] == value for name, value in where.items())]
+
+
+def choked_flow_by_fluid() -> str:
+    """Mass flux of every fluid with both limits of the model, and the declared limit."""
+    declared = result("cryogenic_choked_flow")["extra"]["declared_limit"]
+    lines: list[tuple[object, ...]] = []
+    for fluid in ("nitrogen", "methane", "hydrogen", "oxygen"):
+        for limit, label in (("delayed_boiling", "delayed boiling, below the critical temperature"), ("equilibrium", "equilibrium, above it")):
+            rows = _choked("critical mass flux", fluid=fluid, model="recommended", limit=limit)
+            if rows:
+                found = declared[fluid]
+                lines.append((fluid, label, len(rows), spread([row["relative_difference"] for row in rows]), outcomes(rows),
+                              f"{found['within_the_limit']} of {found['runs']}: {'yes' if found['holds'] else '**no**'}" if limit == "delayed_boiling" else ""))
+    return table(("Fluid", "Model", "Runs", "Computed against measured flux, %", "Outcome", "Within 10 %, at least 95 % of the runs"), lines)
+
+
+def choked_flow_by_saturation() -> str:
+    """Flux and throat pressure of the liquids over the closeness to saturation."""
+    limits = (0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0)
+    lines: list[tuple[object, ...]] = []
+    for low, high in pairwise(limits):
+        def inside(row: dict[str, Any], low: float = low, high: float = high) -> bool:
+            return low <= row["condition"]["saturation_over_inlet_pressure"] < high
+
+        flux = {model: [row["relative_difference"] for row in _choked("critical mass flux", model=model, limit=limit) if inside(row)]
+                for model, limit in (("recommended", "delayed_boiling"), ("homogeneous equilibrium", "equilibrium"))}
+        throat = [row["relative_difference"] for row in _choked("throat pressure over stagnation pressure", limit="delayed_boiling") if inside(row)]
+        lines.append((f"{low:g} to {high:g}", len(flux["recommended"]), spread(flux["recommended"]), spread(flux["homogeneous equilibrium"]), spread(throat)))
+    return table(("Saturation pressure over inlet pressure", "Runs", "Flux with delayed boiling, %", "Flux with equilibrium, %", "Throat pressure, %"), lines)
 
 
 # JPL nozzle.
@@ -589,6 +628,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
+    "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,

@@ -286,6 +286,7 @@ def _cvrc() -> list[Row]:
             for number, item in enumerate(_read(FIRED)["cvrc_2011"]["tests"], 1)]
 
 
+CHOKED = "validation/cryogenic_choked_flow/data/measurements.json"
 RING, LINER = "validation/cold_absorber/data/measurements.json", "validation/ct57/data/impedance.json"
 
 
@@ -314,6 +315,13 @@ def _ring_fixed() -> dict[str, object]:
 def _liner_fixed() -> dict[str, object]:
     stored = _read(LINER)
     return {**{name: stored["liner"][name] for name in ("tube_diameter_m", "tube_depth_m", "open_area_fraction")}, "sound_level_db": stored["conditions"]["source_level_db"]}
+
+
+def _choked() -> list[Row]:
+    data = _read(CHOKED)
+    return [(fluid, reading, temperature, pressure * 1.0e4, ratio, flux * 10.0)
+            for source, fluids in (("nasa_tp_1484", ("nitrogen", "methane", "hydrogen")), ("nasa_tn_d_8169", ("oxygen",))) for fluid in fluids
+            for reading, temperature, pressure, ratio, flux in data[source][fluid]]
 
 
 def _nitrous() -> list[Row]:
@@ -476,6 +484,18 @@ TABLES = (
            Field("reactance_over_rho_c", "imaginary part over rho c, for the time factor exp(i omega t)", "1")),
           _liner, ("ct57", ("resistance", "reactance")), used_by=("validation/ct57",),
           fixed=_liner_fixed),
+    Table("cryogenic_choked_flow", "Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure", (CHOKED,),
+          (("NASA-TP-1484", "Tables VI, X and XI; venturis in Tables I to III"), ("NASA-TN-D-8169", "Table IV (a) to (d)")), TYPED, ("fluid", "reading"),
+          (Field("fluid", "fluid", kind="string"), Field("reading", "number of the reading in the report", kind="string"),
+           Field("stagnation_temperature_k", "temperature in front of the nozzle", "K"), Field("stagnation_pressure_pa", "pressure in front of the nozzle", "Pa"),
+           Field("throat_pressure_over_stagnation_pressure", "static pressure at the throat over that in front", "1"),
+           Field("critical_mass_flux_kg_m2_s", "mass flow over the area of the throat, independent of the back pressure", "kg/(m^2*s)")),
+          _choked, ("cryogenic_choked_flow", ("critical mass flux", "throat pressure over stagnation pressure")),
+          remarks=("Throat of 3.6 mm (conical, nitrogen and oxygen) or 2.9 mm (elliptical inlet, methane and hydrogen).",
+                   "Reading 117-1011 prints a throat ratio of 0.991; the two pressures printed in the same row give 0.090, which is given here.",
+                   "Reading 687 is printed as a second 683.",
+                   "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."),
+          used_by=("validation/cryogenic_choked_flow",)),
     Table("nitrous_oxide_critical_flow", "Saturated nitrous oxide through one hole: critical flow", (FIRED,), (("AEROSPACE-2021-N2O", "single injectors, critical point of the flow curve"),), WORDS,
           ("orifice_diameter_m",),
           (Field("orifice_diameter_m", "diameter of the hole", "m"), Field("orifice_length_m", "length of the hole", "m"), Field("upstream_pressure_pa", "pressure in front, saturated liquid", "Pa"),

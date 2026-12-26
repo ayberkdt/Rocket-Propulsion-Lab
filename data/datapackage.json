@@ -1889,6 +1889,109 @@
    ]
   },
   {
+   "name": "cryogenic-choked-flow",
+   "title": "Subcooled and supercritical nitrogen, methane, hydrogen and oxygen in smooth venturis: critical mass flux and throat pressure",
+   "path": "cryogenic_choked_flow.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 11816,
+   "hash": "sha256:ddb1600daeb77044431490c313fce67e01aa4752ba54302ca9a447f1bb94569e",
+   "schema": {
+    "fields": [
+     {
+      "name": "fluid",
+      "type": "string",
+      "description": "fluid",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "reading",
+      "type": "string",
+      "description": "number of the reading in the report",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "stagnation_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "temperature in front of the nozzle"
+     },
+     {
+      "name": "stagnation_pressure_pa",
+      "type": "number",
+      "unit": "Pa",
+      "description": "pressure in front of the nozzle"
+     },
+     {
+      "name": "throat_pressure_over_stagnation_pressure",
+      "type": "number",
+      "unit": "1",
+      "description": "static pressure at the throat over that in front"
+     },
+     {
+      "name": "critical_mass_flux_kg_m2_s",
+      "type": "number",
+      "unit": "kg/(m^2*s)",
+      "description": "mass flow over the area of the throat, independent of the back pressure"
+     }
+    ],
+    "primaryKey": [
+     "fluid",
+     "reading"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Simoneau and R. C. Hendricks, Two-Phase Choked Flow of Cryogenic Fluids in Converging-Diverging Nozzles, NASA TP-1484, 1979",
+     "path": "https://ntrs.nasa.gov/citations/19790021297",
+     "key": "NASA-TP-1484",
+     "locator": "Tables VI, X and XI; venturis in Tables I to III"
+    },
+    {
+     "title": "R. C. Hendricks, R. J. Simoneau and R. F. Barrows, Two-Phase Choked Flow of Subcooled Oxygen and Nitrogen, NASA TN D-8169, 1976",
+     "path": "https://ntrs.nasa.gov/citations/19760011288",
+     "key": "NASA-TN-D-8169",
+     "locator": "Table IV (a) to (d)"
+    }
+   ],
+   "how": "typed from a printed table",
+   "measurementError": [
+    {
+     "quantity": "critical mass flux",
+     "status": "stated",
+     "statement": "Per cent of the average value, and the same error as an absolute value: nitrogen 1.4 % or 75 g/(cm2 s) up to 125 K and 2.1 % or 80 at 130 K, methane 2.5 % or 100, hydrogen 3.0 % or 30. A run is judged with the smaller and the larger of the two. For oxygen the report states none.",
+     "locator": "NASA-TP-1484, Table IV, p. 35"
+    },
+    {
+     "quantity": "throat pressure over stagnation pressure",
+     "status": "stated",
+     "statement": "0.9 % of the throat pressure for nitrogen. None was found for methane, hydrogen and oxygen.",
+     "locator": "NASA-TP-1484, Table IV, p. 35"
+    }
+   ],
+   "remarks": [
+    "Throat of 3.6 mm (conical, nitrogen and oxygen) or 2.9 mm (elliptical inlet, methane and hydrogen).",
+    "Reading 117-1011 prints a throat ratio of 0.991; the two pressures printed in the same row give 0.090, which is given here.",
+    "Reading 687 is printed as a second 683.",
+    "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."
+   ],
+   "originals": [
+    "validation/cryogenic_choked_flow/data/measurements.json"
+   ],
+   "usedBy": [
+    "validation/cryogenic_choked_flow"
+   ]
+  },
+  {
    "name": "nitrous-oxide-critical-flow",
    "title": "Saturated nitrous oxide through one hole: critical flow",
    "path": "nitrous_oxide_critical_flow.csv",
