@@ -830,5 +830,15 @@
   "models": [
    "regen-chamber"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "Not released yet: closures of the boundary layer, optimiser and channel design belong to the first revision in 0.12.0",
+  "models": [
+   "constrained-optimisation",
+   "nozzle-layer",
+   "robust-cooling-channels"
+  ]
  }
 ]

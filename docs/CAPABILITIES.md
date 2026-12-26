@@ -6,9 +6,9 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 46 |
+| 1 | implemented and independently verified | 47 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 20 |
+| 3 | implemented with only internal consistency checks | 21 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |
@@ -78,7 +78,8 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-29 | [Flow-boiling burnout of ethanol and MMH](HEAT_CONVECTION.md) | 3 | 22 of 23 low-pressure tests within 20 % | only with the tests of the report that supplies the correlation | electrically heated tubes |
 | C-30 | [Gray radiation and view factors](HEAT_RADIATION.md) | 1 | Planck quadrature to 1e-9; Lienhard Examples 10.1-10.10 within 0.22 %; ray tracing | not compared | gray, diffuse |
 | C-31 | [Gas radiation at chamber pressure](HEAT_RADIATION.md) | 4 | Fits at 1 atm; other pressures are refused unless the user accepts a critical warning | not compared | no model for the rocket chamber; no alumina |
-| C-75 | [Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust](NOZZLE_BOUNDARY_LAYER.md) | 1 | Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II | yes, declared before: heat load of a cooled nozzle with heated air 5 % below to 19 % above 27 turbulent tests, median 1.5 % above (Bartz 36 %); single plugs 35 % below to 70 % above. In a chamber with hydrogen right at the throat and a third too low at the injector | smooth wall, no transition law, nothing of the injector; low in front of the throat and high behind it |
+| C-75 | [Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust](NOZZLE_BOUNDARY_LAYER.md) | 1 | Similar laminar layers within 1e-3; a second program in other coordinates within 0.7 % in the median of eight nozzles; friction of plates against Karman-Schoenherr and Van Driest II | yes. Declared before: heated air within 5 % below to 19 % above 27 heat loads (Bartz 19 to 75 % above); two chambers with hydrogen up to 53 % too low. The default closure was chosen afterwards: 26 % below to 50 % above in the chambers, 12 % below to 44 % above with air | the closure decides at a wall far colder than the gas, and no blind test has confirmed the default one yet; smooth wall, no transition law, nothing of the injector |
+| C-79 | [Cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | 3 | No neighbouring design is better; the price of a kelvin agrees with a second design | not compared | the band is an input; stress, creep and fatigue are not among the limits |
 
 ### Injection
 
@@ -133,6 +134,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-59 | [Sensitivity for dependent inputs](UNCERTAINTY_OF_RESULTS.md) | 1 | Shapley effects against the closed form of a linear model with three dependent normal inputs | not applicable | needs the separate package Uncertis, which has the same author |
 | C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
 | C-73 | [Derivatives of modes, neutral curves and cooling](ACOUSTIC_STABILITY.md) | 1 | Closed chambers exactly; twelve inputs of random chambers within 1e-6 and twelve inputs of cooled chambers within 1.5e-6 of differences of complete solutions | not applicable | a straight line: see the table of the guide for how far it carries; fin model of the wall only |
+| C-78 | [Constrained optimisation whose limits hold in several scenarios](OPTIMISATION.md) | 1 | Published problems within 2e-6; conditions of an optimum on 80 random problems with derivatives on paper; same points as SciPy | not applicable | local optima; needs a model with derivatives |
 
 ### Aerodynamics and flow benchmarks
 

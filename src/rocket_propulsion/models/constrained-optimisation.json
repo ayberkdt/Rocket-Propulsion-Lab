@@ -1,0 +1,141 @@
+{
+ "id": "constrained-optimisation",
+ "revision": 1,
+ "title": "constrained optimisation whose limits hold in several scenarios",
+ "level": "service",
+ "capability": "C-78",
+ "guide": "OPTIMISATION.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.studies.optimisation.optimise",
+  "rocket_propulsion.studies.optimisation.quadratic_program"
+ ],
+ "equations": [
+  {
+   "statement": "sequential quadratic programming with an exact penalty and a trust region",
+   "source": "FLETCHER-1987",
+   "locator": null
+  },
+  {
+   "statement": "damped update of the second derivatives",
+   "source": "POWELL-1978",
+   "locator": null
+  },
+  {
+   "statement": "dual active-set method for a strictly convex quadratic problem",
+   "source": "GOLDFARB-IDNANI-1983",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [
+  "the residual of the conditions of an optimum is returned with every result; the default tolerance is 1e-6 for variables scaled to their range"
+ ],
+ "assumptions": {
+  "smooth-model": "objective and limits have derivatives; kinks and steps stop the search",
+  "local-optimum": "the result is a local optimum; several starts show whether there are others",
+  "scenarios-given": "the scenarios are those that the user names; nothing is said about others"
+ },
+ "range": [
+  {
+   "quantity": "tolerance",
+   "lower": 0.0,
+   "upper": 0.01,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "numerical",
+   "enforced": true
+  },
+  {
+   "quantity": "difference",
+   "lower": 0.0,
+   "upper": 0.01,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "numerical",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no design obeys all limits",
+   "behaviour": "returned with the warning no_feasible_design and the smallest violation that was found"
+  },
+  {
+   "condition": "the conditions of an optimum are not reached",
+   "behaviour": "returned with converged = false and the warning optimum_not_confirmed"
+  },
+  {
+   "condition": "the model refuses every start design",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*": "those of the model"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "values",
+   "kind": "published_table",
+   "statement": "problems 43, 71, 76 and 100 of Hock and Schittkowski within 2e-6 of the published optimum",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_optimisation.py"
+  },
+  {
+   "output": "values",
+   "kind": "independent_code",
+   "statement": "same points as SciPy's SLSQP and trust-constr",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_optimisation.py"
+  },
+  {
+   "output": "residual",
+   "kind": "identity",
+   "statement": "conditions of Karush, Kuhn and Tucker on 80 random problems with up to three scenarios, with derivatives on paper",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_optimisation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "FLETCHER-1987",
+   "role": "equations"
+  },
+  {
+   "key": "POWELL-1978",
+   "role": "equations"
+  },
+  {
+   "key": "GOLDFARB-IDNANI-1983",
+   "role": "equations"
+  },
+  {
+   "key": "HOCK-SCHITTKOWSKI-1981",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

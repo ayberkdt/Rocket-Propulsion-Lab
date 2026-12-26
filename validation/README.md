@@ -27,11 +27,12 @@ folder therefore starts with a declaration, which is committed before the calcul
 | [ct57](ct57/REPORT.md) | Impedance of a ceramic liner of narrow tubes without mean flow | 2 | none | yes | 70 not decidable, 2 fitted |
 | [cvrc](cvrc/REPORT.md) | First longitudinal mode of the combustor CVRC with an oxidizer post of variable length | 1 | none | yes | 58 not decidable, 92 fitted |
 | [jpl_nozzle](jpl_nozzle/REPORT.md) | Heat transfer and wall pressure in a cooled nozzle with heated air | 1 | some | no | 185 consistent, 1209 model error, 483 not decidable |
-| [jpl_nozzle_layer](jpl_nozzle_layer/REPORT.md) | Heat transfer in a cooled nozzle with heated air, from the boundary layer | 1 | some | no | 507 consistent, 1349 model error, 791 not decidable |
+| [jpl_nozzle_layer](jpl_nozzle_layer/REPORT.md) | Heat transfer in a cooled nozzle with heated air, from the boundary layer | 2 | some | no | 688 consistent, 1790 model error, 1031 not decidable |
 | [kit_water](kit_water/REPORT.md) | Pressure drop, outlet and wall temperature of an electrically heated water tube | 1 | some | no | 28 consistent, 90 model error, 59 not decidable |
 | [nasa_dump_cooled](nasa_dump_cooled/REPORT.md) | Heat load of a dump-cooled engine with oxygen and hydrogen | 2 | none | no | 3 not decidable |
 | [nasa_heat_sink](nasa_heat_sink/REPORT.md) | Film coefficient at chamber and throat of a heat-sink chamber with oxygen and hydrogen | 1 | none | no | 20 not decidable |
-| [nasa_heat_sink_layer](nasa_heat_sink_layer/REPORT.md) | Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer | 1 | none | no | 56 not decidable |
+| [nasa_heat_sink_layer](nasa_heat_sink_layer/REPORT.md) | Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer | 2 | none | no | 100 not decidable |
+| [nasa_plug_chamber](nasa_plug_chamber/REPORT.md) | Heat flux along a water-cooled chamber with oxygen and hydrogen whose wall is very cold | 2 | none | no | 284 not decidable |
 | [nitrous_oxide](nitrous_oxide/REPORT.md) | Critical flow of saturated nitrous oxide through a hole of 1.5 mm | 2 | all | no | 1 consistent, 2 model error |
 <!-- /evidence -->
 

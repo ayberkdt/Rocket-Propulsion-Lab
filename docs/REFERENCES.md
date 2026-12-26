@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 46 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
-| not read | cited for its origin; the text was not read | 65 |
+| not read | cited for its origin; the text was not read | 69 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -111,6 +111,10 @@ Registered with value, unit and source in `rocket_propulsion.core.constants`; `t
 - **RFC-8785**: IETF RFC 8785, **JSON Canonicalization Scheme (JCS)**, 2020: order of names, number text and escapes used for digests; the sample numbers of its Appendix B are in `tests/test_records.py`: <https://www.rfc-editor.org/rfc/rfc8785> [passage named]
 - **W3C-PROV-O-2013**: T. Lebo, S. Sahoo and D. McGuinness (eds.), *PROV-O: The PROV Ontology*, W3C Recommendation, 30 April 2013: classes and properties of the provenance document of a result. <https://www.w3.org/TR/prov-o/> [not read]
 - **GOLDBERG-1991**: D. Goldberg, **What Every Computer Scientist Should Know About Floating-Point Arithmetic**, ACM Computing Surveys 23(1), 1991 — the cancellation-free quadratic root (bibliographic citation). [not read]
+- **FLETCHER-1987**: R. Fletcher, *Practical Methods of Optimization*, 2nd ed., Wiley, 1987, ch. 14: exact penalty functions and trust regions. Bibliographic citation; the method is implemented from general knowledge and checked by the conditions of an optimum. [not read]
+- **POWELL-1978**: M. J. D. Powell, "A fast algorithm for nonlinearly constrained optimization calculations", *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 1978, pp. 144-157: damped BFGS update. Bibliographic citation. [not read]
+- **GOLDFARB-IDNANI-1983**: D. Goldfarb and A. Idnani, "A numerically stable dual method for solving strictly convex quadratic programs", *Mathematical Programming* 27, 1983, pp. 1-33. Bibliographic citation; checked by the conditions of an optimum on random problems. [not read]
+- **HOCK-SCHITTKOWSKI-1981**: W. Hock and K. Schittkowski, *Test Examples for Nonlinear Programming Codes*, Lecture Notes in Economics and Mathematical Systems 187, Springer, 1981: problems 43, 71, 76 and 100. Bibliographic citation; the optimum of each problem was confirmed with SciPy. [not read]
 
 ## Finite-burn, transient, and blowdown references
 

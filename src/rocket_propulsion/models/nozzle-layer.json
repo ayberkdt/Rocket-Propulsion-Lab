@@ -37,9 +37,14 @@
    "locator": "Eq. (2.37), p. 20"
   },
   {
-   "statement": "two-layer eddy viscosity with an intermittency factor",
+   "statement": "two-layer eddy viscosity with an intermittency factor, sublayer in units with the local density and viscosity",
    "source": "NASA-TM-83207",
    "locator": "Eqs. (16a)-(18), p. 13"
+  },
+  {
+   "statement": "the same with density and viscosity of the wall in the damping of the sublayer (default)",
+   "source": "NASA-TR-R-368-HARRIS-1971",
+   "locator": "Eq. (38) and the text below it, p. 20"
   }
  ],
  "boundary_conditions": [
@@ -61,7 +66,8 @@
   "no-feedback": "the layer does not change the outer flow",
   "smooth-wall": "smooth wall",
   "no-injector-effect": "no combustion, no wakes of the injector and no film in the layer",
-  "turbulent-from-start": "turbulent from the first station on, without a law of transition"
+  "turbulent-from-start": "turbulent from the first station on, without a law of transition",
+  "closure-at-a-cold-wall": "the units of the sublayer decide the heat flux at a wall below 0.3 times the adiabatic wall temperature; the default was chosen after two chambers had shown the others too low"
  },
  "range": [
   {
@@ -103,6 +109,10 @@
   {
    "condition": "acceleration parameter above 3e-6",
    "behaviour": "warning: the layer may become laminar"
+  },
+  {
+   "condition": "a closure with local viscosity in the sublayer and a wall below 0.3 times the adiabatic wall temperature",
+   "behaviour": "warning: the heat flux may be a third to a half too low"
   }
  ],
  "units": {
@@ -124,14 +134,14 @@
   {
    "output": "heat_flux_w_m2",
    "kind": "independent_code",
-   "statement": "seven nozzles solved in the coordinates of von Mises with SciPy: median difference below 0.3 %, largest 0.9 % in the heat flux and 1.5 % in the shear",
+   "statement": "eight nozzles with all closures solved in the coordinates of von Mises with SciPy: median difference below 0.7 %, largest 0.9 % in the heat flux and 1.5 % in the shear",
    "outcome": "no_limit_declared",
    "artifact": "verification/nozzle_layer/comparison.json"
   },
   {
    "output": "wall_shear_pa",
    "kind": "published_table",
-   "statement": "friction of a plate against Karman and Schoenherr: mixing length within 3.5 %, two layers 6 to 10 % low; Van Driest II at Mach 2 to 4 within 8 %",
+   "statement": "friction of a plate against Karman and Schoenherr: mixing length within 3.5 %, two layers 6 to 10 % low; Van Driest II at Mach 2 to 4 within 8 %. At 0.2 times the temperature of the gas and low speed two_layer_wall agrees with Van Driest II within 12 %, two_layer is 15 to 25 % and mixing_length 27 to 38 % lower",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_nozzle_layer.py"
   },
@@ -152,16 +162,23 @@
   {
    "output": "heat_load_w",
    "kind": "experiment",
-   "statement": "heated air in a cooled nozzle, 27 turbulent tests, declared before: heat load 0.95 to 1.19 times the measurement, median 1.02 (Bartz 1.36); at single plugs 0.65 to 1.70 times, low in front of the throat and high behind it",
+   "statement": "heated air in a cooled nozzle, 27 turbulent tests, declared before for mixing_length: heat load 0.95 to 1.19 times the measurement, median 1.02 (Bartz 1.36). The default closure, added later: 0.88 to 1.44, median 1.06",
    "outcome": "inside_declared_limit",
    "artifact": "validation/jpl_nozzle_layer/REPORT.md"
   },
   {
    "output": "heat_flux_w_m2",
    "kind": "experiment",
-   "statement": "chamber with liquid oxygen and hydrogen, declared before: film coefficient 0.61 to 0.73 times the measurement in the cylinder and 0.87 to 1.09 times at the throat; its distribution is not better than that of Bartz's formula",
+   "statement": "chamber with liquid oxygen and hydrogen at 20 bar, declared before for mixing_length: 0.61 to 0.73 times the measured film coefficient in the cylinder and 0.87 to 1.09 times at the throat. The default closure, added later: 1.19 to 1.32 and 0.97 to 1.32",
    "outcome": "outside_declared_limit",
    "artifact": "validation/nasa_heat_sink_layer/REPORT.md"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "experiment",
+   "statement": "chamber with liquid oxygen and hydrogen at 41 bar and a wall of 0.15 to 0.24 times the temperature of the gas, declared before for two closures: two_layer 31 %, mixing_length 43 % low in the median, neither recommended. The default closure, added later: 0.74 to 1.07 times the measurement, median 0.91",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_plug_chamber/REPORT.md"
   }
  ],
  "references": [
@@ -184,6 +201,14 @@
   {
    "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
    "role": "comparison"
+  },
+  {
+   "key": "NASA-TR-R-368-HARRIS-1971",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993",
+   "role": "comparison"
   }
  ],
  "uncertainty": {
@@ -196,10 +221,10 @@
   "heat_flux_w_m2": {
    "model": {
     "status": "quantified",
-    "basis": "computed over measured film coefficient minus one: 554 plugs in 27 turbulent tests with heated air (-0.35 to 0.70) and ten values of a chamber with hydrogen (-0.39 to 0.09)",
+    "basis": "default closure, computed over measured minus one: 554 plugs in 27 turbulent tests with heated air (-0.39 to 1.06), ten film coefficients and twelve stations of a chamber with hydrogen (-0.03 to 0.50), 32 stations of a second one (-0.26 to 0.07)",
     "form": "interval",
     "lower": -0.39,
-    "upper": 0.7,
+    "upper": 1.06,
     "relative": true
    },
    "numerical": {
@@ -214,10 +239,10 @@
   "heat_load_w": {
    "model": {
     "status": "quantified",
-    "basis": "heat load over the measured one minus one, 27 turbulent tests with heated air",
+    "basis": "default closure, heat load over the measured one minus one, 27 turbulent tests with heated air",
     "form": "interval",
-    "lower": -0.06,
-    "upper": 0.19,
+    "lower": -0.12,
+    "upper": 0.44,
     "relative": true
    }
   }

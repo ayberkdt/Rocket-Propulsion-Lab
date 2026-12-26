@@ -35,15 +35,41 @@ in front of the cooled part.
 
 ## Closures
 
-| Name | Eddy viscosity | Turbulent Prandtl number | What it knows of the acceleration |
-|---|---|---|---|
-| `mixing_length` (default) | STAN5 [NASA-CR-2742-STAN5] | varies across the layer | the sublayer thickens, with a lag; a strong acceleration makes the layer laminar |
-| `two_layer` | Harris and Blanchard [NASA-TM-83207] | 0.95 | nothing |
-| `laminar` | none | – | – |
+| Name | Eddy viscosity | Depth of the sublayer in units of | Turbulent Prandtl number | What it knows of the acceleration |
+|---|---|---|---|---|
+| `two_layer_wall` (default) | Harris and Blanchard [NASA-TM-83207] | density and viscosity at the wall [NASA-TR-R-368-HARRIS-1971] | 0.95 | nothing |
+| `two_layer` | the same | local density and viscosity | 0.95 | nothing |
+| `mixing_length` | STAN5 [NASA-CR-2742-STAN5] | density at the wall, local viscosity | varies across the layer | the sublayer thickens, with a lag; a strong acceleration makes the layer laminar |
+| `laminar` | none | – | – | – |
 
-All constants are those of the reports. None was changed and none is an input, except the turbulent Prandtl number. The length scale of the first
-closure jumps where its outer law begins if the layer is thin. The cell that contains this place takes a share of both laws; otherwise the discrete
+All constants are those of the reports. None was changed and none is an input, except the turbulent Prandtl number. The length scale of `mixing_length`
+jumps where its outer law begins if the layer is thin. The cell that contains this place takes a share of both laws; otherwise the discrete
 equations have no solution there.
+
+### Which one
+
+Next to a wall that is far colder than the gas, viscosity and density change by a factor of ten within the sublayer. The units in which its depth is measured then decide the heat flux.
+
+<!-- evidence:layer-closures -->
+| Measurement | Wall over gas temperature | Formula (Bartz, pipe flow in the last chamber) | `mixing_length` | `two_layer` | `two_layer_wall` |
+|---|---|---|---|---|---|
+| Nozzle with heated air, heat load | 0.39 … 0.82 | +36 (+19 … +75) | +1.5 (-5.1 … +19) | +8.0 (-11 … +35) | +5.6 (-12 … +44) |
+| Heat-sink chamber, cylinder | 0.16 … 0.19 | +18 (+7.3 … +30) | -35 (-39 … -27) | -12 (-18 … -7.2) | +26 (+19 … +32) |
+| Heat-sink chamber, throat | 0.29 … 0.34 | +39 (+13 … +61) | +2.1 (-13 … +9.3) | +8.8 (-9.5 … +18) | +18 (-2.6 … +32) |
+| Plug-nozzle chamber, cylinder | 0.17 … 0.23 | +13 (+4.0 … +19) | -44 (-49 … -42) | -28 (-35 … -24) | -2.3 (-12 … +5.9) |
+| Plug-nozzle chamber, convergent part and throat | 0.17 … 0.23 | +5.8 (-4.2 … +16) | -46 (-53 … -40) | -33 (-41 … -26) | -13 (-24 … -4.5) |
+| Plug-nozzle chamber, behind the throat | 0.17 … 0.23 | +17 (-4.5 … +39) | -40 (-48 … -33) | -30 (-40 … -20) | -7.9 (-26 … +6.6) |
+<!-- /evidence -->
+
+Each cell gives the difference between computed and measured values in per cent, median and range.
+
+- **Rocket chambers: `two_layer_wall`.** It lies between 26 % below and 32 % above the two chambers in front of and at the throat, and up to 50 % above behind it. The other two are too low, `mixing_length` by a third to a half.
+  A cooled wall designed with them would be too hot.
+- **Moderately cooled walls in strongly accelerated flow of small nozzles: `mixing_length`.** Its heat loads for heated air are the best of all, and it is the only one that knows of layers that become laminar.
+- **This recommendation is not blind.** The two chambers were declared for the other closures. Both came out too low, and the default was changed afterwards. `two_layer_wall` also follows the theory of Van Driest on
+  cold plates, which speaks for it, but a third chamber has not been compared.
+
+For the design of a cooled wall take the true heat flux to be 0.7 to 1.35 times the calculated one ([OPTIMISATION.md](OPTIMISATION.md)).
 
 ## Verification
 
@@ -54,6 +80,7 @@ equations have no solution there.
 | Laminar wall without heat flux | recovery factor `Pr^(1/2)` within 0.5 % |
 | Turbulent plate at low speed against the friction law of Karman and Schoenherr | `mixing_length` within 3.5 %; `two_layer` 6 to 10 % low, which a separate program confirms |
 | Turbulent plate at Mach 2 to 4 against Van Driest II | `mixing_length` within 8 % |
+| Plate at low speed whose wall has 0.2 times the temperature of the gas, against Van Driest II | `two_layer_wall` within 12 %; `two_layer` 15 to 25 % low, `mixing_length` 27 to 38 % low |
 | Turbulent wall without heat flux, air | recovery factor 0.91 and 0.94; measured 0.88 to 0.90 |
 | Heat into the wall against the enthalpy missing at the exit | within 0.5 % |
 | Thrust from the profiles at the exit against pressure and friction on the walls | within 3 % of the loss |
@@ -61,11 +88,12 @@ equations have no solution there.
 A second program solves the same layers in the coordinates of von Mises, where convection disappears, and lets SciPy choose the steps
 ([`verification/nozzle_layer`](../verification/nozzle_layer/REPORT.md)). It shares the physical model and nothing of the method.
 
-With 80 cells and stations 0.06 radii apart the heat flux is 0.3 % high; one nozzle takes about a second.
+With 80 cells and stations 0.06 radii apart the heat flux is 0.4 % high; one nozzle takes about a second.
 
 ## Against measurements
 
-Both comparisons were declared before the calculation, and nothing was fitted.
+Three comparisons were declared before the calculation, and nothing was fitted. The declared closure was `mixing_length`, in the last chamber also `two_layer`. The others were added
+after the results were known. Heated air in a cooled nozzle:
 
 <!-- evidence:layer-overall -->
 | Tests | Model | Film coefficient at the plugs, %, median (range) | Median of the distance, % | Heat load, %, median (range) |
@@ -74,22 +102,26 @@ Both comparisons were declared before the calculation, and nothing was fitted.
 | turbulent | pipe flow | +15 (-36 … +79) | 18 | +9.8 (-4.2 … +29) |
 | turbulent | **layer, mixing length** | +16 (-35 … +70) | 21 | +1.5 (-5.1 … +19) |
 | turbulent | the same, pressure from the area | +18 (-35 … +99) | 21 | +6.0 (-1.2 … +24) |
-| turbulent | layer, two layers | +11 (-33 … +71) | 16 | +6.2 (-9.8 … +30) |
+| turbulent | layer, two layers | +11 (-35 … +82) | 17 | +8.0 (-11 … +35) |
+| turbulent | layer, two layers, units of the wall | +10 (-39 … +106) | 17 | +5.6 (-12 … +44) |
 | laminarising | Bartz | +100 (-25 … +418) | 100 | +99 (+70 … +129) |
 | laminarising | pipe flow | +46 (-47 … +273) | 46 | +42 (+22 … +61) |
 | laminarising | **layer, mixing length** | +24 (-52 … +248) | 32 | +20 (-30 … +54) |
 | laminarising | the same, pressure from the area | +30 (-50 … +295) | 35 | +25 (-26 … +61) |
-| laminarising | layer, two layers | +44 (-43 … +250) | 44 | +44 (+15 … +80) |
+| laminarising | layer, two layers | +47 (-39 … +260) | 47 | +50 (+16 … +90) |
+| laminarising | layer, two layers, units of the wall | +52 (-29 … +281) | 52 | +57 (+18 … +110) |
 <!-- /evidence -->
 
-- **Cooled nozzle with heated air, JPL, 44 tests:** the heat load is right within 2 % in the median of the turbulent tests, where Bartz's formula gives 36 % too much. At single plugs the layer is up to 19 % low in front
-  of the throat and 19 to 43 % high behind it ([report](../validation/jpl_nozzle_layer/REPORT.md)).
-- **Chamber with liquid oxygen and hydrogen, NASA:** right at the throat, a third too low at the injector, where jets still burn and mix ([report](../validation/nasa_heat_sink_layer/REPORT.md)).
+- **Cooled nozzle with heated air, JPL, 44 tests:** the declared criteria are met. The heat load of the declared closure is right within 2 % in the median of the turbulent tests, where Bartz's formula gives 36 % too much. At
+  single plugs it is up to 19 % low in front of the throat and 19 to 43 % high behind it ([report](../validation/jpl_nozzle_layer/REPORT.md)).
+- **Heat-sink chamber with liquid oxygen and hydrogen, NASA, 20 bar:** one of two criteria is met. The declared closure is right at the throat and a third too low in the cylinder ([report](../validation/nasa_heat_sink_layer/REPORT.md)).
+- **Water-cooled chamber with liquid oxygen and hydrogen, NASA, 41 bar:** not met. `two_layer` is 31 % and `mixing_length` 43 % too low in the median ([report](../validation/nasa_plug_chamber/REPORT.md)).
 
 ## Limits
 
 - The wall is smooth. There is no transition: the layer is turbulent from a momentum Reynolds number of 60 on.
-- The injector is not represented: no wakes, no film cooling, no combustion inside the layer.
+- The injector is not represented: no wakes, no film cooling, no combustion inside the layer, no turbulence of the outer flow.
+- A layer that begins at the first station with a thickness of zero takes a peak of heat there.
 - The layer does not act on the outer flow. A warning appears when it fills more than 30 % of the radius.
 - `layer_loss` contains neither the divergence of the flow nor its two-dimensionality.
 - Above an acceleration parameter of 3e-6 a warning says that the layer may become laminar.

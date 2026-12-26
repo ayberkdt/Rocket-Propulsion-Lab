@@ -957,7 +957,7 @@ def _wall_function(value: object) -> Callable[[float], float | None]:
     return at
 
 
-def solve_nozzle_layer(gas: LayerGas, edge: LayerEdge, wall_temperature_k: Any, *, closure: str = "mixing_length",
+def solve_nozzle_layer(gas: LayerGas, edge: LayerEdge, wall_temperature_k: Any, *, closure: str = "two_layer_wall",
                        nodes: int = 80, inlet_momentum_thickness_m: float | None = None,
                        turbulent_prandtl_number: float | None = None) -> NozzleLayer:
     """Solve the boundary layer along a wall [1]_, [2]_.
@@ -971,8 +971,9 @@ def solve_nozzle_layer(gas: LayerGas, edge: LayerEdge, wall_temperature_k: Any, 
     wall_temperature_k : float, function of the axial position, or sequence of pairs
         Temperature of the gas side of the wall. Pairs ``(x, T)`` are interpolated linearly. A function may return None at
         stations where the wall takes no heat, for example in front of the cooled part.
-    closure : {"mixing_length", "two_layer", "laminar"}, default "mixing_length"
-        Turbulence model; see the module.
+    closure : {"mixing_length", "two_layer", "two_layer_wall", "laminar"}, default "two_layer_wall"
+        See the head of the module. The default holds for the cold walls of rocket chambers; ``"mixing_length"`` is better where a strong
+        acceleration makes the layer laminar and the wall is not much colder than the gas.
     nodes : int, default 80
         Cells across the layer.
     inlet_momentum_thickness_m : float, optional

@@ -1,21 +1,21 @@
 """Regenerative cooling with a boundary layer on the gas side.
 
-:mod:`.regen_chamber` takes the heat of the gas from Bartz's formula, which is 36 % too high in the median of the turbulent
-tests of a cooled nozzle with heated air. :mod:`.nozzle_layer` solves the layer instead and is right within 2 % there
-(``validation/jpl_nozzle_layer``). Layer and wall act on each other: the wall temperature shapes the layer, and the heat flux of the
-layer heats the wall. The two are solved in turn. The march of the coolant uses Bartz's coefficient with a factor at every
-station, ``f = q_layer / [h_Bartz (T_aw - T_w)]``, so that it carries the heat flux of the layer for the present wall. After three
-to five rounds the wall temperature stands still. At the end the formula has only served as a carrier, and nothing of its level
-is left.
+:mod:`.regen_chamber` takes the heat of the gas from Bartz's formula. :mod:`.nozzle_layer` solves the layer instead. Layer and wall act
+on each other: the wall temperature shapes the layer, and the heat flux of the layer heats the wall. The two are solved in turn. The march
+of the coolant uses Bartz's coefficient with a factor at every station, ``f = q_layer / [h_Bartz (T_aw - T_w)]``, so that it carries the heat
+flux of the layer for the present wall. After a few rounds the wall temperature stands still. At the end the formula has only served as
+a carrier, and nothing of its level is left.
 
-The layer begins at the first station of the contour with a thickness of zero, as at an injector. Between injector and
-convergent part it lacks the turbulence of jets that still burn: there the heat flux of a chamber with hydrogen came out a third
-too low (``validation/nasa_heat_sink_layer``).
+The heat flux is as good as the closure of the layer. In two chambers with oxygen and hydrogen the default closure gave 0.74 to 1.50 times
+the measured heat, the largest values behind the throat; the other two went down to 0.47 (``docs/NOZZLE_BOUNDARY_LAYER.md``). A cooled wall must hold for such a band;
+:mod:`rocket_propulsion.studies.cooling_design` looks for channels that do.
+
+The layer begins at the first station of the contour with a thickness of zero, as at an injector, and nothing burns in it.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -60,8 +60,9 @@ class LayerCooling:
     last_change_k: float
 
 
-def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, closure: str = "mixing_length", nodes: int = 80,
-                        spacing: float = 0.06, tolerance_k: float = 0.2, maximum_rounds: int = 20) -> LayerCooling:
+def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, closure: str = "two_layer_wall", nodes: int = 80,
+                        spacing: float = 0.06, inlet_momentum_thickness_m: float | None = None, heat_flux_factor: float = 1.0,
+                        first_factors: Sequence[float] | None = None, tolerance_k: float = 0.2, maximum_rounds: int = 20) -> LayerCooling:
     """Cooling channels under a solved boundary layer.
 
     Parameters
@@ -72,11 +73,16 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
     arguments : mapping
         Arguments of :func:`.solve_regen_chamber`. Its gas still gives radiation and the coefficient that carries the
         factors. ``film_factors`` must not be among them.
-    closure, nodes, spacing
-        As in :func:`.solve_nozzle_layer` and :func:`.nozzle_edge`.
+    closure, nodes, spacing, inlet_momentum_thickness_m
+        As in :func:`.solve_nozzle_layer` and :func:`.nozzle_edge`. A layer that begins with a thickness of zero takes much heat
+        at the first stations. Behind a cylinder that is not part of the contour it has a thickness.
+    heat_flux_factor : float, default 1
+        True heat flux over that of the layer, for a study of its error.
+    first_factors : sequence of float, optional
+        ``film_factors`` of a similar case to begin with. They save rounds and do not change the result beyond the tolerance.
     tolerance_k : float, default 0.2
-        Change of the wall temperature between two rounds that ends the iteration. The changes fall by a factor of two to three
-        in each round.
+        Change of the wall temperature between two rounds that ends the iteration. The changes fall by a factor of ten in each round with the
+        default closure and of three with the others, whose heat flux hardly depends on the wall temperature.
     maximum_rounds : int, default 20
 
     Returns
@@ -97,6 +103,9 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
     if "film_factors" in arguments:
         raise InputError("The boundary layer replaces the factors on the film coefficient.", field="film_factors")
     tolerance, limit = real(tolerance_k, "tolerance_k"), integer(maximum_rounds, "maximum_rounds")
+    share = real(heat_flux_factor, "heat_flux_factor")
+    if share <= 0.0:
+        raise DomainError("The factor on the heat flux must be positive.", field="heat_flux_factor")
     if tolerance <= 0.0 or limit < 2:
         raise DomainError("The iteration needs a positive tolerance and two rounds or more.", field="tolerance_k")
     contour, gas = snapshot_thermal_contour(arguments["contour"]), arguments["gas"]
@@ -105,13 +114,13 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
                        spacing=spacing)
     given = {**arguments, "contour": contour}
     coldest = max(table.temperature_k[0] for table in layer_gas.tables)
-    cooling = solve_regen_chamber(**given)
+    cooling = solve_regen_chamber(**given, film_factors=share if first_factors is None else first_factors)
     factors, change = (1.0,) * len(stations), float("inf")
     for count in range(1, limit + 1):
         walls = [item.hot_wall_mean_temperature_k for item in cooling.stations]
         shown = [max(wall, coldest) for wall in walls]
         layer = solve_nozzle_layer(layer_gas, edge, [(item.x_m, wall) for item, wall in zip(stations, shown, strict=True)],
-                                   closure=closure, nodes=nodes)
+                                   closure=closure, nodes=nodes, inlet_momentum_thickness_m=inlet_momentum_thickness_m)
         found = []
         for item, wall in zip(stations, shown, strict=True):
             coefficient, recovery = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m, area_ratio=item.area_ratio,
@@ -120,7 +129,7 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
             if recovery - wall < 1e-3 * recovery or flux <= 0.0:
                 raise DomainError("The wall is as hot as the gas at a station; the heat flux of the layer cannot be handed over.",
                                   field="coolant", code="wall_as_hot_as_gas", details={"x_m": item.x_m})
-            found.append(flux / (coefficient * (recovery - wall)))
+            found.append(share * flux / (coefficient * (recovery - wall)))
         factors = tuple(found)
         cooling = solve_regen_chamber(**given, film_factors=factors)
         change = max(abs(new.hot_wall_mean_temperature_k - old) for new, old in zip(cooling.stations, walls, strict=True))
@@ -137,8 +146,16 @@ def solve_layer_cooling(layer_gas: LayerGas, arguments: Mapping[str, Any], *, cl
             "table of the gas ends. The film coefficient of a wall of this temperature is used there; water that condenses is not "
             "part of the model.",
             severity="warning", field="coolant"))
+    beside = factors[min(4, len(factors) - 1)]
+    if inlet_momentum_thickness_m is None and factors[0] > 1.5 * beside:
+        notes.append(WarningMessage(
+            "layer_begins_at_the_first_station", f"The layer begins at the first station with a thickness of zero. That raises the heat flux there to "
+            f"{factors[0]:.2f} times that of Bartz's formula; four stations on it is {beside:.2f} times. Behind a cylinder that is not part of the "
+            "contour give inlet_momentum_thickness_m.", severity="warning", field="inlet_momentum_thickness_m"))
     notes.append(WarningMessage(
         "boundary_layer_gas_side", f"The heat flux of the gas comes from a boundary layer ({closure}, {layer.chemistry} gas): "
-        f"{min(factors):.2f} to {max(factors):.2f} times that of Bartz's formula. Measured heat loads of a cooled nozzle with heated "
-        "air came out 5 % low to 19 % high. Near the injector the layer is too low.", severity="info", field="gas_side"))
+        f"{min(factors):.2f} to {max(factors):.2f} times that of Bartz's formula. "
+        + ("In two chambers with hydrogen this closure gave 0.74 to 1.50 times the measured heat."
+           if closure == "two_layer_wall" else "In chambers with a cold wall this closure gave too little heat.")
+        + (f" The heat flux of the layer is multiplied by {share:.3g}." if share != 1.0 else ""), severity="info", field="gas_side"))
     return LayerCooling(replace(cooling, warnings=(*notes, *(item for item in layer.warnings))), layer, edge, factors, count, change)

@@ -83,6 +83,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`combustion-products`](../src/rocket_propulsion/models/combustion-products.json) | [equilibrium product composition and dissociation](COMBUSTION_EFFICIENCY.md) | quasi 1d | 1 | C-14 |
 | [`combustion-stability`](../src/rocket_propulsion/models/combustion-stability.json) | [chamber acoustics and single-time-lag chugging (SP-194)](COMBUSTION_INSTABILITY.md) | analytical | 1 | C-38 |
 | [`condensed-equilibrium`](../src/rocket_propulsion/models/condensed-equilibrium.json) | [equilibrium with pure condensed products](CONDENSED_EQUILIBRIUM.md) | lumped | 1 | C-13 |
+| [`constrained-optimisation`](../src/rocket_propulsion/models/constrained-optimisation.json) | [constrained optimisation whose limits hold in several scenarios](OPTIMISATION.md) | service | 1 | C-78 |
 | [`design-chamber-geometry`](../src/rocket_propulsion/models/design-chamber-geometry.json) | [cylindrical chamber with conical convergent from L*, contraction ratio and half-angle](DESIGN_CHAIN.md) | analytical | 1 | C-47 |
 | [`design-feed-network`](../src/rocket_propulsion/models/design-feed-network.json) | [steady series liquid feed line closed against the injector pressure ledger](DESIGN_CHAIN.md) | quasi 1d | 1 | C-47 |
 | [`design-injector-orifice`](../src/rocket_propulsion/models/design-injector-orifice.json) | [incompressible injector orifice hydraulics with whole-hole rounding](DESIGN_CHAIN.md) | analytical | 1 | C-47 |
@@ -139,6 +140,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`propellants`](../src/rocket_propulsion/models/propellants.json) | [preliminary propellant screening catalog](USER_GUIDE.md) | service | 1 | C-53 |
 | [`real-fluid`](../src/rocket_propulsion/models/real-fluid.json) | [reference Helmholtz equations of state](REAL_FLUIDS.md) | analytical | 1 | C-17 |
 | [`regen-chamber`](../src/rocket_propulsion/models/regen-chamber.json) | [RTE-class coupled regenerative cooling march](REGENERATIVE_COOLING.md) | quasi 1d | 1 | C-26 |
+| [`robust-cooling-channels`](../src/rocket_propulsion/models/robust-cooling-channels.json) | [cooling channels with the smallest loss of pressure for a band of the heat flux](OPTIMISATION.md) | quasi 1d | 1 | C-79 |
 | [`rocket-equation`](../src/rocket_propulsion/models/rocket-equation.json) | [Tsiolkovsky ideal rocket equation](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 2 | C-48 |
 | [`rocket-performance`](../src/rocket_propulsion/models/rocket-performance.json) | [infinite-area-combustor rocket performance](TOLERANCES.md) | quasi 1d | 1 | C-14 |
 | [`sass-mission`](../src/rocket_propulsion/models/sass-mission.json) | [cited preliminary spacecraft propulsion sizing and weighted trade](SASS_PROJECT_PREPARATION.md) | lumped | 1 | C-53 |

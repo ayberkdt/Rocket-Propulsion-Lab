@@ -696,6 +696,38 @@
       "status": "not_read",
       "basis": "stated in the entry"
      }
+    },
+    {
+     "key": "FLETCHER-1987",
+     "text": "R. Fletcher, *Practical Methods of Optimization*, 2nd ed., Wiley, 1987, ch. 14: exact penalty functions and trust regions. Bibliographic citation; the method is implemented from general knowledge and checked by the conditions of an optimum.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
+    },
+    {
+     "key": "POWELL-1978",
+     "text": "M. J. D. Powell, \"A fast algorithm for nonlinearly constrained optimization calculations\", *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 1978, pp. 144-157: damped BFGS update. Bibliographic citation.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
+    },
+    {
+     "key": "GOLDFARB-IDNANI-1983",
+     "text": "D. Goldfarb and A. Idnani, \"A numerically stable dual method for solving strictly convex quadratic programs\", *Mathematical Programming* 27, 1983, pp. 1-33. Bibliographic citation; checked by the conditions of an optimum on random problems.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
+    },
+    {
+     "key": "HOCK-SCHITTKOWSKI-1981",
+     "text": "W. Hock and K. Schittkowski, *Test Examples for Nonlinear Programming Codes*, Lecture Notes in Economics and Mathematical Systems 187, Springer, 1981: problems 43, 71, 76 and 100. Bibliographic citation; the optimum of each problem was confirmed with SciPy.",
+     "reading": {
+      "status": "not_read",
+      "basis": "stated in the entry"
+     }
     }
    ]
   },

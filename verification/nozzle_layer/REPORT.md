@@ -12,16 +12,21 @@ are coded again from the reports. Nothing of the library is imported by [`solver
 |---|---|---|---|
 | combustion gas, 7 MPa | 0.08 / 0.2 | 0.14 / 0.3 | 0.10 / 0.2 |
 | laminar | 0.04 / 0.4 | 0.02 / 1.5 | 0.02 / 0.1 |
-| two layers | 0.29 / 0.6 | 0.07 / 0.3 | 0.06 / 0.2 |
+| two layers | 0.41 / 0.7 | 0.12 / 0.3 | 0.16 / 0.3 |
+| two layers, sublayer with the values of the wall | 0.60 / 0.9 | 0.23 / 0.6 | 0.30 / 0.5 |
 | cold wall, 20 MPa | 0.14 / 0.2 | 0.24 / 0.3 | 0.17 / 0.2 |
 | hot wall | 0.03 / 0.8 | 0.03 / 0.7 | 0.02 / 0.3 |
 | throat of 5 mm, 4 MPa | 0.13 / 0.8 | 0.16 / 1.1 | 0.11 / 0.2 |
 | air | 0.03 / 0.9 | 0.05 / 0.8 | 0.03 / 0.2 |
 <!-- /evidence -->
 
-Each cell gives the median and the largest difference along the nozzle in per cent.
+Each cell gives the median and the largest difference along the nozzle in per cent. What remains belongs mostly to this program and its 240 streamlines: with twice the cells and
+half the steps the heat flux of the library changes by 0.03 %, also for the two closures with the largest differences.
 
-Both programs share the physical model, so this says nothing about a real nozzle. That is the subject of
+**Both programs share the physical model, and once they shared a mistake.** The two-layer closure had the density at the wall in the friction velocity of its sublayer in both, where the source takes the
+local one. The programs agreed within 0.3 %. The mistake was found when the heat flux at a very cold wall was compared with the theory of Van Driest.
+
+Nothing here says anything about a real nozzle. That is the subject of
 [`validation/jpl_nozzle_layer`](../../validation/jpl_nozzle_layer/REPORT.md).
 
 ## What limits the comparison

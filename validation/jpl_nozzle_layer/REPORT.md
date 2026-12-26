@@ -11,7 +11,8 @@ of these tests had been calculated with the layer.
 - the median distance from the measured film coefficients is 21 %, below half of that of Bartz's formula (46 %);
 - the heat load is right within 2 % in the median and within 19 % in every test. Bartz's formula gives 36 % too much.
 
-The declaration recommends the layer for the gas side of the cooling model in this case.
+The declaration recommends the layer for the gas side of the cooling model in this case. **A later comparison took that back for rocket chambers**: with a wall far colder than here the same closure
+came out 43 % low ([report](../nasa_plug_chamber/REPORT.md)). The walls of these tests have 0.31 to 0.82 times the stagnation temperature, those of a rocket chamber 0.15 to 0.35 times.
 
 **The distribution is still wrong behind the throat.** In the median of the tests the layer is 1 to 19 % low at the plugs in front of the throat and 19 to 43 % high at those behind it, except one. The two errors cancel in the
 heat load. A design that depends on the local flux of the supersonic part must know this.
@@ -27,16 +28,20 @@ In the tests in which the acceleration makes the layer laminar, Bartz's formula 
 | turbulent | pipe flow | +15 (-36 … +79) | 18 | +9.8 (-4.2 … +29) |
 | turbulent | **layer, mixing length** | +16 (-35 … +70) | 21 | +1.5 (-5.1 … +19) |
 | turbulent | the same, pressure from the area | +18 (-35 … +99) | 21 | +6.0 (-1.2 … +24) |
-| turbulent | layer, two layers | +11 (-33 … +71) | 16 | +6.2 (-9.8 … +30) |
+| turbulent | layer, two layers | +11 (-35 … +82) | 17 | +8.0 (-11 … +35) |
+| turbulent | layer, two layers, units of the wall | +10 (-39 … +106) | 17 | +5.6 (-12 … +44) |
 | laminarising | Bartz | +100 (-25 … +418) | 100 | +99 (+70 … +129) |
 | laminarising | pipe flow | +46 (-47 … +273) | 46 | +42 (+22 … +61) |
 | laminarising | **layer, mixing length** | +24 (-52 … +248) | 32 | +20 (-30 … +54) |
 | laminarising | the same, pressure from the area | +30 (-50 … +295) | 35 | +25 (-26 … +61) |
-| laminarising | layer, two layers | +44 (-43 … +250) | 44 | +44 (+15 … +80) |
+| laminarising | layer, two layers | +47 (-39 … +260) | 47 | +50 (+16 … +90) |
+| laminarising | layer, two layers, units of the wall | +52 (-29 … +281) | 52 | +57 (+18 … +110) |
 <!-- /evidence -->
 
 The formula for a pipe with properties at the reference enthalpy comes about as close as the layer in the turbulent tests. It knows nothing of the acceleration and is off by 42 % in the others.
-The closure with two layers has the smaller distance at the plugs and the larger one in the heat load; it was not declared as the main result.
+The closure with two layers has the smaller distance at the plugs and the larger one in the heat load; it was not declared as the main result. Its rows were calculated again after a mistake in its
+sublayer had been found: the friction velocity had the density at the wall, the source takes the local one. That moved its median heat load from +6 to +8 %. The closure in units of the wall was added
+in revision 2, after all other results were known.
 
 ## Along the wall, turbulent tests
 
@@ -76,7 +81,8 @@ The report also gives profiles that were measured in the cooled tube, 32 mm in f
 | displacement thickness | mixing_length | 35 | +12 (-23 … +45) |
 | energy thickness | mixing_length | 30 | -5.6 (-38 … +126) |
 | half friction coefficient | mixing_length | 4 | +25 (+22 … +28) |
-| half friction coefficient | two_layer | 4 | +14 (+7.8 … +17) |
+| half friction coefficient | two_layer | 4 | +23 (+22 … +26) |
+| half friction coefficient | two_layer_wall | 4 | +44 (+36 … +48) |
 <!-- /evidence -->
 
 ## Limits

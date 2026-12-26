@@ -1,0 +1,124 @@
+{
+ "id": "robust-cooling-channels",
+ "revision": 1,
+ "title": "cooling channels with the smallest loss of pressure for a band of the heat flux",
+ "level": "quasi_1d",
+ "capability": "C-79",
+ "guide": "OPTIMISATION.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.studies.cooling_design.design_cooling_channels",
+  "rocket_propulsion.heat_transfer.layer_cooling.solve_layer_cooling"
+ ],
+ "equations": [
+  {
+   "statement": "steady balance of wall and coolant along the channels, with a factor on the heat flux of the gas",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "heat flux of Bartz's formula with given factors, or of the solved boundary layer, times each end of the band"
+ ],
+ "initial_conditions": [
+  "state of the coolant at the inlet"
+ ],
+ "constitutive_relations": [
+  "those of the cooling model"
+ ],
+ "numerical_limits": [
+  "violation and residual of the optimiser at 1e-4; the boundary layers change by less than 0.5 % in the last round",
+  "derivatives by differences of 1e-4 of the range of a variable"
+ ],
+ "assumptions": {
+  "uniform-band": "one factor holds for the whole wall in each scenario",
+  "linear-taper": "width and height are linear between inlet, throat and exit",
+  "no-structure": "stress, creep and fatigue are not among the limits"
+ },
+ "range": [
+  {
+   "quantity": "heat_flux_band",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "ratio of true to calculated heat flux; one must lie inside",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no channels obey all limits",
+   "behaviour": "returned with the warning no_feasible_design and the limits that stand against each other"
+  },
+  {
+   "condition": "a limit is broken more strongly inside the band than at its ends",
+   "behaviour": "warning ends_do_not_decide"
+  },
+  {
+   "condition": "the channels do not fit the circumference",
+   "behaviour": "the design counts as impossible"
+  }
+ ],
+ "units": {
+  "*_m": "m",
+  "*_pa": "Pa",
+  "*_k": "K",
+  "between": "1",
+  "layer_change": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "channels",
+   "kind": "identity",
+   "statement": "no change of one dimension by 2 % lowers the loss without breaking a limit; the price of a kelvin agrees with a second design within 12 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  },
+  {
+   "output": "cooling",
+   "kind": "identity",
+   "statement": "the channels of the result, given to the cooling model by hand, show the same wall and loss",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cooling_design.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-1998-206313-WADEL",
+   "role": "equations"
+  },
+  {
+   "key": "FLETCHER-1987",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no designed channel was built and measured; the band of the heat flux is an input"
+   }
+  }
+ },
+ "depends_on": [
+  "constrained-optimisation",
+  "regen-chamber",
+  "nozzle-layer"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

@@ -755,9 +755,9 @@
    "group": "Heat transfer",
    "name": "Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust",
    "class": 1,
-   "evidence": "Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II",
-   "measured": "yes, declared before: heat load of a cooled nozzle with heated air 5 % below to 19 % above 27 turbulent tests, median 1.5 % above (Bartz 36 %); single plugs 35 % below to 70 % above. In a chamber with hydrogen right at the throat and a third too low at the injector",
-   "limit": "smooth wall, no transition law, nothing of the injector; low in front of the throat and high behind it",
+   "evidence": "Similar laminar layers within 1e-3; a second program in other coordinates within 0.7 % in the median of eight nozzles; friction of plates against Karman-Schoenherr and Van Driest II",
+   "measured": "yes. Declared before: heated air within 5 % below to 19 % above 27 heat loads (Bartz 19 to 75 % above); two chambers with hydrogen up to 53 % too low. The default closure was chosen afterwards: 26 % below to 50 % above in the chambers, 12 % below to 44 % above with air",
+   "limit": "the closure decides at a wall far colder than the gas, and no blind test has confirmed the default one yet; smooth wall, no transition law, nothing of the injector",
    "guide": "NOZZLE_BOUNDARY_LAYER.md"
   },
   {
@@ -779,6 +779,26 @@
    "measured": "not compared",
    "limit": "linear; one-dimensional lines; the compliance and the mass flow gain of the pump must be known",
    "guide": "POGO.md"
+  },
+  {
+   "id": "C-78",
+   "group": "Statistics and uncertainty",
+   "name": "Constrained optimisation whose limits hold in several scenarios",
+   "class": 1,
+   "evidence": "Published problems within 2e-6; conditions of an optimum on 80 random problems with derivatives on paper; same points as SciPy",
+   "measured": "not applicable",
+   "limit": "local optima; needs a model with derivatives",
+   "guide": "OPTIMISATION.md"
+  },
+  {
+   "id": "C-79",
+   "group": "Heat transfer",
+   "name": "Cooling channels with the smallest loss of pressure for a band of the heat flux",
+   "class": 3,
+   "evidence": "No neighbouring design is better; the price of a kelvin agrees with a second design",
+   "measured": "not compared",
+   "limit": "the band is an input; stress, creep and fatigue are not among the limits",
+   "guide": "OPTIMISATION.md"
   }
  ]
 }

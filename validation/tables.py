@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import statistics
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from itertools import pairwise
 from typing import Any
 
@@ -199,7 +199,8 @@ def jpl_wall_pressure_summary() -> str:
 _GAS_SIDES = (("jpl_nozzle", "bartz", "Bartz"), ("jpl_nozzle", "pipe_flow", "pipe flow"),
               ("jpl_nozzle_layer", "mixing_length", "**layer, mixing length**"),
               ("jpl_nozzle_layer", "mixing_length_area", "the same, pressure from the area"),
-              ("jpl_nozzle_layer", "two_layer", "layer, two layers"))
+              ("jpl_nozzle_layer", "two_layer", "layer, two layers"),
+              ("jpl_nozzle_layer", "two_layer_wall", "layer, two layers, units of the wall"))
 
 
 def _relative(case: str, quantity: str, model: str, group: str) -> list[dict[str, Any]]:
@@ -237,7 +238,7 @@ def layer_thicknesses() -> str:
     lines = []
     for quantity, name in (("displacement_thickness", "displacement thickness"), ("energy_thickness", "energy thickness"),
                            ("half_friction_coefficient", "half friction coefficient")):
-        for model in ("mixing_length", "two_layer"):
+        for model in ("mixing_length", "two_layer", "two_layer_wall"):
             found = [row["relative_difference"] for group in ("turbulent", "laminarising")
                      for row in _relative("jpl_nozzle_layer", quantity, model, group)]
             if found:
@@ -413,8 +414,10 @@ def heat_sink_layer() -> str:
     for station in sorted({row["condition"]["station"] for row in rows}):
         found = {row["condition"]["model"]: row for row in rows if row["condition"]["station"] == station}
         lines.append((station, f"{found['equilibrium']['measured']:.4f}",
-                      *(f"{found[model]['computed'] / found[model]['measured']:.2f}" for model in ("bartz", "equilibrium", "frozen"))))
-    return table(("Station", "Measured constant", "Bartz over measured", "Layer in equilibrium", "Layer frozen"), lines)
+                      *(f"{found[model]['computed'] / found[model]['measured']:.2f}" for model in (
+                          "bartz", "equilibrium", "frozen", "two_layer", "two_layer_wall"))))
+    return table(("Station", "Measured constant", "Bartz over measured", "`mixing_length`, equilibrium", "`mixing_length`, frozen", "`two_layer`",
+                  "`two_layer_wall`"), lines)
 
 
 def heat_sink_layer_readings() -> str:
@@ -422,11 +425,76 @@ def heat_sink_layer_readings() -> str:
     lines = []
     for place in ("chamber", "throat"):
         found = {model: {row["condition"]["reading"]: row for row in _relative("nasa_heat_sink_layer", "film coefficient", model, place)}
-                 for model in ("equilibrium", "frozen")}
+                 for model in ("equilibrium", "frozen", "two_layer", "two_layer_wall")}
         for reading, row in found["equilibrium"].items():
             lines.append(("cylinder" if place == "chamber" else place, reading, f"{row['measured']:.2f}",
-                          *(f"{found[model][reading]['computed'] / row['measured']:.2f}" for model in ("equilibrium", "frozen"))))
-    return table(("Place", "Reading", "Measured, kW/(m² K)", "Layer in equilibrium over measured", "Layer frozen over measured"), lines)
+                          *(f"{found[model][reading]['computed'] / row['measured']:.2f}" for model in (
+                              "equilibrium", "frozen", "two_layer", "two_layer_wall"))))
+    return table(("Place", "Reading", "Measured, kW/(m² K)", "`mixing_length`, equilibrium", "`mixing_length`, frozen", "`two_layer`",
+                  "`two_layer_wall`"), lines)
+
+
+#: Models of the plug-nozzle chamber as (model, place where the layer begins, heading).
+_PLUG = (("pipe flow", "none", "Pipe flow"), ("mixing_length", "injector face", "`mixing_length`"), ("two_layer", "injector face", "`two_layer`"),
+         ("two_layer", "jump of the heat flux", "`two_layer`, from the jump on"), ("two_layer_wall", "injector face", "`two_layer_wall`"))
+
+
+def _plug(model: str, origin: str) -> list[dict[str, Any]]:
+    return [row for row in result("nasa_plug_chamber")["rows"] if row["condition"]["model"] == model and row["condition"]["origin"] == origin]
+
+
+def plug_chamber() -> str:
+    """Heat flux along the tube, mean of both faceplates."""
+    lines = []
+    for station in range(1, 23):
+        found = [[row for row in _plug(model, origin) if row["condition"]["station"] == station] for model, origin, _ in _PLUG]
+        first = found[0]
+        mean = statistics.fmean(row["measured"] for row in first)
+        lines.append((station, f"{first[0]['condition']['axial_position_cm']:.2f}", first[0]["condition"]["group"], f"{mean:.1f}",
+                      *(f"{statistics.fmean(row['computed'] for row in rows) / mean:.2f}" if rows else "" for rows in found)))
+    return table(("Station", "x, cm", "Place", "Measured, MW/m²", *(f"{name} over measured" for *_, name in _PLUG)), lines)
+
+
+def plug_chamber_judged() -> str:
+    """The declared numbers: stations 7 to 22 of both faceplates."""
+    lines = []
+    for model, origin in (("two_layer", "injector face"), ("two_layer", "jump of the heat flux"), ("mixing_length", "injector face"),
+                          ("mixing_length", "jump of the heat flux"), ("two_layer_wall", "injector face"), ("two_layer_wall", "jump of the heat flux"),
+                          ("pipe flow", "none")):
+        found = [row["relative_difference"] for row in _plug(model, origin) if row["condition"]["group"] != "burning"]
+        lines.append((f"`{model}`" if "_" in model else model, origin if origin != "none" else "–", len(found), spread(found),
+                      percent(statistics.median(map(abs, found)), signed=False)))
+    return table(("Model", "The layer begins at", "Values", "Computed against measured, %, median (range)", "Median of the distance, %"), lines)
+
+
+def layer_closures() -> str:
+    """The three closures in a nozzle with heated air and in two chambers with hydrogen and oxygen."""
+    tests = {row[0]: row[3] for row in json.loads((protocol.FOLDER / "jpl_nozzle" / "data" / "tests.json").read_text("utf-8"))["tests"]}
+    turbulent = {row["condition"]["test"] for row in _relative("jpl_nozzle_layer", "heat_load", "mixing_length", "turbulent")}
+    walls = [row[3] / tests[row[0]] for row in json.loads((protocol.FOLDER / "jpl_nozzle" / "data" / "heat_transfer.json").read_text("utf-8"))["rows"]
+             if row[3] is not None and row[0] in turbulent]
+    sink = json.loads((protocol.FOLDER.parent / "tests" / "reference_data" / "hotfire_tn_d6396.json").read_text("utf-8"))["readings"].values()
+    shares = {place: [statistics.fmean(run[place]["wall_k"]) / run[place]["adiabatic_wall_k"] for run in sink] for place in ("chamber", "throat")}
+    plug = result("nasa_plug_chamber")
+    gas = statistics.fmean(plug["extra"][name]["gas_temperature_k"] for name in ("rigimesh", "platelet"))
+    tube = [value / gas for x, *both in json.loads((protocol.FOLDER / "nasa_plug_chamber" / "data" / "measured.json").read_text("utf-8"))[
+        "wall_temperature"]["rows"] if x > -5.75 for value in both]
+
+    def line(name: str, wall: list[float], found: Iterable[list[dict[str, Any]]]) -> tuple[str, ...]:
+        return (name, f"{min(wall):.2f} … {max(wall):.2f}", *(spread([row["relative_difference"] for row in rows]) for rows in found))
+
+    lines = [line("Nozzle with heated air, heat load", walls, (_relative(case, "heat_load", model, "turbulent") for case, model in (
+        ("jpl_nozzle", "bartz"), ("jpl_nozzle_layer", "mixing_length"), ("jpl_nozzle_layer", "two_layer"), ("jpl_nozzle_layer", "two_layer_wall"))))]
+    for place, name in (("chamber", "Heat-sink chamber, cylinder"), ("throat", "Heat-sink chamber, throat")):
+        lines.append(line(name, shares[place], (_relative(case, "film coefficient", model, place) for case, model in (
+            ("nasa_heat_sink", None), ("nasa_heat_sink_layer", "equilibrium"), ("nasa_heat_sink_layer", "two_layer"),
+            ("nasa_heat_sink_layer", "two_layer_wall")))))
+    for groups, name in ((("chamber",), "Plug-nozzle chamber, cylinder"), (("convergent", "throat"), "Plug-nozzle chamber, convergent part and throat"),
+                         (("divergent",), "Plug-nozzle chamber, behind the throat")):
+        lines.append(line(name, tube, ([row for row in _plug(model, origin) if row["condition"]["group"] in groups] for model, origin in (
+            ("pipe flow", "none"), ("mixing_length", "injector face"), ("two_layer", "injector face"), ("two_layer_wall", "injector face")))))
+    return table(("Measurement", "Wall over gas temperature", "Formula (Bartz, pipe flow in the last chamber)", "`mixing_length`", "`two_layer`",
+                  "`two_layer_wall`"), lines)
 
 
 # Coaxial flames.
@@ -496,7 +564,8 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
     "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure, "layer-overall": layer_overall,
     "layer-by-plug": layer_by_plug, "layer-thicknesses": layer_thicknesses, "heat-sink-layer": heat_sink_layer,
-    "heat-sink-layer-readings": heat_sink_layer_readings, "flame-lengths": flame_lengths, "flame-criteria": flame_criteria,
+    "heat-sink-layer-readings": heat_sink_layer_readings, "plug-chamber": plug_chamber, "plug-chamber-judged": plug_chamber_judged,
+    "layer-closures": layer_closures, "flame-lengths": flame_lengths, "flame-criteria": flame_criteria,
     "jpl-wall-pressure-summary": jpl_wall_pressure_summary, "ring-frequencies": ring_frequencies,
     "ring-decay": ring_decay, "ring-decay-summary": ring_decay_summary, "liner-impedance": liner_impedance,
 }
