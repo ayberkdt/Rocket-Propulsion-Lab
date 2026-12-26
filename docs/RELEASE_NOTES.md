@@ -39,8 +39,8 @@ followed drop by drop: drops that enter cold answer the pressure about twice as 
 **Flames in an uneven mixture.** Hydrogen flamelets with 28 reactions, steady or in time, their extinction, and averages over a fluctuating mixture. Form **Products and efficiency → Fluctuating flame**, route `/api/v1/fluctuating-flame`,
 [TURBULENT_COMBUSTION.md](TURBULENT_COMBUSTION.md)
 
-**Faster.** Equilibrium of mixtures with four elements 22 times, vaporising spray 15 times, rocket performance 10 times, saturation curve and states of fluids 8 to 9 times, losses of combustion 7 times, march over a two-dimensional wall, sweep
-of the mixture ratio and nozzle with finite reaction rates 5 times, cooling march 4 times. Contours, blowdown, Pogo and chamber modes with absorbers take as long as before. Both versions ran in turn on one machine. The results stay the same
+**Faster.** Equilibrium of mixtures with four elements 21 times, vaporising spray 13 times, rocket performance 9 times, saturation curve, states of fluids and losses of combustion 8 times, nozzle with finite reaction rates, march over a
+two-dimensional wall and sweep of the mixture ratio 5 times, cooling march 4 times. Contours, blowdown, Pogo and chamber modes with absorbers take as long as before. Both versions ran in turn on one machine. The results stay the same
 within 1e-11, except where a search had stopped earlier, see below. What was done, and what was tried and left out: [benchmarks](../benchmarks/README.md)
 
 **Blocks from two other packages.** Eight parts come from [Uncertis](https://github.com/ayberkdt/Uncertis) and [YKN](https://github.com/ayberkdt/YKN), packages of the same author under the BSD licence: distributions, kernels and scores for the error

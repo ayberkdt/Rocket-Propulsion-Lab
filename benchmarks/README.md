@@ -24,7 +24,7 @@ the largest error of that rounding is known. If both ends of the interval round 
 evaluation runs. The stored comparison:
 
 <!-- evidence:bounded-states -->
-no difference in 1,000,000 states of 36 species; 0 of them needed the exact evaluation. On that machine a record took 54 µs in place of 317 µs.
+no difference in 1,000,000 states of 36 species; 0 of them needed the exact evaluation. On that machine a record took 50 µs in place of 295 µs.
 <!-- /evidence -->
 
 `tests/test_bounded_properties.py` repeats a small part.
@@ -65,7 +65,7 @@ all the time.
 example of the route takes 1 s instead of 5.
 
 **Many cases with CEA.** `solve_cea_rocket_batch` runs a list of mixture ratios and pressures with one solver of NASA CEA. It needs about two
-milliseconds for a case, the solver of this library thirty to eighty. The sweep over the mixture ratio offers it as well: `/api/v1/of-sweep` with
+milliseconds for a case, the solver of this library twenty to fifty. The sweep over the mixture ratio offers it as well: `/api/v1/of-sweep` with
 `provider = "cea-library"`.
 
 ## Measured before deciding
@@ -73,8 +73,8 @@ milliseconds for a case, the solver of this library thirty to eighty. The sweep 
 <!-- evidence:benchmark-ideas -->
 | Calculation | Change | Before | After | Bits | Decision |
 |---|---|---|---|---|---|
-| pressure and slope of methane, one density | powers that terms share, and what belongs to the temperature, once | 38.5 µs | 18.8 µs | the same | done |
-| blowdown of a tank | no check of the operating points that the calculation makes itself | 0.73 s | 0.41 s | the same | not done |
+| pressure and slope of methane, one density | powers that terms share, and what belongs to the temperature, once | 19.0 µs | 9.2 µs | the same | done |
+| blowdown of a tank | no check of the operating points that the calculation makes itself | 0.42 s | 0.23 s | the same | not done |
 <!-- /evidence -->
 
 **Equation of state.** A search for a density asks for pressure and slope many times at one temperature. `ResidualHelmholtz.along_density` calculates once what
@@ -112,7 +112,7 @@ An answer depends on its request alone, so the bits are those of one process (`t
 is written in Python. The function has to belong to a module, or other processes cannot find it.
 
 <!-- evidence:benchmark-many -->
-48 mixtures of oxygen and methane take 2.5 s one after the other and 1.0 s on two processes, with the same bits. NASA CEA takes 0.11 s; the impulses differ by at most 5e-08.
+48 mixtures of oxygen and methane take 1.0 s one after the other and 0.5 s on two processes, with the same bits. NASA CEA takes 0.10 s; the impulses differ by at most 5e-08.
 <!-- /evidence -->
 
 ## Times
@@ -120,28 +120,28 @@ is written in Python. The function has to belong to a module, or other processes
 <!-- evidence:benchmark-times -->
 | Calculation | Function calls | Release 0.12.0, s | Now, s | Times faster |
 |---|---|---|---|---|
-| equilibrium of three mixtures | 17,710 | 0.171 | 0.0613 | 2.8 |
-| equilibrium of five storable mixtures | 32,999 | 3.15 | 0.146 | 21.6 |
-| rocket performance | 18,264 | 0.707 | 0.0702 | 10.1 |
-| combustion losses | 143,495 | 4.52 | 0.639 | 7.1 |
-| cooling march | 68,305 | 0.771 | 0.204 | 3.8 |
-| cooling march, two-dimensional wall | 92,706 | 5.28 | 0.967 | 5.5 |
-| contour with marched flow | 16,221 | 0.254 | 0.242 | 1.0 |
-| chamber modes, uniform gas | 23,396 | 0.346 | 0.236 | 1.5 |
-| chamber modes, layered gas | 167,134 | 0.923 | 0.791 | 1.2 |
-| chamber modes with absorbers | 2,263,951 | 3.62 | 3.81 | 0.9 |
-| neutral curve | 23,670 | 0.12 | 0.0704 | 1.7 |
-| vaporising spray | 32,332 | 1.48 | 0.1 | 14.7 |
-| sweep of the mixture ratio | 36,440 | 0.569 | 0.109 | 5.2 |
-| nozzle with finite reaction rates | 62,453 | 1.02 | 0.213 | 4.8 |
-| states of real fluids | 1,813 | 0.0442 | 0.0057 | 7.8 |
-| saturation curve | 637 | 0.0285 | 0.0032 | 8.9 |
-| blowdown of a tank | 444,783 | 0.523 | 0.541 | 1.0 |
-| entry into an atmosphere | 86,942 | 0.0487 | 0.0555 | 0.9 |
-| limit cycle | 10,346 | 0.0908 | 0.107 | 0.8 |
-| boundary layer of a nozzle | 277,515 | 3.15 | 2.24 | 1.4 |
-| cooling channels for a band of the heat flux | 1,871,382 | 3.36 | 2.53 | 1.3 |
-| modes of Pogo | 96,310 | 0.654 | 0.637 | 1.0 |
+| equilibrium of three mixtures | 17,710 | 0.114 | 0.0387 | 2.9 |
+| equilibrium of five storable mixtures | 32,999 | 2.79 | 0.132 | 21.1 |
+| rocket performance | 18,264 | 0.446 | 0.0509 | 8.8 |
+| combustion losses | 143,495 | 3.15 | 0.417 | 7.6 |
+| cooling march | 68,305 | 0.697 | 0.182 | 3.8 |
+| cooling march, two-dimensional wall | 92,706 | 4.01 | 0.859 | 4.7 |
+| contour with marched flow | 16,221 | 0.108 | 0.109 | 1.0 |
+| chamber modes, uniform gas | 23,396 | 0.135 | 0.0941 | 1.4 |
+| chamber modes, layered gas | 167,134 | 0.357 | 0.315 | 1.1 |
+| chamber modes with absorbers | 2,263,951 | 3.01 | 2.97 | 1.0 |
+| neutral curve | 23,670 | 0.119 | 0.069 | 1.7 |
+| vaporising spray | 32,332 | 1.13 | 0.0872 | 13.0 |
+| sweep of the mixture ratio | 36,440 | 0.442 | 0.0985 | 4.5 |
+| nozzle with finite reaction rates | 62,453 | 0.931 | 0.192 | 4.8 |
+| states of real fluids | 1,813 | 0.0427 | 0.0053 | 8.1 |
+| saturation curve | 637 | 0.0268 | 0.0031 | 8.6 |
+| blowdown of a tank | 444,783 | 0.418 | 0.412 | 1.0 |
+| entry into an atmosphere | 86,942 | 0.0409 | 0.0433 | 0.9 |
+| limit cycle | 10,346 | 0.0745 | 0.0759 | 1.0 |
+| boundary layer of a nozzle | 277,515 | 1.88 | 1.57 | 1.2 |
+| cooling channels for a band of the heat flux | 1,871,382 | 2.59 | 2.11 | 1.2 |
+| modes of Pogo | 96,310 | 0.565 | 0.572 | 1.0 |
 
 Median times of five runs. Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches. The runs of both versions took turns.
 <!-- /evidence -->
@@ -152,13 +152,13 @@ Median times of five runs. Python 3.12.3 on Linux (x86_64), one processor of a v
 | A new process | Time, s | Largest memory, MB |
 |---|---|---|
 | empty process | 0.02 | 10 |
-| import of the package | 0.03 | 10 |
-| import of all calculators | 1.32 | 58 |
-| first simple answer | 1.15 | 59 |
-| first rocket performance | 1.22 | 76 |
-| all calculators, each with its example | 28.40 | 219 |
+| import of the package | 0.02 | 10 |
+| import of all calculators | 0.97 | 58 |
+| first simple answer | 0.95 | 58 |
+| first rocket performance | 1.07 | 75 |
+| all calculators, each with its example | 23.44 | 219 |
 
-A small calculation takes 0.11 ms as a function, 0.24 ms with its record and 1.2 ms over HTTP.
+A small calculation takes 0.10 ms as a function, 0.22 ms with its record and 1.2 ms over HTTP.
 <!-- /evidence -->
 
 ## Time against error
@@ -169,22 +169,22 @@ shows what the simpler model leaves out.
 <!-- evidence:benchmark-levels -->
 | Result | Setting | Time, s | Distance from the last row |
 |---|---|---|---|
-| frequency of the first transverse mode | combustion planes 5 | 0.39 | 8.0e-04 |
-| frequency of the first transverse mode | combustion planes 10 | 0.30 | 5.6e-05 |
-| frequency of the first transverse mode | combustion planes 20 | 0.33 | 4.1e-05 |
-| frequency of the first transverse mode | combustion planes 40 | 0.84 | 2.5e-05 |
-| frequency of the first transverse mode | combustion planes 80 | 1.29 | - |
-| the same with another gas | gas profile uniform | 0.19 | 1.5e-01 |
-| the same with another gas | gas profile layered | 0.62 | - |
-| highest wall temperature of a cooled chamber | station count 41 | 0.33 | 5.9e-03 |
-| highest wall temperature of a cooled chamber | station count 81 | 0.65 | 1.8e-03 |
-| highest wall temperature of a cooled chamber | station count 161 | 1.18 | 6.8e-04 |
-| highest wall temperature of a cooled chamber | station count 401 | 2.53 | - |
-| the same with another wall | wall model fin | 0.19 | 2.0e-02 |
-| the same with another wall | wall model 2d | 1.74 | - |
-| vacuum impulse with finite reaction rates | tolerance 1e-04 | 0.16 | 4.9e-09 |
-| vacuum impulse with finite reaction rates | tolerance 1e-06 | 0.36 | 5.5e-10 |
-| vacuum impulse with finite reaction rates | tolerance 1e-08 | 1.61 | - |
+| frequency of the first transverse mode | combustion planes 5 | 0.36 | 8.0e-04 |
+| frequency of the first transverse mode | combustion planes 10 | 0.27 | 5.6e-05 |
+| frequency of the first transverse mode | combustion planes 20 | 0.31 | 4.1e-05 |
+| frequency of the first transverse mode | combustion planes 40 | 0.41 | 2.5e-05 |
+| frequency of the first transverse mode | combustion planes 80 | 0.60 | - |
+| the same with another gas | gas profile uniform | 0.10 | 1.5e-01 |
+| the same with another gas | gas profile layered | 0.31 | - |
+| highest wall temperature of a cooled chamber | station count 41 | 0.18 | 5.9e-03 |
+| highest wall temperature of a cooled chamber | station count 81 | 0.28 | 1.8e-03 |
+| highest wall temperature of a cooled chamber | station count 161 | 0.46 | 6.8e-04 |
+| highest wall temperature of a cooled chamber | station count 401 | 1.01 | - |
+| the same with another wall | wall model fin | 0.18 | 2.0e-02 |
+| the same with another wall | wall model 2d | 0.86 | - |
+| vacuum impulse with finite reaction rates | tolerance 1e-04 | 0.08 | 4.9e-09 |
+| vacuum impulse with finite reaction rates | tolerance 1e-06 | 0.19 | 5.5e-10 |
+| vacuum impulse with finite reaction rates | tolerance 1e-08 | 0.84 | - |
 <!-- /evidence -->
 
 ## Caches
