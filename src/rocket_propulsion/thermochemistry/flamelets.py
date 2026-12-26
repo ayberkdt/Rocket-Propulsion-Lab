@@ -30,7 +30,6 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import cached_property
 from itertools import pairwise
 from math import exp, fsum, isfinite, log, sqrt
 from statistics import NormalDist
@@ -46,7 +45,7 @@ from .kinetics_mechanisms import gri30_h2o2_mechanism
 from .presumed_pdf import MixtureDistribution
 from .species import get_species
 
-__all__ = ["Extinction", "GasStreams", "MixtureProfile", "equilibrium_profile", "extinction", "flamelet", "mixed_profile"]
+__all__ = ["Extinction", "GasStreams", "MixtureProfile", "equilibrium_profile", "extinction", "flamelet", "flamelet_history", "mixed_profile"]
 
 _R = MOLAR_GAS_CONSTANT_J_MOL_K
 #: Electrons that an atom gives when it burns; the mixture fraction is stoichiometric where they add up to nothing.
@@ -136,7 +135,7 @@ class MixtureProfile:
     Attributes
     ----------
     kind : str
-        ``mixed``, ``equilibrium`` or ``flamelet``.
+        ``mixed``, ``equilibrium``, ``flamelet`` or ``history``.
     streams : GasStreams
     mixture_fractions : tuple of float
         From 0 to 1.
@@ -147,7 +146,7 @@ class MixtureProfile:
     stoichiometric_dissipation_1_s : float or None
         Scalar dissipation rate at the stoichiometric mixture, for a flamelet.
     temperature_error_k : float or None
-        Change of the largest temperature when every interval of a flamelet is halved.
+        Change of the largest temperature when every interval of a steady flamelet is halved.
     warnings : tuple of WarningMessage
     """
 
@@ -326,8 +325,8 @@ class _Flamelet:
             below, above, factor = middle - left, right - middle, 0.5 * shape(middle)
             self.stencil.append((2.0 * factor / (below * (below + above)), -2.0 * factor / (below * above), 2.0 * factor / (above * (below + above))))
 
-    def source(self, i: int, moles: Sequence[float]) -> tuple[list[float], list[list[float]]]:
-        """Production of every reacting species in mol/(kg s) and its derivatives with the moles, at constant enthalpy and pressure."""
+    def source(self, i: int, moles: Sequence[float], *, slopes: bool = True) -> tuple[list[float], list[list[float]]]:
+        """Production of every reacting species in mol/(kg s) and, if asked for, its derivatives with the moles, at constant enthalpy and pressure."""
         whole, size, pressure = [*moles, self.nitrogen[i]], self.size, self.streams.pressure_pa
         temperature, _, relative, entropy, capacity = _temperature(whole, self.enthalpy[i], self.guess[i])
         self.guess[i] = temperature
@@ -341,6 +340,8 @@ class _Flamelet:
             return density, concentrations, constants, [rate / density for rate in made]
 
         density, concentrations, constants, made = production(temperature, relative, entropy)
+        if not slopes:
+            return made[:size], []
         warmer = temperature * (1.0 + 1e-6)
         _, h, s = self.compiled.thermo(warmer)
         over_temperature = [(b - a) / (warmer - temperature) for a, b in zip(made, production(warmer, h, s)[3], strict=True)]
@@ -353,60 +354,76 @@ class _Flamelet:
             rows.append([row[j] + shift - warm * relative[j] for j in range(size)])
         return made[:size], rows
 
-    def solve(self, state: list[list[float]], dissipation: float, step: float, *, control: tuple[int, float] | None = None) -> tuple[list[list[float]], float, float, float]:
-        """One implicit step: the change of the state, its size, the size of the residual in 1/s and the change of ``ln chi`` that holds the temperature of a place.
+    def rates(self, state: Sequence[Sequence[float]], dissipation: float) -> list[list[float]]:
+        """Change of every species at the inner places in mol/(kg s), by mixing and reaction."""
+        found = []
+        for i in range(1, len(self.places) - 1):
+            low, middle, high = (dissipation * value for value in self.stencil[i])
+            here = state[i]
+            made = self.source(i, here, slopes=False)[0]
+            found.append([low * a + middle * b + high * c + d for a, b, c, d in zip(state[i - 1], here, state[i + 1], made, strict=True)])
+        return found
 
-        ``step`` is the time step, infinite for Newton's method. ``control`` names a place and the temperature that it must get.
-        """
-        size, last, last_index = self.size, len(self.places) - 1, len(self.places) - 2
-        inverses: list[list[list[float]]] = [[]]
-        rights: list[list[list[float]]] = [[]]
-        inverse_step, residual = 0.0 if step == float("inf") else 1.0 / step, 0.0
-        columns = 1 if control is None else 2
-        for i in range(1, last):
+    def factor(self, state: Sequence[Sequence[float]], dissipation: float, step: float) -> tuple[list[list[list[float]]], list[list[float]], list[list[float]]]:
+        """Eliminated blocks of ``1/step - d(rate)/d(state)``, with the rates by reaction and by mixing at the inner places."""
+        inverse_step, size = 0.0 if step == float("inf") else 1.0 / step, self.size
+        inverses: list[list[list[float]]] = []
+        reactions, mixings = [], []
+        for i in range(1, len(self.places) - 1):
             low, middle, high = (dissipation * value for value in self.stencil[i])
             here = state[i]
             made, matrix = self.source(i, here)
-            mixing = [low * a + middle * b + high * c for a, b, c in zip(state[i - 1], here, state[i + 1], strict=True)]
-            right = [[a + b for a, b in zip(mixing, made, strict=True)]]
-            if control is not None:
-                right.append(mixing)
-            residual = max(residual, max(abs(a) for a in right[0]) / fsum(here))
+            reactions.append(made)
+            mixings.append([low * a + middle * b + high * c for a, b, c in zip(state[i - 1], here, state[i + 1], strict=True)])
             block = [[-value for value in row] for row in matrix]
             for k in range(size):
                 block[k][k] += inverse_step - middle
             if i > 1:
-                before = 0.0 if i == 1 else low * dissipation * self.stencil[i - 1][2]
-                previous, known = inverses[i - 1], rights[i - 1]
-                block = [[value - before * other for value, other in zip(row, prior, strict=True)] for row, prior in zip(block, previous, strict=True)]
-                right = [[value + low * other for value, other in zip(vector, prior, strict=True)] for vector, prior in zip(right, known, strict=True)]
-            found = _inverse(block)
-            inverses.append(found)
-            rights.append([[fsum(a * b for a, b in zip(row, vector, strict=True)) for row in found] for vector in right])
-        changes: list[list[list[float]]] = [[[0.0] * size for _ in range(columns)] for _ in range(last + 1)]
-        for i in range(last_index, 0, -1):
-            high, found = dissipation * self.stencil[i][2], inverses[i]
-            for n in range(columns):
-                nearer = changes[i + 1][n]
-                changes[i][n] = [value + high * fsum(a * b for a, b in zip(row, nearer, strict=True)) for value, row in zip(rights[i][n], found, strict=True)]
+                before = low * dissipation * self.stencil[i - 1][2]
+                block = [[value - before * other for value, other in zip(row, prior, strict=True)] for row, prior in zip(block, inverses[-1], strict=True)]
+            inverses.append(_inverse(block))
+        return inverses, reactions, mixings
+
+    def back(self, inverses: Sequence[Sequence[Sequence[float]]], right: Sequence[Sequence[float]], dissipation: float) -> list[list[float]]:
+        """Solution of the eliminated equations for one right-hand side at the inner places."""
+        known: list[list[float]] = []
+        for i, (inverse, vector) in enumerate(zip(inverses, right, strict=True), 1):
+            if i > 1:
+                low = dissipation * self.stencil[i][0]
+                vector = [value + low * other for value, other in zip(vector, known[-1], strict=True)]
+            known.append([fsum(a * b for a, b in zip(row, vector, strict=True)) for row in inverse])
+        found = [known[-1]]
+        for i in range(len(known) - 1, 0, -1):
+            high = dissipation * self.stencil[i][2]
+            nearer = found[-1]
+            found.append([value + high * fsum(a * b for a, b in zip(row, nearer, strict=True)) for value, row in zip(known[i - 1], inverses[i - 1], strict=True)])
+        return found[::-1]
+
+    def solve(self, state: list[list[float]], dissipation: float, step: float, *, control: tuple[int, float] | None = None) -> tuple[list[list[float]], float, float]:
+        """One implicit step: the change of the state, its size, and the change of ``ln chi`` that holds the temperature of a place.
+
+        ``step`` is the time step, infinite for Newton's method. ``control`` names a place and the temperature that it must get.
+        """
+        inverses, reactions, mixings = self.factor(state, dissipation, step)
+        still = [0.0] * self.size
+        change = [still, *self.back(inverses, [[a + b for a, b in zip(one, other, strict=True)] for one, other in zip(reactions, mixings, strict=True)], dissipation), still]
         shift = 0.0
         if control is not None:
+            driven = [still, *self.back(inverses, mixings, dissipation), still]
             place, target = control
-            whole = [*state[place], self.nitrogen[place]]
-            temperature, _, relative, _, capacity = _temperature(whole, self.enthalpy[place], self.guess[place])
-            slopes = [-_R * temperature * value / capacity for value in relative[:size]]
-            plain, driven = (fsum(a * b for a, b in zip(slopes, changes[place][n], strict=True)) for n in (0, 1))
-            shift = (target - temperature - plain) / driven
-        total = [[a + shift * b for a, b in zip(one[0], one[1], strict=True)] for one in changes] if control is not None else [one[0] for one in changes]
-        largest = max(max(abs(a) for a in change) / fsum(row) for change, row in zip(total, state, strict=True))
-        return total, largest, residual, shift
+            temperature, _, relative, _, capacity = _temperature([*state[place], self.nitrogen[place]], self.enthalpy[place], self.guess[place])
+            slopes = [-_R * temperature * value / capacity for value in relative[:self.size]]
+            plain, forced = (fsum(a * b for a, b in zip(slopes, one[place], strict=True)) for one in (change, driven))
+            shift = (target - temperature - plain) / forced
+            change = [[a + shift * b for a, b in zip(one, other, strict=True)] for one, other in zip(change, driven, strict=True)]
+        return change, max(max(abs(a) for a in delta) / fsum(row) for delta, row in zip(change, state, strict=True)), shift
 
     def settle(self, state: list[list[float]], dissipation: float, first: float) -> list[list[float]]:
         """Steady state by implicit time steps that grow as long as nothing becomes negative."""
         step, state = first, [list(row) for row in state]
         for _ in range(400):
             try:
-                change, size, _, _ = self.solve(state, dissipation, step)
+                change, size, _ = self.solve(state, dissipation, step)
             except (ConvergenceError, DomainError, OverflowError):
                 step *= 0.1
                 if step < 1e-14 / max(dissipation, 1e-30):
@@ -541,6 +558,99 @@ def flamelet(streams: GasStreams, stoichiometric_dissipation_1_s: float, *, coun
     return MixtureProfile("flamelet", streams, tuple(finer), tuple(temperatures), gri30_h2o2_mechanism(True).species, rows, dissipation, abs(max(temperatures) - coarse), _WARNING)
 
 
+#: Diagonal coefficient of the method below: the one of its two stable values that has the smaller error.
+_SHARE = 1.0 - 1.0 / sqrt(2.0)
+
+
+def _stepped(system: _Flamelet, state: list[list[float]], dissipation: float, step: float) -> tuple[list[list[float]], float]:
+    """One time step of Rosenbrock's method with two stages, second order and stable for the fastest reactions.
+
+    The second number is the largest relative difference from the first stage alone, which is of first order.
+    """
+    still, size, whole = [0.0] * system.size, system.size, _SHARE * step
+    inverses, reactions, mixings = system.factor(state, dissipation, whole)
+
+    def stage(right: list[list[float]]) -> list[list[float]]:
+        return [still, *([value / whole for value in row] for row in system.back(inverses, right, dissipation)), still]
+
+    first = stage([[a + b for a, b in zip(one, other, strict=True)] for one, other in zip(reactions, mixings, strict=True)])
+    later = system.rates([[a + step * b for a, b in zip(row, slope, strict=True)] for row, slope in zip(state, first, strict=True)], dissipation)
+    second = stage([[a - 2.0 * b for a, b in zip(row, slope, strict=True)] for row, slope in zip(later, first[1:-1], strict=True)])
+    new = [[a + step * (1.5 * b + 0.5 * c) for a, b, c in zip(row, one, two, strict=True)] for row, one, two in zip(state, first, second, strict=True)]
+    error = 0.0
+    for row, fresh, one, two in zip(state, new, first, second, strict=True):
+        floor = 1e-8 * fsum(row)
+        error = max(error, max(0.5 * step * abs(one[k] + two[k]) / (max(abs(row[k]), abs(fresh[k])) + floor) for k in range(size)))
+    return [[max(value, 0.0) for value in row] for row in new], error
+
+
+@numeric_range_guard("times_s")
+def flamelet_history(streams: GasStreams, stoichiometric_dissipation_1_s: float, times_s: Sequence[float], *, count: int = 61, shape: Callable[[float], float] | None = None,
+                     tolerance: float = 0.01) -> tuple[MixtureProfile, ...]:
+    """What the unreacted mixture of two streams has become after given times of mixing and reaction [1]_ [2]_.
+
+    The rate of change stands on the left of the flamelet equations, ``dY_k/dt = chi/2 d2Y_k/dZ2 + W_k w_k/rho``, and the mixture of the unreacted streams is the start. Nothing lights it, so the gas has to ignite by itself: one stream must be hot or bring radicals along.
+    Close to an injector less time has passed than the slow reactions need, and the gas is colder than any steady flame.
+
+    Parameters
+    ----------
+    streams : GasStreams
+    stoichiometric_dissipation_1_s : float
+        Scalar dissipation rate at the stoichiometric mixture; zero for gas that no longer mixes.
+    times_s : sequence of float
+        Times since the start in rising order, at most 100 s.
+    count : int, default 61
+        Places in the mixture fraction, 21 to 401.
+    shape : callable, optional
+        Dissipation at a mixture fraction over that at the stoichiometric one, by default that of a layer between two opposed streams.
+    tolerance : float, default 0.01
+        Relative error of every species in one time step, 1e-4 to 0.1.
+
+    Returns
+    -------
+    tuple of MixtureProfile
+        One for every time.
+
+    References
+    ----------
+    .. [1] PETERS-1984-FLAMELETS.
+    .. [2] GRI-MECH-3.0. http://combustion.berkeley.edu/gri-mech/version30/text30.html
+    """
+    given = real(stoichiometric_dissipation_1_s, "stoichiometric_dissipation_1_s")
+    dissipation = 0.0 if given == 0.0 else _dissipation(given, "stoichiometric_dissipation_1_s")
+    times, small = [real(value, "times_s") for value in times_s], real(tolerance, "tolerance")
+    if not times or not 0.0 < times[0] or times[-1] > 100.0 or any(b <= a for a, b in pairwise(times)):
+        raise DomainError("The times must be positive, rising and at most 100 s.", field="times_s")
+    if not 1e-4 <= small <= 0.1:
+        raise DomainError("The tolerance must be from 1e-4 to 0.1.", field="tolerance")
+    if isinstance(count, bool) or not isinstance(count, int) or not 21 <= count <= 401:
+        raise DomainError("count must be a whole number from 21 to 401.", field="count")
+    middle = streams.stoichiometric_mixture_fraction
+    places = _places(middle, count)
+    system = _Flamelet(streams, places, _opposed_streams(middle) if shape is None else shape)
+    state = [streams.moles_per_kg(place)[:-1] for place in places]
+    found: list[MixtureProfile] = []
+    now, step = 0.0, min(1e-9, times[0])
+    for _ in range(20000):
+        left = times[len(found)] - now
+        last = step >= left
+        try:
+            new, error = _stepped(system, state, dissipation, min(step, left))
+        except ConvergenceError:
+            step = 0.2 * min(step, left)
+            continue
+        share = error / small
+        if share <= 1.0:
+            now, state = times[len(found)] if last else now + step, new
+            if last:
+                rows = tuple((*row, nitrogen) for row, nitrogen in zip(state, system.nitrogen, strict=True))
+                found.append(MixtureProfile("history", streams, tuple(places), tuple(system.temperatures(state)), gri30_h2o2_mechanism(True).species, rows, dissipation, None, _WARNING))
+                if len(found) == len(times):
+                    return tuple(found)
+        step = (step if last and share <= 1.0 else min(step, left)) * min(max(0.8 / sqrt(max(share, 1e-10)), 0.2), 4.0)
+    raise ConvergenceError("The flamelet needs too many time steps.", code="flamelet_not_converged")
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class Extinction:
     """Where burning flamelets end.
@@ -586,7 +696,7 @@ def extinction(streams: GasStreams, *, count: int = 61, temperature_step_k: floa
     unburned = max(streams.fuel_temperature_k, streams.oxidizer_temperature_k)
     dissipation, burning = 1.0, None
     # A state that is near enough to extinction to begin with: the last of a rising row that still burns.
-    for exponent in range(0, 24):
+    for exponent in range(24):
         try:
             found = flamelet(streams, 10.0 ** (0.5 * exponent), count=count)
         except ConvergenceError:
@@ -607,7 +717,7 @@ def extinction(streams: GasStreams, *, count: int = 61, temperature_step_k: floa
     while beyond < 3 and target - step > unburned:
         target -= step
         for _ in range(40):
-            change, size, _, shift = system.solve(state, dissipation, float("inf"), control=(control, target))
+            change, size, shift = system.solve(state, dissipation, float("inf"), control=(control, target))
             share = min(1.0, 0.2 / size if size > 0.0 else 1.0, 0.7 / abs(shift) if shift else 1.0)
             state = [[max(a + share * b, 0.0) for a, b in zip(row, delta, strict=True)] for row, delta in zip(state, change, strict=True)]
             dissipation *= exp(share * shift)

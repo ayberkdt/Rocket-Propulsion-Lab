@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import random
 import unittest
+from itertools import pairwise
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.predictive import regularized_incomplete_beta
@@ -49,7 +50,7 @@ class Distribution(unittest.TestCase):
                 self.assertAlmostEqual(math.fsum(w * z for w, z in zip(weights, places, strict=True)), mean, delta=1e-12)
                 self.assertGreater(min(weights), -1e-12)
                 square = math.fsum(w * z * z for w, z in zip(weights, places, strict=True))
-                widest = max(b - a for a, b in zip(places, places[1:], strict=False))
+                widest = max(b - a for a, b in pairwise(places))
                 self.assertGreaterEqual(square - mean * mean - variance, -1e-12)  # a chord lies above a parabola
                 self.assertLessEqual(square - mean * mean - variance, 0.25 * widest ** 2 + 1e-12)
 
