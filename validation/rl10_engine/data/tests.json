@@ -1,0 +1,237 @@
+{
+ "about": "RL10A-3-3A, engine P2087: five operating points of one ground test, Run 2.01 of October 4, 1991. NASA CR-190786, Tables 1 to 5, gives ten measured values for each, and what the simulation program ROCETS calculated with a heat load from tests. NASA TM-107318, p. 25, names engine and run.",
+ "given": {
+  "columns": [
+   "thrust, lbf",
+   "mixture ratio at the inlets",
+   "fuel tank, psia",
+   "fuel tank, deg R",
+   "oxygen tank, psia",
+   "oxygen tank, deg R"
+  ]
+ },
+ "quantities": [
+  {
+   "name": "fuel pump discharge pressure",
+   "unit": "psia"
+  },
+  {
+   "name": "fuel pump inlet volume flow",
+   "unit": "gpm"
+  },
+  {
+   "name": "venturi inlet pressure",
+   "unit": "psia"
+  },
+  {
+   "name": "turbine inlet temperature",
+   "unit": "deg R"
+  },
+  {
+   "name": "fuel injector manifold pressure",
+   "unit": "psia"
+  },
+  {
+   "name": "oxygen pump discharge pressure",
+   "unit": "psia"
+  },
+  {
+   "name": "oxygen pump speed",
+   "unit": "rpm"
+  },
+  {
+   "name": "oxygen pump inlet volume flow",
+   "unit": "gpm"
+  },
+  {
+   "name": "oxygen injector plenum pressure",
+   "unit": "psia"
+  },
+  {
+   "name": "chamber pressure",
+   "unit": "psia"
+  }
+ ],
+ "points": [
+  {
+   "point": 1,
+   "given": [
+    16603,
+    5.63,
+    27.0,
+    38.6,
+    35.8,
+    174.7
+   ],
+   "measured": [
+    1061.4,
+    580.6,
+    800.45,
+    439.32,
+    534.19,
+    613.8,
+    12697.0,
+    205.82,
+    532.5,
+    472.35
+   ],
+   "rocets": [
+    1033.26,
+    586.87,
+    799.95,
+    425.09,
+    527.96,
+    598.18,
+    12578.0,
+    206.99,
+    525.9,
+    468.72
+   ]
+  },
+  {
+   "point": 2,
+   "given": [
+    16588,
+    5.55,
+    27.0,
+    38.6,
+    35.3,
+    174.7
+   ],
+   "measured": [
+    1068.9,
+    588.9,
+    808.56,
+    432.92,
+    535.67,
+    619.1,
+    12747.0,
+    205.59,
+    532.67,
+    472.96
+   ],
+   "rocets": [
+    1039.0,
+    593.44,
+    803.95,
+    419.37,
+    528.89,
+    601.86,
+    12617.6,
+    206.08,
+    525.91,
+    469.23
+   ]
+  },
+  {
+   "point": 3,
+   "given": [
+    16458,
+    4.99,
+    26.5,
+    38.5,
+    35.8,
+    174.7
+   ],
+   "measured": [
+    1112.5,
+    634.9,
+    839.53,
+    390.35,
+    540.2,
+    647.7,
+    13040.1,
+    199.61,
+    531.5,
+    475.48
+   ],
+   "rocets": [
+    1083.44,
+    640.56,
+    836.14,
+    382.29,
+    536.47,
+    634.2,
+    12921.2,
+    200.47,
+    527.44,
+    473.75
+   ]
+  },
+  {
+   "point": 4,
+   "given": [
+    16376,
+    4.67,
+    26.2,
+    38.5,
+    36.0,
+    174.7
+   ],
+   "measured": [
+    1143.1,
+    667.4,
+    860.85,
+    368.93,
+    543.65,
+    665.9,
+    13236.5,
+    196.34,
+    530.93,
+    476.8
+   ],
+   "rocets": [
+    1111.0,
+    673.44,
+    854.74,
+    359.77,
+    541.16,
+    654.21,
+    13111.6,
+    197.16,
+    528.39,
+    476.42
+   ]
+  },
+  {
+   "point": 5,
+   "given": [
+    16555,
+    5.42,
+    27.0,
+    38.5,
+    35.5,
+    174.7
+   ],
+   "measured": [
+    1076.9,
+    598.4,
+    817.1,
+    420.63,
+    537.03,
+    624.5,
+    12798.0,
+    204.33,
+    532.04,
+    473.03
+   ],
+   "rocets": [
+    1047.21,
+    602.39,
+    809.78,
+    411.17,
+    530.15,
+    607.54,
+    12668.8,
+    204.74,
+    525.84,
+    469.88
+   ]
+  }
+ ],
+ "remarks": [
+  "Pressures are static.",
+  "The percentages that the report prints beside the values follow from these numbers.",
+  "The report states no error of measurement."
+ ]
+}

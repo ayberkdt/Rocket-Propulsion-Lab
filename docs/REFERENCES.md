@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 60 |
+| read | read, or the passages that are used were read | 63 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 5 |
-| not read | cited for its origin; the text was not read | 83 |
+| not read | cited for its origin; the text was not read | 85 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -691,3 +691,8 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **NASA-TN-D-4851-SALMI-1968**: R. J. Salmi, J. P. Wanhainen and N. P. Hannum, *Effect of Thrust per Element on Combustion Stability Characteristics of Hydrogen-Oxygen Rocket Engines*, NASA TN D-4851, October 1968 — Tables I and II. <https://ntrs.nasa.gov/citations/19680027043> [read]
 - **PETERS-1984-FLAMELETS**: N. Peters, *Laminar Diffusion Flamelet Models in Non-Premixed Turbulent Combustion*, Progress in Energy and Combustion Science 10, 319-339, 1984 — flamelet equations over the mixture fraction, scalar dissipation in a layer between opposed streams, presumed distribution. <https://doi.org/10.1016/0360-1285(84)90114-X> [not read]
 - **NASA-CR-189544-CHENG-1991**: T. S. Cheng, J. A. Wehrmeyer and R. W. Pitz, *Laser Raman Diagnostics in Subsonic and Supersonic Turbulent Jet Diffusion Flames*, NASA CR-189544, December 1991 — Table 3 (errors), Table 6 (burner), Table 8 (mixing times) and Appendix B (means and fluctuations of mixture fraction, temperature and five species). <https://ntrs.nasa.gov/citations/19920006781> [read]
+- **NASA-CR-190786-BINDER-1993**: M. Binder, *An RL10A-3-3A Rocket Engine Model Using the Rocket Engine Transient Simulator (ROCETS) Software*, NASA CR-190786, July 1993 — Tables 1 to 5: ten measured values of the engine at five operating points. <https://ntrs.nasa.gov/citations/19950017370> [read]
+- **NASA-TM-107318-BINDER**: M. Binder, T. Tomsik and J. P. Veres, *RL10A-3-3A Rocket Engine Modeling Project*, NASA TM-107318, January 1997 — maps of pumps and turbine, resistances, cooling jacket, calculated state of the engine (Table 6.1.1). <https://ntrs.nasa.gov/citations/19970010379> [read]
+- **TOMSIK-1994-RECOP**: T. M. Tomsik, *A Hydrogen-Oxygen Rocket Engine Coolant Passage Design Program (RECOP) for Fluid-Cooled Thrust Chambers and Nozzles*, NASA Propulsion Engineering Research Center Symposium, November 1994 — Figs. 4, 5 and 10: wall and tubes of the RL10A-3-3A. <https://ntrs.nasa.gov/citations/19950002773> [read]
+- **FEELEY-2004-CONSISTENCY**: R. Feeley, P. Seiler, A. Packard and M. Frenklach, *Consistency of a Reaction Dataset*, Journal of Physical Chemistry A 108, 9573-9583, 2004 — consistency measure of a set of measurements with bounded parameters. <https://doi.org/10.1021/jp047524w> [not read]
+- **SCHRIJVER-1986**: A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, Chichester, 1986 — Sections 7.3 (Farkas' lemma) and 11 (simplex method) (bibliographic). [not read]

@@ -1,0 +1,288 @@
+{
+ "schema": 1,
+ "id": "rl10_engine",
+ "title": "Ten measured quantities of a whole expander engine, RL10A-3-3A, at five operating points, calculated from its parts",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {
+   "key": "NASA-CR-190786-BINDER-1993",
+   "locator": "Tables 1 to 5, pp. 5-6 (PDF pp. 8-9): thrust, mixture ratio and tank states, ten measured values"
+  },
+  {
+   "key": "NASA-TM-107318-BINDER",
+   "locator": "parts: Tables 2.2.1 to 2.6.1, pp. 4-7; maps Figs. 4.1.1 to 4.1.17, pp. 46-54; Fig. 4.2.8, p. 59; Table 6.1.1, p. 37"
+  },
+  {
+   "key": "TOMSIK-1994-RECOP",
+   "locator": "wall and tubes: Figs. 4, 5 and 10"
+  }
+ ],
+ "data": [
+  "data/engine.json",
+  "data/tests.json"
+ ],
+ "transcription": "The fifty measured values were typed from the page images on 2026-12-26; the percentages that the report prints beside them follow from them. Curves were read by eye from the enlarged figures. Nobody else has checked the values yet.",
+ "models": [
+  {
+   "id": "expander-engine-balance",
+   "role": "shaft speed, pressures and flows from the maps of pumps, turbine and lines"
+  },
+  {
+   "id": "nozzle-layer",
+   "role": "heat into the tubes in the first calculation, and loss of impulse in both"
+  },
+  {
+   "id": "regen-chamber",
+   "role": "state of the hydrogen along the tubes; heat by Bartz's formula in the second calculation"
+  },
+  {
+   "id": "combustion-losses",
+   "role": "combustor of finite area, equilibrium impulse, loss by finite reaction rates"
+  },
+  {
+   "id": "nozzle-contour",
+   "role": "loss by divergence"
+  },
+  {
+   "id": "consistency-of-parts",
+   "role": "ranges from the errors of the parts, and the smallest share of them that explains the measurements"
+  }
+ ],
+ "inputs": {
+  "statement": "Given for every point: thrust, mixture ratio at the inlets, pressure and temperature in both tanks. Maps, resistances, leakage, drag, discharge coefficient of the throat and efficiency of combustion are those of the maker, as NASA reports them. Nothing is fitted to the ten measured values. NASA's own factors on heat and friction, 1.08 and 0.94, are not used.",
+  "limits": {
+   "turbine inlet temperature": 0.1,
+   "other": 0.05
+  },
+  "tolerance": 0.01,
+  "step_of_the_slopes": 0.02,
+  "bounds": {
+   "heat": {
+    "layer": [
+     -0.3,
+     0.35
+    ],
+    "formula": [
+     -0.4,
+     0.2
+    ]
+   },
+   "jacket_loss": [
+    -0.3,
+    0.3
+   ],
+   "fuel_head": [
+    -0.02,
+    0.02
+   ],
+   "fuel_efficiency": [
+    -0.04,
+    0.04
+   ],
+   "oxygen_head": [
+    -0.02,
+    0.02
+   ],
+   "oxygen_efficiency": [
+    -0.04,
+    0.04
+   ],
+   "turbine_efficiency": [
+    -0.1,
+    0.02
+   ],
+   "turbine_area": [
+    -0.04,
+    0.04
+   ],
+   "fuel_lines": [
+    -0.1,
+    0.1
+   ],
+   "oxygen_injector": [
+    -0.1,
+    0.1
+   ],
+   "thrust": [
+    -0.01,
+    0.01
+   ],
+   "combustion": [
+    -0.01,
+    0.01
+   ],
+   "throat": [
+    -0.007,
+    0.018
+   ]
+  },
+  "bounds_from": {
+   "heat": "range of measured over calculated heat in the earlier comparisons of this library, MEASURED_OVER_COMPUTED and BARTZ_MEASURED_OVER_COMPUTED",
+   "turbine_efficiency": "NASA's own analysis of the turbine gave 2 to 10 % less than the maker's map (TM p. 12)",
+   "throat": "discharge coefficient from 0.975, trimmed by NASA to tests, to 1",
+   "others": "judgement: reading of figures, two sets of data for the turbine area that disagree, definitions of head, sections of the tubes"
+  }
+ },
+ "quantities": [
+  {
+   "name": "fuel pump discharge pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "fuel pump inlet volume flow",
+   "unit": "gal/min",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "venturi inlet pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "turbine inlet temperature",
+   "unit": "deg R",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "fuel injector manifold pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "oxygen pump discharge pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "oxygen pump speed",
+   "unit": "rev/min",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "oxygen pump inlet volume flow",
+   "unit": "gal/min",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "oxygen injector plenum pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  },
+  {
+   "name": "chamber pressure",
+   "unit": "psia",
+   "points": "five operating points of one test",
+   "model": [
+    "layer",
+    "formula"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report gives none. For the explanation by errors of the parts 1 % is assumed."
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "errors of the parts",
+   "treatment": "thirteen factors with bounds; the band of every value is its range over all of them, from slopes"
+  },
+  {
+   "name": "surface that the tubes show to the gas",
+   "treatment": "arcs of 112 degrees that meet at the joints, 1.18 times the smooth wall; part of the error of the heat"
+  },
+  {
+   "name": "order in which the hydrogen passes short and long tubes",
+   "treatment": "behind the inlet manifold both are one channel of double width in counterflow"
+  }
+ ],
+ "numerical_error": "None carried. The balance settles within 1e-7 in the speed, the passes over the engine within 3e-4.",
+ "judgement": "A calculated quantity holds if it lies within its limit at all five points: 10 % for the temperature in front of the turbine, 5 % for the other nine. The calculation of the engine holds if all ten do. The ranges from the bounds of the parts hold if they contain all fifty values. The smallest share of the bounds that explains all measurements is reported; a share above one means that the known errors of the parts do not explain the engine.",
+ "known_before": [
+  "All measured values and those of the program ROCETS, which lie within 4 % of them. NASA's heat transfer was adjusted to tests.",
+  "NASA's program with a formula driven by the temperature gave 5,900 Btu/s where tests gave 7,800 to 8,300 (TM Fig. D8, p. 133). Bartz's formula in this library is of that kind, so it can be expected to give too little heat.",
+  "The balance had been compared with the state of the engine that NASA calculated from the same maps (TM Table 6.1.1): speed 0.9 % lower, discharge pressures 0.5 and 1.5 % lower. That state is no measurement.",
+  "The program had been tried at an invented point with a thrust of 14,000 lbf, of which the losses of the nozzle were looked at. None of the five points had been calculated when this file was committed."
+ ]
+}

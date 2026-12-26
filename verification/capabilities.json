@@ -889,6 +889,26 @@
    "measured": "yes, a supersonic flame in hot air: mean temperature within 10 % at 7 of 18 places, up to 585 K too hot, so the declared limit of 80 % is missed; 13 of 18 with flamelets in time that were chosen after that",
    "limit": "hydrogen, oxygen, nitrogen, water; equal diffusion; gases of 300 K or more",
    "guide": "TURBULENT_COMBUSTION.md"
+  },
+  {
+   "id": "C-89",
+   "group": "Design chain and propulsion systems",
+   "name": "Whole expander engine from the maps of its parts",
+   "class": 1,
+   "evidence": "NASA's program ROCETS with the same maps at one operating point; balance of enthalpy",
+   "measured": "pending",
+   "limit": "closed expander with one turbine; steady; maps, resistances and discharge coefficient come from tests of the parts",
+   "guide": "ENGINE_BALANCE.md"
+  },
+  {
+   "id": "C-90",
+   "group": "Statistics and uncertainty",
+   "name": "Do the known errors of the parts explain the measured whole?",
+   "class": 1,
+   "evidence": "Every answer carries a proof in rational arithmetic; the block of YKN it came from",
+   "measured": "not applicable",
+   "limit": "results linear in the errors; the errors found need not be the true ones",
+   "guide": "ENGINE_BALANCE.md"
   }
  ]
 }
