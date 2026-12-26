@@ -195,6 +195,20 @@ class Shape(unittest.TestCase):
         self.assertEqual(solid_of_revolution([0.0, 0.5, 1.0], [0.3, 0.3, 0.31], corner_angle_deg=3.0).corners_x_m, ())
         self.assertEqual(solid_of_revolution([0.0, 0.5, 1.0], [0.3, 0.3, 0.31], corner_angle_deg=1.0).corners_x_m, (0.5,))
 
+    def test_a_corner_turns_twice_as_much_as_its_neighbours(self):
+        """Four straight steps whose direction turns by 0.1, more and 0.1 rad: 1.98 times as much is a bend of the wall, 2.02 times is a corner."""
+        for share, expected in ((1.98, 0), (2.02, 1)):
+            ways = np.cumsum([0.0, 0.1, 0.1 * share, 0.1])
+            x, r = (np.concatenate([[start], start + np.cumsum(part)]) for start, part in ((0.0, np.cos(ways)), (1.0, np.sin(ways))))
+            self.assertEqual(len(solid_of_revolution(x.tolist(), r.tolist(), corner_angle_deg=0.5).corners_x_m), expected, share)
+
+    def test_the_size_of_a_body_does_not_matter(self):
+        """A bend of a ten-thousandth of the length stays a bend in a body of a millimetre and in one of a kilometre."""
+        for size in (1.0e-3, 1.0, 1.0e3):
+            solid = solid_of_revolution([0.0, 0.5 * size, size], [0.3 * size, 0.3001 * size, 0.3 * size])
+            self.assertAlmostEqual(solid.volume_m3 / solid_of_revolution([0.0, 0.5, 1.0], [0.3, 0.3001, 0.3]).volume_m3 / size**3, 1.0, delta=1e-9)
+            self.assertTrue(Reader(solid.text).of_kind("B_SPLINE_CURVE_WITH_KNOTS"), size)
+
     def test_a_wall_has_its_thickness_at_right_angles(self):
         """On a cone of 45 degrees the radius grows by the root of two times the thickness."""
         reader = Reader(solid_of_revolution([0.0, 1.0], [0.2, 1.2], wall_thickness_m=0.01).text)

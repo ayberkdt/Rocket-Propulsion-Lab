@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "since": "0ece37a",
- "places": 2341,
+ "places": 2338,
  "modules": 21,
  "faults": [
   {
@@ -1232,6 +1232,416 @@
    "after": "              in zip(names, best.found[1], best.prices, strict=True) if price > 1e-6 * dearest or level > +limit]",
    "found_by": "test_optimisation::StatedDerivatives::test_the_same_optimum_with_fewer_designs",
    "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "_matrix",
+   "fault": "1.0 becomes 2 % more",
+   "before": "            others = 1.0 + 0.0j",
+   "after": "            others = 1.02 + 0.0j",
+   "found_by": "test_pogo::SecondCalculation::test_eigenvalues_in_the_time_domain",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "_matrix",
+   "fault": "* becomes /",
+   "before": "        inlet[pressure] = passing * taken + s * feed.cavitation_compliance_m3_pa * whole",
+   "after": "        inlet[pressure] = passing / taken + s * feed.cavitation_compliance_m3_pa * whole",
+   "found_by": "test_pogo::Report::test_the_simple_rule_asks_for_too_little_where_a_line_rings_close_to_the_structure",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "_structural_share",
+   "fault": "2 becomes 2 % more",
+   "before": "                feeds += 0.5 * item.compliance_m3_pa * abs(stored) ** 2 * (1.0 + abs(s) ** 2 * item.compliance_m3_pa * item.inertance_kg_m4)",
+   "after": "                feeds += 0.5 * item.compliance_m3_pa * abs(stored) ** 2.04 * (1.0 + abs(s) ** 2 * item.compliance_m3_pa * item.inertance_kg_m4)",
+   "found_by": "test_pogo::SecondCalculation::test_share_of_the_structure",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "pogo_modes",
+   "fault": "2.0 becomes 2 % more",
+   "before": "    high = 2.0 * max(naturals) if highest_hz is None else 2.0 * pi * positive(highest_hz, \"highest_hz\")",
+   "after": "    high = 2.0 * max(naturals) if highest_hz is None else 2.04 * pi * positive(highest_hz, \"highest_hz\")",
+   "found_by": "test_pogo::Refusals::test_the_window_of_the_search",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "critical_damping",
+   "fault": "* becomes /",
+   "before": "    return thrust_response(system, 1.0j * natural, mode).real / (2.0 * natural * chosen.modal_mass_kg)",
+   "after": "    return thrust_response(system, 1.0j * natural, mode).real / (2.0 / natural * chosen.modal_mass_kg)",
+   "found_by": "test_pogo::Report::test_the_simple_rule_asks_for_too_little_where_a_line_rings_close_to_the_structure",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "feed_feedback",
+   "fault": "cos becomes sin",
+   "before": "        0.5 * scale * amplitude * (cos(phase) + 1.0), 0.5 * scale * amplitude * (cos(phase) - 1.0))",
+   "after": "        0.5 * scale * amplitude * (cos(phase) + 1.0), 0.5 * scale * amplitude * (sin(phase) - 1.0))",
+   "found_by": "test_pogo::Report::test_whole_columns",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "acoustics/pogo.py",
+   "function": "pogo_notes",
+   "fault": "* becomes /",
+   "before": "            needed = highest * feed.line_length_m / (0.1 * pi)",
+   "after": "            needed = highest * feed.line_length_m / (0.1 / pi)",
+   "found_by": "test_pogo::Design::test_notes",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "api/layer_routes.py",
+   "function": "nozzle_layer_route",
+   "fault": "4 becomes 2 % more",
+   "before": "        parts = max(4, ceil(length / (x[1] - x[0])))",
+   "after": "        parts = max(4.08, ceil(length / (x[1] - x[0])))",
+   "found_by": "test_api_layers::NozzleLayer::test_a_longer_chamber_takes_more_heat_and_leaves_a_thicker_layer",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "at",
+   "fault": "+ becomes -",
+   "before": "        return (a[0] + s * (a[1] + s * (a[2] + s * a[3])), b[0] + s * (b[1] + s * (b[2] + s * b[3])), a[1] + s * (2.0 * a[2] + 3.0 * s * a[3]))",
+   "after": "        return (a[0] + s * (a[1] - s * (a[2] + s * a[3])), b[0] + s * (b[1] + s * (b[2] + s * b[3])), a[1] + s * (2.0 * a[2] + 3.0 * s * a[3]))",
+   "found_by": "test_step_export::Topology::test_curves_end_at_their_vertices",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "at",
+   "fault": "* becomes /",
+   "before": "        return (a[0] + s * (a[1] + s * (a[2] + s * a[3])), b[0] + s * (b[1] + s * (b[2] + s * b[3])), a[1] + s * (2.0 * a[2] + 3.0 * s * a[3]))",
+   "after": "        return (a[0] + s * (a[1] + s * (a[2] + s * a[3])), b[0] + s / (b[1] + s * (b[2] + s * b[3])), a[1] + s * (2.0 * a[2] + 3.0 * s * a[3]))",
+   "found_by": "test_step_export::Topology::test_curves_end_at_their_vertices",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "control_points",
+   "fault": "3.0 becomes 2 % more",
+   "before": "            points.append(tuple(k[0] + k[1] * (a + b + c) / 3.0 + k[2] * (a * b + b * c + c * a) / 3.0 + k[3] * a * b * c",
+   "after": "            points.append(tuple(k[0] + k[1] * (a + b + c) / 3.06 + k[2] * (a * b + b * c + c * a) / 3.0 + k[3] * a * b * c",
+   "found_by": "test_step_export::Topology::test_curves_end_at_their_vertices",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "_spline",
+   "fault": "* becomes /",
+   "before": "    return tuple((y[k], slopes[k], (3.0 * rise[k] - 2.0 * slopes[k] - slopes[k + 1]) / h[k], (slopes[k] + slopes[k + 1] - 2.0 * rise[k]) / h[k] ** 2)",
+   "after": "    return tuple((y[k], slopes[k], (3.0 * rise[k] - 2.0 / slopes[k] - slopes[k + 1]) / h[k], (slopes[k] + slopes[k + 1] - 2.0 * rise[k]) / h[k] ** 2)",
+   "found_by": "test_step_export::Topology::test_curves_end_at_their_vertices",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "_corners",
+   "fault": "2.0 becomes 2 % more",
+   "before": "    return [k for k, usual in enumerate(beside, 1) if turn[k] > max(2.0 * usual, usual + angle)]",
+   "after": "    return [k for k, usual in enumerate(beside, 1) if turn[k] > max(2.04 * usual, usual + angle)]",
+   "found_by": "test_step_export::Shape::test_a_corner_turns_twice_as_much_as_its_neighbours",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "geometry/step_export.py",
+   "function": "_pieces",
+   "fault": "/ becomes *",
+   "before": "        away = max(abs((xs[-1] - xs[0]) * (rk - rs[0]) - (rs[-1] - rs[0]) * (xk - xs[0])) / length for xk, rk in zip(xs, rs, strict=True))",
+   "after": "        away = max(abs((xs[-1] - xs[0]) * (rk - rs[0]) - (rs[-1] - rs[0]) * (xk - xs[0])) * length for xk, rk in zip(xs, rs, strict=True))",
+   "found_by": "test_step_export::Shape::test_the_size_of_a_body_does_not_matter",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/layer_gas.py",
+   "function": "equilibrium_layer_gas",
+   "fault": "3 becomes 2 % more",
+   "before": "    tables = tuple(_even_table(nodes, [row[0] for row in rows], [[row[k] for row in rows] for k in (1, 2, 3)], grid)",
+   "after": "    tables = tuple(_even_table(nodes, [row[0] for row in rows], [[row[k] for row in rows] for k in (1, 2, 3.06)], grid)",
+   "found_by": "test_layer_cooling::Factors::test_every_march_knows_the_factors",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/layer_gas.py",
+   "function": "place_of_area_ratio",
+   "fault": "1 becomes 2 % more",
+   "before": "        low, high = (self.throat, (len(self.density_kg_m3) - 1) * self.step) if supersonic else (0.0, self.throat)",
+   "after": "        low, high = (self.throat, (len(self.density_kg_m3) - 1.02) * self.step) if supersonic else (0.0, self.throat)",
+   "found_by": "test_nozzle_layer::Gas::test_where_the_expansion_ends",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/layer_gas.py",
+   "function": "place_of_area_ratio",
+   "fault": "+ becomes -",
+   "before": "        return 0.5 * (low + high)",
+   "after": "        return 0.5 * (low - high)",
+   "found_by": "test_nozzle_layer::Gas::test_expansion_of_a_perfect_gas",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "thickness_behind_cylinder",
+   "fault": "8.0 becomes 2 % more",
+   "before": "    x = [length * k / 8.0 for k in range(9)]",
+   "after": "    x = [length * k / 8.16 for k in range(9)]",
+   "found_by": "test_nozzle_layer::Nozzle::test_thickness_behind_a_cylinder",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "at",
+   "fault": "- becomes +",
+   "before": "                + y[c] * (2.0 * p - xa - xb) / ((xc - xa) * (xc - xb)))",
+   "after": "                + y[c] * (2.0 * p - xa + xb) / ((xc - xa) * (xc - xb)))",
+   "found_by": "test_nozzle_layer::Steps::test_heat_of_a_step",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_monotone",
+   "fault": "* becomes /",
+   "before": "        found.append(y[k] * (1 + 2 * t) * (1 - t) ** 2 + h[k] * slopes[k] * t * (1 - t) ** 2",
+   "after": "        found.append(y[k] * (1 + 2 * t) * (1 - t) ** 2 + h[k] * slopes[k] / t * (1 - t) ** 2",
+   "found_by": "test_nozzle_layer::Nozzle::test_wall_pressure_in_place_of_the_area",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_mixing",
+   "fault": "* becomes /",
+   "before": "            depth = y * friction / kinematic if at_the_wall else y * sqrt(max(shear, 0.0) * rho) / mu",
+   "after": "            depth = y / friction / kinematic if at_the_wall else y * sqrt(max(shear, 0.0) * rho) / mu",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_of_a_cold_plate_at_low_speed",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_mixing",
+   "fault": "* becomes /",
+   "before": "            wake = rho * k2 * place.velocity * displacement * 0.5 * (1.0 - erf(k3 * (y / thickness - k4)))",
+   "after": "            wake = rho * k2 / place.velocity * displacement * 0.5 * (1.0 - erf(k3 * (y / thickness - k4)))",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_of_a_cold_plate_at_low_speed",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_fluxes",
+   "fault": "* becomes /",
+   "before": "            turbulent = eddy[k] * abs(bend) * 0.5 * (ratio[k] + ratio[k - 1])",
+   "after": "            turbulent = eddy[k] * abs(bend) * 0.5 / (ratio[k] + ratio[k - 1])",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_at_supersonic_speed_against_van_driest",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_fluxes",
+   "fault": "+ becomes -",
+   "before": "            plain.append(value + added)",
+   "after": "            plain.append(value - added)",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_at_supersonic_speed_against_van_driest",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_fluxes",
+   "fault": "a sign is lost",
+   "before": "                inverse = half + root * x - x * x * (1.0 - exp(-root / x)) if x > 1.0e-9 else half",
+   "after": "                inverse = half + root * x - x * x * (1.0 - exp(+root / x)) if x > 1.0e-9 else half",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_at_supersonic_speed_against_van_driest",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "step",
+   "fault": "/ becomes *",
+   "before": "            a0, a1, a2 = 1.0 / h1, -1.0 / h1, 0.0",
+   "after": "            a0, a1, a2 = 1.0 / h1, -1.0 * h1, 0.0",
+   "found_by": "test_nozzle_layer::TurbulentPlates::test_friction_of_a_cold_plate_at_low_speed",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_momentum",
+   "fault": "- becomes +",
+   "before": "            a = 0.5 * into - near",
+   "after": "            a = 0.5 * into + near",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "_momentum",
+   "fault": "0.5 becomes 2 % more",
+   "before": "            flux.append(flux[k - 1] + 0.5 * cells[k] * (value + found[k - 1]))",
+   "after": "            flux.append(flux[k - 1] + 0.51 * cells[k] * (value + found[k - 1]))",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "solve",
+   "fault": "/ becomes *",
+   "before": "        growth = (place.s - old.s) * (friction - now.displacement * place.gradient) / size",
+   "after": "        growth = (place.s - old.s) * (friction - now.displacement * place.gradient) * size",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "solve",
+   "fault": "min becomes max",
+   "before": "        expected = min(max((1.0 + growth) * flux_old / flux_new, 0.5), 2.0)",
+   "after": "        expected = max(max((1.0 + growth) * flux_old / flux_new, 0.5), 2.0)",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "solve",
+   "fault": "/ becomes *",
+   "before": "        steer = min(max(now.edge / EDGE_PLACE, 0.8), 1.25) ** 0.25",
+   "after": "        steer = min(max(now.edge * EDGE_PLACE, 0.8), 1.25) ** 0.25",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "solve",
+   "fault": "* becomes /",
+   "before": "        delta = now.delta * expected * steer",
+   "after": "        delta = now.delta / expected * steer",
+   "found_by": "test_nozzle_layer::LaminarLayers::test_a_cone_is_a_plate_of_a_third_of_the_length",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "heat_transfer/nozzle_layer.py",
+   "function": "solve_nozzle_layer",
+   "fault": "- becomes +",
+   "before": "    lost = 2.0 * pi * (profiles[-1].deficit - wall.first_deficit)",
+   "after": "    lost = 2.0 * pi * (profiles[-1].deficit + wall.first_deficit)",
+   "found_by": "test_nozzle_layer::Nozzle::test_thickness_at_the_inlet",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "injection/coaxial_flame.py",
+   "function": "injected_stream",
+   "fault": "1000.0 becomes 2 % more",
+   "before": "        dilute = reference_fluid(state.fluid).state_tp(298.15, 1.0e3).enthalpy_j_kg",
+   "after": "        dilute = reference_fluid(state.fluid).state_tp(298.15, 1020).enthalpy_j_kg",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "The gas is dilute at either pressure."
+  },
+  {
+   "seed": 3,
+   "file": "studies/cooling_design.py",
+   "function": "_settle",
+   "fault": "+ becomes -",
+   "before": "        values, steps, calls = found.values, steps + found.iterations, calls + found.evaluations",
+   "after": "        values, steps, calls = found.values, steps - found.iterations, calls + found.evaluations",
+   "found_by": "test_cooling_design::Band::test_the_wall_holds_at_both_ends_and_between",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "studies/optimisation.py",
+   "function": "quadratic_program",
+   "fault": "* becomes /",
+   "before": "                x = [value + step * change for value, change in zip(x, direction, strict=True)]",
+   "after": "                x = [value + step / change for value, change in zip(x, direction, strict=True)]",
+   "found_by": "test_optimisation::Quadratic::test_conditions_of_an_optimum",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "studies/optimisation.py",
+   "function": "_descend",
+   "fault": "+ becomes -",
+   "before": "            if violation > (0.1 * tolerance if least <= 0.05 * tolerance else least + 0.5 * max(broken - least, 0.0) + 0.1 * tolerance):",
+   "after": "            if violation > (0.1 * tolerance if least <= 0.05 * tolerance else least + 0.5 * max(broken - least, 0.0) - 0.1 * tolerance):",
+   "found_by": "none",
+   "shows_as": "",
+   "reason": "Two tenths of the tolerance in the rule for the penalty. The optimum is the same."
+  },
+  {
+   "seed": 3,
+   "file": "studies/optimisation.py",
+   "function": "_descend",
+   "fault": "* becomes /",
+   "before": "            + fsum(weight * (objective_now - here[0][name]) / scale for name, weight in shares.items())",
+   "after": "            + fsum(weight / (objective_now - here[0][name]) / scale for name, weight in shares.items())",
+   "found_by": "test_optimisation::Published::test_curved_valley",
+   "shows_as": "failure"
+  },
+  {
+   "seed": 3,
+   "file": "studies/optimisation.py",
+   "function": "_descend",
+   "fault": "- becomes +",
+   "before": "        gained = merit(here) - merit(there) if there is not None else -inf",
+   "after": "        gained = merit(here) + merit(there) if there is not None else -inf",
+   "found_by": "test_optimisation::Published::test_hock_and_schittkowski",
+   "shows_as": "failure",
+   "new_test": true
+  },
+  {
+   "seed": 3,
+   "file": "studies/optimisation.py",
+   "function": "_descend",
+   "fault": "- becomes +",
+   "before": "            curved = {name: value - ahead(step, [item[name] for item in slopes[0]]) for name, value in there[0].items()}",
+   "after": "            curved = {name: value + ahead(step, [item[name] for item in slopes[0]]) for name, value in there[0].items()}",
+   "found_by": "test_optimisation::Descent::test_along_a_curved_ridge",
+   "shows_as": "failure",
+   "new_test": true
   }
  ]
 }

@@ -41,6 +41,7 @@ from rocket_propulsion.heat_transfer.nozzle_layer import (
     layer_loss,
     nozzle_edge,
     solve_nozzle_layer,
+    thickness_behind_cylinder,
     turbulent_prandtl,
 )
 from rocket_propulsion.thermochemistry.species import get_species
@@ -572,11 +573,24 @@ class Nozzle(unittest.TestCase):
         self.assertAlmostEqual(cooled.stations[0].momentum_thickness_m / given, 1.0, delta=1e-6)
         self.assertAlmostEqual(bare.stations[0].momentum_thickness_m / given, 1.0, delta=1e-6)
         self.assertGreater(cooled.stations[0].energy_thickness_m, 0.5 * given)
+        # What the layer lost in front of the first station is not heat of this wall.
+        self.assertLess(max(cooled.energy_error, bare.energy_error), 1e-3)
         self.assertEqual(bare.stations[0].heat_flux_w_m2, 0.0)
         # Without cooling in front of the inlet the thermal layer is young, and more heat flows.
         self.assertGreater(bare.along(-0.33, "heat_flux_w_m2"), 1.1 * cooled.along(-0.33, "heat_flux_w_m2"))
         self.assertLess(cooled.along(-0.33, "heat_flux_w_m2"), self.layer.along(-0.33, "heat_flux_w_m2"))
         self.assertAlmostEqual(bare.along(0.3, "heat_flux_w_m2") / cooled.along(0.3, "heat_flux_w_m2"), 1.0, delta=0.05)
+
+    def test_thickness_behind_a_cylinder(self):
+        """The flow in a cylinder of four times the throat area, written out, and the layer along a wall with this flow."""
+        mach = brentq(lambda m: (2.0 / 2.2 * (1.0 + 0.1 * m * m)) ** 5.5 / m - 4.0, 0.01, 1.0, xtol=1e-14)
+        temperature = 3500.0 / (1.0 + 0.1 * mach * mach)
+        flow = plate(ENGINE, temperature, mach * math.sqrt(GAMMA * R * temperature), 7.0e6 * (temperature / 3500.0) ** 6.0,
+                     np.linspace(0.0, 0.25, 41).tolist(), radius=lambda s: 0.12)
+        for closure in ("two_layer_wall", "mixing_length"):
+            expected = solve_nozzle_layer(ENGINE, flow, 800.0, closure=closure).stations[-1].momentum_thickness_m
+            found = thickness_behind_cylinder(ENGINE, 7.0e6, length_m=0.25, radius_m=0.12, throat_radius_m=0.06, wall_temperature_k=800.0, closure=closure)
+            self.assertAlmostEqual(found / expected, 1.0, delta=2e-3)
 
     def test_wall_pressure_in_place_of_the_area(self):
         """The pressure of the one-dimensional flow, given as a measurement, leads to the same layer."""

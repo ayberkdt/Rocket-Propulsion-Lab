@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import unittest
+from itertools import pairwise
 
 import numpy as np
 import pytest
@@ -90,6 +91,7 @@ class Published(unittest.TestCase):
             with self.subTest(name):
                 found = solve(function, limits, low, high, start, iterations=300)
                 self.assertTrue(found.converged)
+                self.assertLess(found.iterations, 30)  # without the corrections for curved limits problem 43 takes two hundred
                 self.assertAlmostEqual(found.objective, best, delta=2e-6 * abs(best))
                 self.assertLess(found.largest_violation, 1e-6)
                 other = minimize(function, start, method="SLSQP", bounds=list(zip(low, high, strict=True)), options={"ftol": 1e-12, "maxiter": 500},
@@ -117,6 +119,43 @@ class Published(unittest.TestCase):
         other = minimize(function, [-1.2, 1.0], method="trust-constr", options={"gtol": 1e-10, "maxiter": 3000},
                          constraints=[{"type": "ineq", "fun": lambda x: 1.0 - x[0] ** 2 - x[1] ** 2}])
         self.assertAlmostEqual(found.objective, other.fun, delta=1e-6)
+
+
+class Descent(unittest.TestCase):
+    """How the search moves, not only where it ends."""
+
+    def test_it_never_climbs(self):
+        """Every further step leaves the objective as it is or lowers it, although the model of the objective is wrong far from the optimum."""
+        def valley(x):
+            return 100.0 * (x[1] - x[0] ** 2) ** 2 + (1.0 - x[0]) ** 2
+
+        for name, function, start in (
+                ("valley", valley, [-1.2, 1.0]), ("valley, other side", valley, [1.4, -1.4]),
+                ("roots", lambda x: math.hypot(1.0, 3.0 * x[0]) + 0.1 * math.hypot(1.0, 20.0 * x[1]), [1.3, 1.4]),
+                ("waves", lambda x: math.sin(3.0 * x[0]) + math.sin(4.0 * x[1]) + 0.1 * (x[0] ** 2 + x[1] ** 2) + 3.0, [1.0, -1.0])):
+            reached = [solve(function, lambda x: [], [-1.5] * 2, [1.5] * 2, start, iterations=count).objective for count in range(1, 40)]
+            with self.subTest(name):
+                self.assertTrue(all(later <= earlier + 1e-12 for earlier, later in pairwise(reached)))
+                self.assertLess(reached[-1], reached[0] - 0.1)
+
+    def test_along_a_curved_ridge(self):
+        """The larger of two functions that are equal on the unit circle. A step along the tangent climbs on both sides; its corrections follow the circle.
+
+        The optimum lies at (1, 0). Without corrections the search takes hundreds of steps or gives up.
+        """
+        for steepness in (10.0, 100.0):
+            def model(values, side, steepness=steepness):
+                bend = values["x"] ** 2 + values["y"] ** 2 - 1.0
+                return Evaluation(3.0 - values["x"] + (2.0 + float(side) * steepness) * bend, {})
+
+            for start in ((math.cos(1.0), math.sin(1.0)), (math.cos(2.5), math.sin(2.5)), (0.1, 2.0)):
+                with self.subTest(steepness=steepness, start=start):
+                    found = optimise(model, [DesignVariable(name, -3.0, 3.0, value) for name, value in zip("xy", start, strict=True)],
+                                     scenarios=("1", "-1"), objective="worst")
+                    self.assertTrue(found.converged)
+                    self.assertAlmostEqual(found.objective, 2.0, delta=1e-5)
+                    self.assertAlmostEqual(found.values["x"], 1.0, delta=1e-4)
+                    self.assertLess(found.iterations, 20)
 
 
 class SecondDerivatives(unittest.TestCase):

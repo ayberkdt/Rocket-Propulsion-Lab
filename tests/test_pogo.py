@@ -436,7 +436,13 @@ class Design(unittest.TestCase):
         system = vehicle(3)
         codes = [note.code for note in pogo_notes(system, pogo_modes(system))]
         self.assertEqual(codes, ["linear_model", "pogo_unstable", "line_as_one_mass"])
-        self.assertEqual([note.code for note in pogo_notes(vehicle(0), pogo_modes(vehicle(0)))], ["linear_model", "line_as_one_mass"])
+        early = vehicle(0)
+        modes = pogo_modes(early)
+        notes = pogo_notes(early, modes)
+        self.assertEqual([note.code for note in notes], ["linear_model", "line_as_one_mass"])
+        # At the fastest mode a line shorter than a tenth of half a wave moves as one mass.
+        needed = 10.0 * early.feeds[0].line_length_m * max(abs(mode.root_1_s) for mode in modes) / math.pi
+        self.assertIn(f"exceeds {needed:.0f} m/s", notes[1].message)
 
 
 class Refusals(unittest.TestCase):

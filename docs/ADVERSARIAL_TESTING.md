@@ -215,12 +215,13 @@ python -m scripts.physics_faults changed COMMIT --again
 
 The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
 For 0.12.0 these were <!-- evidence:changed-faults -->
-120 faults at random places among the 2,341 in 21 modules:
+160 faults at random places among the 2,338 in 21 modules:
 
 | Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters | Found at once, of those that matter |
 |---|---|---|---|---|---|
 | first | 60 | 45 | 9 | 6 | 83% |
 | second | 60 | 46 | 12 | 2 | 79% |
+| third | 40 | 30 | 8 | 2 | 79% |
 <!-- /evidence -->
 
 The solver of the boundary layer itself left few gaps. Most were numbers that are only reported or steps with a small share in the result: the energy of

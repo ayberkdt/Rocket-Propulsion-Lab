@@ -78,6 +78,9 @@ class NozzleLayer(unittest.TestCase):
         self.assertLess(long["peak_x_m"], 0.05)
         exits = [data["stations"][-1]["momentum_thickness_m"] for data in (short, long)]
         self.assertGreater(exits[1], exits[0])
+        stub = answer("nozzle-layer", chamber_length_m=0.002)  # shorter than the first step along the wall
+        self.assertGreater(stub["heat_load_w"], short["heat_load_w"])
+        self.assertLess(stub["heat_load_w"], 1.02 * short["heat_load_w"])
 
     def test_refusals(self):
         for fields in ({"contour": "rao"}, {"wall": "cold"}, {"closure": "none"}, {"chemistry": "slow"}):
