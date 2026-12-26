@@ -121,7 +121,8 @@ def _hydrogen(temperature_k: float, pressure_pa: float) -> tuple[float, float]:
 @cache
 def _chamber(pressure_pa: float, mixture_ratio: float, contraction: float, diameter_m: float, length_m: float, angle_deg: float) -> tuple[complex, complex, complex, complex]:
     problem = acoustics_routes._problem({"propellant_pair": "LOX_LH2", "fuel_temperature_k": 60.0, "chamber_pressure_pa": pressure_pa, "oxidizer_fuel_ratio": mixture_ratio, "chamber_radius_m": 0.5 * diameter_m,
-                                         "chamber_length_m": length_m, "contraction_ratio": contraction, "convergent_half_angle_deg": angle_deg, "combustion_distribution": "uniform",
+                                         "chamber_length_m": length_m, "contraction_ratio": contraction, "convergent_half_angle_deg": angle_deg,
+                                         "throat_curvature_ratio": 0.5, "entrance_curvature_ratio": 0.5, "combustion_distribution": "uniform",
                                          "combustion_planes": 8})
     chamber, fixed = problem.bare, FixedFlameTemperature(problem.gas["gamma"])(0j)
     near = chamber.rigid_frequency_hz(1, 1, 0)

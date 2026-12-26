@@ -69,7 +69,11 @@ def test_burning_later_turns_damping_into_driving() -> None:
         return min(found, key=lambda mode: abs(mode.frequency_hz - 3385.0)).growth_rate_s
 
     bare = chamber_modes(chamber, tangential_order=1, minimum_frequency_hz=2900.0, maximum_frequency_hz=3900.0)[0].growth_rate_s
-    assert growth(0.0) < bare < growth(1e-4)
+    period = 1.0 / 3385.0
+    lags = [period * k / 8.0 for k in range(8)]
+    rates = [growth(lag) for lag in lags]
+    # A lag between a quarter and three quarters of a period drives, and a longer one damps.
+    assert max(rates) > bare + 300.0 and 0.25 <= rates.index(max(rates)) / 8.0 <= 0.75 and min(rates) < bare - 100.0
 
 
 def test_what_is_refused() -> None:

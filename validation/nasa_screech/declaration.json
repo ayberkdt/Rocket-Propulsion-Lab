@@ -96,7 +96,7 @@
   },
   {
    "name": "curvature of the nozzle, place of the burning",
-   "treatment": "usual values and even burning; no band"
+   "treatment": "radii of half the throat radius at throat and entrance, the largest round value that fits the smallest contraction, and even burning; no band"
   }
  ],
  "numerical_error": "None carried: the growth rate over a uniform response is a parabola through three solutions of the mode, the response is taken on the axis of steady oscillations, and the temperature is bisected.",
