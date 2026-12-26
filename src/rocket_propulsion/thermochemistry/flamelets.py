@@ -95,6 +95,9 @@ class GasStreams:
         if self._demand(1) <= 0.0 or self._demand(0) >= 0.0:
             raise DomainError("The fuel must need oxygen and the oxidizer must bring it.", code="nothing_burns", field="oxidizer")
 
+    def __hash__(self) -> int:
+        return hash((tuple(sorted(self.fuel.items())), self.fuel_temperature_k, tuple(sorted(self.oxidizer.items())), self.oxidizer_temperature_k, self.pressure_pa))
+
     def _moles(self, side: int) -> list[float]:
         """Moles of each species of the mechanism in a kilogram of a stream; ``side`` is the mixture fraction of the stream."""
         species = gri30_h2o2_mechanism(True).species
