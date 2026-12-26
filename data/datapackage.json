@@ -1992,6 +1992,107 @@
    ]
   },
   {
+   "name": "cooled-cylinder-life",
+   "title": "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures",
+   "path": "cooled_cylinder_life.csv",
+   "type": "table",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 779,
+   "hash": "sha256:0bacd7bc0ac0cbf99c7cb81103abbbfc56d32067cacf094ffaf8beb31fe156d0",
+   "schema": {
+    "fields": [
+     {
+      "name": "cylinder",
+      "type": "integer",
+      "description": "serial number of the cylinder",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "metal",
+      "type": "string",
+      "description": "metal of the inner wall"
+     },
+     {
+      "name": "length_m",
+      "type": "number",
+      "unit": "m",
+      "description": "length of the cylinder"
+     },
+     {
+      "name": "cycles",
+      "type": "integer",
+      "description": "firings until coolant leaked, or until the tests ended"
+     },
+     {
+      "name": "failed",
+      "type": "boolean",
+      "description": "false for the cylinder that did not fail"
+     },
+     {
+      "name": "hot_side_temperature_k",
+      "type": "number",
+      "unit": "K",
+      "description": "largest temperature of the wall on the side of the gas"
+     },
+     {
+      "name": "largest_temperature_range_k",
+      "type": "number",
+      "unit": "K",
+      "description": "range of the difference between hot side and back side in one cycle"
+     }
+    ],
+    "primaryKey": [
+     "cylinder"
+    ],
+    "missingValues": [
+     ""
+    ]
+   },
+   "sources": [
+    {
+     "title": "R. J. Quentmeyer, Experimental Fatigue Life Investigation of Cylindrical Thrust Chambers, NASA TM X-73665, 1977",
+     "path": "https://ntrs.nasa.gov/citations/19770024295",
+     "key": "NASA-TM-X-73665",
+     "locator": "Table I, p. 7; Figs. 15 to 17 and 19"
+    }
+   ],
+   "how": "cycles typed from a printed table, temperatures read from figures",
+   "readingError": "about 1 % of a temperature",
+   "measurementError": [
+    {
+     "quantity": "cycles to failure",
+     "status": "not_stated",
+     "statement": "The report states none. Two copper cylinders at the same range of 815 K failed after 56 and 168 cycles.",
+     "locator": "NASA-TM-X-73665, Table I and Fig. 19"
+    }
+   ],
+   "remarks": [
+    "The marks 2000 and 4000 on the axes in kelvin of the report are misplaced. The scale in degrees Rankine agrees with the other figures and was used."
+   ],
+   "fixed": {
+    "channels": 72,
+    "channel_width_m": 0.00169,
+    "channel_height_m": 0.00127,
+    "wall_thickness_m": 0.00089,
+    "rib_width_m": 0.00127,
+    "inside_diameter_m": 0.066,
+    "chamber_pressure_pa": 4140000.0,
+    "throat_heat_flux_w_m2": 54000000.0,
+    "cycle_s": 3.5,
+    "hot_s": 1.7
+   },
+   "originals": [
+    "validation/cooled_cylinder_life/data/cylinders.json"
+   ],
+   "usedBy": [
+    "validation/cooled_cylinder_life"
+   ]
+  },
+  {
    "name": "nitrous-oxide-critical-flow",
    "title": "Saturated nitrous oxide through one hole: critical flow",
    "path": "nitrous_oxide_critical_flow.csv",

@@ -287,6 +287,7 @@ def _cvrc() -> list[Row]:
 
 
 CHOKED = "validation/cryogenic_choked_flow/data/measurements.json"
+CYLINDERS = "validation/cooled_cylinder_life/data/cylinders.json"
 RING, LINER = "validation/cold_absorber/data/measurements.json", "validation/ct57/data/impedance.json"
 
 
@@ -322,6 +323,18 @@ def _choked() -> list[Row]:
     return [(fluid, reading, temperature, pressure * 1.0e4, ratio, flux * 10.0)
             for source, fluids in (("nasa_tp_1484", ("nitrogen", "methane", "hydrogen")), ("nasa_tn_d_8169", ("oxygen",))) for fluid in fluids
             for reading, temperature, pressure, ratio, flux in data[source][fluid]]
+
+
+def _cylinders() -> list[Row]:
+    return [(number, metal, length / 100.0, cycles, failed, float(hot), float(reach)) for number, metal, length, cycles, failed, hot, reach in _read(CYLINDERS)["rows"]]
+
+
+def _cylinder_fixed() -> dict[str, Any]:
+    stored = _read(CYLINDERS)
+    shape, run = stored["geometry"], stored["operation"]
+    return {"channels": shape["channels"], "channel_width_m": shape["channel_width_cm"] / 100.0, "channel_height_m": shape["channel_height_cm"] / 100.0,
+            "wall_thickness_m": shape["wall_thickness_cm"] / 100.0, "rib_width_m": shape["rib_width_cm"] / 100.0, "inside_diameter_m": shape["inside_diameter_cm"] / 100.0,
+            "chamber_pressure_pa": run["chamber_pressure_mpa"] * 1.0e6, "throat_heat_flux_w_m2": run["throat_heat_flux_mw_m2"] * 1.0e6, "cycle_s": run["cycle_s"], "hot_s": run["hot_s"]}
 
 
 def _nitrous() -> list[Row]:
@@ -496,6 +509,15 @@ TABLES = (
                    "Reading 687 is printed as a second 683.",
                    "The mass fluxes of oxygen at 159 K below 36 bar are larger than any adiabatic flow from the printed state can carry; the report states no error of the flow."),
           used_by=("validation/cryogenic_choked_flow",)),
+    Table("cooled_cylinder_life", "Cylinders with cooled walls of copper alloys, fired with oxygen and hydrogen until they failed: cycles and wall temperatures", (CYLINDERS,),
+          (("NASA-TM-X-73665", "Table I, p. 7; Figs. 15 to 17 and 19"),), "cycles typed from a printed table, temperatures read from figures", ("cylinder",),
+          (Field("cylinder", "serial number of the cylinder", kind="integer"), Field("metal", "metal of the inner wall", kind="string"), Field("length_m", "length of the cylinder", "m"),
+           Field("cycles", "firings until coolant leaked, or until the tests ended", kind="integer"), Field("failed", "false for the cylinder that did not fail", kind="boolean"),
+           Field("hot_side_temperature_k", "largest temperature of the wall on the side of the gas", "K"),
+           Field("largest_temperature_range_k", "range of the difference between hot side and back side in one cycle", "K")),
+          _cylinders, ("cooled_cylinder_life", ("cycles to failure",)), reading="about 1 % of a temperature",
+          remarks=("The marks 2000 and 4000 on the axes in kelvin of the report are misplaced. The scale in degrees Rankine agrees with the other figures and was used.",),
+          used_by=("validation/cooled_cylinder_life",), fixed=_cylinder_fixed),
     Table("nitrous_oxide_critical_flow", "Saturated nitrous oxide through one hole: critical flow", (FIRED,), (("AEROSPACE-2021-N2O", "single injectors, critical point of the flow curve"),), WORDS,
           ("orifice_diameter_m",),
           (Field("orifice_diameter_m", "diameter of the hole", "m"), Field("orifice_length_m", "length of the hole", "m"), Field("upstream_pressure_pa", "pressure in front, saturated liquid", "Pa"),

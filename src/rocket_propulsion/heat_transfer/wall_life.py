@@ -17,7 +17,8 @@ Alloys that harden under cyclic strain stop thinning. The report puts this at ``
 fails by fatigue. **The rule jumps:** one cycle more or less before necking decides between 90 and 800 cycles for NARloy-Z. :class:`WallLife` therefore returns both lives and says which one the
 rule takes.
 
-``validation/cooled_cylinder_life`` compares the model with cylinders that NASA fired until they failed.
+``validation/cooled_cylinder_life`` compares the model with 17 cylinders that NASA fired until they failed. **The life is not predictive:** 7 of 16 lie within a factor of three. The order of the
+cylinders is mostly right, and none lived shorter than half the calculated life.
 
 References
 ----------
@@ -332,7 +333,8 @@ def strip_life(strip: WallStrip, *, thermal_strain_range: float, plastic_strain_
 
     going_on, share_on, strain_on = until_failure(inf)
     stopping, share_stop, strain_stop = until_failure(float(int(stop)))
-    warnings: list[WarningMessage] = []
+    warnings = [WarningMessage("life_not_predictive", "Of 16 cylinders that NASA fired until they failed, 7 lived between a third and three times the calculated life; measured over calculated lies between "
+                               "0.5 and 18. Use the number to compare designs of one metal, not as a life.", "warning", "thickness_m")]
     if necking <= stop:
         cycles, mode, share, last = min(necking, going_on), ("necking" if necking <= going_on else "fatigue"), share_on, strain_on
         if necking < going_on:

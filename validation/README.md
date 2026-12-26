@@ -24,6 +24,7 @@ folder therefore starts with a declaration, which is committed before the calcul
 | [bkd](bkd/REPORT.md) | First tangential mode of the combustor BKD with hydrogen and with natural gas | 1 | none | yes | 44 not decidable, 7 fitted |
 | [coaxial_flame](coaxial_flame/REPORT.md) | Length of the flame of a coaxial element with liquid oxygen and hydrogen or natural gas | 1 | none | no | 11 not decidable |
 | [cold_absorber](cold_absorber/REPORT.md) | Frequencies and decay rates of a cylinder of cold air with a ring of 42 quarter-wave tubes | 1 | none | yes | 372 not decidable, 6 fitted |
+| [cooled_cylinder_life](cooled_cylinder_life/REPORT.md) | Firings to failure of cooled chamber cylinders of copper, NARloy-Z and Amzirc | 1 | none | no | 51 not decidable |
 | [cryogenic_choked_flow](cryogenic_choked_flow/REPORT.md) | Critical flow of subcooled and supercritical nitrogen, oxygen, methane and hydrogen through venturis | 2 | all | no | 275 consistent, 146 model error, 384 not decidable |
 | [ct57](ct57/REPORT.md) | Impedance of a ceramic liner of narrow tubes without mean flow | 2 | none | yes | 70 not decidable, 2 fitted |
 | [cvrc](cvrc/REPORT.md) | First longitudinal mode of the combustor CVRC with an oxidizer post of variable length | 1 | none | yes | 58 not decidable, 92 fitted |

@@ -826,8 +826,8 @@
    "name": "Life of a cooled chamber wall: thermal strain, thinning, necking, creep and fatigue together",
    "class": 1,
    "evidence": "Every number of three worked examples of two NASA reports; bulge and strain against integrals along the strip",
-   "measured": "declared, not yet calculated",
-   "limit": "copper alloys with tables from 33 to 811 K; the rule for the end of thinning makes the life jump",
+   "measured": "yes, 17 fired cylinders: 7 of 16 within the declared factor of three, so the limit is missed; rank correlation 0.70; none lived shorter than half the calculated life",
+   "limit": "not predictive: measured over calculated life between 0.5 and 18; the rule for the end of thinning makes the life jump",
    "guide": "WALL_LIFE.md"
   }
  ]

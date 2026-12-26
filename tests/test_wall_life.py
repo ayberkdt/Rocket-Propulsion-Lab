@@ -26,7 +26,7 @@ def test_copper_example_of_the_report() -> None:
     assert math.isclose(found.bulge_per_cycle_m / INCH, 0.000294, rel_tol=2e-3) and math.isclose(found.thinning_per_cycle_m / INCH, 0.0001263, rel_tol=2e-3)
     assert math.isclose(found.critical_thickness_m / INCH, 0.02194, rel_tol=1e-3)
     assert abs(found.cycles_to_necking - 103.0) < 1.0 and abs(found.thinning_stops_after - 289.0) < 1.0 and abs(found.cycles_to_fatigue - 132.0) < 1.0
-    assert found.mode == "necking" and found.cycles == found.cycles_to_necking and not found.warnings
+    assert found.mode == "necking" and found.cycles == found.cycles_to_necking and [item.code for item in found.warnings] == ["life_not_predictive"]
 
 
 def test_narloy_example_of_the_report() -> None:
@@ -36,7 +36,7 @@ def test_narloy_example_of_the_report() -> None:
     assert math.isclose(found.strain_range_last, 0.022416, rel_tol=6e-3)
     # The report adds 88 and 747 and leaves out the damage of the first 88 cycles; here it counts.
     assert 88.0 + 747.0 * 0.90 < found.cycles_if_thinning_stops < 88.0 + 747.0 * 0.97
-    assert found.mode == "fatigue" and [item.code for item in found.warnings] == ["rule_jumps_here"]
+    assert found.mode == "fatigue" and [item.code for item in found.warnings] == ["life_not_predictive", "rule_jumps_here"]
 
 
 def test_creep_example_of_the_second_report() -> None:

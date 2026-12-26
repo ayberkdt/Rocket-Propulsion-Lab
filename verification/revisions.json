@@ -1320,5 +1320,13 @@
   "models": [
    "wall-life"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "a warning after the comparison with fired cylinders; no number moved",
+  "models": [
+   "wall-life"
+  ]
  }
 ]

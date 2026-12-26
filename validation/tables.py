@@ -115,6 +115,8 @@ _SUMMARY = (
     _Line("cryogenic_choked_flow", "Critical flow of nitrogen, methane, hydrogen and oxygen through venturis, recommended model", "critical mass flux",
           unknown="nozzle coefficient and inlet state", where={"model": "recommended"}),
     _Line("cryogenic_choked_flow", "Its throat pressure", "throat pressure over stagnation pressure", unknown="inlet state", where={"model": "recommended"}),
+    _Line("cooled_cylinder_life", "Firings that a cooled cylinder survives, copper, NARloy-Z and Amzirc", "cycles to failure",
+          unknown="temperature drop, pressure difference and back side", where={"model": "rule"}),
     _Line("nitrous_oxide", "Critical flow of nitrous oxide, equilibrium model", "critical mass flow",
           unknown="supply and discharge coefficient"),
     _Line("nitrous_oxide", "Its critical pressure drop", "critical pressure drop", unknown="supply and discharge coefficient"),
@@ -180,6 +182,24 @@ def choked_flow_by_saturation() -> str:
         throat = [row["relative_difference"] for row in _choked("throat pressure over stagnation pressure", limit="delayed_boiling") if inside(row)]
         lines.append((f"{low:g} to {high:g}", len(flux["recommended"]), spread(flux["recommended"]), spread(flux["homogeneous equilibrium"]), spread(throat)))
     return table(("Saturation pressure over inlet pressure", "Runs", "Flux with delayed boiling, %", "Flux with equilibrium, %", "Throat pressure, %"), lines)
+
+
+# Fired cylinders.
+
+def cylinder_lives() -> str:
+    """Measured and calculated life of every cylinder."""
+    found: dict[int, dict[str, dict[str, Any]]] = {}
+    for row in result("cooled_cylinder_life")["rows"]:
+        found.setdefault(row["condition"]["cylinder"], {})[row["condition"]["model"]] = row
+    names = {"ofhc_copper": "copper", "amzirc_half_hard": "Amzirc", "narloy_z": "NARloy-Z"}
+    lines: list[tuple[object, ...]] = []
+    for number, rows in found.items():
+        rule = rows["rule"]
+        at, low, high = rule["condition"], *rule["band"]
+        measured = f"{rule['measured']:.0f}" if at["failed"] else f"over {rule['measured']:.0f}"
+        lines.append((number, names[at["metal"]], f"{at['hot_side_k']:.0f}", f"{at['range_k']:.0f}", measured, f"{rule['computed']:.0f} ({low:.0f} … {high:.0f})",
+                      f"{rule['computed'] / rule['measured']:.2f}", f"{rows['necking']['computed']:.0f}", f"{rows['fatigue']['computed']:.0f}"))
+    return table(("Cylinder", "Metal", "Hot side, K", "Range of the difference, K", "Cycles to failure", "Rule (band)", "Rule over measured", "Necking", "Fatigue, thinning stops"), lines)
 
 
 # JPL nozzle.
@@ -628,7 +648,7 @@ def flashing_flow() -> str:
 
 
 SECTIONS: dict[str, Callable[[], str]] = {
-    "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
+    "cylinder-lives": cylinder_lives, "choked-flow-by-fluid": choked_flow_by_fluid, "choked-flow-by-saturation": choked_flow_by_saturation,
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,

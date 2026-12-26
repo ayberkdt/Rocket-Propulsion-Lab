@@ -107,6 +107,13 @@
    "statement": "yield surface integrated along the strip with moment and shear: within 3 %",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_wall_life.py"
+  },
+  {
+   "output": "cycles",
+   "kind": "experiment",
+   "statement": "17 fired cylinders of three metals: 7 of 16 within a factor of three, 80 % were asked; one that survived 2044 cycles has a calculated life of 107",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/cooled_cylinder_life/REPORT.md"
   }
  ],
  "references": [
@@ -128,6 +135,16 @@
    "measurement": {
     "status": "unknown",
     "basis": "the scatter of the property tables is not carried"
+   }
+  },
+  "cycles": {
+   "model": {
+    "status": "quantified",
+    "basis": "calculated against measured life of 17 cylinders",
+    "form": "interval",
+    "lower": -0.95,
+    "upper": 0.9,
+    "relative": true
    }
   }
  },

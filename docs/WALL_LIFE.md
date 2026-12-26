@@ -41,6 +41,17 @@ The metal tables of [NASA-CR-134806](REFERENCES.md) cover OFHC copper, NARloy-Z 
 - The bulge against the yield surface integrated along the strip with moment and shear left in: within 3 %.
 - The strain of the thinnest place against the force balance integrated along the strip.
 
+## Against fired chambers
+
+NASA fired 17 cylinders with thermocouples until they failed. The comparison was [declared](../validation/cooled_cylinder_life/declaration.json) before the calculation, with a limit of a factor of three for 80 % of the
+cylinders. **It is missed: 7 of 16.** The [report](../validation/cooled_cylinder_life/REPORT.md) shows every cylinder.
+
+- Copper lives three to four times longer than calculated, NARloy-Z ten times and more, because the rule for the end of thinning takes the wrong side.
+- The order of the cylinders is mostly right (rank correlation 0.70), and none lived shorter than half the calculated life.
+- So use the model to compare two designs of the same metal, or as a cautious lower bound. It does not say how often an engine can fly.
+
+The combined life of a cooled wall stays a research problem. What is missing is not the sum of the damages but the ratcheting of a hardening metal, and fatigue data at the temperatures of the wall.
+
 ## What is not in the model
 
 - Hardening of the metal by the strain itself, softening of cold-worked alloys during the first firings, and blanching or oxidation of the hot side.
