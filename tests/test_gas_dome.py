@@ -5,6 +5,7 @@ from __future__ import annotations
 import cmath
 import math
 import random
+from dataclasses import replace
 
 import pytest
 
@@ -58,6 +59,14 @@ def test_limits() -> None:
     assert NASA.exit_drop_pa == pytest.approx((4.5 / (4.62 * INCH ** 2)) ** 2 / 14.4)
     dense = GasDome(NASA.volume_m3, NASA.entrance_area_m2, NASA.exit_area_m2, NASA.inertia_per_m, 30.0, 690.0, 4.5)
     assert abs(1.0 / dense.impedance(s)) > 2.0 * abs(1.0 / NASA.impedance(s))
+
+
+def test_without_losses_the_injector_has_no_resistance_at_its_resonance() -> None:
+    """A mass ``L/A`` on a spring ``rho c^2/V``: the frequency is ``c / (2 pi sqrt(V L/A))``."""
+    free = replace(NASA, entrance_drop_pa=1e-6, exit_drop_pa=1e-6)
+    assert free.resonance_hz == pytest.approx(690.0 / (2.0 * math.pi * math.sqrt(46.0 * INCH ** 3 * 0.0677 / INCH)), rel=1e-12)
+    at, beside = (abs(free.impedance(2j * math.pi * share * free.resonance_hz)) for share in (1.0, 1.01))
+    assert at < 1e-7 * beside
 
 
 def test_burning_later_turns_damping_into_driving() -> None:

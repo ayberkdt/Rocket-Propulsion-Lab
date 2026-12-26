@@ -19,6 +19,11 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _definition(test: str) -> str:
+    """How the definition of a test begins, whose name may hold its class before and a set of parameters behind it."""
+    return f"def {test.rpartition('::')[2].partition('[')[0]}(" if test else ""
+
+
 class StoredFaults(unittest.TestCase):
     def test_numeric_admission(self):
         texts: dict[str, str] = {}
@@ -50,7 +55,7 @@ class StoredFaults(unittest.TestCase):
                 self.assertEqual(text.count(fault["before"]), 1, "draw it again")
                 if not fault.get("reason"):
                     name, _, test = fault["found_by"].partition("::")
-                    self.assertIn(f"def {test.rpartition('::')[2]}(" if test else "", (ROOT / "tests" / f"{name}.py").read_text("utf-8"))
+                    self.assertIn(_definition(test), (ROOT / "tests" / f"{name}.py").read_text("utf-8"))
 
     def test_every_fault_of_the_correlations(self):
         from scripts import physics_faults
@@ -77,7 +82,7 @@ class ChangedCalculations(unittest.TestCase):
                 if name == "none":
                     self.assertTrue(fault["reason"])
                 else:
-                    self.assertIn(f"def {test.rpartition('::')[2]}(" if test else "", (ROOT / "tests" / f"{name}.py").read_text("utf-8"))
+                    self.assertIn(_definition(test), (ROOT / "tests" / f"{name}.py").read_text("utf-8"))
 
     def test_every_module_with_calculations_has_tests(self):
         from scripts import physics_faults
@@ -108,6 +113,7 @@ class ChangedCalculations(unittest.TestCase):
         self.assertEqual(first_tests("aerodynamics/aero_database.py", "    slope = fsum((a - mean_x)")[0], "test_launch_vehicle_aero")
         swirl = first_tests("api/injection_routes.py", "def swirl_route(")[0]
         self.assertIn("/api/v1/injection/swirl", (ROOT / "tests" / f"{swirl}.py").read_text("utf-8"))
+        self.assertIn("test_api_engines", first_tests("api/injection_routes.py", "def gas_dome_route(")[:3])  # it writes the route without its first part
         wall = first_tests("heat_transfer/channel_wall.py", "    halves = {name")
         self.assertEqual(wall[0], "test_grid_error")
         self.assertIn("test_channel_wall_2d", wall)  # listed in the script

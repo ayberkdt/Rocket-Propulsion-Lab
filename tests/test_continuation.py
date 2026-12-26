@@ -32,6 +32,13 @@ def test_folds_of_a_cubic() -> None:
     assert math.isclose(folds[0][0], -1.0, rel_tol=1e-6)
 
 
+def test_a_start_on_the_curve_is_the_first_point_in_any_scale() -> None:
+    for scale in (None, [1.0, 1.0], [40.0, 0.02]):
+        curve = trace_curve(lambda u: ([u[0] * u[1] - 2.0], [[u[1], u[0]]]), [4.0, 0.5], scale=scale, max_points=3)
+        assert curve.points[0].point == pytest.approx((4.0, 0.5), rel=1e-12)
+        assert all(math.isclose(point.point[0] * point.point[1], 2.0, rel_tol=1e-10) for point in curve.points)
+
+
 def test_end_of_a_curve_is_named() -> None:
     """``sqrt(1 - p) = x`` has no real points beyond ``p = 1``: the slope of the equation grows without limit there."""
     def problem(u):  # type: ignore[no-untyped-def]

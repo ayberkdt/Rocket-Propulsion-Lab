@@ -214,16 +214,27 @@ python -m scripts.physics_faults changed COMMIT --again
 ```
 
 The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
-For 0.12.0 these were <!-- evidence:changed-faults -->
-160 faults at random places among the 2,338 in 21 modules:
+For 0.13.0 these were <!-- evidence:changed-faults -->
+160 faults at random places among the 3,728 in 41 modules:
 
 | Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters | Found at once, of those that matter |
 |---|---|---|---|---|---|
-| first | 60 | 45 | 9 | 6 | 83% |
-| second | 60 | 46 | 12 | 2 | 79% |
-| third | 40 | 30 | 8 | 2 | 79% |
+| first | 60 | 43 | 4 | 13 | 91% |
+| second | 60 | 42 | 5 | 13 | 89% |
+| third | 40 | 27 | 5 | 8 | 84% |
 <!-- /evidence -->
 
+Four kinds of gaps came back. A default stands in the route and in its form, and nothing held one against the other. Numbers beside the main result had no test. A series for small arguments was
+never reached. And the factor one half of the mixing in a flamelet had only been used in comparisons that allow several per cent. [`test_api_engines.py`](../tests/test_api_engines.py) now holds the eight new
+forms against their routes, and every number in the answers of these routes against a balance, a definition or a second state. One of 159 was slightly off: the growth rate below which nothing can start an oscillation
+was that of the nearest calculated point and not of the turning point, 0.01 1/s apart.
+
+A fault in the wall of the cooling channels showed that all its independent solutions used cells of one width. They now take a width for each zone, and a second metal.
+
+The rest of the test suite found more in the new code than these draws. Requests with numbers like 1e300 ended four routes with a bare `OverflowError`. The vapor quality at the first bubble was 0 or 1e-15 and the word
+stable at a turning point true or false, depending on the last digit of the machine. A very fuel-rich mixture, which the new solver answers and the old one refused, divided one rounding error by another.
+
+For 0.12.0 three draws with 160 faults had been tried in 21 modules. The existing tests found 121, tests written for them 29, and 10 change nothing that matters.
 The solver of the boundary layer itself left few gaps. Most were numbers that are only reported or steps with a small share in the result: the energy of
 a Pogo mode that sits in the structure, the heat of the first step along the wall, the ends of a property table, the counters of the optimiser. Two
 conditions turned out to be needless and are gone. Of the 198 numbers in the answers of the four new routes 12 had no test that named them; they have one now.

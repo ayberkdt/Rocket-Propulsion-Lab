@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import cmath
 import math
+import random
 import re
 import unittest
 from functools import cache
@@ -27,6 +29,7 @@ from rocket_propulsion.heat_transfer.wall_life import (
     chamber_metal,
     wall_life,
 )
+from rocket_propulsion.injection.gas_dome import GasDome
 from rocket_propulsion.thermodynamics.critical_flow import critical_flow
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
@@ -178,7 +181,7 @@ class FluctuatingFlame(unittest.TestCase):
 
 class HottestStation(unittest.TestCase):
     def test_it_is_the_station_with_the_hottest_wall(self) -> None:
-        """What the cooled chamber hands over to the life of its wall."""
+        """What the cooled chamber hands over to the life of its wall, from ``_hottest`` in its route."""
         data = answer("regen-chamber")
         place, station = data["hottest_station"], max(data["stations"], key=lambda row: row["hot_wall_temperature_k"])
         self.assertEqual((place["x_m"], place["hot_wall_temperature_k"]), (station["x_m"], data["maximum_hot_wall_temperature_k"]))
@@ -321,6 +324,7 @@ class GasDomes(unittest.TestCase):
         data = answer("injection/gas-dome", fluid="stated", density_kg_m3=9.0, sound_speed_m_s=640.0)
         self.assertAlmostEqual(data["resonance_hz"], 640.0 / (2.0 * math.pi * math.sqrt(7.54e-4 * 2.66)), delta=1e-9)
         self.assertAlmostEqual(data["entrance_drop_pa"], (4.67 / 5.88e-3) ** 2 / 18.0, delta=1e-6)
+        self.assertAlmostEqual(data["drop_over_chamber_pressure"], (data["entrance_drop_pa"] + data["exit_drop_pa"]) / 2.07e6, delta=1e-12)
         self.assertEqual(data["temperature_curve"], [])
         self.assertAlmostEqual(data["peak"]["frequency_hz"] / data["resonance_hz"], 1.0, delta=0.05)
 
@@ -329,6 +333,124 @@ class GasDomes(unittest.TestCase):
         responses = [row["largest_response"] for row in rows]
         self.assertGreater(len(rows), 20)
         self.assertEqual(responses, sorted(responses, reverse=True))
+
+
+class ReportedNumbers(unittest.TestCase):
+    """Every number of these answers against a balance, a definition or a second state. What stands beside the main result is easily wrong for years."""
+
+    def test_the_engine(self) -> None:
+        data = answer("expander-engine")
+        balance, place = data["balance"], {row["name"]: row for row in data["stations"]}
+        self.assertAlmostEqual(balance["speed_rpm"], balance["shaft_speed_rad_s"] * 60.0 / (2.0 * math.pi), delta=1e-9 * balance["speed_rpm"])
+        self.assertAlmostEqual(balance["oxidizer_speed_rad_s"], 0.4 * balance["shaft_speed_rad_s"], delta=1e-9)
+        self.assertAlmostEqual(balance["turbine_flow_kg_s"] + balance["bypass_flow_kg_s"], 2.76, delta=1e-12)
+        self.assertAlmostEqual(balance["control_valve_drop_pa"], place["oxidizer pump discharge"]["pressure_pa"] - place["oxidizer plenum"]["pressure_pa"], delta=1e-3)
+        here = min(data["curve"], key=lambda row: abs(row["heat_w"] - 8.142e6))
+        self.assertEqual((here["heat_w"], here["speed_rpm"], here["fuel_pump_pressure_pa"]), (8.142e6, balance["speed_rpm"], place["fuel pump discharge"]["pressure_pa"]))
+
+    def test_the_throat_of_a_boiling_propellant(self) -> None:
+        """Energy, entropy and mass of the flow in equilibrium from the states of both phases at the temperature of the throat."""
+        data = answer("propellant-critical-flow")
+        fluid, throat, inlet = reference_fluid("oxygen"), data["equilibrium"], data["inlet"]
+        both = fluid.saturation_t(throat["temperature_k"])
+        dry = throat["vapor_quality"]
+        entropy, enthalpy, volume = ((1.0 - dry) * of(both.liquid) + dry * of(both.vapor) for of in (lambda s: s.entropy_j_kg_k, lambda s: s.enthalpy_j_kg, lambda s: 1.0 / s.density_kg_m3))
+        self.assertAlmostEqual(entropy, inlet["entropy_j_kg_k"], delta=1e-6)
+        self.assertAlmostEqual(enthalpy + 0.5 * throat["velocity_m_s"] ** 2, inlet["enthalpy_j_kg"], delta=1e-4)
+        self.assertAlmostEqual(throat["velocity_m_s"] / volume, throat["mass_flux_kg_m2_s"], delta=1e-7 * throat["mass_flux_kg_m2_s"])
+        # The liquid that has not boiled yet moves with what the enthalpy between both pressures leaves.
+        late = data["delayed_boiling"]
+        self.assertEqual(data["throat_pressure_pa"], late["pressure_pa"])
+        self.assertLess(late["pressure_pa"], inlet["saturation_pressure_pa"])
+        self.assertTrue(0.0 < late["vapor_quality"] < 0.02)
+        self.assertAlmostEqual(late["velocity_m_s"], math.sqrt(2.0 * (2.5e6 - late["pressure_pa"]) / inlet["density_kg_m3"]), delta=0.01 * late["velocity_m_s"])
+        here = min(data["curve"], key=lambda row: abs(row["pressure_pa"] - 2.5e6))
+        self.assertAlmostEqual(here["equilibrium_kg_s"], data["equilibrium_flow_kg_s"], delta=1e-9)
+
+    def test_the_state_of_a_blend(self) -> None:
+        """Molar mass and compressibility by definition; heat capacities, speed of sound, enthalpy and entropy from states beside this one."""
+        data = answer("fluid-mixture")
+        state = data["state"]
+        self.assertAlmostEqual(data["molar_mass_kg_mol"], 0.92 * 0.0160428 + 0.05 * 0.030069 + 0.02 * 0.0440956 + 0.01 * 0.0280134, delta=1e-7)
+        self.assertEqual(state["molar_mass_kg_mol"], data["molar_mass_kg_mol"])
+        self.assertAlmostEqual(state["compressibility_factor"], 5e5 * state["molar_mass_kg_mol"] / (state["density_kg_m3"] * 8.314472 * 112.0), delta=1e-6 * state["compressibility_factor"])
+        cold, warm = (answer("fluid-mixture", temperature_k=112.0 + step)["state"] for step in (-0.05, 0.05))
+        self.assertAlmostEqual((warm["enthalpy_j_kg"] - cold["enthalpy_j_kg"]) / 0.1, state["cp_j_kg_k"], delta=1e-5 * state["cp_j_kg_k"])
+        self.assertAlmostEqual((warm["entropy_j_kg_k"] - cold["entropy_j_kg_k"]) / 0.1, state["cp_j_kg_k"] / 112.0, delta=1e-5 * state["cp_j_kg_k"] / 112.0)
+        low, high = (answer("fluid-mixture", pressure_pa=5e5 + step)["state"] for step in (-1e3, 1e3))
+        stiffness = 2e3 / (high["density_kg_m3"] - low["density_kg_m3"])
+        self.assertAlmostEqual(state["speed_of_sound_m_s"] ** 2, state["cp_j_kg_k"] / state["cv_j_kg_k"] * stiffness, delta=1e-5 * state["speed_of_sound_m_s"] ** 2)
+
+    def test_the_flame_over_the_mixture(self) -> None:
+        data = answer("fluctuating-flame")
+        rows, middle = data["profile"], data["stoichiometric_mixture_fraction"]
+        self.assertAlmostEqual(middle, 2.0 * 2.01588 / (2.0 * 2.01588 + 31.9988), delta=1e-5)
+        self.assertAlmostEqual(data["segregation"], 0.03 ** 2 / (1.0 / 7.0 * 6.0 / 7.0), delta=1e-12)
+        for row in rows:
+            z = row["mixture_fraction"]
+            self.assertAlmostEqual(row["unreacted_k"], 300.0, delta=1e-6)
+            self.assertAlmostEqual(row["unreacted_water"], 0.0, delta=1e-12)
+            if z in (0.0, 1.0):
+                self.assertAlmostEqual(row["flamelet_k"], 300.0, delta=1e-6)
+            elif z > 0.5:
+                # Far on the side of the hydrogen everything burns to water: moles of water over all from the masses alone.
+                oxygen, hydrogen = (1.0 - z) / 31.9988, z / 2.01588
+                water = 2.0 * oxygen / hydrogen
+                self.assertAlmostEqual(row["equilibrium_water"], water, delta=2e-3)
+                self.assertAlmostEqual(row["flamelet_water"], water, delta=5e-3)
+                self.assertLess(abs(row["flamelet_k"] - row["equilibrium_k"]), 20.0)
+        hottest = max(rows, key=lambda row: row["equilibrium_k"])
+        self.assertAlmostEqual(hottest["mixture_fraction"], middle, delta=0.03)
+
+    def test_the_life_of_a_wall(self) -> None:
+        data = answer("wall-life")
+        life, share = data["life"], 1.27 / (1.69 + 1.27)
+        thinning_ends = 750.0 * math.log(0.89e-3 / life["critical_thickness_m"]) ** 1.25
+        self.assertAlmostEqual(life["thinning_stops_after"], thinning_ends, delta=1e-9 * thinning_ends)
+        self.assertAlmostEqual(life["thinning_per_cycle_m"], share * life["bulge_per_cycle_m"], delta=1e-18)
+        self.assertAlmostEqual(life["cycles_to_necking"], (0.89e-3 - life["critical_thickness_m"]) / life["thinning_per_cycle_m"], delta=1e-9 * life["cycles_to_necking"])
+        # An even strip strains alike everywhere, and the effective strain of two equal ones is twice as large. Later the strain gathers in the thin middle.
+        self.assertAlmostEqual(life["strain_range_first"], 2.0 * life["average_strain_range"], delta=1e-12)
+        self.assertGreater(life["strain_range_last"], life["strain_range_first"])
+        self.assertLess(life["plastic_strain_per_cycle"], 2.0 * life["average_strain_range"] + 1e-3)
+        here = min(data["curve"], key=lambda row: abs(row["hot_side_temperature_k"] - 800.0))
+        copper = answer("wall-life", wall_metal="ofhc_copper", hot_side_temperature_k=here["hot_side_temperature_k"])["life"]["cycles"]
+        self.assertAlmostEqual(here["ofhc_copper"], copper, delta=1e-9 * copper)
+
+    def test_the_scatter_of_experiments(self) -> None:
+        """Forty rigs that differ by a tenth, with ten readings each that scatter by three hundredths."""
+        draw = random.Random(8)
+        rows = [[rig, 10.0, 10.0 * math.exp(own + draw.gauss(0.0, 0.03)), 0.0] for rig in range(40) for own in [draw.gauss(0.0, 0.1)] for _ in range(10)]
+        found = dispatch_calculation("/api/v1/model-error", {"comparison_table": rows})["deviations"]
+        self.assertAlmostEqual(found["between_experiments"], 0.1, delta=0.03)
+        self.assertAlmostEqual(found["readings"], 0.03, delta=0.003)
+        self.assertEqual(found["curve_of_an_experiment"], 0.0)
+
+    def test_the_second_mode_of_an_oscillation(self) -> None:
+        """At rest the second mode gives by its damping what it takes from the first by steepening: with ``z2' = 0`` for two modes, ``|z2| = beta z1^2 / |a2 + i d|``."""
+        flat = [[0.0, 0.0], [0.1, 0.0], [0.3, 0.0]]
+        data = dispatch_calculation("/api/v1/acoustics/oscillation-branch", {"growth_rates_s": [2.0, -4000.0], "gain_table": flat})
+        self.assertEqual(len(data["here"]), 1)
+        here = data["here"][0]
+        self.assertAlmostEqual(here["second_amplitude"], data["steepening_rate_s"] * here["amplitude"] ** 2 / 4000.0, delta=1e-6 * here["second_amplitude"])
+        self.assertAlmostEqual(here["frequency_shift_hz"], 0.0, delta=1e-9)
+        near = min(data["branch"], key=lambda row: abs(row["growth_rate_s"] - 2.0))
+        self.assertAlmostEqual(near["second_amplitude"] / near["amplitude"] ** 2, here["second_amplitude"] / here["amplitude"] ** 2, delta=1e-3 * here["second_amplitude"] / here["amplitude"] ** 2)
+        turn = answer("acoustics/oscillation-branch")["turning_points"]
+        self.assertEqual(len(turn), 1)
+        self.assertAlmostEqual(turn[0]["growth_rate_s"], answer("acoustics/oscillation-branch")["lowest_growth_rate_s"], delta=1e-6)
+        self.assertTrue(0.0 < turn[0]["second_amplitude"] < turn[0]["amplitude"] and math.isfinite(turn[0]["frequency_shift_hz"]))
+
+    def test_the_curves_of_a_dome(self) -> None:
+        data = answer("injection/gas-dome")
+        dome = GasDome(7.54e-4, 5.88e-3, 2.98e-3, 2.66, data["fluid"]["density_kg_m3"], data["fluid"]["sound_speed_m_s"], 4.67)
+        for row in data["curve"][::40]:
+            value = dome.admittance(2j * math.pi * row["frequency_hz"], total_mass_flow_kg_s=28.1, chamber_pressure_pa=2.07e6)
+            self.assertAlmostEqual(row["magnitude"], abs(value), delta=1e-12)
+            self.assertAlmostEqual(row["phase_deg"], math.degrees(cmath.phase(value)), delta=1e-9)
+        self.assertEqual(data["peak"]["magnitude"], max(row["magnitude"] for row in data["curve"]))
+        warmer = answer("injection/gas-dome", fluid_temperature_k=data["temperature_curve"][12]["temperature_k"])
+        self.assertAlmostEqual(data["temperature_curve"][12]["pressure_drop_pa"], warmer["entrance_drop_pa"] + warmer["exit_drop_pa"], delta=1e-6)
 
 
 class SprayInTheChamber(unittest.TestCase):

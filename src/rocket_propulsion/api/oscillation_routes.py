@@ -61,7 +61,7 @@ def oscillation_branch_route(payload: dict[str, Any]) -> dict[str, Any]:
                 "frequency_shift_hz": state.frequency_shift_hz}
 
     here = branch.at(rates[0])
-    lowest = min(state.growth_rate_s for state in branch.points)
+    lowest = min(state.growth_rate_s for state in (*branch.points, *branch.turning_points))
     trigger = branch.trigger_amplitude(rates[0])
     warnings = [WarningMessage("invented_gains", "The oscillation follows from the table alone. How the combustion of an engine answers a strong wave has to be measured or calculated; "
                                "no measured pulse test was compared with this.", "info", "gain_table")]

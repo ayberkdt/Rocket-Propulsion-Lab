@@ -48,6 +48,7 @@ def test_elimination_of_the_experiments_against_dense_algebra() -> None:
     rows = [me._hats(item.place or 0.0, *model.places, 4) for item in values]
     logs = [math.log(item.measured / item.computed) for item in values]
     count, place = len(values), 0.37
+    assert model.factor(place).logarithm.degrees_of_freedom == count - 1  # the exponent of the likelihood below
     at = me._hats(place, *model.places, 4)
     errors = [1.0 / 4.0] * 3
 
@@ -115,6 +116,17 @@ def test_intervals_hold_new_experiments_of_invented_campaigns(experiments: int, 
         new = math.exp(0.2 + draw.gauss(0.0, between) + draw.gauss(0.0, scatter))
         held += found.lower <= new <= found.upper
     assert 0.86 <= held / 300 <= 0.99
+
+
+@pytest.mark.parametrize(("experiments", "between", "most"), [(6, 0.0, 5e-4), (8, 0.1, 5e-4), (3, 0.1, 2e-3)])
+def test_what_lies_beyond_the_grid_of_deviations_does_not_count(monkeypatch: pytest.MonkeyPatch, experiments: int, between: float, most: float) -> None:
+    """Ten times wider at both ends, the grid moves the interval by a two-thousandth of its width, with three experiments by a five-hundredth."""
+    values = _campaign(random.Random(4), experiments, 5, between, 0.05 if between else 0.1)
+    found, spaced = me.fit_model_error(values).factor(coverage=0.9), me._spaced
+    monkeypatch.setattr(me, "_spaced", lambda low, high: spaced(0.1 * low, 10.0 * high))
+    wider = me.fit_model_error(values).factor(coverage=0.9)
+    width = math.log(found.upper / found.lower)
+    assert abs(math.log(wider.lower / found.lower)) < most * width and abs(math.log(wider.upper / found.upper)) < most * width
 
 
 def test_error_that_changes_over_the_domain_is_found_and_predicted() -> None:

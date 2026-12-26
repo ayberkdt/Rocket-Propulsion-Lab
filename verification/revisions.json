@@ -1712,5 +1712,13 @@
   "models": [
    "model-error"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "Not released yet: the growth rate below which nothing starts an oscillation is that of the turning point, 0.01 1/s below the nearest calculated point",
+  "models": [
+   "acoustics-triggering"
+  ]
  }
 ]

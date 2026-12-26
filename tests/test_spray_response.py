@@ -15,7 +15,7 @@ from rocket_propulsion.acoustics.chamber_modes import (
     chamber_modes,
 )
 from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
-from rocket_propulsion.acoustics.spray_response import SprayResponse, spray_oscillation
+from rocket_propulsion.acoustics.spray_response import SprayResponse, _Drop, spray_oscillation
 from rocket_propulsion.core.errors import DomainError
 
 #: Heptane of NASA TN D-3749, Table I (300 psi): vapor pressure 133 psi, 0.706 Btu/(lb R), 93.8 Btu/lb and 845 R; the vapor is given 1 Btu/(lb R) in a gas of 5000 R.
@@ -29,6 +29,15 @@ def heptane(injected_at: float = 650.0, **changes: float) -> SprayResponse:
 def shape(z: complex) -> complex:
     """Sum over drops whose rate follows the pressure at once with the exponent one half, over one half."""
     return 2.0 * (0.5 - 1.0 / z + (1.0 - cmath.exp(-z)) / z ** 2)
+
+
+def test_the_series_for_a_small_transfer_meets_the_formula() -> None:
+    """``dH/dg`` of ``H = B g/(exp(g w) - 1)`` with ``w = log(1 + B)`` begins with ``-B/2``; a series stands below ``g w = 1e-5``."""
+    drop, width = _Drop(0.5, 1.0, 8.0, 3.0, 0.9, 0.0), math.log(4.0)
+    below, above = drop.heat_slope(0.99e-5 / width), drop.heat_slope(1.01e-5 / width)
+    assert math.isclose(below, above, rel_tol=1e-5) and math.isclose(below, -1.5, rel_tol=1e-5)
+    step = 1e-3
+    assert math.isclose((drop.heat(0.7 + step) - drop.heat(0.7 - step)) / (2.0 * step), drop.heat_slope(0.7), rel_tol=1e-6)
 
 
 @pytest.mark.ykn_claim("rpl.acoustics_spray_response#closed_forms", scope={"case": {"set": ["drops that follow at once, and drops of fixed temperature"]}},

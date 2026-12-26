@@ -9,12 +9,14 @@ from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.thermochemistry.flamelets import (
     GasStreams,
     MixtureProfile,
+    _Flamelet,
     equilibrium_profile,
     extinction,
     flamelet,
     flamelet_history,
     mixed_profile,
 )
+from rocket_propulsion.thermochemistry.kinetics_mechanisms import gri30_h2o2_mechanism
 from rocket_propulsion.thermochemistry.presumed_pdf import MixtureDistribution
 from rocket_propulsion.thermochemistry.species import get_species
 
@@ -32,6 +34,20 @@ def largest_error_of_the_elements(profile: MixtureProfile) -> float:
         atoms = [math.fsum(dict(get_species(name).formula).get(element, 0.0) * mole for name, mole in zip(profile.species, row, strict=True)) for row in profile.moles_per_kg]
         worst = max(worst, max(abs(value - (atoms[0] + place * (atoms[-1] - atoms[0]))) for place, value in zip(profile.mixture_fractions, atoms, strict=True)) / max(atoms[0], atoms[-1]))
     return worst
+
+
+class MixingTests(unittest.TestCase):
+    def test_mixing_is_half_the_dissipation_times_the_curvature(self) -> None:
+        """Hydrogen and air of 500 K do not react. A parabola ``c Z^2`` laid over one species then changes by ``chi c`` everywhere, on an uneven grid too, and the rest stays."""
+        warm, places = GasStreams({"H2": 1.0}, 500.0, AIR, 500.0, 101325.0), [0.0, 0.1, 0.25, 0.45, 0.7, 1.0]
+        system = _Flamelet(warm, places, lambda place: 1.0 + place)
+        species = gri30_h2o2_mechanism(True).species.index("O2")
+        state = [list(warm.moles_per_kg(place)[:-1]) for place in places]
+        for row, place in zip(state, places, strict=True):
+            row[species] += 0.3 * place * place
+        for place, row in zip(places[1:-1], system.rates(state, 40.0), strict=True):
+            for k, value in enumerate(row):
+                self.assertAlmostEqual(value, 40.0 * (1.0 + place) * 0.3 if k == species else 0.0, delta=1e-8)
 
 
 class StreamTests(unittest.TestCase):
@@ -76,6 +92,15 @@ class SteadyFlameletTests(unittest.TestCase):
         rates = [rate for rate, _ in end.states]
         self.assertGreaterEqual(end.stoichiometric_dissipation_1_s, max(rates))
         self.assertLess(end.stoichiometric_dissipation_1_s, 1.01 * max(rates))
+        # The parabola through the three highest states has its top there.
+        top = rates.index(max(rates))
+        three = [(temperature, math.log(rate)) for rate, temperature in end.states[top - 1:top + 2]]
+
+        def parabola(at: float) -> float:
+            return math.fsum(value * math.prod((at - other) / (here - other) for other, _ in three if other != here) for here, value in three)
+
+        self.assertAlmostEqual(math.exp(parabola(end.temperature_k)), end.stoichiometric_dissipation_1_s, delta=1e-9 * max(rates))
+        self.assertGreater(parabola(end.temperature_k), max(parabola(end.temperature_k - 1.0), parabola(end.temperature_k + 1.0)))
         burning = flamelet(COLD, 0.97 * end.stoichiometric_dissipation_1_s, count=41)
         self.assertGreater(burning.highest_temperature_k, end.temperature_k)
         with self.assertRaises(ConvergenceError) as caught:
